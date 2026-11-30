@@ -99,6 +99,20 @@ test('limits come from the baseline, so a later shift is flagged and does not wi
   assert.ok(naive.primary.ucl > chart.primary.ucl);
 });
 
+test('"in control" speaks of the latest 25 inspections: a shift that was corrected stays in the history only', () => {
+  const noise = (i, j) => Math.sin(i * 12.9898 + j * 78.233) * 0.01;
+  const at = (center) => (_, i) => [center + noise(i, 1), center + noise(i, 2), center + noise(i, 3)];
+  const rows = [...Array.from({ length: 25 }, at(10)), ...Array.from({ length: 6 }, at(10.3)), ...Array.from({ length: 30 }, (x, i) => at(10)(x, i + 3))];
+  const chart = controlChart(groups(rows), { baseline: 25 });
+  assert.ok(chart.violations.some((v) => v.index >= 25 && v.index <= 30), 'the old shift is in the history');
+  assert.equal(chart.recentViolations, chart.violations.filter((v) => v.index >= rows.length - 25).length);
+  assert.equal(chart.inControl, chart.recentViolations === 0);
+  // The same shift at the end of the run is today's trouble.
+  const now = controlChart(groups([...Array.from({ length: 40 }, at(10)), ...Array.from({ length: 6 }, at(10.3))]), { baseline: 25 });
+  assert.equal(now.inControl, false);
+  assert.ok(now.recentViolations > 0);
+});
+
 test('a steady process is in control', () => {
   const steady = Array.from({ length: 30 }, (_, i) => [5 + Math.sin(i * 12.9898) * 0.02, 5 + Math.sin(i * 78.233) * 0.02, 5 + Math.sin(i * 37.719) * 0.02, 5 + Math.sin(i * 4.581) * 0.02]);
   const chart = controlChart(groups(steady), { baseline: 25 });

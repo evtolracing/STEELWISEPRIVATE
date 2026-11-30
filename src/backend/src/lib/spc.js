@@ -11,6 +11,9 @@
  * Control limits come from history: the first `baseline` subgroups of the period (25 by default,
  * the usual minimum for a trial chart). Later points are judged against those limits, so a shift or
  * a drift after the baseline shows as a violation instead of widening the limits that should catch it.
+ * Every violation of the period is returned and marked on the chart. `inControl` is about the present:
+ * true when none of the latest 25 inspections breaks a rule, so a shift that was found and corrected
+ * weeks ago stays in the chart's history without keeping the process on today's trouble list.
  *
  * Pure functions: no database, no clock.
  */
@@ -29,6 +32,7 @@ export const CONSTANTS = {
 };
 export const DEFAULT_BASELINE = 25;
 export const MIN_POINTS = 5; // fewer subgroups than this and limits mean nothing
+export const RECENT_POINTS = 25; // "in control" speaks of now: no rule broken in this many latest inspections
 
 export const RULES = {
   1: 'A point beyond the control limit (3 sigma)',
@@ -193,11 +197,12 @@ export function controlChart(subgroups, { baseline = DEFAULT_BASELINE, lsl = nul
     ...pt.rangeRules.map((rule) => ({ index: i, key: pt.key, at: pt.at, chart: type === 'I_MR' ? 'MR' : 'R', rule, text: 'Spread beyond its control limit', value: pt.range })),
   ]);
   const cap = capability({ values: all, lsl, usl, sigmaWithin });
+  const recent = violations.filter((v) => v.index >= points.length - RECENT_POINTS);
   return {
     ...base, type, baselineCount: head.length,
     baselineFrom: head[0]?.at || null, baselineTo: head[head.length - 1]?.at || null,
     primary, secondary, points, violations,
-    inControl: violations.length === 0,
+    inControl: recent.length === 0, recentViolations: recent.length,
     lastViolationAt: violations.length ? violations[violations.length - 1].at : null,
     capability: { ...cap, grade: capabilityGrade(cap.cpk) },
   };

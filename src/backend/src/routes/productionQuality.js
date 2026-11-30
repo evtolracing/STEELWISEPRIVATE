@@ -746,7 +746,7 @@ async function seriesSummary({ since, baseline }) {
       characteristic: c?.name || 'Characteristic', unit: c?.unit || '', plan: c?.plan || null,
       workCenter: centers.get(s.workCenterId) || null,
       chartType: chart.type, subgroupSize: chart.n, subgroups: chart.subgroupCount, readings: chart.capability.n,
-      inControl: chart.inControl, violations: chart.violations.length, lastViolationAt: chart.lastViolationAt || null,
+      inControl: chart.inControl, violations: chart.violations.length, recentViolations: chart.recentViolations || 0, lastViolationAt: chart.lastViolationAt || null,
       rulesBroken: [...new Set(chart.violations.map((v) => v.rule))].sort(),
       cp: chart.capability.cp, cpk: chart.capability.cpk, pp: chart.capability.pp, ppk: chart.capability.ppk, grade: chart.capability.grade || 'NOT_RATED',
       outOfSpec: chart.capability.outOfSpec, lastAt: s.subgroups[s.subgroups.length - 1]?.at || null,

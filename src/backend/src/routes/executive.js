@@ -9,6 +9,7 @@ const router = express.Router();
 // Import services
 import * as cockpitService from '../services/cockpitService.js';
 import * as simulationService from '../services/simulationService.js';
+import { digitalTwin } from '../services/digitalTwinService.js';
 import * as forecastService from '../services/forecastService.js';
 import * as decisionService from '../services/decisionService.js';
 
@@ -19,7 +20,7 @@ import * as decisionService from '../services/decisionService.js';
  * below is real records and is not marked.
  */
 export const SAMPLE_NOTICE = 'Sample data. These figures are examples from the design of this screen, not your company\'s records.';
-router.use(['/cockpit', '/simulation', '/forecast'], (req, res, next) => {
+router.use(['/cockpit', '/forecast'], (req, res, next) => {
   res.set('X-Sample-Data', 'true');
   const send = res.json.bind(res);
   res.json = (body) => send(body && typeof body === 'object' && !Array.isArray(body) && !body.error ? { sample: true, sampleNotice: SAMPLE_NOTICE, ...body } : body);
@@ -92,89 +93,61 @@ router.get('/cockpit/tile/:tileId', async (req, res) => {
 // =====================
 // SIMULATION ENDPOINTS
 // =====================
-
-/**
- * GET /api/executive/simulation/scenarios
- * Get all simulation scenarios for current user
- */
-router.get('/simulation/scenarios', async (req, res) => {
+// A what-if model on the company's own records (services/simulationService.js). Not sample data.
+const simulation = (label, fn) => async (req, res) => {
   try {
-    const userId = req.user?.id || 'anonymous';
-    const scenarios = await simulationService.getScenarios(userId);
-    res.json(scenarios);
+    await fn(req, res);
   } catch (error) {
-    console.error('Error fetching scenarios:', error);
-    res.status(500).json({ error: 'Failed to fetch scenarios', message: error.message });
+    if (error instanceof simulationService.SimulationError) return res.status(error.status).json({ error: error.message });
+    console.error(`Simulation: ${label} failed:`, error);
+    res.status(500).json({ error: `Failed to ${label}` });
   }
-});
+};
 
-/**
- * POST /api/executive/simulation/scenarios
- * Create a new simulation scenario
- */
-router.post('/simulation/scenarios', async (req, res) => {
-  try {
-    const userId = req.user?.id || 'anonymous';
-    if (typeof req.body?.name !== 'string' || !req.body.name.trim()) return res.status(400).json({ error: 'A scenario needs a name' });
-    const scenario = await simulationService.createScenario(userId, req.body);
-    res.status(201).json(scenario);
-  } catch (error) {
-    console.error('Error creating scenario:', error);
-    res.status(500).json({ error: 'Failed to create scenario', message: error.message });
-  }
-});
+/** GET /api/executive/simulation/baseline?locationId=&horizonDays= : today's position with no changes, and the pickers. */
+router.get('/simulation/baseline', simulation('read the baseline', async (req, res) => {
+  res.json(await simulationService.getBaseline(req.query));
+}));
 
-/**
- * POST /api/executive/simulation/run
- * Run simulation for a scenario
- */
-router.post('/simulation/run', async (req, res) => {
-  try {
-    const { scenarioId, changes } = req.body;
-    
-    if (!scenarioId || !changes) {
-      return res.status(400).json({ error: 'scenarioId and changes are required' });
-    }
-    
-    const result = await simulationService.runSimulation(scenarioId, changes);
-    res.json(result);
-  } catch (error) {
-    console.error('Error running simulation:', error);
-    res.status(500).json({ error: 'Failed to run simulation', message: error.message });
-  }
-});
+/** GET /api/executive/simulation/scenarios : the saved scenarios. */
+router.get('/simulation/scenarios', simulation('list the scenarios', async (req, res) => {
+  res.json(await simulationService.getScenarios());
+}));
 
-/**
- * GET /api/executive/simulation/baseline
- * Get current baseline metrics
- */
-router.get('/simulation/baseline', async (req, res) => {
-  try {
-    const baseline = await simulationService.getBaselineMetrics();
-    res.json(baseline);
-  } catch (error) {
-    console.error('Error fetching baseline:', error);
-    res.status(500).json({ error: 'Failed to fetch baseline', message: error.message });
-  }
-});
+/** POST /api/executive/simulation/scenarios { name, description, changes, locationId, horizonDays } */
+router.post('/simulation/scenarios', simulation('save the scenario', async (req, res) => {
+  res.status(201).json(await simulationService.createScenario(req.user?.id || null, req.body || {}));
+}));
 
-/**
- * POST /api/executive/simulation/compare
- * Compare multiple scenarios
- */
-router.post('/simulation/compare', async (req, res) => {
+/** PUT /api/executive/simulation/scenarios/:id : rename, change the levers, or { status: 'ARCHIVED' } to remove it from the list. */
+router.put('/simulation/scenarios/:id', simulation('change the scenario', async (req, res) => {
+  res.json(await simulationService.updateScenario(req.params.id, req.body || {}, req.user?.id || null));
+}));
+
+/** POST /api/executive/simulation/run { changes, locationId, horizonDays, scenarioId? } : works it out; saves the result on the scenario when one is named. */
+router.post('/simulation/run', simulation('run the simulation', async (req, res) => {
+  const body = req.body || {};
+  if (!body.scenarioId && !Array.isArray(body.changes)) return res.status(400).json({ error: 'Send the changes to work out, or the scenario to run' });
+  res.json(await simulationService.runSimulation(body, req.user?.id || null));
+}));
+
+/** POST /api/executive/simulation/compare { scenarioIds } : two to six saved scenarios side by side, on today's records. */
+router.post('/simulation/compare', simulation('compare the scenarios', async (req, res) => {
+  if (!Array.isArray(req.body?.scenarioIds)) return res.status(400).json({ error: 'scenarioIds must be a list' });
+  res.json(await simulationService.compareScenarios(req.body.scenarioIds));
+}));
+
+// =====================
+// DIGITAL TWIN
+// =====================
+/** GET /api/executive/digital-twin?locationId= : one branch's plant as it stands now (services/digitalTwinService.js). */
+router.get('/digital-twin', async (req, res) => {
   try {
-    const { scenarioIds } = req.body;
-    
-    if (!scenarioIds || !Array.isArray(scenarioIds)) {
-      return res.status(400).json({ error: 'scenarioIds array is required' });
-    }
-    
-    const comparison = await simulationService.compareScenarios(scenarioIds);
-    res.json(comparison);
+    res.json(await digitalTwin(req.query.locationId ? String(req.query.locationId) : null));
   } catch (error) {
-    console.error('Error comparing scenarios:', error);
-    res.status(500).json({ error: 'Failed to compare scenarios', message: error.message });
+    if (error?.status) return res.status(error.status).json({ error: error.message });
+    console.error('Digital twin: read failed:', error);
+    res.status(500).json({ error: 'Failed to read the plant view' });
   }
 });
 

@@ -92,6 +92,11 @@ export const BRANCH_OWNED = {
   Operator: through((ids) => ({ OR: [{ homeLocationId: { in: ids } }, { homeLocationId: null }] })),
   DispatchTimeLog: through((ids) => ({ dispatchOperation: { dispatchJob: { locationId: { in: ids } } } })),
   WorkOrder: through((ids) => ({ sourceCoil: { locationId: { in: ids } } })),
+  // Production quality: an inspection or an NCR belongs to the branch of its machine, job or material;
+  // one with no branch on file is seen by every branch.
+  InspectionRecord: { field: 'locationId', moves: false, where: ownOrUnassigned },
+  InspectionMeasurement: through((ids) => ({ record: ownOrUnassigned(ids) })),
+  Nonconformance: { field: 'locationId', moves: false, where: ownOrUnassigned },
   WorkCenter: direct('locationId'),
   DispatchJob: direct('locationId'),
   DispatchOperation: through((ids) => ({ dispatchJob: { locationId: { in: ids } } })),

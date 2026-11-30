@@ -77,6 +77,7 @@ import adminRoutes from './routes/admin.js';
 import dropTagRoutes from './routes/dropTagRoutes.js';
 import staffRoutes from './routes/staff.js';
 import qcRoutes from './routes/qcRoutes.js';
+import productionQualityRoutes from './routes/productionQuality.js';
 import materialTrackingRoutes from './routes/materialTrackingRoutes.js';
 import partnerAuthRoutes from './routes/partner/partnerAuthRoutes.js';
 import partnerCustomerRoutes from './routes/partner/customerRoutes.js';
@@ -314,6 +315,9 @@ app.use('/api/staff', staffRoutes);
 
 // QC Inspection
 app.use('/api/qc', qcRoutes);
+
+// Production quality: inspection plans, in-process inspections, NCRs, SPC, traceability
+app.use('/api/production-quality', productionQualityRoutes);
 
 // Material Tracking
 app.use('/api/material-tracking', materialTrackingRoutes);

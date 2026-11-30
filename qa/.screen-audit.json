@@ -1,12 +1,15 @@
 {
- "screens": 139,
+ "screens": 146,
  "tally": {
-  "STATIC": 5,
-  "REAL": 87,
-  "SAMPLE, LABELLED": 47
+  "STATIC": 6,
+  "REAL": 90,
+  "SAMPLE, LABELLED": 49,
+  "MIXED": 1
  },
  "unlabelled": [],
- "mixed": [],
+ "mixed": [
+  "pos"
+ ],
  "rows": [
   {
    "route": "login",
@@ -109,6 +112,18 @@
    "onMenu": true,
    "verdict": "REAL",
    "file": "pages/Commercial/DemandShapingDashboard.jsx"
+  },
+  {
+   "route": "qaqc",
+   "onMenu": false,
+   "verdict": "SAMPLE, LABELLED",
+   "file": "pages/QAQC/QualityDashboardPage.jsx"
+  },
+  {
+   "route": "qaqc/test-entry",
+   "onMenu": false,
+   "verdict": "SAMPLE, LABELLED",
+   "file": "pages/QAQC/TestEntryPage.jsx"
   },
   {
    "route": "sqm/receiving",
@@ -293,7 +308,7 @@
   {
    "route": "provenance",
    "onMenu": true,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "pages/Provenance/ProvenanceLookupPage.jsx"
   },
   {
@@ -473,19 +488,19 @@
   {
    "route": "freight/comparison",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Freight/FreightComparison.jsx"
   },
   {
    "route": "freight/comparison/:shipmentId",
    "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Freight/FreightComparison.jsx"
   },
   {
    "route": "freight/route/:shipmentId",
    "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Freight/RouteView.jsx"
   },
   {
@@ -527,7 +542,7 @@
   {
    "route": "executive/simulation",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/SimulationWorkspace.jsx"
   },
   {
@@ -545,7 +560,7 @@
   {
    "route": "executive/digital-twin",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/DigitalTwinViewer.jsx"
   },
   {
@@ -585,6 +600,24 @@
    "file": "apps/shopfloor/WorkCenterQueuePage.jsx"
   },
   {
+   "route": "logistics/route-optimization",
+   "onMenu": false,
+   "verdict": "SAMPLE, LABELLED",
+   "file": "screens/RouteOptimizationScreen.jsx"
+  },
+  {
+   "route": "logistics/tracking",
+   "onMenu": false,
+   "verdict": "SAMPLE, LABELLED",
+   "file": "screens/ShipmentTrackingScreen.jsx"
+  },
+  {
+   "route": "logistics/dispatch",
+   "onMenu": false,
+   "verdict": "SAMPLE, LABELLED",
+   "file": "screens/DispatchPlanningScreen.jsx"
+  },
+  {
    "route": "orders/invoices",
    "onMenu": true,
    "verdict": "REAL",
@@ -607,6 +640,12 @@
    "onMenu": true,
    "verdict": "REAL",
    "file": "apps/orders/OrdersPage.jsx"
+  },
+  {
+   "route": "boms",
+   "onMenu": false,
+   "verdict": "SAMPLE, LABELLED",
+   "file": "apps/boms/BOMsPage.jsx"
   },
   {
    "route": "inventory/*",
@@ -673,6 +712,12 @@
    "onMenu": false,
    "verdict": "REAL",
    "file": "pages/Orders/OrderDetailPage.jsx"
+  },
+  {
+   "route": "pos",
+   "onMenu": false,
+   "verdict": "MIXED",
+   "file": "pages/POSPage.jsx"
   },
   {
    "route": "pos/retail",
@@ -797,7 +842,7 @@
   {
    "route": "account/dashboard",
    "onMenu": true,
-   "verdict": "REAL",
+   "verdict": "STATIC",
    "file": "pages/Ecommerce/AccountDashboardPage.jsx"
   },
   {

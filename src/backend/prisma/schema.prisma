@@ -1402,9 +1402,22 @@ model Shipment {
   invoices Invoice[]     @relation("InvoiceShipment")
   carrier  Organization? @relation("ShipmentCarrier", fields: [carrierId], references: [id], onDelete: SetNull)
 
+  // Freight rating (2026-12-01): the carrier chosen on Freight Comparison and what the rate tables said that day.
+  freightCarrierId      String?
+  freightCost           Decimal?        @db.Decimal(12, 2)
+  freightTransitDays    Int?
+  freightDistanceMiles  Decimal?        @db.Decimal(10, 1)
+  freightDistanceSource String?
+  freightAccessorials   String[]        @default([])
+  freightQuote          Json?
+  freightQuotedAt       DateTime?
+  freightQuotedById     String?
+  freightCarrier        FreightCarrier? @relation(fields: [freightCarrierId], references: [id], onDelete: SetNull)
+
   @@index([fromLocationId])
   @@index([orderId])
   @@index([carrierId])
+  @@index([freightCarrierId])
 }
 
 model ShipmentItem {
@@ -4856,6 +4869,9 @@ model SimulationScenario {
   changes     Json     @default("[]")
   baseline    Json?
   results     Json?
+  /// The branch the scenario is for; empty means the whole company (2026-12-01).
+  locationId  String?
+  horizonDays Int      @default(30)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -5693,4 +5709,64 @@ model LedgerReconciliation {
   checks     Json
 
   @@index([ranAt])
+}
+
+// ── Freight rating (package freight-sim, 2026-12-01) ─────────────────────────────────────────────────
+/// A carrier the business ships with: its own trucks, an LTL carrier, a flatbed truckload carrier or a partner.
+model FreightCarrier {
+  id            String   @id @default(uuid())
+  code          String   @unique
+  name          String
+  carrierType   String   @default("PARTNER") // OWN_FLEET, LTL, FLATBED_TL, PARTNER
+  scac          String?
+  contactName   String?
+  phone         String?
+  email         String?
+  maxWeightLb   Decimal? @db.Decimal(12, 2)
+  /// States it delivers to; empty means anywhere.
+  serviceStates String[] @default([])
+  milesPerDay   Int      @default(500)
+  handlingDays  Int      @default(0)
+  isActive      Boolean  @default(true)
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+
+  rates     FreightCarrierRate[]
+  shipments Shipment[]
+}
+
+/// One line of a carrier's rate table: a lane, a mileage band and a weight break, with its charges.
+model FreightCarrierRate {
+  id               String    @id @default(uuid())
+  carrierId        String
+  name             String
+  rateBasis        String    @default("PER_MILE") // PER_MILE, PER_CWT, FLAT
+  originStates     String[]  @default([])
+  destStates       String[]  @default([])
+  minMiles         Decimal?  @db.Decimal(10, 1)
+  maxMiles         Decimal?  @db.Decimal(10, 1)
+  minWeightLb      Decimal?  @db.Decimal(12, 2)
+  maxWeightLb      Decimal?  @db.Decimal(12, 2)
+  ratePerMile      Decimal?  @db.Decimal(10, 4)
+  ratePerCwt       Decimal?  @db.Decimal(10, 4)
+  flatCharge       Decimal?  @db.Decimal(12, 2)
+  minimumCharge    Decimal   @default(0) @db.Decimal(12, 2)
+  fuelSurchargePct Decimal   @default(0) @db.Decimal(6, 2)
+  stopFee          Decimal   @default(0) @db.Decimal(12, 2)
+  /// An accessorial with no fee on file is one the carrier does not offer on this rate.
+  liftgateFee      Decimal?  @db.Decimal(12, 2)
+  tarpFee          Decimal?  @db.Decimal(12, 2)
+  oversizeFee      Decimal?  @db.Decimal(12, 2)
+  residentialFee   Decimal?  @db.Decimal(12, 2)
+  transitDays      Int?
+  effectiveFrom    DateTime?
+  effectiveTo      DateTime?
+  isActive         Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @default(now()) @updatedAt
+
+  carrier FreightCarrier @relation(fields: [carrierId], references: [id], onDelete: Cascade)
+
+  @@index([carrierId])
 }

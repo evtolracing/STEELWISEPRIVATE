@@ -201,7 +201,7 @@ const OUT = arg('out', 'qa/results/ui-shipping.json');
     check('all orders: real orders are listed with no sample fallback', found && !/Sample screen/.test(text), text.slice(0, 300));
     await page.close();
     // The Shipment Planner and Tracking Board left this list on 2026-11-22: they read real shipments (qa/sim/ui-freight.cjs).
-    for (const url of ['/freight/comparison']) {
+    for (const url of []) {
       const p = await open(office, url);
       const says = await has(p, /Sample screen: these are example figures/);
       check(`${url}: says it is a sample screen and points to Shipping`, says && (await has(p, /Shipping screen/)), (await body(p)).slice(0, 200));

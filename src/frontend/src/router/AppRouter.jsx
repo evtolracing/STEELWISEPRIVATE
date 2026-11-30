@@ -915,7 +915,7 @@ const router = createBrowserRouter([
         path: 'freight/comparison',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Freight planning" instead="Real shipments are created, dispatched and delivered on the Shipping screen."><FreightComparison /></SampleScreen>
+            <FreightComparison />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -924,7 +924,7 @@ const router = createBrowserRouter([
         path: 'freight/comparison/:shipmentId',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Freight planning" instead="Real shipments are created, dispatched and delivered on the Shipping screen."><FreightComparison /></SampleScreen>
+            <FreightComparison />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -933,7 +933,7 @@ const router = createBrowserRouter([
         path: 'freight/route/:shipmentId',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Freight planning" instead="Real shipments are created, dispatched and delivered on the Shipping screen."><RouteView /></SampleScreen>
+            <RouteView />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -1015,7 +1015,7 @@ const router = createBrowserRouter([
         path: 'executive/simulation',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Executive simulation"><SimulationWorkspace /></SampleScreen>
+            <SimulationWorkspace />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -1042,7 +1042,7 @@ const router = createBrowserRouter([
         path: 'executive/digital-twin',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="The digital twin"><DigitalTwinViewer /></SampleScreen>
+            <DigitalTwinViewer />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,

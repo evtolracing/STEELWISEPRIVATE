@@ -20,16 +20,8 @@ import { getMarginInsights } from '../services/marginApi';
 import { getExceptionsFeed } from '../services/exceptionsApi';
 import { getOpsForecast } from '../services/forecastApi';
 import { listRecipes } from '../services/processingRecipesApi';
+import { bomHealthRows, shippingPanel } from './widgetData';
 
-/** BOM health: each processing recipe with the pricing and routing facts it is missing. */
-export function recipeHealth(recipe) {
-  const warnings = [];
-  if (!recipe.workCenter) warnings.push('work center');
-  if (recipe.pricePerUnit == null || Number(recipe.pricePerUnit) <= 0) warnings.push('price');
-  if (!Number(recipe.runMinutesPerUnit)) warnings.push('run time');
-  if (!(recipe.applicableMaterials || []).length) warnings.push('materials');
-  return { id: recipe.id, recipeName: recipe.name || recipe.code, status: recipe.status, version: recipe.version, warnings, warningsCount: warnings.length };
-}
 
 // Size mapping for Grid items
 const SIZE_MAP = {
@@ -179,8 +171,8 @@ function useDashboardData(role, locationId, division, workCenterId) {
           getShippingSummary(params),
           getShipments(params),
         ]);
-        const list = Array.isArray(shipments) ? shipments : (shipments?.shipments || shipments?.data || []);
-        setData(prev => ({ ...prev, shippingSummary: { ...(summary || {}), shipments: list }, shipments: list }));
+        const panel = shippingPanel(summary, shipments);
+        setData(prev => ({ ...prev, shippingSummary: panel, shipments: panel.shipments }));
       } catch (err) {
         setErrors(prev => ({ ...prev, shippingSummary: err.message }));
       } finally {
@@ -237,10 +229,7 @@ function useDashboardData(role, locationId, division, workCenterId) {
     const loadBomQuality = async () => {
       try {
         const res = await listRecipes(params.division ? { division: params.division } : {});
-        const rows = Array.isArray(res) ? res : (res?.data || []);
-        // Recipes still to finish come first, then the active ones.
-        const bomQuality = rows.filter((r) => r.status !== 'DEPRECATED').map(recipeHealth)
-          .sort((a, b) => b.warningsCount - a.warningsCount || String(a.recipeName).localeCompare(String(b.recipeName)));
+        const bomQuality = bomHealthRows(res);
         setData(prev => ({ ...prev, bomQuality }));
       } catch (err) {
         setErrors(prev => ({ ...prev, bomQuality: err.message }));

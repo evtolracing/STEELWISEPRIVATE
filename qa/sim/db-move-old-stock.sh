@@ -14,6 +14,9 @@ dropdb -h "$HOST" -U "$USER_" --if-exists "$COPY" 2>/dev/null
 createdb -h "$HOST" -U "$USER_" "$COPY"
 trap 'dropdb -h "$HOST" -U "$USER_" --if-exists "$COPY"' EXIT
 pg_dump -h "$HOST" -U "$USER_" "$SRC" | $P >/dev/null 2>&1
+# The update was written for the live database, which still carries the old starter names (DEMO-JAX, SO-DEMO-001 ...):
+# put them back on the copy (2026-12-01: the starter data was renamed).
+$P -f "$(dirname "$0")/../../src/backend/prisma/data-pack/rename-seed-names-reverse.sql" >/dev/null
 $P -c "DELETE FROM _prisma_migrations WHERE migration_name='20261124070000_move_old_stock_to_real_branches';" >/dev/null
 # The starting point: the nine placeholders (old, switched off), four real branches switched on and Battle Creek
 # switched off, and a look-alike 'GR-YARD2' is not in the list at all. DEMO-KZO is remade after the real locations.

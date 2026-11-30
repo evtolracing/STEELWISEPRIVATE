@@ -958,7 +958,7 @@ const manualModules = [
         title: 'What This Module Does',
         blocks: [
           { type: 'text', value: 'A shipment is one truckload for one order: which lines, how much of each, from which branch, and on which carrier. Dispatching it takes the reserved stock out of inventory, updates the order, marks its jobs shipped and raises the invoice. Marking it delivered records who signed for it. Every step is recorded with the name of the person who did it.' },
-          { type: 'text', value: 'The Freight screens (planner, comparison, tracking, exceptions, route optimization, dispatch planning) show example figures only and say so at the top. They are not connected to real shipments.' },
+          { type: 'text', value: 'Freight Comparison shows example carrier rates only and says so at the top. It is not connected to real shipments.' },
         ],
       },
       {
@@ -1984,20 +1984,19 @@ const manualModules = [
   // ─── 19. LOGISTICS ───────────────────────────────────────────────────
   {
     moduleId: 'logistics',
-    // These screens of the chapter are design samples with example data.
-    sampleRoutes: ['/logistics/tracking', '/logistics/dispatch', '/logistics/route-optimization'],
     title: 'Logistics',
-    shortDescription: 'Manage outbound shipments, live tracking, dispatch planning, and AI-powered route optimization.',
+    shortDescription: 'Where outbound loads are built, dispatched, delivered and followed: Shipping, the Shipment Planner and Shipment Tracking.',
     icon: 'LocalShipping',
     roles: ['SHIPPING', 'LOGISTICS', 'DISPATCH', 'BRANCH_MANAGER', 'ADMIN'],
     divisions: ['METALS', 'PLASTICS', 'SUPPLIES', 'OUTLET'],
-    routes: ['/logistics/shipments', '/logistics/tracking', '/logistics/dispatch', '/logistics/route-optimization'],
+    routes: ['/shipping', '/freight/planner', '/freight/tracking'],
     sections: [
       {
         id: 'what-it-does',
         title: 'What This Module Does',
         blocks: [
-          { type: 'text', value: 'Logistics is the transportation management hub. It covers four key areas: Shipments (creating and managing outbound loads), Tracking (real-time GPS and status updates), Dispatch Planning (assigning drivers and trucks to routes), and Route Optimization (AI-calculated optimal delivery routes to save fuel and time).' },
+          { type: 'text', value: 'Logistics is the outbound side of the business. Loads are built and dispatched on the Shipping screen, planned on the Shipment Planner and followed on Shipment Tracking. Every figure on these screens comes from the shipments on file.' },
+          { type: 'tip', value: 'The older addresses Logistics > Tracking, Dispatch Planning and Route Optimization now open Shipment Tracking and the Shipment Planner, so old bookmarks still work.' },
         ],
       },
       {
@@ -2005,60 +2004,19 @@ const manualModules = [
         title: 'Shipments',
         blocks: [
           { type: 'steps', items: [
-            'Click "Shipments" under Logistics in the sidebar.',
-            'The shipment list shows all outbound loads with shipment ID, carrier, status, pickup date, and destination.',
-            'Click "Create Shipment" to build a new load.',
-            'Select the orders/packages to include in the shipment.',
-            'Choose the carrier (company truck, LTL, FTL, UPS, FedEx) and enter the trailer/truck number.',
-            'Set the pickup date/time and expected delivery date.',
-            'Generate the BOL (Bill of Lading) by clicking "Generate BOL." Review and print.',
-            'When the truck departs, click "Mark as Shipped." The tracking timeline begins.',
+            'Open Shipping from the sidebar.',
+            'The list shows every shipment with its number, order, branch, carrier and status.',
+            'Create a shipment from an order, choose the lines and quantities on the load, and pick the carrier.',
+            'Dispatch the shipment when the truck leaves. Dispatch takes the stock out of inventory and raises the invoice.',
+            'Mark the shipment delivered when the customer signs for it.',
           ]},
         ],
       },
       {
-        id: 'tracking',
-        title: 'Live Tracking',
+        id: 'planning',
+        title: 'Planning and Tracking',
         blocks: [
-          { type: 'steps', items: [
-            'Click "Tracking" under Logistics.',
-            'The tracking map shows all active shipments with their current GPS position (for company trucks) or last carrier scan (for third-party carriers).',
-            'Click a shipment pin on the map to see details: driver, ETA, stops remaining, and delivery status.',
-            'The timeline view below the map shows chronological events: departed, in transit, at stop, delivered.',
-            'Click "Notify Customer" to send the customer an email/SMS with a tracking link.',
-          ]},
-          { type: 'tip', value: 'For third-party carriers (UPS, FedEx, LTL), tracking updates come from the carrier API and may have a 15-30 minute delay.' },
-        ],
-      },
-      {
-        id: 'dispatch',
-        title: 'Dispatch Planning',
-        blocks: [
-          { type: 'steps', items: [
-            'Click "Dispatch Planning" under Logistics.',
-            'The dispatch board shows available drivers, trucks, and pending loads.',
-            'Drag loads onto drivers/trucks to build routes.',
-            'The system calculates estimated drive time, distance, and delivery windows for each route.',
-            'Review the route summary. Adjust stop order if needed by dragging stops up or down.',
-            'Click "Confirm Dispatch" to assign the routes. Drivers receive their assignments on the mobile app.',
-          ]},
-        ],
-      },
-      {
-        id: 'route-optimization',
-        title: 'Route Optimization',
-        blocks: [
-          { type: 'text', value: 'AI-powered route optimization analyzes all pending deliveries and calculates the most efficient routes based on distance, traffic patterns, delivery windows, truck capacity, and driver hours.' },
-          { type: 'steps', items: [
-            'Click "Route Optimization" under Logistics.',
-            'Select the date you want to optimize routes for.',
-            'The system loads all pending deliveries for that date and available trucks/drivers.',
-            'Click "Optimize Routes." The AI engine calculates optimal route assignments.',
-            'Review the suggested routes on the map. Each route is color-coded.',
-            'Accept the routes as-is, or manually adjust by moving stops between routes.',
-            'Click "Apply & Dispatch" to finalize the optimized routes.',
-          ]},
-          { type: 'tip', value: 'Run route optimization the evening before to give drivers time to review their routes. Re-optimize in the morning if there are last-minute changes.' },
+          { type: 'text', value: 'The Shipment Planner lists the loads waiting to go out so they can be grouped by day and branch. Shipment Tracking shows the shipments on the road and their latest status.' },
         ],
       },
     ],
@@ -2312,52 +2270,47 @@ const manualModules = [
   // ─── 24. QUALITY & COMPLIANCE ─────────────────────────────────────────
   {
     moduleId: 'quality-compliance',
-    // Every screen of this chapter is a design sample with example data (qa/tools/phase12-manual.mjs keeps this true).
-    sample: true,
     title: 'Quality & Compliance',
-    shortDescription: 'QA/QC inspection management and material provenance tracking for regulatory compliance.',
+    shortDescription: 'QC inspections of received and produced material, and the provenance of any stock item or heat.',
     icon: 'VerifiedUser',
     roles: ['QA', 'QC_INSPECTOR', 'QA_MANAGER', 'COMPLIANCE', 'ADMIN'],
     divisions: ['METALS', 'PLASTICS', 'SUPPLIES'],
-    routes: ['/qaqc', '/provenance'],
+    routes: ['/qc', '/provenance'],
     sections: [
       {
         id: 'what-it-does',
         title: 'What This Module Does',
         blocks: [
-          { type: 'text', value: 'Quality & Compliance is the umbrella module for all QA/QC activities and regulatory compliance. QA/QC handles inspection plans, hold/release decisions, and quality certifications. Provenance tracks the origin and chain of custody of materials to satisfy regulatory requirements (Buy America, DFARS, ITAR, EN 10204, etc.).' },
+          { type: 'text', value: 'QC Inspections is where material is inspected and held or released. Provenance Lookup answers where a stock item or a heat came from and where it went: the mill, the tests on file, every receipt, transfer, processing step and shipment.' },
+          { type: 'tip', value: 'The older address QA/QC now opens QC Inspections.' },
         ],
       },
       {
         id: 'qaqc',
-        title: 'QA/QC',
+        title: 'QC Inspections',
         blocks: [
           { type: 'steps', items: [
-            'Click "QA/QC" under Quality & Compliance in the sidebar.',
-            'The QA dashboard shows items pending inspection, items on hold, and recent pass/fail rates.',
-            'Click "Pending Inspections" to see the inspection queue.',
-            'Select an item to inspect. The inspection form loads with the inspection plan (what to check, tolerances, pass/fail criteria).',
-            'Enter measurements, observations, and pass/fail results for each checkpoint.',
-            'If all checkpoints pass, click "Release" — the item moves forward to the next stage.',
-            'If any checkpoint fails, click "Hold" and select the disposition: Rework, Scrap, Use As-Is (requires approval), or Return to Supplier.',
-            'Attach photos, measurement data, or documents as evidence.',
+            'Open QC Inspections from the sidebar.',
+            'The queue lists the material waiting for inspection.',
+            'Open an item, record what was checked and the result.',
+            'Release material that passes. Put material that fails on hold with the reason.',
           ]},
-          { type: 'warning', value: 'Never release material that fails a critical checkpoint without documented engineering approval. "Use As-Is" dispositions require QA Manager sign-off.' },
+          { type: 'warning', value: 'Never release material that fails a critical check without documented approval.' },
         ],
       },
       {
         id: 'provenance',
-        title: 'Provenance / Chain of Custody',
+        title: 'Provenance Lookup',
         blocks: [
-          { type: 'text', value: 'Provenance tracks where materials came from and validates compliance with domestic sourcing requirements.' },
           { type: 'steps', items: [
-            'Click "Provenance" under Quality & Compliance.',
-            'The provenance dashboard shows all materials with their origin status: Verified, Pending, or Exception.',
-            'Click a material to see its full provenance chain: country of melt, country of manufacture, mill, distributor, and your service center.',
-            'For Buy America orders, the system automatically flags materials that don\'t meet domestic sourcing requirements.',
-            'Upload supporting documents (mill certs, customs declarations, supplier attestations) to verify provenance.',
-            'Generate a provenance report for a specific order or shipment by clicking "Generate Report."',
+            'Open Provenance (address /provenance).',
+            'Type a stock item number (from the stock tag) or a heat number (from the mill test report) and press Search.',
+            'The left side shows the item: grade, size, weight, where it is now and who owns it, then the mill test report and test results on file for its heat.',
+            'The journey summary names the mill, where the material was received and the customer it shipped to.',
+            'The trace history lists every event in date order: the heat cast, tests, receipts, transfers, processing and shipments.',
+            'Press "Open heat" to see the heat with all its stock, or "Print report" to print the trace.',
           ]},
+          { type: 'tip', value: 'The search is kept in the address, so a lookup can be bookmarked or sent to a colleague.' },
         ],
       },
     ],

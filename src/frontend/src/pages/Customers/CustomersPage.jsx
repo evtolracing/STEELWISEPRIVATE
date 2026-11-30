@@ -422,7 +422,7 @@ export default function CustomersPage() {
                 fullWidth
                 value={form.code}
                 onChange={handleChange('code')}
-                placeholder="e.g. ACME-001"
+                placeholder="Short code, like MVM-001"
                 disabled={!!editingCustomer}
               />
             </Grid>

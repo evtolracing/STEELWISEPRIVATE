@@ -64,7 +64,7 @@ test('an unplanned job is at the branch that sold the order, with the order\'s d
   assert.equal(old.division, 'PLASTICS');
   assert.equal(old.workCenterName, 'Router #1');
   // A job with no order, plan or machine has no branch: it is not put at one.
-  const none = productionRow({ id: 'j4', jobNumber: 'J-DEMO-010', status: 'SCHEDULED' });
+  const none = productionRow({ id: 'j4', jobNumber: 'J-24110', status: 'SCHEDULED' });
   assert.equal(none.locationId, null);
   assert.equal(none.division, null);
 });

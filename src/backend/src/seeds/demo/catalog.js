@@ -27,12 +27,12 @@ export const demoProducts = [
 
 // One coil/plate per entry, stocked at the demo location. weight = pounds on hand.
 export const demoStock = [
-  { coilNumber: 'DEMO-L-0891', sku: 'HR-A36-PL', form: 'PLATE', thicknessIn: 0.5, widthIn: 48, lengthIn: 120, weight: 9792, unitCost: 0.31 },
-  { coilNumber: 'DEMO-L-0902', sku: 'HR-A36-PL', form: 'PLATE', thicknessIn: 1, widthIn: 96, lengthIn: 240, weight: 19584, unitCost: 0.31 },
-  { coilNumber: 'DEMO-L-1001', sku: 'SS-304-SH', form: 'SHEET', thicknessIn: 0.06, widthIn: 48, lengthIn: 120, weight: 3675, unitCost: 1.38 },
-  { coilNumber: 'DEMO-L-1102', sku: 'AL-6061-PL', form: 'PLATE', thicknessIn: 0.5, widthIn: 48, lengthIn: 120, weight: 2240, unitCost: 1.9 },
-  { coilNumber: 'DEMO-L-1150', sku: 'HR-A572-PL', form: 'PLATE', thicknessIn: 0.75, widthIn: 96, lengthIn: 240, weight: 14688, unitCost: 0.36 },
-  { coilNumber: 'DEMO-L-1201', sku: 'HDPE-SH-NAT', form: 'SHEET', thicknessIn: 1, widthIn: 48, lengthIn: 96, weight: 2820, unitCost: 2.25 },
-  { coilNumber: 'DEMO-R-0045', sku: 'REM-A36-PL', form: 'PLATE', thicknessIn: 0.75, widthIn: 24, lengthIn: 36, weight: 184, unitCost: 0.31 },
-  { coilNumber: 'DEMO-R-0046', sku: 'REM-A36-PL', form: 'PLATE', thicknessIn: 1.5, widthIn: 18, lengthIn: 48, weight: 367, unitCost: 0.31 },
+  { coilNumber: 'JKS-L0891', sku: 'HR-A36-PL', form: 'PLATE', thicknessIn: 0.5, widthIn: 48, lengthIn: 120, weight: 9792, unitCost: 0.31 },
+  { coilNumber: 'JKS-L0902', sku: 'HR-A36-PL', form: 'PLATE', thicknessIn: 1, widthIn: 96, lengthIn: 240, weight: 19584, unitCost: 0.31 },
+  { coilNumber: 'JKS-L1001', sku: 'SS-304-SH', form: 'SHEET', thicknessIn: 0.06, widthIn: 48, lengthIn: 120, weight: 3675, unitCost: 1.38 },
+  { coilNumber: 'JKS-L1102', sku: 'AL-6061-PL', form: 'PLATE', thicknessIn: 0.5, widthIn: 48, lengthIn: 120, weight: 2240, unitCost: 1.9 },
+  { coilNumber: 'JKS-L1150', sku: 'HR-A572-PL', form: 'PLATE', thicknessIn: 0.75, widthIn: 96, lengthIn: 240, weight: 14688, unitCost: 0.36 },
+  { coilNumber: 'JKS-L1201', sku: 'HDPE-SH-NAT', form: 'SHEET', thicknessIn: 1, widthIn: 48, lengthIn: 96, weight: 2820, unitCost: 2.25 },
+  { coilNumber: 'JKS-R0045', sku: 'REM-A36-PL', form: 'PLATE', thicknessIn: 0.75, widthIn: 24, lengthIn: 36, weight: 184, unitCost: 0.31 },
+  { coilNumber: 'JKS-R0046', sku: 'REM-A36-PL', form: 'PLATE', thicknessIn: 1.5, widthIn: 18, lengthIn: 48, weight: 367, unitCost: 0.31 },
 ];

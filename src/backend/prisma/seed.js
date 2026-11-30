@@ -106,11 +106,11 @@ async function main() {
 
   // Create a customer organization
   const customer = await prisma.organization.upsert({
-    where: { code: 'ACME-STEEL' },
+    where: { code: 'RVB-FAB' },
     update: {},
     create: {
-      code: 'ACME-STEEL',
-      name: 'Acme Steel Fabricators',
+      code: 'RVB-FAB',
+      name: 'Riverbend Steel Fabricators',
       type: 'FABRICATOR',
       isActive: true,
     },

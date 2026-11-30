@@ -55,6 +55,7 @@ import {
 } from '@mui/icons-material';
 import { askOpsAssistant } from '../../services/aiConsoleApi';
 import { activateOnKey } from '../../utils/activateOnKey'
+import { slaRiskRows, transferRows } from '../widgetData';
 
 // What a widget shows when the server answered with nothing to list.
 function EmptyNote({ children }) {
@@ -199,15 +200,7 @@ export function FlowBoardWidget({ title = 'Job Flow', data, loading, error, onRe
 // ============================================
 export function SlaRiskWidget({ title = 'SLA Risk', data, loading, error, onRetry }) {
   const riskData = data || {};
-  const rawJobs = Array.isArray(riskData) ? riskData : (riskData.jobs || []);
-  // The server grades each job OVERDUE, CRITICAL, HIGH or MEDIUM; the widget groups them as hot, at risk and safe.
-  const RISK = { OVERDUE: 'HOT', CRITICAL: 'HOT', HIGH: 'AT_RISK', MEDIUM: 'AT_RISK' };
-  const jobs = rawJobs.map((j) => ({
-    ...j,
-    risk: j.risk || RISK[j.riskLevel] || 'SAFE',
-    hoursUntilDue: j.hoursUntilDue ?? j.hoursRemaining,
-    customerName: j.customerName && j.customerName !== 'Unknown' ? j.customerName : (j.orderNumber || ''),
-  }));
+  const jobs = slaRiskRows(riskData);
 
   const hotJobs = Array.isArray(jobs) ? jobs.filter((j) => j.risk === 'HOT') : [];
   const atRiskJobs = Array.isArray(jobs) ? jobs.filter((j) => j.risk === 'AT_RISK') : [];
@@ -420,12 +413,7 @@ export function InventoryHeatmapWidget({ title = 'Inventory Status', data, loadi
 // W6: TransfersWidget
 // ============================================
 export function TransfersWidget({ title = 'Transfers', data, loading, error, onRetry }) {
-  const transfers = (Array.isArray(data) ? data : (data?.transfers || [])).slice(0, 8).map((t) => ({
-    ...t,
-    from: t.fromLocation?.code || t.fromLocation?.name || t.fromLocationId,
-    to: t.toLocation?.code || t.toLocation?.name || t.toLocationId,
-    amount: t.items != null ? `${t.items} items` : [t.quantity != null ? Number(t.quantity).toLocaleString() : null, t.catalogItem?.unit, t.materialCode].filter(Boolean).join(' '),
-  }));
+  const transfers = transferRows(data);
 
   const getStatusIcon = (status) => {
     switch (status) {

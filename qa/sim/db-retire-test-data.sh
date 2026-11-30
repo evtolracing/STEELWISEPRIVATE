@@ -14,6 +14,9 @@ dropdb -h "$HOST" -U "$USER_" --if-exists "$COPY" 2>/dev/null
 createdb -h "$HOST" -U "$USER_" "$COPY"
 trap 'dropdb -h "$HOST" -U "$USER_" --if-exists "$COPY"' EXIT
 pg_dump -h "$HOST" -U "$USER_" "$SRC" | $P >/dev/null 2>&1
+# The update was written for the live database, which still carries the old starter names (DEMO-JAX, SO-DEMO-001 ...):
+# put them back on the copy (2026-12-01: the starter data was renamed).
+$P -f "$(dirname "$0")/../../src/backend/prisma/data-pack/rename-seed-names-reverse.sql" >/dev/null
 LISTED="'SO-00001','SO-00002','SO-00003','SO-00004','SO-00005','SO-00006','SO-000001','SO-00008','SO-00067','SO-00068','SO-00069','SO-00070','SO-00071','SO-00072','SO-00073','SO-00074','SO-00075','SO-00076','SO-P1001','SO-P1002','SO-P1003','SO-P1004','SO-P1005','SO-DEMO-001','SO-DEMO-002','SO-DEMO-003','SO-DEMO-004','SO-C2007'"
 CODES="'DEMO-DET','DEMO-GR','DEMO-JAX','DEMO-KZO','DET-A','DET-B','GR-YARD','JAX-WH','WH-MAIN'"
 # Both updates are taken off the copy's applied list: a database built after them has them recorded (and, built

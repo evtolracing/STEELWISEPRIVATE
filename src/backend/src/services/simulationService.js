@@ -275,7 +275,7 @@ export async function runSimulation({ scenarioId = null, changes, locationId = n
   }
   const list = changes ?? scenario?.changes ?? [];
   const baseline = await loadBaseline({ locationId: locationId ?? scenario?.locationId ?? null, horizonDays: Number(horizonDays ?? scenario?.horizonDays) || 30 });
-  const error = changesError(list, baseline);
+  const error = changesError(list);
   if (error) throw new SimulationError(400, error);
   const result = { ...runModel(baseline, list), facts: facts(baseline), ranAt: new Date().toISOString() };
   if (scenario) {
@@ -386,7 +386,7 @@ export async function compareScenarios(scenarioIds) {
     if (!baselines.has(key)) baselines.set(key, await loadBaseline({ locationId: row.locationId, horizonDays: row.horizonDays }));
     const baseline = baselines.get(key);
     const changes = Array.isArray(row.changes) ? row.changes : [];
-    const error = changesError(changes, baseline);
+    const error = changesError(changes);
     const result = error ? null : runModel(baseline, changes);
     out.push({ id: row.id, name: row.name, horizonDays: row.horizonDays, location: baseline.location, changes: changes.length, error, baseline: result?.baseline || null, projected: result?.projected || null, delta: result?.delta || null });
   }

@@ -7,8 +7,8 @@ How to read the verdict. REAL: the screen or a component it uses calls the serve
 | Verdict | Screens |
 |---|---:|
 | MIXED | 1 |
-| REAL | 85 |
-| SAMPLE, LABELLED | 54 |
+| REAL | 90 |
+| SAMPLE, LABELLED | 49 |
 | STATIC | 6 |
 
 ## Screens that show made-up data with no notice
@@ -104,19 +104,19 @@ None.
 | /material-tracking/traceability | Yes | REAL | pages/MaterialTracking/TraceabilityPage.jsx |
 | /material-tracking/traceability/:jobId | No | REAL | pages/MaterialTracking/TraceabilityPage.jsx |
 | /freight/planner | Yes | REAL | pages/Freight/ShipmentPlanner.jsx |
-| /freight/comparison | Yes | SAMPLE, LABELLED | pages/Freight/FreightComparison.jsx |
-| /freight/comparison/:shipmentId | No | SAMPLE, LABELLED | pages/Freight/FreightComparison.jsx |
-| /freight/route/:shipmentId | No | SAMPLE, LABELLED | pages/Freight/RouteView.jsx |
+| /freight/comparison | Yes | REAL | pages/Freight/FreightComparison.jsx |
+| /freight/comparison/:shipmentId | No | REAL | pages/Freight/FreightComparison.jsx |
+| /freight/route/:shipmentId | No | REAL | pages/Freight/RouteView.jsx |
 | /freight/tracking | Yes | REAL | pages/Freight/ShipmentTrackingBoard.jsx |
 | /freight/exceptions | Yes | REAL | pages/Freight/ExceptionInbox.jsx |
 | /freight/pod/:shipmentId | No | REAL | pages/Freight/PODViewer.jsx |
 | /sales/rfq-inbox | Yes | REAL | pages/Sales/QuotesPage.jsx |
 | /sales/dashboard | Yes | REAL | pages/Sales/SalesDashboard.jsx |
 | /executive/cockpit | Yes | SAMPLE, LABELLED | pages/Executive/ExecutiveCockpit.jsx |
-| /executive/simulation | Yes | SAMPLE, LABELLED | pages/Executive/SimulationWorkspace.jsx |
+| /executive/simulation | Yes | REAL | pages/Executive/SimulationWorkspace.jsx |
 | /executive/forecast | Yes | SAMPLE, LABELLED | pages/Executive/ForecastExplorer.jsx |
 | /executive/decisions | Yes | SAMPLE, LABELLED | pages/Executive/DecisionLog.jsx |
-| /executive/digital-twin | Yes | SAMPLE, LABELLED | pages/Executive/DigitalTwinViewer.jsx |
+| /executive/digital-twin | Yes | REAL | pages/Executive/DigitalTwinViewer.jsx |
 | /executive/compression-metrics | Yes | REAL | pages/Executive/CompressionMetricsDashboard.jsx |
 | /shipping | Yes | REAL | pages/Shipping/ShippingPage.jsx |
 | /shipping/:id | No | REAL | pages/Shipping/ShipmentPage.jsx |

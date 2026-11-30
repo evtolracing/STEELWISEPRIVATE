@@ -32,8 +32,12 @@ const round = (n, places = 1) => (n === null || n === undefined || !Number.isFin
 const sum = (list, f) => list.reduce((s, x) => s + (f(x) || 0), 0);
 export const workingDays = (calendarDays) => Math.round((calendarDays * WORKING_DAYS_PER_WEEK) / 7);
 
-/** What is wrong with a list of changes, or null. `baseline` gives the names a change may point at. */
-export function changesError(changes, baseline = null) {
+/**
+ * What is wrong with a list of changes, or null. A change that names a category, a kind of work center or a
+ * machine that is not in today's records is not an error: a saved scenario outlives them. It does nothing, and
+ * the result says so.
+ */
+export function changesError(changes) {
   if (!Array.isArray(changes)) return 'changes must be a list';
   if (changes.length > 40) return 'A scenario holds at most 40 changes';
   const pctOk = (v, lo, hi) => Number.isFinite(Number(v)) && Number(v) >= lo && Number(v) <= hi;
@@ -43,13 +47,11 @@ export function changesError(changes, baseline = null) {
     if (c.type === 'DEMAND') {
       if (!pctOk(c.pct, -100, 500)) return `${at}: the demand change is a percentage from -100 to 500`;
       if (typeof c.category !== 'string' || !c.category.trim()) return `${at}: pick a category, or all categories`;
-      if (baseline && c.category !== 'ALL' && !baseline.demand.some((d) => d.category === c.category)) return `${at}: no orders in the last 90 days were for "${c.category}"`;
     }
     if (c.type === 'SHIFT') {
       if (!Number.isInteger(Number(c.shifts)) || Number(c.shifts) === 0 || Math.abs(Number(c.shifts)) > 2) return `${at}: add or remove one or two shifts`;
       if (typeof c.workCenterType !== 'string' || !c.workCenterType.trim()) return `${at}: pick a kind of work center, or all of them`;
       if (c.costPerShiftDay !== undefined && c.costPerShiftDay !== null && c.costPerShiftDay !== '' && !pctOk(c.costPerShiftDay, 0, 1e6)) return `${at}: the cost of a shift for a day must be zero or more`;
-      if (baseline && c.workCenterType !== 'ALL' && !baseline.workCenters.some((w) => w.type === c.workCenterType)) return `${at}: there is no work center of the kind "${c.workCenterType}"`;
     }
     if (c.type === 'MACHINE_DOWN') {
       if (!Number.isInteger(Number(c.days)) || Number(c.days) < 1 || Number(c.days) > 90) return `${at}: a machine is down for 1 to 90 working days`;
@@ -75,11 +77,15 @@ function leversOf(changes, baseline) {
   for (const c of changes) {
     if (c.type === 'DEMAND') {
       if (c.category === 'ALL') demandAll += Number(c.pct);
-      else demand.set(c.category, (demand.get(c.category) || 0) + Number(c.pct));
+      else {
+        demand.set(c.category, (demand.get(c.category) || 0) + Number(c.pct));
+        if (!baseline.demand.some((d) => d.category === c.category)) ignored.push(`No order or job in the last ${baseline.demandDays} days was for "${c.category}", so the demand change for it does nothing.`);
+      }
     } else if (c.type === 'SHIFT') {
       const n = Number(c.shifts);
       if (c.workCenterType === 'ALL') shiftsAll += n; else shifts.set(c.workCenterType, (shifts.get(c.workCenterType) || 0) + n);
       const machines = baseline.workCenters.filter((w) => c.workCenterType === 'ALL' || w.type === c.workCenterType).length;
+      if (!machines) ignored.push(`There is no active work center of the kind "${c.workCenterType}" here, so the shift change for it does nothing.`);
       // Added shifts cost money; removed shifts save it.
       if (Number(c.costPerShiftDay) > 0) shiftCost += n * Number(c.costPerShiftDay) * machines;
     } else if (c.type === 'MACHINE_DOWN') {

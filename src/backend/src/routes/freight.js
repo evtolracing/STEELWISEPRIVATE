@@ -149,7 +149,7 @@ router.put('/rates/:rateId', handle('change the rate', async (req, res) => {
   if (!before) refuse(404, 'Rate not found');
   const changes = rateData(req.body || {});
   if (!Object.keys(changes).length) refuse(400, 'Nothing to update');
-  const { id, carrierId, createdAt, updatedAt, ...current } = before;
+  const { id, carrierId: _carrier, createdAt: _created, updatedAt: _updated, ...current } = before;
   const data = checkedRate({ ...current, ...changes });
   const rate = await prisma.freightCarrierRate.update({ where: { id }, data });
   await audit(req, 'FREIGHT_RATE_CHANGED', 'UPDATE', 'FreightCarrierRate', id, { name: rate.name, changed: Object.keys(changes) });

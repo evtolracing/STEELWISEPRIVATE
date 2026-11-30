@@ -339,18 +339,24 @@ test('the assumptions say what was counted and what was not on file', () => {
 });
 
 test('changes are checked before they are run', () => {
-  const b = plant();
-  assert.equal(changesError([{ type: 'DEMAND', category: 'ALL', pct: 15 }, { type: 'SHIFT', workCenterType: 'SAW', shifts: 1 }, { type: 'MACHINE_DOWN', workCenterId: 'saw1', days: 3 }, { type: 'PRICE', pct: -3 }, { type: 'LEAD_TIME', days: 2 }], b), null);
-  assert.match(changesError({}, b), /must be a list/);
-  assert.match(changesError([{ type: 'WEATHER' }], b), /kind of change/);
-  assert.match(changesError([{ type: 'DEMAND', category: 'ALL', pct: 900 }], b), /-100 to 500/);
-  assert.match(changesError([{ type: 'DEMAND', category: 'Titanium', pct: 5 }], b), /no orders in the last 90 days were for "Titanium"/);
-  assert.equal(changesError([{ type: 'DEMAND', category: 'Titanium', pct: 5 }]), null, 'saved without a baseline, checked when run');
-  assert.match(changesError([{ type: 'SHIFT', workCenterType: 'SAW', shifts: 0 }], b), /one or two shifts/);
-  assert.match(changesError([{ type: 'SHIFT', workCenterType: 'FORGE', shifts: 1 }], b), /no work center of the kind "FORGE"/);
-  assert.match(changesError([{ type: 'MACHINE_DOWN', workCenterId: 'saw1', days: 0 }], b), /1 to 90/);
-  assert.match(changesError([{ type: 'PRICE', pct: 300 }], b), /-50 to 100/);
-  assert.match(changesError([{ type: 'LEAD_TIME', days: 2.5 }], b), /whole number/);
+  assert.equal(changesError([{ type: 'DEMAND', category: 'ALL', pct: 15 }, { type: 'SHIFT', workCenterType: 'SAW', shifts: 1 }, { type: 'MACHINE_DOWN', workCenterId: 'saw1', days: 3 }, { type: 'PRICE', pct: -3 }, { type: 'LEAD_TIME', days: 2 }]), null);
+  assert.match(changesError({}), /must be a list/);
+  assert.match(changesError([{ type: 'WEATHER' }]), /kind of change/);
+  assert.match(changesError([{ type: 'DEMAND', category: 'ALL', pct: 900 }]), /-100 to 500/);
+  assert.match(changesError([{ type: 'DEMAND', category: ' ', pct: 5 }]), /pick a category/);
+  assert.match(changesError([{ type: 'SHIFT', workCenterType: 'SAW', shifts: 0 }]), /one or two shifts/);
+  assert.match(changesError([{ type: 'SHIFT', workCenterType: 'SAW', shifts: 1, costPerShiftDay: -4 }]), /zero or more/);
+  assert.match(changesError([{ type: 'MACHINE_DOWN', workCenterId: 'saw1', days: 0 }]), /1 to 90/);
+  assert.match(changesError([{ type: 'MACHINE_DOWN', days: 2 }]), /pick the machine/);
+  assert.match(changesError([{ type: 'PRICE', pct: 300 }]), /-50 to 100/);
+  assert.match(changesError([{ type: 'LEAD_TIME', days: 2.5 }]), /whole number/);
+});
+
+test('a saved change that names something no longer in the records does nothing and says so', () => {
+  const r = runModel(plant(), [{ type: 'DEMAND', category: 'Titanium', pct: 40 }, { type: 'SHIFT', workCenterType: 'FORGE', shifts: 1, costPerShiftDay: 500 }]);
+  assert.deepEqual(r.projected, r.baseline);
+  assert.match(r.notes.join(' '), /"Titanium", so the demand change for it does nothing/);
+  assert.match(r.notes.join(' '), /no active work center of the kind "FORGE"/);
 });
 
 // ── The plant view ───────────────────────────────────────────────────────────────────────────────

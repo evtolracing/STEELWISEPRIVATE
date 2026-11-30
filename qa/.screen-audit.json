@@ -2,8 +2,8 @@
  "screens": 146,
  "tally": {
   "STATIC": 6,
-  "REAL": 85,
-  "SAMPLE, LABELLED": 54,
+  "REAL": 90,
+  "SAMPLE, LABELLED": 49,
   "MIXED": 1
  },
  "unlabelled": [],
@@ -488,19 +488,19 @@
   {
    "route": "freight/comparison",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Freight/FreightComparison.jsx"
   },
   {
    "route": "freight/comparison/:shipmentId",
    "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Freight/FreightComparison.jsx"
   },
   {
    "route": "freight/route/:shipmentId",
    "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Freight/RouteView.jsx"
   },
   {
@@ -542,7 +542,7 @@
   {
    "route": "executive/simulation",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/SimulationWorkspace.jsx"
   },
   {
@@ -560,7 +560,7 @@
   {
    "route": "executive/digital-twin",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/DigitalTwinViewer.jsx"
   },
   {

@@ -958,7 +958,7 @@ const manualModules = [
         title: 'What This Module Does',
         blocks: [
           { type: 'text', value: 'A shipment is one truckload for one order: which lines, how much of each, from which branch, and on which carrier. Dispatching it takes the reserved stock out of inventory, updates the order, marks its jobs shipped and raises the invoice. Marking it delivered records who signed for it. Every step is recorded with the name of the person who did it.' },
-          { type: 'text', value: 'The Freight screens (planner, comparison, tracking, exceptions, route optimization, dispatch planning) show example figures only and say so at the top. They are not connected to real shipments.' },
+          { type: 'text', value: 'Route optimization and dispatch planning show example figures only and say so at the top. The Freight and Delivery screens (planner, comparison, route, tracking, exceptions) read the real shipments.' },
         ],
       },
       {
@@ -1633,7 +1633,7 @@ const manualModules = [
   {
     moduleId: 'executive',
     // These screens of the chapter are design samples with example data.
-    sampleRoutes: ['/executive/cockpit', '/executive/simulation', '/executive/forecast', '/executive/decisions', '/executive/digital-twin'],
+    sampleRoutes: ['/executive/cockpit', '/executive/forecast', '/executive/decisions'],
     title: 'Executive Suite',
     shortDescription: 'Strategic analytics for leadership — simulations, forecasts, decision logs, digital twin, and speed metrics.',
     icon: 'Insights',
@@ -1665,16 +1665,17 @@ const manualModules = [
         id: 'simulation',
         title: 'Simulation Workspace',
         blocks: [
-          { type: 'text', value: 'Run what-if scenarios to test the impact of pricing changes, capacity additions, or demand shifts before making real decisions.' },
+          { type: 'text', value: 'The simulation asks "what if" of the plant as it stands today. It reads the open jobs, the active work centers and their hours, the stock on file and the last 90 days of orders, works out what the coming 30, 60 or 90 days look like with nothing changed, and then works it out again with your changes.' },
           { type: 'steps', items: [
             'Click "Simulation" in the sidebar under Executive.',
-            'Choose a scenario type: Pricing Change, Capacity Change, Demand Shift, or Custom.',
-            'Set your variables (e.g., "Increase plate prices by 5%" or "Add one saw shift").',
-            'Click "Run Simulation" — the system calculates projected revenue, margin, throughput, and delivery times.',
-            'Review the results. Save the scenario for comparison or share it with other executives.',
-            'Use "Compare Scenarios" to put two or more saved scenarios side by side.',
+            'Pick the branch (or all branches) and how far ahead to look. "Things as they stand" shows the baseline.',
+            'Add changes: demand up or down by a percentage for one category or all; a shift added or removed for a kind of work center; a machine down for a number of days; prices up or down; lead time longer or shorter.',
+            'Click "Run". Throughput, on-time percentage, backlog in days, revenue and margin are shown beside the baseline with the difference.',
+            'Read the assumptions under the result. They say exactly how each figure is worked out.',
+            'Give the scenario a name and click "Save". Saved scenarios are listed for everyone in leadership and open again with their changes.',
+            'Tick two or more saved scenarios and click "Compare" to see them side by side.',
           ]},
-          { type: 'tip', value: 'Simulations use the last 90 days of real data as their baseline. For more accurate results, make sure recent data (orders, production, costs) is up to date.' },
+          { type: 'tip', value: 'A change that names a category or a kind of work center with nothing on file does nothing, and the result says so.' },
         ],
       },
       {
@@ -1711,14 +1712,14 @@ const manualModules = [
         id: 'digital-twin',
         title: 'Digital Twin',
         blocks: [
-          { type: 'text', value: 'A virtual model of your service center — equipment layout, material flow, and process relationships — used for planning, optimization, and bottleneck analysis.' },
+          { type: 'text', value: 'A live view of one branch, read from the floor\'s own records: each work center with the job running on it, how many jobs are waiting, how much of today it has been on the clock, and whether it is down.' },
           { type: 'steps', items: [
-            'Click "Digital Twin" under Executive.',
-            'The twin view renders a visual model of your plant floor with equipment nodes and material flow arrows.',
-            'Color-coded nodes show real-time status: green (running), yellow (idle), red (down), blue (maintenance).',
-            'Click any equipment node to see its current job, utilization rate, and upcoming schedule.',
-            'Use "Highlight Bottleneck" to identify the constraint in your current workflow.',
-            'Toggle "Heat Map" to overlay throughput density across the plant.',
+            'Click "Digital Twin" under Executive and pick the branch.',
+            'Each card is a work center. Running means a job is in process on it; Waiting means jobs are queued and none is running; Idle means nothing is queued; Down means its machine is out of service, has open downtime or an open maintenance work order.',
+            'The percentage is the time clocked on that work center today against its hours for the day.',
+            'Use the state buttons to show only the running, waiting, idle or down work centers.',
+            'Below the cards: stock on hand at the branch by category, the shipments leaving today, and the purchase orders and transfers arriving.',
+            'The screen reads the plant again every 30 seconds. Turn "Live" off to hold it still, and click "Refresh" to read it now.',
           ]},
         ],
       },
@@ -3146,8 +3147,6 @@ const manualModules = [
   // ─── 33. FREIGHT & DELIVERY ───────────────────────────────────────────
   {
     moduleId: 'freight-delivery',
-    // The rate comparison is a design sample: no carrier is connected (qa/tools/phase12-manual.mjs keeps this true).
-    sampleRoutes: ['/freight/comparison'],
     title: 'Freight & Delivery',
     shortDescription: 'See orders ready to ship, follow open shipments, find the ones that need attention, and read proof of delivery.',
     icon: 'LocalShipping',
@@ -3161,7 +3160,8 @@ const manualModules = [
         blocks: [
           { type: 'text', value: 'Freight & Delivery reads the real shipments and orders on file. The Shipment Planner lists orders with finished work and nothing on the dock yet. The Tracking Board shows every open shipment under its status. The Exception Inbox lists the shipments that need someone. Proof of delivery shows what was recorded when a shipment was delivered. Shipments are still created, dispatched and delivered on the Shipping screen; these screens are where you see what to do next.' },
           { type: 'text', value: 'You see the shipments and orders of your own branches. People whose role covers every branch see all of them.' },
-          { type: 'warning', value: 'Freight Comparison is a design sample with example figures. No carrier is connected, so there are no live rates, truck positions or carrier tracking events in the system.' },
+          { type: 'text', value: 'Freight Comparison prices a shipment with the carriers and rate tables the business keeps on its "Carriers and rates" tab: per mile, per hundredweight by weight break, or a flat charge, with a minimum, a fuel surcharge and charges for liftgate, tarp, oversize and residential delivery. Pick a shipment, tick what it needs, and choose a carrier; the carrier, cost, transit days and miles are saved on the shipment. Miles come from the map service when a map key is set up, otherwise from an estimate between ZIP code areas, and the screen says which. "Route" shows the stops in order with the miles and expected arrival of each.' },
+          { type: 'warning', value: 'No outside carrier system is connected: the prices are worked out from the rate tables kept here, and there are no truck positions or carrier tracking events.' },
         ],
       },
       {

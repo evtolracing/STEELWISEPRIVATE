@@ -70,6 +70,7 @@ import aiOrderHubRoutes from './routes/aiOrderHubRoutes.js';
 import ingestRoutes from './routes/ingestRoutes.js';
 import pipelineRoutes from './routes/pipelineRoutes.js';
 import stopWorkRoutes from './routes/stopWork.js';
+import safetyRoutes from './routes/safety.js';
 import intakeOrderRoutes from './routes/intakeOrders.js';
 import salesRoutes from './routes/salesRoutes.js';
 import executiveRoutes from './routes/executive.js';
@@ -294,6 +295,8 @@ app.use('/api/v1/pipeline', pipelineRoutes);
 
 // Safety Module
 app.use('/api/safety/stop-work', stopWorkRoutes);
+// Incidents, inspections, permits, observations, corrective actions, training and the dashboard (after stop-work).
+app.use('/api/safety', safetyRoutes);
 
 // Sales & Pricing Intelligence
 app.use('/api/sales', salesRoutes);

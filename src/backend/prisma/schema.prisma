@@ -4004,6 +4004,8 @@ model SafetyCorrectiveAction {
   inspectionId           String?
   auditId                String?
   observationId          String?
+  /// The branch the action belongs to (from its incident, inspection or observation, or picked). Added 2026-12-01 (safety module).
+  locationId             String?
   title                  String
   description            String
   priority               CapaPriority        @default(MEDIUM)
@@ -4040,6 +4042,7 @@ model SafetyCorrectiveAction {
   @@index([incidentId])
   @@index([inspectionId])
   @@index([observationId])
+  @@index([locationId])
 }
 
 // ============================================================================
@@ -5693,4 +5696,26 @@ model LedgerReconciliation {
   checks     Json
 
   @@index([ranAt])
+}
+
+// ============================================================================
+// SAFETY MODULE (2026-12-01, migration 20261201020000_safety_live)
+// ============================================================================
+
+/// Hours worked at a branch in one month, entered by the safety lead or payroll. The TRIR and DART rates
+/// on the safety dashboard are worked out from these and the recordable incidents (OSHA: cases x 200,000 / hours).
+model SafetyWorkHours {
+  id          String   @id @default(uuid())
+  tenantId    String
+  locationId  String
+  periodStart DateTime @db.Date
+  hoursWorked Decimal  @db.Decimal(12, 1)
+  headcount   Int?
+  source      String?
+  enteredById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([locationId, periodStart])
+  @@index([tenantId, periodStart])
 }

@@ -19,6 +19,17 @@ import { getRfqFunnelStats } from '../services/rfqApi';
 import { getMarginInsights } from '../services/marginApi';
 import { getExceptionsFeed } from '../services/exceptionsApi';
 import { getOpsForecast } from '../services/forecastApi';
+import { listRecipes } from '../services/processingRecipesApi';
+
+/** BOM health: each processing recipe with the pricing and routing facts it is missing. */
+export function recipeHealth(recipe) {
+  const warnings = [];
+  if (!recipe.workCenter) warnings.push('work center');
+  if (recipe.pricePerUnit == null || Number(recipe.pricePerUnit) <= 0) warnings.push('price');
+  if (!Number(recipe.runMinutesPerUnit)) warnings.push('run time');
+  if (!(recipe.applicableMaterials || []).length) warnings.push('materials');
+  return { id: recipe.id, recipeName: recipe.name || recipe.code, status: recipe.status, version: recipe.version, warnings, warningsCount: warnings.length };
+}
 
 // Size mapping for Grid items
 const SIZE_MAP = {
@@ -57,6 +68,7 @@ function useDashboardData(role, locationId, division, workCenterId) {
     marginInsights: null,
     exceptionsFeed: null,
     forecast: null,
+    bomQuality: null,
   });
 
   const [loading, setLoading] = useState({
@@ -71,6 +83,7 @@ function useDashboardData(role, locationId, division, workCenterId) {
     marginInsights: true,
     exceptionsFeed: true,
     forecast: true,
+    bomQuality: true,
   });
 
   const [errors, setErrors] = useState({});
@@ -92,6 +105,7 @@ function useDashboardData(role, locationId, division, workCenterId) {
       marginInsights: true,
       exceptionsFeed: true,
       forecast: true,
+      bomQuality: true,
     });
     setErrors({});
 
@@ -165,7 +179,8 @@ function useDashboardData(role, locationId, division, workCenterId) {
           getShippingSummary(params),
           getShipments(params),
         ]);
-        setData(prev => ({ ...prev, shippingSummary: summary, shipments }));
+        const list = Array.isArray(shipments) ? shipments : (shipments?.shipments || shipments?.data || []);
+        setData(prev => ({ ...prev, shippingSummary: { ...(summary || {}), shipments: list }, shipments: list }));
       } catch (err) {
         setErrors(prev => ({ ...prev, shippingSummary: err.message }));
       } finally {
@@ -219,6 +234,21 @@ function useDashboardData(role, locationId, division, workCenterId) {
       }
     };
 
+    const loadBomQuality = async () => {
+      try {
+        const res = await listRecipes(params.division ? { division: params.division } : {});
+        const rows = Array.isArray(res) ? res : (res?.data || []);
+        // Recipes still to finish come first, then the active ones.
+        const bomQuality = rows.filter((r) => r.status !== 'DEPRECATED').map(recipeHealth)
+          .sort((a, b) => b.warningsCount - a.warningsCount || String(a.recipeName).localeCompare(String(b.recipeName)));
+        setData(prev => ({ ...prev, bomQuality }));
+      } catch (err) {
+        setErrors(prev => ({ ...prev, bomQuality: err.message }));
+      } finally {
+        setLoading(prev => ({ ...prev, bomQuality: false }));
+      }
+    };
+
     // Execute all loads in parallel
     await Promise.all([
       loadJobs(),
@@ -231,6 +261,7 @@ function useDashboardData(role, locationId, division, workCenterId) {
       loadMarginInsights(),
       loadExceptions(),
       loadForecast(),
+      loadBomQuality(),
     ]);
   }, [role, locationId, division, workCenterId]);
 

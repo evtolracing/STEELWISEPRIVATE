@@ -6,8 +6,6 @@ import { canAccessPath, homeFor, roleLabel, workspaceFor } from '../../config/ro
 import Sidebar from './Sidebar'
 import TopBar from './TopBar'
 import PrintQueueDrawer from './PrintQueueDrawer'
-import { DemoProvider } from '../../contexts/DemoContext'
-import DemoOverlay from '../demo/DemoOverlay'
 import { navItemFor } from '../../config/navigation'
 import { tokens } from '../../theme'
 
@@ -100,7 +98,7 @@ export default function AppLayout() {
   }
 
   return (
-    <DemoProvider>
+    <>
       <a className="skip-link" href="#main-content" onClick={(e) => { e.preventDefault(); mainRef.current?.focus() }}>Skip to the page</a>
       <Box sx={{ display: 'flex', minHeight: '100vh' }}>
         <Box role="status" aria-live="polite" className="visually-hidden" data-testid="route-announcer">{pageName}</Box>
@@ -136,9 +134,8 @@ export default function AppLayout() {
           <RoleGate />
         </Box>
 
-        <DemoOverlay />
         <PrintQueueDrawer />
       </Box>
-    </DemoProvider>
+    </>
   )
 }

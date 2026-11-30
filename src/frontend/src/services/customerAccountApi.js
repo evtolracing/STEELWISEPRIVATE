@@ -45,22 +45,47 @@ export function hasPermission(role, permission) {
 }
 
 // ── Current account ────────────────────────────────────────────────────
-// Until customer logins exist, the portal shows the account chosen in the
-// store session (organization id or code).
+// The account shown is the one in the store session: a customer login's own account (the server
+// pins it too), or for staff the account they chose. With none chosen, the server names one:
+// a real active customer, never a made-up one.
 const SESSION_KEY = 'steelwise_customer_session'
-const DEFAULT_ACCOUNT = 'ACME'
+// Ids that sessions saved by older versions of the store carried; they name no real account.
+export const LEGACY_ACCOUNT_IDS = new Set(['cust-001', 'ACME'])
 
 export function currentAccountId() {
   try {
     const raw = localStorage.getItem(SESSION_KEY)
     const id = raw ? JSON.parse(raw).customerId : null
-    return id && id !== 'cust-001' ? id : DEFAULT_ACCOUNT
-  } catch { return DEFAULT_ACCOUNT }
+    return id && !LEGACY_ACCOUNT_IDS.has(id) ? id : null
+  } catch { return null }
 }
 
-function query(params = {}) {
+/** The default account from the server: { id, code, name } or null when no customer exists yet. */
+export async function getDefaultAccount() {
+  const res = await fetch(`${API_BASE}/enterprise/default-account`)
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Failed to load the customer account')
+  return (await res.json()).data || null
+}
+
+let pendingDefault = null
+/** The account to read: the session's, else the server's default (remembered in the session). */
+export async function resolveAccountId() {
+  const id = currentAccountId()
+  if (id) return id
+  pendingDefault = pendingDefault || getDefaultAccount().finally(() => { pendingDefault = null })
+  const account = await pendingDefault
+  if (!account) throw new Error('There is no customer account to show yet.')
+  try {
+    const raw = localStorage.getItem(SESSION_KEY)
+    const saved = raw ? JSON.parse(raw) : {}
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ ...saved, customerId: account.id, customerName: account.name }))
+  } catch { /* the account is still used for this read */ }
+  return account.id
+}
+
+async function query(params = {}) {
   const qs = new URLSearchParams()
-  Object.entries({ accountId: currentAccountId(), ...params }).forEach(([k, v]) => { if (v != null && v !== '') qs.set(k, String(v)) })
+  Object.entries({ accountId: await resolveAccountId(), ...params }).forEach(([k, v]) => { if (v != null && v !== '') qs.set(k, String(v)) })
   return qs
 }
 
@@ -74,35 +99,35 @@ async function getJson(url, message) {
  * Account profile: company, branches (divisions), price level, credit, stats.
  */
 export async function getAccountProfile(accountId) {
-  return getJson(`${API_BASE}/enterprise/accounts/${encodeURIComponent(accountId || currentAccountId())}`, 'Failed to load account')
+  return getJson(`${API_BASE}/enterprise/accounts/${encodeURIComponent(accountId || await resolveAccountId())}`, 'Failed to load account')
 }
 
 /**
  * List all orders across branches. Supports filters.
  */
 export async function listAccountOrders(params = {}) {
-  return getJson(`${API_BASE}/enterprise/orders?${query(params)}`, 'Failed to list account orders')
+  return getJson(`${API_BASE}/enterprise/orders?${await query(params)}`, 'Failed to list account orders')
 }
 
 /**
  * Get a single order with full detail + line-level ship status.
  */
 export async function getAccountOrderDetail(orderId) {
-  return getJson(`${API_BASE}/enterprise/orders/${encodeURIComponent(orderId)}?${query()}`, 'Failed to load order')
+  return getJson(`${API_BASE}/enterprise/orders/${encodeURIComponent(orderId)}?${await query()}`, 'Failed to load order')
 }
 
 /**
  * List all shipments across branches.
  */
 export async function listAccountShipments(params = {}) {
-  return getJson(`${API_BASE}/enterprise/shipments?${query(params)}`, 'Failed to list shipments')
+  return getJson(`${API_BASE}/enterprise/shipments?${await query(params)}`, 'Failed to list shipments')
 }
 
 /**
  * List all documents across branches with filtering.
  */
 export async function listAccountDocuments(params = {}) {
-  return getJson(`${API_BASE}/enterprise/documents?${query(params)}`, 'Failed to list documents')
+  return getJson(`${API_BASE}/enterprise/documents?${await query(params)}`, 'Failed to list documents')
 }
 
 function fileNameFrom(res, fallback) {
@@ -136,7 +161,7 @@ export async function bulkDownloadDocuments(docIds) {
  * Export orders to CSV.
  */
 export async function exportOrdersCSV(params = {}) {
-  const res = await fetch(`${API_BASE}/enterprise/orders/export?${query(params)}`)
+  const res = await fetch(`${API_BASE}/enterprise/orders/export?${await query(params)}`)
   if (!res.ok) throw new Error('Export failed')
   return { data: await res.text(), filename: fileNameFrom(res, `orders-export-${new Date().toISOString().split('T')[0]}.csv`) }
 }
@@ -145,7 +170,7 @@ export async function exportOrdersCSV(params = {}) {
  * Get account-level KPIs.
  */
 export async function getAccountKPIs(accountId) {
-  return getJson(`${API_BASE}/enterprise/accounts/${encodeURIComponent(accountId || currentAccountId())}/kpis`, 'Failed to load KPIs')
+  return getJson(`${API_BASE}/enterprise/accounts/${encodeURIComponent(accountId || await resolveAccountId())}/kpis`, 'Failed to load KPIs')
 }
 
 // ── Document type labels ───────────────────────────────────────────────────

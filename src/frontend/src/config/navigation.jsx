@@ -55,6 +55,7 @@ import {
   // Quality
   PlaylistAddCheck as InspectionExecIcon,
   ShowChart as SPCIcon,
+  TravelExplore as QualityTraceIcon,
   FactCheck as QualityDashIcon,
   ReportProblem as NCRIcon,
   // Maintenance
@@ -171,6 +172,7 @@ export const navSections = [
       { path: '/production-quality/inspections', label: 'Inspections', icon: InspectionExecIcon },
       { path: '/production-quality/ncr', label: 'NCR Management', icon: NCRIcon },
       { path: '/production-quality/spc', label: 'SPC Charts', icon: SPCIcon },
+      { path: '/production-quality/trace', label: 'Quality Trace', icon: QualityTraceIcon },
       { path: '/provenance', label: 'Provenance', icon: ProvenanceIcon },
     ],
   },

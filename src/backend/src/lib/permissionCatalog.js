@@ -225,7 +225,7 @@ const CHANGES = [
   [(p) => under(p, '/api/v1/events'), 'events'],
   [(p) => under(p, '/api/material-tracking'), 'materialTracking'],
   [(p) => under(p, '/api/v1/operations'), 'shopFloor'],
-  [(p) => under(p, '/api/qc'), 'quality'],
+  [(p) => any(p, ['/api/qc', '/api/production-quality']), 'quality'],
   [(p) => under(p, '/api/ops-cockpit'), 'opsCockpit'],
 
   [(p, m) => under(p, '/api/admin/locations') && (m === 'DELETE' || /\/(deactivate|reactivate)$/.test(p)), 'locations', 'remove'],

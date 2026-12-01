@@ -124,6 +124,7 @@ const WRITE_RULES = [
   [(p) => under(p, '/api/material-tracking'), ['warehouse', 'production', 'quality'], 'Material tracking', 'warehouse, production or quality staff'],
   [(p) => under(p, '/api/v1/operations'), ['production'], 'Shop-floor operations', 'production staff'],
   [(p) => under(p, '/api/qc'), ['quality', 'PRODUCTION_MANAGER'], 'Inspections', 'quality staff or the production manager'],
+  [(p) => under(p, '/api/production-quality'), ['quality', 'PRODUCTION_MANAGER'], 'Production quality records', 'quality staff or the production manager'],
   [(p) => ['/api/v1/pipeline', '/api/v1/ingest'].some((x) => under(p, x)), ['sales'], 'The order pipeline', 'sales staff'],
   [(p) => under(p, '/api/ops-cockpit') && !p.endsWith('/explain'), ['PRODUCTION_MANAGER', 'SCHEDULER', 'INVENTORY_MANAGER'], 'Operations recommendations', 'the production manager, a scheduler or the inventory manager'],
 ];

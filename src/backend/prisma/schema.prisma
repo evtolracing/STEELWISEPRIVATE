@@ -5774,7 +5774,8 @@ model FreightCarrierRate {
   @@index([carrierId])
 }
 
-// ============================================================================
+// =====================================================================
+
 // SAFETY MODULE (2026-12-01, migration 20261201020000_safety_live)
 // ============================================================================
 
@@ -5794,4 +5795,155 @@ model SafetyWorkHours {
 
   @@unique([locationId, periodStart])
   @@index([tenantId, periodStart])
+}
+
+// ════════════════════════════════════════════════════════════════════════════════════════════════
+// PRODUCTION QUALITY (package production-quality, migration 20261201060000_production_quality)
+// Inspection plans, in-process inspection records with their measurements (the source of the SPC
+// charts) and nonconformances (NCR). Jobs, stock items, heats, orders, work centers and people are
+// named by id and read by the routes; there is no relation back from those models.
+// ════════════════════════════════════════════════════════════════════════════════════════════════
+
+/// What to measure for one kind of work (saw, shear, laser...), optionally narrowed to a product or a grade.
+model InspectionPlan {
+  id              String                     @id @default(uuid())
+  planNumber      String                     @unique
+  name            String
+  operationType   String // the kind of work (WorkCenter.type): SAW, SHEAR, LASER...
+  description     String?
+  productId       String?
+  gradeId         String?
+  status          String                     @default("ACTIVE") // DRAFT, ACTIVE, RETIRED
+  revision        Int                        @default(1)
+  createdById     String?
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+  characteristics InspectionCharacteristic[]
+  records         InspectionRecord[]
+
+  @@index([operationType, status])
+}
+
+model InspectionCharacteristic {
+  id           String                  @id @default(uuid())
+  planId       String
+  sequence     Int
+  name         String
+  unit         String                  @default("in")
+  basis        String                  @default("VALUE") // VALUE: the reading; DEVIATION: the reading minus the piece's target
+  nominal      Decimal?                @db.Decimal(18, 6)
+  lsl          Decimal?                @db.Decimal(18, 6)
+  usl          Decimal?                @db.Decimal(18, 6)
+  sampleSize   Int                     @default(1)
+  frequency    String                  @default("FIRST_PIECE") // FIRST_PIECE, EVERY_N, LAST_PIECE, EVERY_PIECE, EACH_SETUP
+  frequencyN   Int?
+  gauge        String?
+  isActive     Boolean                 @default(true)
+  createdAt    DateTime                @default(now())
+  plan         InspectionPlan          @relation(fields: [planId], references: [id], onDelete: Cascade)
+  measurements InspectionMeasurement[]
+
+  @@index([planId])
+}
+
+/// One inspection at a job step: who, where, when, and whether every reading was inside its limits.
+model InspectionRecord {
+  id            String                  @id @default(uuid())
+  recordNumber  String                  @unique
+  planId        String
+  planRevision  Int                     @default(1)
+  stage         String                  @default("IN_PROCESS") // FIRST_PIECE, IN_PROCESS, LAST_PIECE, FINAL
+  jobId         String?
+  workCenterId  String?
+  locationId    String?
+  coilId        String?
+  heatId        String?
+  pieceNumber   Int?
+  result        String // PASS, FAIL
+  inspectedById String?
+  inspectedAt   DateTime                @default(now())
+  notes         String?
+  ncrId         String?
+  createdAt     DateTime                @default(now())
+  plan          InspectionPlan          @relation(fields: [planId], references: [id], onDelete: Restrict)
+  measurements  InspectionMeasurement[]
+
+  @@index([planId])
+  @@index([jobId])
+  @@index([workCenterId, inspectedAt])
+  @@index([locationId])
+  @@index([coilId])
+  @@index([heatId])
+  @@index([inspectedAt])
+}
+
+model InspectionMeasurement {
+  id               String                   @id @default(uuid())
+  recordId         String
+  characteristicId String
+  sampleNo         Int
+  reading          Decimal                  @db.Decimal(18, 6)
+  target           Decimal?                 @db.Decimal(18, 6)
+  value            Decimal                  @db.Decimal(18, 6) // what is charted: the reading, or reading minus target
+  inSpec           Boolean
+  record           InspectionRecord         @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  characteristic   InspectionCharacteristic @relation(fields: [characteristicId], references: [id], onDelete: Restrict)
+
+  @@index([recordId])
+  @@index([characteristicId])
+}
+
+/// A nonconformance report. Its material is held through QCHold (QCHold.ncrId) until the disposition is signed.
+model Nonconformance {
+  id                 String    @id @default(uuid())
+  ncrNumber          String    @unique
+  source             String // IN_PROCESS, FINAL, CUSTOMER, RECEIVING
+  status             String    @default("OPEN") // OPEN, MRB_REVIEW, DISPOSITIONED, CLOSED, CANCELLED
+  severity           String    @default("MINOR") // MINOR, MAJOR, CRITICAL
+  defectCode         String
+  title              String
+  description        String?
+  jobId              String?
+  coilId             String?
+  heatId             String?
+  orderId            String?
+  customerId         String?
+  workCenterId       String?
+  locationId         String?
+  inspectionRecordId String?
+  qtyAffected        Decimal?  @db.Decimal(18, 3)
+  unit               String    @default("EA")
+  disposition        String? // USE_AS_IS, REWORK, SCRAP, RETURN, SELL_SECONDARY
+  dispositionNotes   String?
+  proposedById       String?
+  proposedAt         DateTime?
+  mrbById            String?
+  mrbAt              DateTime?
+  mrbNotes           String?
+  costScrap          Decimal   @default(0) @db.Decimal(14, 2)
+  costRework         Decimal   @default(0) @db.Decimal(14, 2)
+  costSorting        Decimal   @default(0) @db.Decimal(14, 2)
+  costOther          Decimal   @default(0) @db.Decimal(14, 2)
+  costTotal          Decimal   @default(0) @db.Decimal(14, 2)
+  rootCause          String?
+  correctiveAction   String?
+  carReference       String? // the corrective action request this NCR is answered by, when there is one
+  qcHoldId           String?
+  raisedById         String?
+  raisedAt           DateTime  @default(now())
+  closedById         String?
+  closedAt           DateTime?
+  closeNotes         String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([status])
+  @@index([locationId])
+  @@index([jobId])
+  @@index([coilId])
+  @@index([heatId])
+  @@index([orderId])
+  @@index([customerId])
+  @@index([workCenterId])
+  @@index([raisedAt])
 }

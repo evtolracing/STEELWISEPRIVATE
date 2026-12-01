@@ -248,31 +248,31 @@
   {
    "route": "production-quality/dashboard",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ProductionQuality/QualityDashboard.jsx"
   },
   {
    "route": "production-quality/inspections",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ProductionQuality/InspectionExecution.jsx"
   },
   {
    "route": "production-quality/ncr",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ProductionQuality/NCRManagement.jsx"
   },
   {
    "route": "production-quality/spc",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ProductionQuality/SPCChartsPage.jsx"
   },
   {
    "route": "production-quality/trace",
-   "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "onMenu": true,
+   "verdict": "REAL",
    "file": "pages/ProductionQuality/TraceabilitySearch.jsx"
   },
   {

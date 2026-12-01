@@ -633,7 +633,7 @@ const router = createBrowserRouter([
         path: 'production-quality/dashboard',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Production quality" instead="Real inspections are under QC Inspections."><ProdQualityDashboard /></SampleScreen>
+            <ProdQualityDashboard />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -642,7 +642,7 @@ const router = createBrowserRouter([
         path: 'production-quality/inspections',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Production quality" instead="Real inspections are under QC Inspections."><InspectionExecution /></SampleScreen>
+            <InspectionExecution />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -651,7 +651,7 @@ const router = createBrowserRouter([
         path: 'production-quality/ncr',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Production quality" instead="Real inspections are under QC Inspections."><NCRManagement /></SampleScreen>
+            <NCRManagement />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -660,7 +660,7 @@ const router = createBrowserRouter([
         path: 'production-quality/spc',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Production quality" instead="Real inspections are under QC Inspections."><SPCChartsPage /></SampleScreen>
+            <SPCChartsPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -669,7 +669,7 @@ const router = createBrowserRouter([
         path: 'production-quality/trace',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Production quality" instead="Real inspections are under QC Inspections."><TraceabilitySearch /></SampleScreen>
+            <TraceabilitySearch />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,

@@ -7,8 +7,8 @@ How to read the verdict. REAL: the screen or a component it uses calls the serve
 | Verdict | Screens |
 |---|---:|
 | MIXED | 1 |
-| REAL | 85 |
-| SAMPLE, LABELLED | 54 |
+| REAL | 98 |
+| SAMPLE, LABELLED | 41 |
 | STATIC | 6 |
 
 ## Screens that show made-up data with no notice
@@ -75,19 +75,19 @@ None.
 | /maintenance/pm-schedules | Yes | SAMPLE, LABELLED | pages/Maintenance/PMSchedules.jsx |
 | /maintenance/parts | Yes | SAMPLE, LABELLED | pages/Maintenance/PartsInventory.jsx |
 | /provenance | Yes | SAMPLE, LABELLED | pages/Provenance/ProvenanceLookupPage.jsx |
-| /safety | Yes | SAMPLE, LABELLED | apps/safety/SafetyDashboard.jsx |
-| /safety/incidents | Yes | SAMPLE, LABELLED | apps/safety/IncidentsPage.jsx |
-| /safety/incidents/:incidentId | No | SAMPLE, LABELLED | apps/safety/IncidentDetailPage.jsx |
-| /safety/inspections | Yes | SAMPLE, LABELLED | apps/safety/InspectionsPage.jsx |
-| /safety/inspections/:inspectionId | No | SAMPLE, LABELLED | apps/safety/InspectionDetailPage.jsx |
-| /safety/permits | Yes | SAMPLE, LABELLED | apps/safety/PermitsPage.jsx |
-| /safety/permits/:permitId | No | SAMPLE, LABELLED | apps/safety/PermitDetailPage.jsx |
-| /safety/training | Yes | SAMPLE, LABELLED | apps/safety/TrainingPage.jsx |
-| /safety/observations | Yes | SAMPLE, LABELLED | apps/safety/ObservationsPage.jsx |
-| /safety/capa | Yes | SAMPLE, LABELLED | apps/safety/CorrectiveActionsPage.jsx |
-| /safety/assistant | Yes | SAMPLE, LABELLED | apps/safety/SafetyAssistantPage.jsx |
-| /safety/stop-work | Yes | SAMPLE, LABELLED | apps/safety/StopWorkDashboard.jsx |
-| /safety/stop-work/:id | No | SAMPLE, LABELLED | apps/safety/StopWorkClearance.jsx |
+| /safety | Yes | REAL | apps/safety/SafetyDashboard.jsx |
+| /safety/incidents | Yes | REAL | apps/safety/IncidentsPage.jsx |
+| /safety/incidents/:incidentId | No | REAL | apps/safety/IncidentDetailPage.jsx |
+| /safety/inspections | Yes | REAL | apps/safety/InspectionsPage.jsx |
+| /safety/inspections/:inspectionId | No | REAL | apps/safety/InspectionDetailPage.jsx |
+| /safety/permits | Yes | REAL | apps/safety/PermitsPage.jsx |
+| /safety/permits/:permitId | No | REAL | apps/safety/PermitDetailPage.jsx |
+| /safety/training | Yes | REAL | apps/safety/TrainingPage.jsx |
+| /safety/observations | Yes | REAL | apps/safety/ObservationsPage.jsx |
+| /safety/capa | Yes | REAL | apps/safety/CorrectiveActionsPage.jsx |
+| /safety/assistant | Yes | REAL | apps/safety/SafetyAssistantPage.jsx |
+| /safety/stop-work | Yes | REAL | apps/safety/StopWorkDashboard.jsx |
+| /safety/stop-work/:id | No | REAL | apps/safety/StopWorkClearance.jsx |
 | /production/shipping | No | REAL | components/production/ShippingScreen.jsx |
 | /order-board | Yes | REAL | pages/ModernOrderBoardPage.jsx |
 | /schedule | Yes | REAL | pages/SchedulePage.jsx |

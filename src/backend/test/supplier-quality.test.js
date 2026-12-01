@@ -389,3 +389,26 @@ test('the built-in roles: quality and the warehouse keep supplier records, quali
   assert.equal(apiDenial(access('OPERATOR_SAW'), '/api/supplier-quality/suppliers', 'GET'), null);
   assert.ok(apiDenial({ audience: 'CUSTOMER', grants: ['*'], customerId: 'c1' }, '/api/customer-quality/claims', 'GET'));
 });
+
+test('a nonconformance raised by hand names the supplier the receiving list names: the PO seller, else a mill heat', async () => {
+  const { itemSupplierId } = await import('../src/lib/supplierQualityRules.js');
+  const mill = { id: 'mill', type: 'MILL' }; const dist = { id: 'dist', type: 'DISTRIBUTOR' }; const fab = { id: 'fab', type: 'FABRICATOR' };
+  assert.equal(itemSupplierId(dist, mill), 'dist');
+  assert.equal(itemSupplierId(null, mill), 'mill');
+  // A heat whose maker on file is a customer company: the PO seller is the supplier (ui-supplier-quality found
+  // "Supplier not found" here), and with no PO there is no supplier to name.
+  assert.equal(itemSupplierId(mill, fab), 'mill');
+  assert.equal(itemSupplierId(null, fab), null);
+  assert.equal(itemSupplierId(fab, null), null);
+});
+
+test('a CAR raises its SCAR with the mill only when the claim\'s heat was made by a mill or a distributor', async () => {
+  const src = readFileSync(here('../src/routes/customerQuality.js'), 'utf8');
+  // The CAR lists each claim's supplier mill (millId) and the SCAR route takes only supplier-type makers; before,
+  // a heat made by a customer company made the screen send the request and get a 400 (ui-supplier-quality, CARs).
+  assert.match(src, /return Object\.fromEntries\(heats\.map\(\(h\) => \[h\.id, itemSupplierId\(null, h\.mill\)\]\)/);
+  assert.match(src, /millId: millOf\[c\.claim\.heatId\]/);
+  assert.match(src, /Object\.values\(await supplierMillsOfHeats\(row\.claims/);
+  const page = readFileSync(here('../../frontend/src/pages/CustomerQuality/CARManagementPage.jsx'), 'utf8');
+  assert.match(page, /\.some\(\(c\) => c\.millId\) \? raiseScar\(\)/);
+});

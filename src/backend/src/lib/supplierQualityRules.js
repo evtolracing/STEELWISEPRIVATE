@@ -193,6 +193,17 @@ export function describeFailures(failures = []) {
  *   RETURN_TO_VENDOR  stays on hold: it must not be sold or cut while it waits to go back
  *   SCRAP             stays on hold until it is written off from the stock screen
  */
+/**
+ * Who supplied a stock item, as the receiving list names it: the seller on the purchase order it was received
+ * against, otherwise the mill of its heat. Either counts only when it is a supplier (a mill or a distributor):
+ * a heat can name a customer's own company as its maker, and that is no supplier to raise a nonconformance against.
+ * Each argument is { id, type } or null. Returns the supplier's id, or null when neither is a supplier.
+ */
+export function itemSupplierId(poSeller, heatMill) {
+  for (const org of [poSeller, heatMill]) if (org?.id && SUPPLIER_TYPES.includes(org.type)) return org.id;
+  return null;
+}
+
 export const releasesHold = (disposition) => disposition === 'USE_AS_IS';
 export const releasedOnClose = (disposition) => disposition === 'REWORK';
 

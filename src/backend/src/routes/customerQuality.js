@@ -37,7 +37,7 @@ import {
 } from '../lib/customerQualityRules.js';
 import { EIGHT_D, addDays, describeSteps, stepsDone, currentStep, effectivenessDenial, stepsReopenedByFailedCheck, closeDenial } from '../lib/eightDRules.js';
 import { createSteps, completeStep, reopenStep, reopenSteps, editStep } from '../lib/eightDStore.js';
-import { SUPPLIER_TYPES } from '../lib/supplierQualityRules.js';
+import { SUPPLIER_TYPES, itemSupplierId } from '../lib/supplierQualityRules.js';
 import { createScar } from './supplierQuality.js';
 import returnRoutes from './returns.js';
 
@@ -375,6 +375,13 @@ const CAR_INCLUDE = {
   claims: { select: { claim: { select: { id: true, claimNumber: true, status: true, defectType: true, customerId: true, heatId: true, coilId: true, description: true } } } },
   scar: { select: { id: true, scarNumber: true, status: true, supplierId: true, title: true } },
 };
+/** { heatId: supplier id } for the heats whose maker on file is a mill or a distributor. */
+async function supplierMillsOfHeats(heatIds) {
+  const ids = [...new Set(heatIds.filter(Boolean))];
+  if (!ids.length) return {};
+  const heats = await prisma.heat.findMany({ where: { id: { in: ids } }, select: { id: true, mill: { select: { id: true, type: true } } } });
+  return Object.fromEntries(heats.map((h) => [h.id, itemSupplierId(null, h.mill)]).filter(([, m]) => m));
+}
 async function decorateCars(rows) {
   const claims = rows.flatMap((r) => (r.claims || []).map((c) => c.claim));
   const [customers, suppliers, names] = await Promise.all([
@@ -385,13 +392,15 @@ async function decorateCars(rows) {
   // Production nonconformances name their corrective action by its number (Nonconformance.carReference, free text).
   const cited = await prisma.nonconformance.findMany({ where: { carReference: { in: rows.map((r) => r.carNumber) } }, select: { id: true, ncrNumber: true, status: true, title: true, carReference: true }, orderBy: { ncrNumber: 'asc' } });
   const cust = Object.fromEntries(customers.map((c) => [c.id, c.name])); const sup = Object.fromEntries(suppliers.map((s) => [s.id, s]));
+  const millOf = await supplierMillsOfHeats(claims.map((c) => c.heatId));
   const today = addDays(new Date(), 0);
   return rows.map((r) => {
     const steps = describeSteps(r.steps || []).map((s) => ({ ...s, completedBy: names[s.completedById] || null }));
     const live = CAR_LIVE.includes(r.status);
     return {
       ...r, steps, stepsDone: stepsDone(r.steps || []), currentStep: currentStep(r.steps || []),
-      claims: (r.claims || []).map((c) => ({ ...c.claim, customer: cust[c.claim.customerId] || null })),
+      // millId: the supplier the claim's heat traces to; null when its maker on file is no mill or distributor.
+      claims: (r.claims || []).map((c) => ({ ...c.claim, millId: millOf[c.claim.heatId] || null, customer: cust[c.claim.customerId] || null })),
       actions: (r.actions || []).map((a) => ({ ...a, owner: names[a.ownerId] || null, completedBy: names[a.completedById] || null, overdue: !a.completedAt && Boolean(a.dueDate) && a.dueDate < today })),
       scar: r.scar ? { ...r.scar, supplier: sup[r.scar.supplierId] || null } : null,
       ncrs: cited.filter((n) => n.carReference === r.carNumber).map(({ carReference, ...n }) => n),
@@ -609,11 +618,10 @@ router.post('/cars/:id/scar', handle('raise the supplier SCAR', async (req, res)
   if (apiDenial(req.access, '/api/supplier-quality/scars', 'POST')) refuse(403, 'Raising a supplier SCAR needs the right to create supplier quality records. Ask the quality team.');
   let supplierId = req.body?.supplierId ? String(req.body.supplierId) : null;
   if (!supplierId) {
-    const heatIds = row.claims.map((c) => c.claim.heatId).filter(Boolean);
-    const mills = heatIds.length ? await prisma.heat.findMany({ where: { id: { in: heatIds } }, select: { millId: true } }) : [];
-    const found = [...new Set(mills.map((m) => m.millId))];
+    // Only a heat whose maker is a mill or distributor names a supplier (a heat can name a customer's own company).
+    const found = [...new Set(Object.values(await supplierMillsOfHeats(row.claims.map((c) => c.claim.heatId))))];
     if (found.length === 1) [supplierId] = found;
-    else refuse(400, found.length ? 'The linked claims trace to more than one mill. Choose the supplier.' : 'The linked claims name no heat, so the mill is not known. Choose the supplier.');
+    else refuse(400, found.length ? 'The linked claims trace to more than one mill. Choose the supplier.' : 'The linked claims trace to no mill or distributor on file. Choose the supplier.');
   }
   const supplier = await prisma.organization.findFirst({ where: { id: supplierId, type: { in: SUPPLIER_TYPES } }, select: { id: true, name: true } });
   if (!supplier) refuse(400, 'That supplier is not on file');

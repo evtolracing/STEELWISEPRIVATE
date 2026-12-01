@@ -43,7 +43,7 @@ import { Refuse, refuse, handle as wrap, branchIds, inBranch, visible, text, num
 import {
   SUPPLIER_TYPES, APPROVAL_STATUSES, RISK_LEVELS, CONTACT_DEPARTMENTS, SAMPLING_PLANS, DEFECT_TYPES, SEVERITIES, DISPOSITIONS, SCAR_OPEN, RESPONSE_DAYS, EFFECTIVENESS_DAYS,
   approvalDenial, certificateState, sampleSize, inspectionPlan, applyMeasured, inspectionResult, defectTypeOf, severityOf, describeFailures,
-  dispositionDenial, closeSncDenial, releasesHold, releasedOnClose, monthStart, SCORE_WEIGHTS, GRADE_FLOORS,
+  dispositionDenial, closeSncDenial, releasesHold, releasedOnClose, monthStart, SCORE_WEIGHTS, GRADE_FLOORS, itemSupplierId,
 } from '../lib/supplierQualityRules.js';
 import { EIGHT_D, addDays, describeSteps, stepsDone, currentStep, effectivenessDenial, stepsReopenedByFailedCheck, closeDenial } from '../lib/eightDRules.js';
 import { createSteps, stepsOf, completeStep, reopenStep, reopenSteps, editStep } from '../lib/eightDStore.js';
@@ -626,10 +626,18 @@ router.post('/nonconformances', handle('raise the nonconformance', async (req, r
   const data = sncFields(body, true);
   let coil = null;
   if (body.coilId || body.coilNumber) {
-    coil = await prisma.coil.findFirst({ where: body.coilId ? { id: String(body.coilId) } : { coilNumber: { equals: String(body.coilNumber).trim(), mode: 'insensitive' } }, select: { id: true, coilNumber: true, heatId: true, locationId: true, originOrderId: true, heat: { select: { millId: true } } } });
+    coil = await prisma.coil.findFirst({ where: body.coilId ? { id: String(body.coilId) } : { coilNumber: { equals: String(body.coilNumber).trim(), mode: 'insensitive' } }, select: { id: true, coilNumber: true, heatId: true, locationId: true, originOrderId: true, heat: { select: { mill: { select: { id: true, type: true } } } } } });
     if (!coil) refuse(404, `Stock item ${body.coilNumber || ''} is not on file`.replace('  ', ' '));
   }
-  const supplierId = body.supplierId ? String(body.supplierId) : coil?.heat?.millId;
+  // The supplier the receiving list shows for this item: the seller on the purchase order it came in on, else its heat's mill.
+  let supplierId = body.supplierId ? String(body.supplierId) : null;
+  if (!supplierId && coil) {
+    const receipt = await prisma.materialMovement.findFirst({
+      where: { coilId: coil.id, movementType: 'RECEIVE', orderLine: { order: { orderType: 'PO' } } },
+      orderBy: { createdAt: 'desc' }, select: { orderLine: { select: { order: { select: { seller: { select: { id: true, type: true } } } } } } },
+    });
+    supplierId = itemSupplierId(receipt?.orderLine?.order?.seller, coil.heat?.mill);
+  }
   if (!supplierId) refuse(400, 'Choose the supplier');
   await supplierOr404(supplierId);
   const snc = await numberedSnc((sncNumber) => prisma.$transaction((tx) => writeSnc(tx, req, sncNumber, {

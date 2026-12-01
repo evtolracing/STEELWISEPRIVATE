@@ -217,7 +217,7 @@ function CarDialog({ id, options, onClose, onChanged, say }) {
             {row.scar ? (
               <Alert severity="info" data-alert="scar" action={<Button color="inherit" size="small" onClick={() => navigate(`/sqm/scar?open=${row.scar.id}`)}>Open</Button>}>{row.scar.scarNumber} with {row.scar.supplier?.name} ({words(row.scar.status).toLowerCase()})</Alert>
             ) : row.rootCauseCategory === 'MILL' && !locked ? (
-              <Button size="small" variant="outlined" onClick={() => ((row.claims || []).some((c) => c.heatId) ? raiseScar() : setDialog('scar'))} disabled={busy || dirty} data-action="raise-scar">Raise a SCAR with the mill</Button>
+              <Button size="small" variant="outlined" onClick={() => ((row.claims || []).some((c) => c.millId) ? raiseScar() : setDialog('scar'))} disabled={busy || dirty} data-action="raise-scar">Raise a SCAR with the mill</Button>
             ) : (
               <Typography variant="body2" color="text.secondary">{locked ? 'None was raised.' : 'When the root cause is the mill, save it and a SCAR can be raised with the supplier from here.'}</Typography>
             )}

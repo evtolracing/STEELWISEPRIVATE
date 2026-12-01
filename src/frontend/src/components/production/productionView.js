@@ -98,6 +98,25 @@ export function boardCounts(jobs = [], now = new Date()) {
   }
 }
 
+/**
+ * The board's quick views: the Hot, Overdue and In Progress figures are buttons that narrow the board to those jobs.
+ * Each view keeps only open jobs, so the Completed column empties while one is on.
+ */
+export const BOARD_VIEWS = {
+  hot: { label: 'Hot jobs', match: (j) => isOpen(j) && j.priority === 'HOT' },
+  overdue: { label: 'Overdue', match: (j, now) => isOverdue(j, now) },
+  inProgress: { label: 'In progress', match: (j) => isOpen(j) && j.status === 'IN_PROCESS' },
+}
+/** The jobs one quick view shows. No view, or a name the board does not have, shows every job. */
+export function inBoardView(jobs = [], view, now = new Date()) {
+  const v = BOARD_VIEWS[view]
+  return v ? jobs.filter((j) => v.match(j, now)) : jobs
+}
+/** The view the page opens on, from ?view= in its address. */
+export function boardViewFrom(search = '') {
+  try { const v = new URLSearchParams(search).get('view'); return BOARD_VIEWS[v] ? v : null } catch { return null }
+}
+
 /** How a plan step's light is lit: its words and its tone. Finished is solid, running glows, queued at a machine is outlined, waiting is dim. */
 const LIGHTS = {
   COMPLETE: { words: 'Finished', tone: 'done' },

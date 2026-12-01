@@ -17,6 +17,7 @@ import {
   Zoom,
   alpha,
   Button,
+  Alert,
   Drawer,
   Avatar,
   CircularProgress,
@@ -48,7 +49,7 @@ import {
 import { KANBAN_COLUMNS, JOB_STATUS_CONFIG } from '../../constants/jobStatuses'
 import ModernJobCard from './ModernJobCard'
 import { COLUMN_PAGE } from './KanbanBoard'
-import { boardCounts, isOverdue } from '../production/productionView'
+import { boardCounts, isOverdue, inBoardView, boardViewFrom, BOARD_VIEWS } from '../production/productionView'
 
 // Modern Kanban Column
 const ModernKanbanColumn = ({
@@ -293,7 +294,15 @@ const ModernKanbanBoard = ({
   onUpdateJob,
   onRefresh,
   loading = false,
+  view: viewProp,
+  onViewChange,
 }) => {
+  // The quick view (hot, overdue, in progress). The page can hold it, so its own header figures switch it too;
+  // on its own the board keeps it here. /order-board?view=overdue opens on it.
+  const [ownView, setOwnView] = useState(() => boardViewFrom(typeof window === 'undefined' ? '' : window.location.search))
+  const view = viewProp !== undefined ? viewProp : ownView
+  const setView = onViewChange || setOwnView
+  const toggleView = (name) => setView(view === name ? null : name)
   // /order-board?search=SO-01234 opens the board already narrowed to that order (the order page links here).
   const [searchQuery, setSearchQuery] = useState(() => {
     try { return new URLSearchParams(window.location.search).get('search') || '' } catch { return '' }
@@ -345,6 +354,14 @@ const ModernKanbanBoard = ({
   // Quick stats
   // Open jobs apart from the recently finished ones the Completed column also shows.
   const { open: totalJobs, finished: finishedJobs, hot: hotJobs, overdue: overdueJobs, inProgress: inProgressJobs } = boardCounts(filteredJobs)
+  // The columns show the quick view; the figures above stay the whole board's, so each still says what it would show.
+  const shownJobs = inBoardView(filteredJobs, view)
+  const viewChip = (name) => ({
+    clickable: true,
+    onClick: () => toggleView(name),
+    'aria-pressed': view === name,
+    'data-testid': `board-view-${name}`,
+  })
 
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -451,27 +468,33 @@ const ModernKanbanBoard = ({
           {finishedJobs > 0 && (
             <Chip label={`${finishedJobs} recently finished`} size="small" variant="outlined" />
           )}
-          {hotJobs > 0 && (
+          {(hotJobs > 0 || view === 'hot') && (
             <Chip 
+              {...viewChip('hot')}
               icon={<FireIcon sx={{ fontSize: '14px !important' }} />}
               label={`${hotJobs} hot`} 
               size="small" 
-              sx={{ fontWeight: 600, bgcolor: alpha('#C62828', 0.1), color: 'error.main' }}
+              variant={view === 'hot' ? 'filled' : 'outlined'}
+              sx={{ fontWeight: 600, bgcolor: alpha('#C62828', view === 'hot' ? 0.25 : 0.1), color: 'error.main', borderColor: alpha('#C62828', 0.5) }}
             />
           )}
-          {overdueJobs > 0 && (
+          {(overdueJobs > 0 || view === 'overdue') && (
             <Chip 
+              {...viewChip('overdue')}
               icon={<WarningIcon sx={{ fontSize: '14px !important' }} />}
               label={`${overdueJobs} overdue`} 
               size="small" 
-              sx={{ fontWeight: 600, bgcolor: alpha('#B45309', 0.1), color: 'warning.dark' }}
+              variant={view === 'overdue' ? 'filled' : 'outlined'}
+              sx={{ fontWeight: 600, bgcolor: alpha('#B45309', view === 'overdue' ? 0.25 : 0.1), color: 'warning.dark', borderColor: alpha('#B45309', 0.5) }}
             />
           )}
           <Chip 
+            {...viewChip('inProgress')}
             icon={<SpeedIcon sx={{ fontSize: '14px !important' }} />}
             label={`${inProgressJobs} in progress`} 
             size="small" 
-            sx={{ fontWeight: 600, bgcolor: alpha('#2E7D32', 0.1), color: 'success.main' }}
+            variant={view === 'inProgress' ? 'filled' : 'outlined'}
+            sx={{ fontWeight: 600, bgcolor: alpha('#2E7D32', view === 'inProgress' ? 0.25 : 0.1), color: 'success.main', borderColor: alpha('#2E7D32', 0.5) }}
           />
         </Stack>
 
@@ -493,6 +516,17 @@ const ModernKanbanBoard = ({
           </Tooltip>
         )}
       </Box>
+
+      {view && BOARD_VIEWS[view] && (
+        <Alert
+          severity="info"
+          sx={{ mb: 2, py: 0 }}
+          data-testid="board-view-notice"
+          action={<Button color="inherit" size="small" onClick={() => setView(null)}>Show all jobs</Button>}
+        >
+          Showing {BOARD_VIEWS[view].label.toLowerCase()} only: {shownJobs.length} {shownJobs.length === 1 ? 'job' : 'jobs'}.
+        </Alert>
+      )}
 
       {/* Loading Bar */}
       <Collapse in={loading}>
@@ -528,7 +562,7 @@ const ModernKanbanBoard = ({
           <ModernKanbanColumn
             key={column.id || column.status}
             column={column}
-            jobs={filteredJobs}
+            jobs={shownJobs}
             onJobClick={onJobClick}
             onStartJob={onStartJob}
             onPauseJob={onPauseJob}

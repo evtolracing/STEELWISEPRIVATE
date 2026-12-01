@@ -579,7 +579,7 @@ router.post('/:id/submit', async (req, res) => {
  * Returns { status, body } for a refusal, or { jobs }. Used by the Create Work Orders button and by
  * a submit that asks for them in the same step.
  */
-async function workOrdersFor(orderId, user) {
+export async function workOrdersFor(orderId, user) {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       include: { lines: { orderBy: { lineNumber: 'asc' } }, buyer: true },

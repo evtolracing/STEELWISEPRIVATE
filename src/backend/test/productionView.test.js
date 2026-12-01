@@ -243,3 +243,44 @@ test('a card names its work order and says stock work instead of no order', () =
   assert.equal(jobForText({ orderNumber: 'SO-1', workOrders: job.workOrders }), 'SO-1');
   assert.equal(jobForText({}), 'No order');
 });
+
+// Owner, 2026-12-01: the Overdue figure on the Order Board did nothing when pressed. The figures are now quick views.
+test('the board quick views keep only the jobs their figure counts', async () => {
+  const { inBoardView, boardViewFrom, BOARD_VIEWS } = await import('../../frontend/src/components/production/productionView.js');
+  const now = new Date('2026-12-01T12:00:00Z');
+  const jobs = [
+    { id: 'late', status: 'SCHEDULED', priority: 'NORMAL', dueDate: '2026-11-28T00:00:00Z' },
+    { id: 'hotLate', status: 'IN_PROCESS', priority: 'HOT', dueDate: '2026-11-30T00:00:00Z' },
+    { id: 'onTime', status: 'ORDERED', priority: 'NORMAL', dueDate: '2026-12-05T00:00:00Z' },
+    { id: 'noDate', status: 'IN_PROCESS', priority: 'NORMAL' },
+    { id: 'shippedLate', status: 'SHIPPED', priority: 'HOT', dueDate: '2026-11-01T00:00:00Z' },
+  ];
+  const ids = (view) => inBoardView(jobs, view, now).map((j) => j.id);
+  assert.deepEqual(ids('overdue'), ['late', 'hotLate']);
+  assert.deepEqual(ids('hot'), ['hotLate']);
+  assert.deepEqual(ids('inProgress'), ['hotLate', 'noDate']);
+  assert.equal(ids(null).length, 5);
+  assert.equal(ids('nonsense').length, 5);
+  // Each view shows exactly as many jobs as its figure says.
+  const counts = boardCounts(jobs, now);
+  assert.equal(ids('overdue').length, counts.overdue);
+  assert.equal(ids('hot').length, counts.hot);
+  assert.equal(ids('inProgress').length, counts.inProgress);
+  assert.deepEqual(Object.keys(BOARD_VIEWS).sort(), ['hot', 'inProgress', 'overdue']);
+  assert.equal(boardViewFrom('?view=overdue'), 'overdue');
+  assert.equal(boardViewFrom('?search=SO-1&view=hot'), 'hot');
+  assert.equal(boardViewFrom('?view=drop-table'), null);
+  assert.equal(boardViewFrom(''), null);
+});
+
+test('the Order Board wires its Overdue, Hot and In Progress figures to the quick view', async () => {
+  const fs = await import('node:fs');
+  const board = fs.readFileSync(new URL('../../frontend/src/components/jobs/ModernKanbanBoard.jsx', import.meta.url), 'utf8');
+  const page = fs.readFileSync(new URL('../../frontend/src/pages/ModernOrderBoardPage.jsx', import.meta.url), 'utf8');
+  for (const name of ['hot', 'overdue', 'inProgress']) {
+    assert.match(board, new RegExp(`viewChip\\('${name}'\\)`), `board chip ${name} is a button`);
+    assert.match(page, new RegExp(`tileButton\\('${name}'\\)`), `header figure ${name} is a button`);
+  }
+  assert.match(board, /jobs=\{shownJobs\}/, 'the columns show the quick view');
+  assert.match(page, /view=\{view\}\s+onViewChange=\{setView\}/, 'the page and the board share one view');
+});

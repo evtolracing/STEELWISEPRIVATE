@@ -101,3 +101,35 @@ test('the robot window follows the action event and keeps a link back to the scr
   assert.match(route, /sendSSE\('action', answer\.action\)/);
   assert.match(route, /action: answer\.action/);
 });
+
+test('an answer that says "I opened" without opening anything is sent back once to really open it', async () => {
+  const { app } = standIn();
+  const seenMsgs = [];
+  const steps = [
+    { content: '', toolCalls: [{ id: 't1', name: 'look_up', arguments: JSON.stringify({ path: '/api/orders', params: { search: 'SO-1' } }) }] },
+    { content: "I've opened SO-1 for you.", toolCalls: [] },
+    { content: '', toolCalls: [{ id: 't2', name: 'open_screen', arguments: JSON.stringify({ record: 'order', id: 'o1' }) }] },
+    { content: 'Opened SO-1.', toolCalls: [] },
+  ];
+  const ai = { toolProvider: async () => 'qwen', chatWithTools: async ({ messages }) => { seenMsgs.push(messages.at(-1)); return steps.shift(); } };
+  const out = await runAgent({ messages: [{ role: 'user', content: 'pull up SO-1' }], app, req: fakeReq('boss'), ai });
+  assert.deepEqual(out.action, { type: 'navigate', path: '/orders/o1', label: 'Open order' });
+  assert.match(seenMsgs[2].content, /nothing was opened/);
+});
+
+test('if it still opens nothing, the answer does not claim a screen opened', async () => {
+  const { app } = standIn();
+  const steps = [{ content: "I've opened SO-1 for you. It is on hold.", toolCalls: [] }, { content: "I've opened SO-1 for you. It is on hold.", toolCalls: [] }];
+  const ai = { toolProvider: async () => 'qwen', chatWithTools: async () => steps.shift() };
+  const out = await runAgent({ messages: [{ role: 'user', content: 'pull up SO-1' }], app, req: fakeReq('boss'), ai });
+  assert.equal(out.action, null);
+  assert.doesNotMatch(out.content, /opened SO-1/);
+  assert.match(out.content, /It is on hold\. I could not open that screen/);
+});
+
+test('answers that open nothing and say nothing of opening are left alone', async () => {
+  const steps = [{ content: 'There are 54 open orders.', toolCalls: [] }];
+  const ai = { toolProvider: async () => 'qwen', chatWithTools: async () => steps.shift() };
+  const out = await runAgent({ messages: [{ role: 'user', content: 'how many open orders' }], ai });
+  assert.equal(out.content, 'There are 54 open orders.');
+});

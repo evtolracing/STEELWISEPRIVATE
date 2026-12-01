@@ -1,531 +1,290 @@
-import React, { useState } from 'react';
+/**
+ * Demand forecast from order history, by product category or branch. The method, its settings, its
+ * back-tested accuracy and the history behind it are all shown (src/backend/src/services/forecastService.js).
+ * A forecast can be saved and later compared with what customers actually ordered.
+ */
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  Box,
-  Typography,
-  Paper,
-  Grid,
-  Card,
-  CardContent,
-  Chip,
-  Button,
-  Divider,
-  Avatar,
-  LinearProgress,
-  IconButton,
-  Tooltip,
-  ToggleButton,
-  ToggleButtonGroup,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Slider,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Tabs,
-  Tab,
-} from '@mui/material';
-import {
-  Timeline,
-  ShowChart,
-  ExpandMore,
-  TrendingUp,
-  TrendingDown,
-  TrendingFlat,
-  Warning,
-  CheckCircle,
-  Info,
-  Speed,
-  Inventory2,
-  AttachMoney,
-  LocalShipping,
-  Assessment,
-  DateRange,
-  Refresh,
-  Download,
-  ZoomIn,
-  ZoomOut,
-} from '@mui/icons-material';
-import { useNavigate } from 'react-router-dom';
-import { notBuilt } from '../../utils/notBuilt'
+  Alert, Box, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Grid, MenuItem, Paper, Stack,
+  Table, TableBody, TableCell, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Typography,
+} from '@mui/material'
+import { Save, Refresh } from '@mui/icons-material'
+import client from '../../api/client'
 
-// Forecast categories
-const forecastCategories = [
-  { id: 'DEMAND', label: 'Demand Forecast', icon: <TrendingUp /> },
-  { id: 'CAPACITY', label: 'Capacity Forecast', icon: <Speed /> },
-  { id: 'INVENTORY', label: 'Inventory Forecast', icon: <Inventory2 /> },
-  { id: 'MARGIN', label: 'Margin Forecast', icon: <AttachMoney /> },
-  { id: 'CASH', label: 'Cash Flow Forecast', icon: <Assessment /> },
-];
+const errorText = (e, fallback) => e?.response?.data?.error || fallback
+const fmt = (n, unit) => (unit === 'lb' ? `${Math.round(Number(n) || 0).toLocaleString()} lb` : `$${Math.round(Number(n) || 0).toLocaleString()}`)
+const GROUPS = [['category', 'Product category'], ['branch', 'Branch'], ['total', 'All demand']]
+const MEASURES = [['value', 'Dollars'], ['weight', 'Pounds']]
+const HORIZONS = [['4W', '4 weeks'], ['13W', '13 weeks'], ['26W', '26 weeks']]
+const METHOD_COLOR = { HOLT: 'primary', HOLT_WINTERS: 'secondary', MOVING_AVERAGE: 'info', INSUFFICIENT_HISTORY: 'default' }
 
-// Time horizons
-const horizons = [
-  { id: '1W', label: '1 Week', days: 7 },
-  { id: '1M', label: '1 Month', days: 30 },
-  { id: '3M', label: '3 Months', days: 90 },
-  { id: '12M', label: '12 Months', days: 365 },
-];
+/** History (solid), forecast P50 (dashed) and the P10 to P90 band (shaded). */
+function ForecastChart({ series, unit }) {
+  const hist = series.history.slice(-26)
+  const fc = series.forecast
+  const all = [...hist.map((h) => h.actual), ...fc.map((f) => f.p90)]
+  const max = Math.max(1, ...all)
+  const n = hist.length + fc.length
+  const W = 720; const H = 240; const L = 70; const B = 28; const T = 10
+  const x = (i) => L + (i * (W - L - 10)) / Math.max(n - 1, 1)
+  const y = (v) => T + (H - T - B) * (1 - v / max)
+  const histPath = hist.map((h, i) => `${i ? 'L' : 'M'}${x(i)},${y(h.actual)}`).join(' ')
+  const start = hist.length - 1
+  const fcPath = fc.length ? [`M${x(start)},${y(hist[start]?.actual || 0)}`, ...fc.map((f, i) => `L${x(start + 1 + i)},${y(f.p50)}`)].join(' ') : ''
+  const band = fc.length ? `M${fc.map((f, i) => `${x(start + 1 + i)},${y(f.p90)}`).join(' L')} L${[...fc].reverse().map((f, i) => `${x(start + fc.length - i)},${y(f.p10)}`).join(' L')} Z` : ''
+  const ticks = [0, 0.5, 1].map((t) => t * max)
+  return (
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${series.label}: weekly history and forecast`}>
+      {ticks.map((t) => (
+        <g key={t}>
+          <line x1={L} x2={W - 10} y1={y(t)} y2={y(t)} stroke="#e0e0e0" />
+          <text x={L - 6} y={y(t) + 4} fontSize="11" textAnchor="end" fill="#757575">{fmt(t, unit)}</text>
+        </g>
+      ))}
+      {band && <path d={band} fill="#1976d2" opacity="0.15" />}
+      <path d={histPath} fill="none" stroke="#424242" strokeWidth="2" />
+      {fcPath && <path d={fcPath} fill="none" stroke="#1976d2" strokeWidth="2" strokeDasharray="6 4" />}
+      {hist.map((h, i) => <circle key={h.week} cx={x(i)} cy={y(h.actual)} r="2.5" fill="#424242"><title>{`Week of ${h.week}: ${fmt(h.actual, unit)} ordered`}</title></circle>)}
+      {fc.map((f, i) => <circle key={f.week} cx={x(start + 1 + i)} cy={y(f.p50)} r="2.5" fill="#1976d2"><title>{`Week of ${f.week}: forecast ${fmt(f.p50, unit)} (${fmt(f.p10, unit)} to ${fmt(f.p90, unit)})`}</title></circle>)}
+      {hist.length > 0 && <text x={x(0)} y={H - 8} fontSize="11" fill="#757575">{hist[0].week}</text>}
+      {fc.length > 0 && <text x={x(start + 1)} y={H - 8} fontSize="11" fill="#1976d2">forecast from {fc[0].week}</text>}
+    </svg>
+  )
+}
 
-// Mock forecast data
-const mockForecasts = {
-  DEMAND: {
-    title: 'Demand Forecast',
-    unit: 'lbs',
-    current: 185000,
-    periods: [
-      { period: 'Week 6', p10: 165000, p50: 185000, p90: 215000 },
-      { period: 'Week 7', p10: 170000, p50: 192000, p90: 225000 },
-      { period: 'Week 8', p10: 175000, p50: 198000, p90: 235000 },
-      { period: 'Week 9', p10: 168000, p50: 188000, p90: 220000 },
-      { period: 'Week 10', p10: 172000, p50: 195000, p90: 230000 },
-      { period: 'Week 11', p10: 178000, p50: 200000, p90: 240000 },
-      { period: 'Week 12', p10: 182000, p50: 205000, p90: 245000 },
-      { period: 'Week 13', p10: 175000, p50: 197000, p90: 235000 },
-    ],
-    drivers: [
-      { factor: 'Seasonal pattern', contribution: '+12%', direction: 'up' },
-      { factor: 'Pipeline conversion', contribution: '+8%', direction: 'up' },
-      { factor: 'Customer churn', contribution: '-3%', direction: 'down' },
-    ],
-    accuracy: {
-      mape: 8.2,
-      trend: 'improving',
-      lastUpdated: '2026-02-04T06:00:00Z',
-    },
-  },
-  CAPACITY: {
-    title: 'Capacity Utilization Forecast',
-    unit: '%',
-    current: 78,
-    periods: [
-      { period: 'Week 6', p10: 72, p50: 78, p90: 86 },
-      { period: 'Week 7', p10: 75, p50: 82, p90: 91 },
-      { period: 'Week 8', p10: 78, p50: 85, p90: 94 },
-      { period: 'Week 9', p10: 73, p50: 80, p90: 89 },
-      { period: 'Week 10', p10: 70, p50: 77, p90: 85 },
-      { period: 'Week 11', p10: 74, p50: 81, p90: 90 },
-      { period: 'Week 12', p10: 76, p50: 83, p90: 92 },
-      { period: 'Week 13', p10: 71, p50: 78, p90: 87 },
-    ],
-    drivers: [
-      { factor: 'Demand increase', contribution: '+7%', direction: 'up' },
-      { factor: 'Planned maintenance', contribution: '-4%', direction: 'down' },
-      { factor: 'New hire ramp-up', contribution: '+2%', direction: 'up' },
-    ],
-    accuracy: {
-      mape: 5.4,
-      trend: 'stable',
-      lastUpdated: '2026-02-04T06:00:00Z',
-    },
-  },
-  MARGIN: {
-    title: 'Gross Margin Forecast',
-    unit: '%',
-    current: 22.1,
-    periods: [
-      { period: 'Feb', p10: 20.5, p50: 22.3, p90: 24.2 },
-      { period: 'Mar', p10: 21.0, p50: 22.8, p90: 24.8 },
-      { period: 'Apr', p10: 21.5, p50: 23.2, p90: 25.1 },
-      { period: 'May', p10: 22.0, p50: 23.8, p90: 25.8 },
-      { period: 'Jun', p10: 22.2, p50: 24.0, p90: 26.0 },
-      { period: 'Q3', p10: 22.5, p50: 24.3, p90: 26.3 },
-      { period: 'Q4', p10: 22.8, p50: 24.6, p90: 26.6 },
-    ],
-    drivers: [
-      { factor: 'Price increases', contribution: '+1.2%', direction: 'up' },
-      { factor: 'Raw material costs', contribution: '-0.5%', direction: 'down' },
-      { factor: 'Efficiency gains', contribution: '+0.4%', direction: 'up' },
-    ],
-    accuracy: {
-      mape: 6.1,
-      trend: 'improving',
-      lastUpdated: '2026-02-04T06:00:00Z',
-    },
-  },
-};
+function SnapshotDialog({ id, onClose }) {
+  const [snap, setSnap] = useState(null)
+  const [error, setError] = useState(null)
+  useEffect(() => { client.get(`/executive/forecast/snapshots/${id}`).then((r) => setSnap(r.data)).catch((e) => setError(errorText(e, 'The saved forecast could not be loaded'))) }, [id])
+  return (
+    <Dialog open onClose={onClose} maxWidth="md" fullWidth>
+      <DialogTitle>Saved forecast against what was ordered</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error">{error}</Alert>}
+        {!snap && !error && <CircularProgress aria-label="Loading" />}
+        {snap && (
+          <>
+            <Typography variant="body2" gutterBottom>
+              Saved {new Date(snap.createdAt).toLocaleString()}{snap.createdBy ? ` by ${snap.createdBy}` : ''} · by {snap.groupBy} · {snap.measure === 'weight' ? 'pounds' : 'dollars'} · {snap.horizon}
+              {snap.note ? ` · "${snap.note}"` : ''}
+            </Typography>
+            <Table size="small">
+              <TableHead><TableRow><TableCell>Series</TableCell><TableCell>Method</TableCell><TableCell align="right">Weeks since</TableCell><TableCell align="right">Forecast so far</TableCell><TableCell align="right">Ordered so far</TableCell><TableCell align="right">WAPE so far</TableCell></TableRow></TableHead>
+              <TableBody>
+                {snap.series.map((s) => {
+                  const done = s.forecast.filter((p) => p.actual != null)
+                  return (
+                    <TableRow key={s.key}>
+                      <TableCell>{s.label}</TableCell><TableCell>{s.methodLabel}</TableCell><TableCell align="right">{s.weeksElapsed}</TableCell>
+                      <TableCell align="right">{fmt(done.reduce((a, p) => a + p.p50, 0), snap.unit)}</TableCell>
+                      <TableCell align="right">{fmt(done.reduce((a, p) => a + p.actual, 0), snap.unit)}</TableCell>
+                      <TableCell align="right">{s.realisedWape == null ? 'n/a' : `${s.realisedWape}%`}</TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+            {snap.series.every((s) => !s.weeksElapsed) && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>No week of this forecast has ended yet.</Typography>}
+          </>
+        )}
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Close</Button></DialogActions>
+    </Dialog>
+  )
+}
 
-const mockAssumptions = [
-  { category: 'Economic', assumption: 'No recession in forecast period', impact: 'HIGH' },
-  { category: 'Commodity', assumption: 'Steel prices +/- 5% from current', impact: 'MEDIUM' },
-  { category: 'Customer', assumption: 'Top 10 customers maintain volumes', impact: 'HIGH' },
-  { category: 'Operations', assumption: 'No major equipment failures', impact: 'MEDIUM' },
-  { category: 'Competition', assumption: 'Market share stable', impact: 'LOW' },
-];
+export default function ForecastExplorer() {
+  const [groupBy, setGroupBy] = useState('category')
+  const [measure, setMeasure] = useState('value')
+  const [horizon, setHorizon] = useState('13W')
+  const [data, setData] = useState(null)
+  const [selected, setSelected] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [snapshots, setSnapshots] = useState([])
+  const [saveOpen, setSaveOpen] = useState(false)
+  const [note, setNote] = useState('')
+  const [notice, setNotice] = useState(null)
+  const [openSnap, setOpenSnap] = useState(null)
 
-const ForecastExplorer = () => {
-  const navigate = useNavigate();
-  const [selectedCategory, setSelectedCategory] = useState('DEMAND');
-  const [selectedHorizon, setSelectedHorizon] = useState('1M');
-  const [activeTab, setActiveTab] = useState(0);
+  const load = useCallback(async () => {
+    setLoading(true); setError(null)
+    try {
+      const r = await client.get('/executive/forecast', { params: { groupBy, measure, horizon } })
+      setData(r.data)
+      setSelected((cur) => (r.data.series.some((s) => s.key === cur) ? cur : r.data.series[0]?.key || null))
+    } catch (e) { setError(errorText(e, 'The forecast could not be worked out')) } finally { setLoading(false) }
+  }, [groupBy, measure, horizon])
+  const loadSnapshots = useCallback(() => client.get('/executive/forecast/snapshots').then((r) => setSnapshots(r.data.data)).catch(() => {}), [])
+  useEffect(() => { load() }, [load])
+  useEffect(() => { loadSnapshots() }, [loadSnapshots])
 
-  const forecast = mockForecasts[selectedCategory] || mockForecasts.DEMAND;
-
-  // Simple bar chart visualization (inline SVG)
-  const renderForecastChart = () => {
-    const data = forecast.periods;
-    const maxVal = Math.max(...data.map(d => d.p90));
-    const minVal = Math.min(...data.map(d => d.p10)) * 0.9;
-    const range = maxVal - minVal;
-    const chartHeight = 200;
-    const chartWidth = 600;
-    const barWidth = chartWidth / data.length - 10;
-
-    return (
-      <Box sx={{ width: '100%', overflowX: 'auto' }}>
-        <svg width={chartWidth + 100} height={chartHeight + 60} style={{ display: 'block', margin: '0 auto' }}>
-          {/* Y-axis labels */}
-          <text x="0" y="20" fontSize="10" fill="#666">{maxVal.toLocaleString()}</text>
-          <text x="0" y={chartHeight / 2 + 10} fontSize="10" fill="#666">
-            {((maxVal + minVal) / 2).toLocaleString()}
-          </text>
-          <text x="0" y={chartHeight} fontSize="10" fill="#666">{Math.round(minVal).toLocaleString()}</text>
-
-          {/* Bars */}
-          {data.map((d, idx) => {
-            const x = 60 + idx * (barWidth + 10);
-            const p90Height = ((d.p90 - minVal) / range) * chartHeight;
-            const p50Height = ((d.p50 - minVal) / range) * chartHeight;
-            const p10Height = ((d.p10 - minVal) / range) * chartHeight;
-
-            return (
-              <g key={idx}>
-                {/* P90 bar (light) */}
-                <rect
-                  x={x}
-                  y={chartHeight - p90Height}
-                  width={barWidth}
-                  height={p90Height - p10Height}
-                  fill="#e3f2fd"
-                  rx={2}
-                />
-                {/* P50 line */}
-                <line
-                  x1={x}
-                  x2={x + barWidth}
-                  y1={chartHeight - p50Height}
-                  y2={chartHeight - p50Height}
-                  stroke="#1976d2"
-                  strokeWidth={3}
-                />
-                {/* P10 marker */}
-                <circle
-                  cx={x + barWidth / 2}
-                  cy={chartHeight - p10Height}
-                  r={4}
-                  fill="#90caf9"
-                />
-                {/* P90 marker */}
-                <circle
-                  cx={x + barWidth / 2}
-                  cy={chartHeight - p90Height}
-                  r={4}
-                  fill="#90caf9"
-                />
-                {/* Period label */}
-                <text
-                  x={x + barWidth / 2}
-                  y={chartHeight + 20}
-                  fontSize="10"
-                  textAnchor="middle"
-                  fill="#666"
-                >
-                  {d.period}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* Legend */}
-          <g transform={`translate(${chartWidth - 100}, 10)`}>
-            <rect x="0" y="0" width="12" height="12" fill="#e3f2fd" />
-            <text x="16" y="10" fontSize="10" fill="#666">P10-P90 Range</text>
-            <line x1="0" x2="12" y1="24" y2="24" stroke="#1976d2" strokeWidth={3} />
-            <text x="16" y="28" fontSize="10" fill="#666">P50 (Expected)</text>
-          </g>
-        </svg>
-      </Box>
-    );
-  };
+  const series = useMemo(() => data?.series.find((s) => s.key === selected) || null, [data, selected])
+  const save = async () => {
+    try {
+      await client.post('/executive/forecast/snapshot', { groupBy, measure, horizon, note: note.trim() || undefined })
+      setSaveOpen(false); setNote(''); setNotice('Forecast saved. It can be compared with what is ordered as the weeks pass.')
+      loadSnapshots()
+    } catch (e) { setError(errorText(e, 'The forecast was not saved')) }
+  }
 
   return (
-    <Box sx={{ p: 3, backgroundColor: '#f5f5f5', minHeight: '100vh' }}>
-      {/* Header */}
-      <Paper sx={{ p: 2, mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Box sx={{ p: 3 }}>
+      <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ md: 'center' }} spacing={2} sx={{ mb: 2 }}>
         <Box>
-          <Typography component="h1" variant="h4" fontWeight={700}>
-            Forecast Explorer
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            View projections with confidence ranges across key metrics
-          </Typography>
+          <Typography component="h1" variant="h4" fontWeight={700}>Demand Forecast</Typography>
+          <Typography variant="body2" color="text.secondary">Statistical forecast of what customers will order, from your order history</Typography>
         </Box>
-        <Box sx={{ display: 'flex', gap: 2 }}>
-          <Button variant="outlined" onClick={() => navigate('/executive/cockpit')}>
-            Back to Cockpit
-          </Button>
-          <Button onClick={notBuilt} variant="outlined" startIcon={<Download />}>
-            Export
-          </Button>
-          <Button onClick={notBuilt} variant="contained" startIcon={<Refresh />}>
-            Refresh
-          </Button>
-        </Box>
-      </Paper>
+        <Stack direction="row" spacing={1}>
+          <Button variant="outlined" startIcon={<Refresh />} onClick={load} disabled={loading}>Refresh</Button>
+          <Button variant="contained" startIcon={<Save />} onClick={() => setSaveOpen(true)} disabled={!data?.series.length}>Save forecast</Button>
+        </Stack>
+      </Stack>
 
-      {/* Filters */}
-      <Paper sx={{ p: 2, mb: 3 }}>
-        <Grid container spacing={3} alignItems="center">
-          <Grid item xs={12} md={6}>
-            <Typography variant="subtitle2" fontWeight={600} gutterBottom>
-              Forecast Category
-            </Typography>
-            <ToggleButtonGroup
-              value={selectedCategory}
-              exclusive
-              onChange={(e, val) => val && setSelectedCategory(val)}
-              size="small"
-            >
-              {forecastCategories.map((cat) => (
-                <ToggleButton key={cat.id} value={cat.id}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    {cat.icon}
-                    <Typography variant="caption">{cat.label}</Typography>
-                  </Box>
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </Grid>
+      <Paper sx={{ p: 2, mb: 2 }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'center' }}>
+          <TextField select size="small" label="Forecast by" value={groupBy} onChange={(e) => setGroupBy(e.target.value)} sx={{ minWidth: 200 }}>
+            {GROUPS.map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
+          </TextField>
+          <ToggleButtonGroup size="small" exclusive value={measure} onChange={(e, v) => v && setMeasure(v)} aria-label="Measure">
+            {MEASURES.map(([v, l]) => <ToggleButton key={v} value={v}>{l}</ToggleButton>)}
+          </ToggleButtonGroup>
+          <ToggleButtonGroup size="small" exclusive value={horizon} onChange={(e, v) => v && setHorizon(v)} aria-label="Horizon">
+            {HORIZONS.map(([v, l]) => <ToggleButton key={v} value={v}>{l}</ToggleButton>)}
+          </ToggleButtonGroup>
+          {loading && <CircularProgress size={20} aria-label="Working out the forecast" />}
+        </Stack>
+      </Paper>
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
+
+      {data && !data.series.length && (
+        <Paper sx={{ p: 4, textAlign: 'center', mb: 2 }}>
+          <Typography variant="h6">No order history yet</Typography>
+          <Typography color="text.secondary">The forecast starts once sales orders have been entered for six full weeks.</Typography>
+        </Paper>
+      )}
+
+      {data && data.series.length > 0 && (
+        <Grid container spacing={2}>
           <Grid item xs={12} md={4}>
-            <Typography variant="subtitle2" fontWeight={600} gutterBottom>
-              Time Horizon
-            </Typography>
-            <ToggleButtonGroup
-              value={selectedHorizon}
-              exclusive
-              onChange={(e, val) => val && setSelectedHorizon(val)}
-              size="small"
-            >
-              {horizons.map((h) => (
-                <ToggleButton key={h.id} value={h.id}>
-                  {h.label}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
+            <Paper sx={{ p: 2, height: '100%' }}>
+              <Typography variant="overline">Last 13 weeks ordered</Typography>
+              <Typography variant="h5" fontWeight={700}>{fmt(data.totals.last13Weeks, data.unit)}</Typography>
+              <Typography variant="overline" display="block" sx={{ mt: 1 }}>Forecast, next {data.horizonWeeks} weeks</Typography>
+              <Typography variant="h5" fontWeight={700} color="primary.main">{fmt(data.totals.forecast, data.unit)}</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                {data.totals.seriesForecast} series forecast{data.totals.seriesTooShort ? `, ${data.totals.seriesTooShort} with too little history` : ''}
+              </Typography>
+            </Paper>
           </Grid>
-          <Grid item xs={12} md={2}>
-            <Paper sx={{ p: 1.5, bgcolor: 'grey.50', textAlign: 'center' }}>
-              <Typography variant="caption" color="text.secondary">
-                Forecast Accuracy
-              </Typography>
-              <Typography variant="h6" fontWeight={600} color="primary.main">
-                {forecast.accuracy.mape}% MAPE
-              </Typography>
-              <Chip 
-                label={forecast.accuracy.trend} 
-                size="small" 
-                color={forecast.accuracy.trend === 'improving' ? 'success' : 'default'}
-                sx={{ height: 18, fontSize: '0.6rem' }}
-              />
+          <Grid item xs={12} md={8}>
+            <Paper sx={{ p: 2, height: '100%' }}>
+              <Typography variant="subtitle1" fontWeight={600} gutterBottom>How this forecast is made</Typography>
+              <Typography variant="body2" gutterBottom>{data.method.demand}</Typography>
+              <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
+                {data.method.rules.map((r) => <Typography component="li" variant="body2" key={r}>{r}</Typography>)}
+              </Box>
+            </Paper>
+          </Grid>
+
+          {series && (
+            <Grid item xs={12}>
+              <Paper sx={{ p: 2 }}>
+                <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" spacing={1} sx={{ mb: 1 }}>
+                  <Box>
+                    <Typography variant="h6" fontWeight={600}>{series.label}</Typography>
+                    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                      <Chip size="small" color={METHOD_COLOR[series.method]} label={series.methodLabel} />
+                      <Chip size="small" variant="outlined" label={`${series.historyWeeks} weeks of history`} />
+                      {series.wape != null && <Chip size="small" variant="outlined" label={`Back-test WAPE ${series.wape}%`} />}
+                      {series.params && Object.entries(series.params).map(([k, v]) => <Chip key={k} size="small" variant="outlined" label={`${k} ${typeof v === 'number' ? v.toLocaleString() : v}`} />)}
+                    </Stack>
+                  </Box>
+                  <Box sx={{ textAlign: { md: 'right' } }}>
+                    <Typography variant="body2">Next {data.horizonWeeks} weeks: <b>{fmt(series.forecastTotal, data.unit)}</b></Typography>
+                    <Typography variant="caption" color="text.secondary">P10 {fmt(series.forecastLow, data.unit)} to P90 {fmt(series.forecastHigh, data.unit)}</Typography>
+                    {series.currentWeekSoFar > 0 && <Typography variant="caption" display="block" color="text.secondary">This week so far: {fmt(series.currentWeekSoFar, data.unit)}</Typography>}
+                  </Box>
+                </Stack>
+                {series.method === 'INSUFFICIENT_HISTORY'
+                  ? <Alert severity="info">Only {series.historyWeeks} full weeks of orders: a forecast needs six.</Alert>
+                  : <ForecastChart series={series} unit={data.unit} />}
+                {series.forecast.length > 0 && (
+                  <Box sx={{ overflowX: 'auto', mt: 1 }}>
+                    <Table size="small">
+                      <TableHead><TableRow><TableCell>Week of</TableCell>{series.forecast.map((f) => <TableCell key={f.week} align="right">{f.week.slice(5)}</TableCell>)}</TableRow></TableHead>
+                      <TableBody>
+                        {[['P10', 'p10'], ['P50', 'p50'], ['P90', 'p90']].map(([l, k]) => (
+                          <TableRow key={k}><TableCell>{l}</TableCell>{series.forecast.map((f) => <TableCell key={f.week} align="right">{fmt(f[k], data.unit)}</TableCell>)}</TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </Box>
+                )}
+              </Paper>
+            </Grid>
+          )}
+
+          <Grid item xs={12}>
+            <Paper sx={{ p: 2 }}>
+              <Typography variant="subtitle1" fontWeight={600} gutterBottom>All series (select one to chart it)</Typography>
+              <Box sx={{ overflowX: 'auto' }}>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>{GROUPS.find(([v]) => v === data.groupBy)?.[1]}</TableCell><TableCell>Method</TableCell>
+                      <TableCell align="right">Last 13 weeks</TableCell><TableCell align="right">Change vs prior 13</TableCell>
+                      <TableCell align="right">Forecast</TableCell><TableCell align="right">P10 to P90</TableCell><TableCell align="right">WAPE</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {data.series.map((s) => (
+                      <TableRow key={s.key} hover selected={s.key === selected} sx={{ cursor: 'pointer' }} onClick={() => setSelected(s.key)}>
+                        <TableCell>{s.label}</TableCell>
+                        <TableCell><Chip size="small" color={METHOD_COLOR[s.method]} label={s.methodLabel} /></TableCell>
+                        <TableCell align="right">{fmt(s.last13Weeks, data.unit)}</TableCell>
+                        <TableCell align="right">{s.changePct == null ? 'new' : `${s.changePct > 0 ? '+' : ''}${s.changePct}%`}</TableCell>
+                        <TableCell align="right">{s.method === 'INSUFFICIENT_HISTORY' ? 'n/a' : fmt(s.forecastTotal, data.unit)}</TableCell>
+                        <TableCell align="right">{s.method === 'INSUFFICIENT_HISTORY' ? '' : `${fmt(s.forecastLow, data.unit)} to ${fmt(s.forecastHigh, data.unit)}`}</TableCell>
+                        <TableCell align="right">{s.wape == null ? 'n/a' : `${s.wape}%`}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </Box>
             </Paper>
           </Grid>
         </Grid>
-      </Paper>
+      )}
 
-      <Grid container spacing={3}>
-        {/* Main Chart Area */}
-        <Grid item xs={12} md={8}>
-          <Paper sx={{ p: 3 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-              <Typography variant="h6" fontWeight={600}>
-                {forecast.title}
-              </Typography>
-              <Box sx={{ display: 'flex', gap: 1 }}>
-                <IconButton onClick={notBuilt} aria-label="Zoom in" size="small"><ZoomIn /></IconButton>
-                <IconButton onClick={notBuilt} aria-label="Zoom out" size="small"><ZoomOut /></IconButton>
-              </Box>
-            </Box>
-            
-            {/* Chart */}
-            {renderForecastChart()}
-
-            {/* Legend */}
-            <Box sx={{ mt: 3, p: 2, bgcolor: 'grey.50', borderRadius: 1 }}>
-              <Typography variant="caption" fontWeight={600}>Understanding Confidence Bands:</Typography>
-              <Grid container spacing={2} sx={{ mt: 0.5 }}>
-                <Grid item xs={4}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Box sx={{ width: 16, height: 16, bgcolor: '#90caf9', borderRadius: '50%' }} />
-                    <Typography variant="caption">P10 (Pessimistic)</Typography>
-                  </Box>
-                </Grid>
-                <Grid item xs={4}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Box sx={{ width: 16, height: 4, bgcolor: '#1976d2' }} />
-                    <Typography variant="caption">P50 (Expected)</Typography>
-                  </Box>
-                </Grid>
-                <Grid item xs={4}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Box sx={{ width: 16, height: 16, bgcolor: '#e3f2fd', borderRadius: 1 }} />
-                    <Typography variant="caption">P90 (Optimistic)</Typography>
-                  </Box>
-                </Grid>
-              </Grid>
-            </Box>
-          </Paper>
-        </Grid>
-
-        {/* Side Panel */}
-        <Grid item xs={12} md={4}>
-          {/* Current Value */}
-          <Paper sx={{ p: 2, mb: 3, bgcolor: 'primary.50' }}>
-            <Typography variant="subtitle2" color="text.secondary">
-              Current {forecast.title}
-            </Typography>
-            <Typography variant="h3" fontWeight={700} color="primary.main">
-              {forecast.current.toLocaleString()}{forecast.unit === '%' ? '%' : ''}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {forecast.unit !== '%' && forecast.unit}
-            </Typography>
-          </Paper>
-
-          {/* Drivers */}
-          <Paper sx={{ p: 2, mb: 3 }}>
-            <Typography variant="subtitle2" fontWeight={600} gutterBottom>
-              Key Drivers
-            </Typography>
-            <List dense>
-              {forecast.drivers.map((driver, idx) => (
-                <ListItem key={idx} sx={{ py: 0.5, px: 0 }}>
-                  <ListItemIcon sx={{ minWidth: 32 }}>
-                    {driver.direction === 'up' ? 
-                      <TrendingUp color="success" fontSize="small" /> : 
-                      <TrendingDown color="error" fontSize="small" />
-                    }
-                  </ListItemIcon>
-                  <ListItemText 
-                    primary={driver.factor}
-                    secondary={driver.contribution}
-                    primaryTypographyProps={{ variant: 'body2' }}
-                    secondaryTypographyProps={{ 
-                      variant: 'body2', 
-                      fontWeight: 600,
-                      color: driver.direction === 'up' ? 'success.main' : 'error.main'
-                    }}
-                  />
-                </ListItem>
+      <Paper sx={{ p: 2, mt: 2 }}>
+        <Typography variant="subtitle1" fontWeight={600} gutterBottom>Saved forecasts</Typography>
+        {snapshots.length ? (
+          <Table size="small">
+            <TableHead><TableRow><TableCell>Saved</TableCell><TableCell>By</TableCell><TableCell>Forecast by</TableCell><TableCell>Measure</TableCell><TableCell>Horizon</TableCell><TableCell align="right">Forecast total</TableCell><TableCell>Note</TableCell></TableRow></TableHead>
+            <TableBody>
+              {snapshots.map((s) => (
+                <TableRow key={s.id} hover sx={{ cursor: 'pointer' }} onClick={() => setOpenSnap(s.id)}>
+                  <TableCell>{new Date(s.createdAt).toLocaleString()}</TableCell><TableCell>{s.createdBy || ''}</TableCell>
+                  <TableCell>{s.groupBy}</TableCell><TableCell>{s.measure === 'weight' ? 'Pounds' : 'Dollars'}</TableCell><TableCell>{s.horizon}</TableCell>
+                  <TableCell align="right">{fmt(s.forecastTotal, s.unit)}</TableCell><TableCell>{s.note || ''}</TableCell>
+                </TableRow>
               ))}
-            </List>
-          </Paper>
-
-          {/* Period Details */}
-          <Paper sx={{ p: 2 }}>
-            <Typography variant="subtitle2" fontWeight={600} gutterBottom>
-              Period Details
-            </Typography>
-            <TableContainer>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Period</TableCell>
-                    <TableCell align="right">P10</TableCell>
-                    <TableCell align="right">P50</TableCell>
-                    <TableCell align="right">P90</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {forecast.periods.slice(0, 5).map((period, idx) => (
-                    <TableRow key={idx}>
-                      <TableCell>{period.period}</TableCell>
-                      <TableCell align="right">{period.p10.toLocaleString()}</TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 600 }}>{period.p50.toLocaleString()}</TableCell>
-                      <TableCell align="right">{period.p90.toLocaleString()}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Paper>
-        </Grid>
-      </Grid>
-
-      {/* Assumptions Section */}
-      <Paper sx={{ p: 2, mt: 3 }}>
-        <Accordion>
-          <AccordionSummary expandIcon={<ExpandMore />}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Info color="action" />
-              <Typography fontWeight={600}>Forecast Assumptions & Sensitivities</Typography>
-            </Box>
-          </AccordionSummary>
-          <AccordionDetails>
-            <Typography variant="body2" color="text.secondary" paragraph>
-              These forecasts are based on the following assumptions. Changes to these factors may significantly impact projections.
-            </Typography>
-            <TableContainer>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Category</TableCell>
-                    <TableCell>Assumption</TableCell>
-                    <TableCell>Sensitivity</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {mockAssumptions.map((assumption, idx) => (
-                    <TableRow key={idx}>
-                      <TableCell>
-                        <Chip label={assumption.category} size="small" sx={{ height: 22 }} />
-                      </TableCell>
-                      <TableCell>{assumption.assumption}</TableCell>
-                      <TableCell>
-                        <Chip 
-                          label={assumption.impact}
-                          size="small"
-                          color={
-                            assumption.impact === 'HIGH' ? 'error' :
-                            assumption.impact === 'MEDIUM' ? 'warning' : 'success'
-                          }
-                          sx={{ height: 20, fontSize: '0.65rem' }}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-            <Box sx={{ mt: 2 }}>
-              <Button onClick={notBuilt} variant="outlined" size="small" startIcon={<Timeline />}>
-                Run Sensitivity Analysis
-              </Button>
-            </Box>
-          </AccordionDetails>
-        </Accordion>
+            </TableBody>
+          </Table>
+        ) : <Typography variant="body2" color="text.secondary">No forecast saved yet. Save one to compare it with what customers order in the weeks ahead.</Typography>}
       </Paper>
 
-      {/* Quick Actions */}
-      <Box sx={{ mt: 3, display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
-        <Button variant="outlined" onClick={() => navigate('/executive/simulation')}>
-          Open in Simulation
-        </Button>
-        <Button onClick={notBuilt} variant="contained" startIcon={<Assessment />}>
-          Generate Report
-        </Button>
-      </Box>
+      <Dialog open={saveOpen} onClose={() => setSaveOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Save this forecast</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" gutterBottom>By {GROUPS.find(([v]) => v === groupBy)?.[1].toLowerCase()}, in {measure === 'weight' ? 'pounds' : 'dollars'}, {HORIZONS.find(([v]) => v === horizon)?.[1]} ahead.</Typography>
+          <TextField fullWidth label="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Budget review, December" sx={{ mt: 1 }} />
+        </DialogContent>
+        <DialogActions><Button onClick={() => setSaveOpen(false)}>Cancel</Button><Button variant="contained" onClick={save}>Save</Button></DialogActions>
+      </Dialog>
+      {openSnap && <SnapshotDialog id={openSnap} onClose={() => setOpenSnap(null)} />}
     </Box>
-  );
-};
-
-export default ForecastExplorer;
+  )
+}

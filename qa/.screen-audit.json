@@ -2,8 +2,8 @@
  "screens": 146,
  "tally": {
   "STATIC": 6,
-  "REAL": 98,
-  "SAMPLE, LABELLED": 41,
+  "REAL": 90,
+  "SAMPLE, LABELLED": 49,
   "MIXED": 1
  },
  "unlabelled": [],
@@ -170,7 +170,7 @@
   {
    "route": "customer-quality/rma",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/CustomerQuality/RMAManagementPage.jsx"
   },
   {
@@ -182,7 +182,7 @@
   {
    "route": "customer-quality/credits",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/CustomerQuality/CreditsApprovalsPage.jsx"
   },
   {
@@ -314,79 +314,79 @@
   {
    "route": "safety",
    "onMenu": true,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "apps/safety/SafetyDashboard.jsx"
   },
   {
    "route": "safety/incidents",
    "onMenu": true,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "apps/safety/IncidentsPage.jsx"
   },
   {
    "route": "safety/incidents/:incidentId",
    "onMenu": false,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "apps/safety/IncidentDetailPage.jsx"
   },
   {
    "route": "safety/inspections",
    "onMenu": true,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "apps/safety/InspectionsPage.jsx"
   },
   {
    "route": "safety/inspections/:inspectionId",
    "onMenu": false,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "apps/safety/InspectionDetailPage.jsx"
   },
   {
    "route": "safety/permits",
    "onMenu": true,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "apps/safety/PermitsPage.jsx"
   },
   {
    "route": "safety/permits/:permitId",
    "onMenu": false,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "apps/safety/PermitDetailPage.jsx"
   },
   {
    "route": "safety/training",
    "onMenu": true,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "apps/safety/TrainingPage.jsx"
   },
   {
    "route": "safety/observations",
    "onMenu": true,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "apps/safety/ObservationsPage.jsx"
   },
   {
    "route": "safety/capa",
    "onMenu": true,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "apps/safety/CorrectiveActionsPage.jsx"
   },
   {
    "route": "safety/assistant",
    "onMenu": true,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "apps/safety/SafetyAssistantPage.jsx"
   },
   {
    "route": "safety/stop-work",
    "onMenu": true,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "apps/safety/StopWorkDashboard.jsx"
   },
   {
    "route": "safety/stop-work/:id",
    "onMenu": false,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "apps/safety/StopWorkClearance.jsx"
   },
   {
@@ -536,7 +536,7 @@
   {
    "route": "executive/cockpit",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/ExecutiveCockpit.jsx"
   },
   {
@@ -548,13 +548,13 @@
   {
    "route": "executive/forecast",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/ForecastExplorer.jsx"
   },
   {
    "route": "executive/decisions",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/DecisionLog.jsx"
   },
   {

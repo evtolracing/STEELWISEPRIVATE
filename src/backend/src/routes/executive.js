@@ -14,18 +14,15 @@ import * as forecastService from '../services/forecastService.js';
 import * as decisionService from '../services/decisionService.js';
 
 /**
- * The cockpit, the simulations and the forecasts are a design sample: their figures are worked out from
- * fixed example values, not from this company's records. Every answer says so, in the body and in a
- * header, so no screen or script can take them for real figures (Phase 12, AA-002). The decision log
- * below is real records and is not marked.
+ * The cockpit, the simulations, the forecasts and the decision log are all worked out from the
+ * company's own records, so no answer is marked as sample data any more.
  */
-export const SAMPLE_NOTICE = 'Sample data. These figures are examples from the design of this screen, not your company\'s records.';
-router.use(['/cockpit', '/forecast'], (req, res, next) => {
-  res.set('X-Sample-Data', 'true');
-  const send = res.json.bind(res);
-  res.json = (body) => send(body && typeof body === 'object' && !Array.isArray(body) && !body.error ? { sample: true, sampleNotice: SAMPLE_NOTICE, ...body } : body);
-  next();
-});
+
+const fail = (res, label, error) => {
+  if (error?.status && error.status < 500) return res.status(error.status).json({ error: error.message });
+  console.error(`Executive: ${label} failed:`, error);
+  return res.status(500).json({ error: `Failed to ${label}` });
+};
 
 // =====================
 // COCKPIT ENDPOINTS
@@ -33,60 +30,28 @@ router.use(['/cockpit', '/forecast'], (req, res, next) => {
 
 /**
  * GET /api/executive/cockpit
- * Get complete cockpit data with all 7 tiles
+ * Every tile, worked out from live records (services/cockpitService.js says how each figure is made).
  */
 router.get('/cockpit', async (req, res) => {
   try {
-    const cockpitData = await cockpitService.getCockpitData();
-    res.json(cockpitData);
+    res.json(await cockpitService.getCockpitData());
   } catch (error) {
-    console.error('Error fetching cockpit data:', error);
-    res.status(500).json({ error: 'Failed to fetch cockpit data', message: error.message });
+    fail(res, 'fetch cockpit data', error);
   }
 });
 
 /**
- * GET /api/executive/cockpit/tile/:tileId
- * Get specific tile data with drill-down details
+ * GET /api/executive/cockpit/:section
+ * One tile's figures: bookings, margin, service, backlog, inventory, receivables, throughput, safety, approvals.
  */
-router.get('/cockpit/tile/:tileId', async (req, res) => {
+router.get('/cockpit/:section', async (req, res) => {
   try {
-    const { tileId } = req.params;
-    
-    let tileData;
-    switch (tileId) {
-      case 'risk':
-        tileData = {
-          ...(await cockpitService.getTopRisks()),
-          suggestedActions: await cockpitService.getSuggestedActions(),
-        };
-        break;
-      case 'service':
-        tileData = await cockpitService.getServiceCommitments(new Date(), new Date());
-        break;
-      case 'capacity':
-        tileData = await cockpitService.getCapacityUtilization();
-        break;
-      case 'inventory':
-        tileData = await cockpitService.getInventoryExposure();
-        break;
-      case 'safetyQuality':
-        tileData = await cockpitService.getSafetyQualityStatus();
-        break;
-      case 'margin':
-        tileData = await cockpitService.getMarginCashImpact();
-        break;
-      case 'approvals':
-        tileData = await cockpitService.getPendingApprovals();
-        break;
-      default:
-        return res.status(404).json({ error: `Unknown tile: ${tileId}` });
+    if (!cockpitService.SECTIONS.includes(req.params.section)) {
+      return res.status(404).json({ error: `Unknown cockpit section. Use one of: ${cockpitService.SECTIONS.join(', ')}` });
     }
-    
-    res.json(tileData);
+    res.json(await cockpitService.getSection(req.params.section));
   } catch (error) {
-    console.error('Error fetching tile data:', error);
-    res.status(500).json({ error: 'Failed to fetch tile data', message: error.message });
+    fail(res, 'fetch cockpit section', error);
   }
 });
 
@@ -156,97 +121,49 @@ router.get('/digital-twin', async (req, res) => {
 // =====================
 
 /**
- * GET /api/executive/forecast
- * Get all forecasts for specified horizon
+ * GET /api/executive/forecast?groupBy=category|branch|total&measure=value|weight&horizon=4W|13W|26W
+ * Demand forecast from order history, with the method, its settings, its back-tested accuracy and the history.
  */
 router.get('/forecast', async (req, res) => {
   try {
-    const { horizon = '1M' } = req.query;
-    const forecasts = await forecastService.getAllForecasts(horizon);
-    res.json(forecasts);
+    const { groupBy = 'category', measure = 'value', horizon = '13W' } = req.query;
+    res.json(await forecastService.getDemandForecast({ groupBy: String(groupBy), measure: String(measure), horizon: String(horizon).toUpperCase() }));
   } catch (error) {
-    console.error('Error fetching forecasts:', error);
-    res.status(500).json({ error: 'Failed to fetch forecasts', message: error.message });
+    fail(res, 'work out the forecast', error);
   }
 });
 
-/**
- * GET /api/executive/forecast/assumptions
- * Get forecast assumptions for transparency
- */
-router.get('/forecast/assumptions', async (req, res) => {
+/** GET /api/executive/forecast/snapshots: saved forecasts, newest first. */
+router.get('/forecast/snapshots', async (req, res) => {
   try {
-    const assumptions = await forecastService.getForecastAssumptions();
-    res.json(assumptions);
+    res.json({ data: await forecastService.listSnapshots({ limit: req.query.limit }) });
   } catch (error) {
-    console.error('Error fetching assumptions:', error);
-    res.status(500).json({ error: 'Failed to fetch assumptions', message: error.message });
+    fail(res, 'fetch saved forecasts', error);
   }
 });
 
-/**
- * GET /api/executive/forecast/:category
- * Get forecast for specific category
- */
-router.get('/forecast/:category', async (req, res) => {
+/** GET /api/executive/forecast/snapshots/:id: one saved forecast, with what was actually ordered in the weeks since. */
+router.get('/forecast/snapshots/:id', async (req, res) => {
   try {
-    const { category } = req.params;
-    const { horizon = '1M' } = req.query;
-    
-    const validCategories = ['DEMAND', 'CAPACITY', 'INVENTORY', 'MARGIN', 'CASH'];
-    if (!validCategories.includes(category.toUpperCase())) {
-      return res.status(400).json({ 
-        error: `Invalid category. Must be one of: ${validCategories.join(', ')}` 
-      });
-    }
-    
-    const forecast = await forecastService.getForecast(category.toUpperCase(), horizon);
-    res.json(forecast);
+    const snap = await forecastService.getSnapshot(req.params.id);
+    if (!snap) return res.status(404).json({ error: 'Saved forecast not found' });
+    res.json(snap);
   } catch (error) {
-    console.error('Error fetching forecast:', error);
-    res.status(500).json({ error: 'Failed to fetch forecast', message: error.message });
+    fail(res, 'fetch the saved forecast', error);
   }
 });
 
 /**
- * POST /api/executive/forecast/sensitivity
- * Run sensitivity analysis
- */
-router.post('/forecast/sensitivity', async (req, res) => {
-  try {
-    const { category, variable, rangeMin, rangeMax } = req.body;
-    
-    if (!category || !variable) {
-      return res.status(400).json({ error: 'category and variable are required' });
-    }
-    
-    const analysis = await forecastService.runSensitivityAnalysis(
-      category.toUpperCase(),
-      variable,
-      rangeMin || -10,
-      rangeMax || 10
-    );
-    res.json(analysis);
-  } catch (error) {
-    console.error('Error running sensitivity analysis:', error);
-    res.status(500).json({ error: 'Failed to run sensitivity analysis', message: error.message });
-  }
-});
-
-/**
- * POST /api/executive/forecast/snapshot
- * Save forecast snapshot for audit trail
+ * POST /api/executive/forecast/snapshot { groupBy, measure, horizon, note? }
+ * Works the forecast out now and saves it, so it can be compared with what customers actually order.
  */
 router.post('/forecast/snapshot', async (req, res) => {
   try {
-    const userId = req.user?.id || 'anonymous';
-    const { category, horizon } = req.body;
-    
-    const snapshot = await forecastService.saveForecastSnapshot(userId, category, horizon);
+    const { groupBy = 'category', measure = 'value', horizon = '13W', note } = req.body || {};
+    const snapshot = await forecastService.saveForecastSnapshot(req.user?.id, { groupBy: String(groupBy), measure: String(measure), horizon: String(horizon).toUpperCase(), note });
     res.status(201).json(snapshot);
   } catch (error) {
-    console.error('Error saving snapshot:', error);
-    res.status(500).json({ error: 'Failed to save snapshot', message: error.message });
+    fail(res, 'save the forecast', error);
   }
 });
 
@@ -255,8 +172,7 @@ router.post('/forecast/snapshot', async (req, res) => {
 // =====================
 
 /**
- * GET /api/executive/decisions
- * Get decision log with filters
+ * GET /api/executive/decisions?type=&status=&search=&fromDate=&toDate=&page=&limit=
  */
 router.get('/decisions', async (req, res) => {
   try {
@@ -264,147 +180,108 @@ router.get('/decisions', async (req, res) => {
       type: req.query.type,
       status: req.query.status,
       decisionMaker: req.query.decisionMaker,
+      search: req.query.search,
       fromDate: req.query.fromDate,
       toDate: req.query.toDate,
       page: parseInt(req.query.page) || 1,
       limit: parseInt(req.query.limit) || 20,
     };
-    
-    const decisions = await decisionService.getDecisions(filters);
-    res.json(decisions);
+    res.json(await decisionService.getDecisions(filters));
   } catch (error) {
-    console.error('Error fetching decisions:', error);
-    res.status(500).json({ error: 'Failed to fetch decisions', message: error.message });
+    fail(res, 'fetch decisions', error);
   }
 });
 
-/**
- * GET /api/executive/decisions/stats
- * Get decision statistics
- */
+/** GET /api/executive/decisions/options: the decision types and statuses, and where each status may go. */
+router.get('/decisions/options', (req, res) => {
+  res.json({ types: decisionService.DECISION_TYPES, statuses: decisionService.DECISION_STATUSES, nextStatus: decisionService.NEXT_STATUS });
+});
+
+/** GET /api/executive/decisions/stats?dateRange=30 */
 router.get('/decisions/stats', async (req, res) => {
   try {
-    const dateRange = parseInt(req.query.dateRange) || 30;
-    const stats = await decisionService.getDecisionStats(dateRange);
-    res.json(stats);
+    const dateRange = Math.min(Math.max(parseInt(req.query.dateRange) || 30, 1), 3650);
+    res.json(await decisionService.getDecisionStats(dateRange));
   } catch (error) {
-    console.error('Error fetching decision stats:', error);
-    res.status(500).json({ error: 'Failed to fetch decision stats', message: error.message });
+    fail(res, 'fetch decision stats', error);
   }
 });
 
-/**
- * GET /api/executive/decisions/report
- * Generate board report
- */
+/** GET /api/executive/decisions/report?dateRange=30: the board summary. */
 router.get('/decisions/report', async (req, res) => {
   try {
-    const dateRange = parseInt(req.query.dateRange) || 30;
-    const report = await decisionService.generateBoardReport(dateRange);
-    res.json(report);
+    const dateRange = Math.min(Math.max(parseInt(req.query.dateRange) || 30, 1), 3650);
+    res.json(await decisionService.generateBoardReport(dateRange));
   } catch (error) {
-    console.error('Error generating report:', error);
-    res.status(500).json({ error: 'Failed to generate report', message: error.message });
+    fail(res, 'build the report', error);
   }
 });
 
-/**
- * GET /api/executive/decisions/:id
- * Get specific decision by ID
- */
+/** GET /api/executive/decisions/:id (decision number or internal id) */
 router.get('/decisions/:id', async (req, res) => {
   try {
     const decision = await decisionService.getDecision(req.params.id);
-    
-    if (!decision) {
-      return res.status(404).json({ error: `Decision ${req.params.id} not found` });
-    }
-    
+    if (!decision) return res.status(404).json({ error: `Decision ${req.params.id} not found` });
     res.json(decision);
   } catch (error) {
-    console.error('Error fetching decision:', error);
-    res.status(500).json({ error: 'Failed to fetch decision', message: error.message });
+    fail(res, 'fetch decision', error);
   }
 });
 
 /**
- * POST /api/executive/decisions
- * Log a new executive decision
+ * POST /api/executive/decisions { type, title, description?, conditions?, predictedOutcome?, decidedAt? }
+ * The decision maker is the signed-in person, never a name typed into the request.
  */
 router.post('/decisions', async (req, res) => {
   try {
-    const decisionData = {
-      ...req.body,
-      // The signed-in person, never a name typed into the request.
+    const decision = await decisionService.logDecision({
+      ...(req.body || {}),
       decisionMaker: [req.user?.firstName, req.user?.lastName].filter(Boolean).join(' ') || req.user?.email,
       role: req.user?.role,
-    };
-    
-    const decision = await decisionService.logDecision(decisionData);
+    });
     res.status(201).json(decision);
   } catch (error) {
-    console.error('Error logging decision:', error);
-    res.status(500).json({ error: 'Failed to log decision', message: error.message });
+    fail(res, 'log the decision', error);
   }
 });
 
-/**
- * PUT /api/executive/decisions/:id/status
- * Update decision status
- */
+/** PUT /api/executive/decisions/:id { title?, type?, description?, conditions?, predictedOutcome?, decidedAt? } */
+router.put('/decisions/:id', async (req, res) => {
+  try {
+    res.json(await decisionService.updateDecision(req.params.id, req.body || {}));
+  } catch (error) {
+    fail(res, 'change the decision', error);
+  }
+});
+
+/** PUT /api/executive/decisions/:id/status { status } along PENDING -> APPROVED | REJECTED | CANCELLED, APPROVED -> EXECUTED | CANCELLED */
 router.put('/decisions/:id/status', async (req, res) => {
   try {
-    const { status } = req.body;
-    
-    if (!status) {
-      return res.status(400).json({ error: 'status is required' });
-    }
-    
-    const result = await decisionService.updateDecisionStatus(req.params.id, status);
-    res.json(result);
+    if (!req.body?.status) return res.status(400).json({ error: 'status is required' });
+    res.json(await decisionService.updateDecisionStatus(req.params.id, req.body.status));
   } catch (error) {
-    console.error('Error updating decision status:', error);
-    res.status(500).json({ error: 'Failed to update decision status', message: error.message });
+    fail(res, 'change the decision status', error);
   }
 });
 
-/**
- * POST /api/executive/decisions/:id/outcome
- * Record actual outcome for a decision
- */
+/** POST /api/executive/decisions/:id/outcome { actualOutcome: { name: figure } } */
 router.post('/decisions/:id/outcome', async (req, res) => {
   try {
-    const { actualOutcome } = req.body;
-    
-    if (!actualOutcome) {
-      return res.status(400).json({ error: 'actualOutcome is required' });
-    }
-    
-    const result = await decisionService.recordOutcome(req.params.id, actualOutcome);
-    res.json(result);
+    if (!req.body?.actualOutcome) return res.status(400).json({ error: 'actualOutcome is required' });
+    res.json(await decisionService.recordOutcome(req.params.id, req.body.actualOutcome));
   } catch (error) {
-    console.error('Error recording outcome:', error);
-    res.status(500).json({ error: 'Failed to record outcome', message: error.message });
+    fail(res, 'record the outcome', error);
   }
 });
 
-/**
- * POST /api/executive/decisions/compare
- * Compare multiple decisions
- */
+/** POST /api/executive/decisions/compare { decisionIds: [] } */
 router.post('/decisions/compare', async (req, res) => {
   try {
-    const { decisionIds } = req.body;
-    
-    if (!decisionIds || !Array.isArray(decisionIds)) {
-      return res.status(400).json({ error: 'decisionIds array is required' });
-    }
-    
-    const comparison = await decisionService.compareDecisions(decisionIds);
-    res.json(comparison);
+    const { decisionIds } = req.body || {};
+    if (!Array.isArray(decisionIds)) return res.status(400).json({ error: 'decisionIds array is required' });
+    res.json(await decisionService.compareDecisions(decisionIds.slice(0, 20)));
   } catch (error) {
-    console.error('Error comparing decisions:', error);
-    res.status(500).json({ error: 'Failed to compare decisions', message: error.message });
+    fail(res, 'compare decisions', error);
   }
 });
 

@@ -1,702 +1,328 @@
-import React, { useState } from 'react';
+/**
+ * Executive cockpit: every tile is worked out by the server from the company's records
+ * (src/backend/src/services/cockpitService.js says how each figure is made).
+ */
+import { useCallback, useEffect, useState } from 'react'
 import {
-  Box,
-  Typography,
-  Paper,
-  Grid,
-  Card,
-  CardContent,
-  Chip,
-  Button,
-  Divider,
-  Avatar,
-  LinearProgress,
-  IconButton,
-  Tooltip,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Badge,
-} from '@mui/material';
+  Alert, Box, Button, Card, CardActionArea, CardContent, Chip, CircularProgress, Dialog, DialogActions, DialogContent,
+  DialogTitle, Grid, LinearProgress, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField,
+  Tooltip, Typography,
+} from '@mui/material'
 import {
-  Warning,
-  CheckCircle,
-  Error,
-  TrendingUp,
-  TrendingDown,
-  TrendingFlat,
-  LocalShipping,
-  Speed,
-  Inventory2,
-  HealthAndSafety,
-  AttachMoney,
-  Approval,
-  SmartToy,
-  Refresh,
-  ArrowUpward,
-  ArrowDownward,
-  PlayArrow,
-  PriorityHigh,
-  Schedule,
-  Factory,
-  Build,
-  Report,
-  CreditCard,
-  Gavel,
-  Send,
-  Close,
-} from '@mui/icons-material';
-import { useNavigate } from 'react-router-dom';
-import { notBuilt } from '../../utils/notBuilt'
-import { activateOnKey } from '../../utils/activateOnKey'
+  AttachMoney, Assignment, Factory, HealthAndSafety, Inventory2, LocalShipping, Refresh, RequestQuote, Speed, TrendingUp, Warning,
+} from '@mui/icons-material'
+import { useNavigate } from 'react-router-dom'
+import client from '../../api/client'
 
-// Mock cockpit data
-const cockpitData = {
-  timestamp: '2026-02-04T14:34:00Z',
-  overallRisk: {
-    score: 62,
-    level: 'MEDIUM',
-    trend: 7, // vs yesterday
-  },
-  
-  tiles: {
-    risk: {
-      score: 62,
-      level: 'MEDIUM',
-      topRisks: [
-        { category: 'CAPACITY', description: 'Detroit at 97% utilization', impact: 'HIGH' },
-        { category: 'INVENTORY', description: '4140 stock below reorder point', impact: 'MEDIUM' },
-        { category: 'QUALITY', description: 'NCR blocking 3 shipments', impact: 'MEDIUM' },
-      ],
-    },
-    service: {
-      ordersShippingToday: 47,
-      onTrackPct: 96,
-      atRiskCount: 4,
-      lateCount: 0,
-      valueAtRisk: 45000,
-      trend: 2,
-    },
-    capacity: {
-      overallUtilization: 78,
-      constrainedCount: 2,
-      idleHours: 24,
-      overtimeScheduled: 8,
-      trend: -3,
-      byLocation: [
-        { code: 'DET', utilization: 97, status: 'CRITICAL' },
-        { code: 'CLE', utilization: 58, status: 'LOW' },
-        { code: 'CHI', utilization: 82, status: 'OPTIMAL' },
-      ],
-    },
-    inventory: {
-      totalValue: 4200000,
-      excessValue: 336000,
-      excessPct: 8,
-      shortageRiskItems: 4,
-      daysOfCoverage: 38,
-      trend: -2,
-    },
-    safetyQuality: {
-      stopWorkOrders: 0,
-      openIncidents: 0,
-      openNCRs: 2,
-      customerClaims: 1,
-      qualityHolds: 3,
-      daysSinceIncident: 142,
-    },
-    margin: {
-      mtdMarginPct: 22.1,
-      vsTarget: 0.3,
-      mtdRevenue: 1850000,
-      marginAtRisk: 28000,
-      arOverdue: 125000,
-      trend: 1.2,
-    },
-    approvals: {
-      pricingOverrides: 2,
-      creditExceptions: 1,
-      maintenanceDefers: 0,
-      qualityWaivers: 1,
-      largeOrderApprovals: 1,
-      total: 5,
-      oldestHours: 4,
-    },
-  },
-  
-  suggestedActions: [
-    { priority: 1, action: 'Transfer 2 jobs to Cleveland', impact: 'Reduce Detroit to 82%', category: 'CAPACITY' },
-    { priority: 2, action: 'Expedite PO-2026-1234', impact: 'Restore 4140 coverage to 7 days', category: 'INVENTORY' },
-    { priority: 3, action: 'Review NCR-2026-089 by 2pm', impact: 'Unblock 3 pending shipments', category: 'QUALITY' },
-  ],
-};
+const usd = (n, compact = true) => {
+  const v = Number(n) || 0
+  if (compact && Math.abs(v) >= 1e6) return `$${(v / 1e6).toFixed(2)}M`
+  if (compact && Math.abs(v) >= 1e4) return `$${Math.round(v / 1e3).toLocaleString()}K`
+  return `$${Math.round(v).toLocaleString()}`
+}
+const lbs = (n) => `${Math.round(Number(n) || 0).toLocaleString()} lb`
+const pctText = (v) => (v == null ? 'n/a' : `${v}%`)
+const signed = (v, unit = '%') => (v == null ? null : `${v > 0 ? '+' : ''}${v}${unit}`)
+const errorText = (e, fallback) => e?.response?.data?.error || fallback
+const LEVEL_COLOR = { LOW: 'success', MEDIUM: 'warning', HIGH: 'error' }
+const DECISION_TYPE_FOR = { SERVICE: 'CUSTOMER', CASH: 'CREDIT', INVENTORY: 'INVENTORY', MARGIN: 'PRICING', APPROVALS: 'CREDIT', QUALITY: 'QUALITY', CAPACITY: 'CAPACITY', SAFETY: 'SAFETY' }
 
-const ExecutiveCockpit = () => {
-  const navigate = useNavigate();
-  const [aiDialogOpen, setAiDialogOpen] = useState(false);
-  const [aiQuery, setAiQuery] = useState('');
-  const [aiResponse, setAiResponse] = useState(null);
-  const [isAiLoading, setIsAiLoading] = useState(false);
-
-  const getRiskColor = (level) => {
-    const colors = {
-      LOW: 'success',
-      MEDIUM: 'warning',
-      HIGH: 'error',
-      CRITICAL: 'error',
-    };
-    return colors[level] || 'default';
-  };
-
-  const getStatusIcon = (level) => {
-    switch (level) {
-      case 'LOW': return <CheckCircle color="success" />;
-      case 'MEDIUM': return <Warning color="warning" />;
-      case 'HIGH': return <Error color="error" />;
-      case 'CRITICAL': return <Error color="error" />;
-      default: return <CheckCircle color="success" />;
-    }
-  };
-
-  const getTrendIcon = (trend) => {
-    if (trend > 0) return <ArrowUpward fontSize="small" color="error" />;
-    if (trend < 0) return <ArrowDownward fontSize="small" color="success" />;
-    return <TrendingFlat fontSize="small" color="action" />;
-  };
-
-  // No analysis engine is built behind this box. It says so and gives no figures (Phase 12, AA-002).
-  const handleAiQuery = () => {
-    setIsAiLoading(false);
-    setAiResponse({
-      answer: 'This question box is part of the design sample and is not built. It gives no analysis and no figures.\n\nFor answers from your company\'s records, use the assistant in the top bar.',
-    });
-  };
-
-  // Tile Component
-  const CockpitTile = ({ title, icon, children, status, trend, onClick }) => (
-    <Paper role="button" tabIndex={0} onKeyDown={activateOnKey} 
-      sx={{ 
-        p: 2, 
-        height: '100%',
-        cursor: onClick ? 'pointer' : 'default',
-        transition: 'all 0.2s',
-        '&:hover': onClick ? { transform: 'translateY(-2px)', boxShadow: 4 } : {},
-        borderTop: 4,
-        borderColor: status === 'success' ? 'success.main' : 
-                     status === 'warning' ? 'warning.main' : 
-                     status === 'error' ? 'error.main' : 'grey.300',
-      }}
-      onClick={onClick}
-    >
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Avatar sx={{ bgcolor: 'primary.light', width: 32, height: 32 }}>
-            {icon}
-          </Avatar>
-          <Typography variant="subtitle2" fontWeight={600}>
-            {title}
-          </Typography>
-        </Box>
-        {trend !== undefined && (
-          <Chip 
-            size="small"
-            icon={getTrendIcon(trend)}
-            label={`${trend > 0 ? '+' : ''}${trend}%`}
-            sx={{ height: 20, fontSize: '0.65rem' }}
-          />
-        )}
-      </Box>
+function Tile({ title, icon, onClick, children, status }) {
+  const border = status === 'error' ? 'error.main' : status === 'warning' ? 'warning.main' : status === 'success' ? 'success.main' : 'divider'
+  const body = (
+    <CardContent>
+      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+        {icon}
+        <Typography variant="subtitle2" fontWeight={700}>{title}</Typography>
+      </Stack>
       {children}
-    </Paper>
-  );
+    </CardContent>
+  )
+  return (
+    <Card variant="outlined" sx={{ height: '100%', borderTop: 4, borderTopColor: border }}>
+      {onClick ? <CardActionArea onClick={onClick} sx={{ height: '100%', alignItems: 'flex-start' }}>{body}</CardActionArea> : body}
+    </Card>
+  )
+}
+
+function Big({ value, label, color }) {
+  return (
+    <Box sx={{ mb: 1 }}>
+      <Typography variant="h4" fontWeight={700} color={color}>{value}</Typography>
+      <Typography variant="caption" color="text.secondary">{label}</Typography>
+    </Box>
+  )
+}
+
+function Line({ label, value, color }) {
+  return (
+    <Stack direction="row" justifyContent="space-between" sx={{ py: 0.25 }}>
+      <Typography variant="body2" color="text.secondary">{label}</Typography>
+      <Typography variant="body2" fontWeight={600} color={color}>{value}</Typography>
+    </Stack>
+  )
+}
+
+/** Weekly bookings and invoiced sales, as paired bars. */
+function WeeklyBars({ weeks }) {
+  if (!weeks?.length) return null
+  const max = Math.max(1, ...weeks.flatMap((w) => [w.bookings, w.sales]))
+  const W = 260; const H = 60; const step = W / weeks.length
+  return (
+    <Box>
+      <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Weekly bookings and sales, last 13 weeks">
+        {weeks.map((w, i) => {
+          const hb = (w.bookings / max) * (H - 4); const hs = (w.sales / max) * (H - 4)
+          return (
+            <g key={w.weekStart}>
+              <title>{`Week of ${w.weekStart}: booked ${usd(w.bookings, false)}, invoiced ${usd(w.sales, false)}`}</title>
+              <rect x={i * step + 1} y={H - hb} width={step / 2 - 1.5} height={hb} fill="#1976d2" />
+              <rect x={i * step + step / 2} y={H - hs} width={step / 2 - 1.5} height={hs} fill="#9e9e9e" />
+            </g>
+          )
+        })}
+      </svg>
+      <Stack direction="row" spacing={2}>
+        <Typography variant="caption"><Box component="span" sx={{ display: 'inline-block', width: 8, height: 8, bgcolor: '#1976d2', mr: 0.5 }} />Booked</Typography>
+        <Typography variant="caption"><Box component="span" sx={{ display: 'inline-block', width: 8, height: 8, bgcolor: '#9e9e9e', mr: 0.5 }} />Invoiced</Typography>
+        <Typography variant="caption" color="text.secondary">last 13 weeks</Typography>
+      </Stack>
+    </Box>
+  )
+}
+
+const AGING = [['current', 'Current', 'success.main'], ['d1_30', '1-30', 'info.main'], ['d31_60', '31-60', 'warning.main'], ['d61_90', '61-90', 'warning.dark'], ['d90plus', '90+', 'error.main']]
+
+function LogDecisionDialog({ action, onClose, onSaved }) {
+  const [form, setForm] = useState({ type: DECISION_TYPE_FOR[action.category] || 'OTHER', title: action.action, description: action.why })
+  const [types, setTypes] = useState([])
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { client.get('/executive/decisions/options').then((r) => setTypes(r.data.types)).catch(() => setTypes([form.type])) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const save = async () => {
+    setBusy(true); setError(null)
+    try {
+      const r = await client.post('/executive/decisions', form)
+      onSaved(r.data)
+    } catch (e) { setError(errorText(e, 'The decision was not logged')) } finally { setBusy(false) }
+  }
+  return (
+    <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>Log a decision</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Stack spacing={2}>
+          <TextField select label="Type" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+            {types.map((t) => <MenuItem key={t} value={t}>{t.replace(/_/g, ' ')}</MenuItem>)}
+          </TextField>
+          <TextField label="Decision" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <TextField label="Why" multiline minRows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button variant="contained" onClick={save} disabled={busy || !form.title.trim()}>Log decision</Button>
+      </DialogActions>
+    </Dialog>
+  )
+}
+
+export default function ExecutiveCockpit() {
+  const navigate = useNavigate()
+  const [data, setData] = useState(null)
+  const [error, setError] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [logging, setLogging] = useState(null)
+  const [saved, setSaved] = useState(null)
+
+  const load = useCallback(async () => {
+    setLoading(true); setError(null)
+    try {
+      const r = await client.get('/executive/cockpit')
+      setData(r.data)
+    } catch (e) { setError(errorText(e, 'The cockpit could not be loaded')) } finally { setLoading(false) }
+  }, [])
+  useEffect(() => { load() }, [load])
+
+  if (!data) {
+    return (
+      <Box sx={{ p: 3 }}>
+        <Typography component="h1" variant="h4" fontWeight={700} gutterBottom>Executive Ops Cockpit</Typography>
+        {error ? <Alert severity="error" action={<Button onClick={load}>Try again</Button>}>{error}</Alert> : <CircularProgress aria-label="Loading" />}
+      </Box>
+    )
+  }
+  const { risk, tiles } = data
+  const { bookings, margin, service, backlog, inventory, receivables: ar, throughput, safety, approvals } = tiles
+  const arTotal = ar.totalOpen || 0
 
   return (
-    <Box sx={{ p: 3, backgroundColor: '#f5f5f5', minHeight: '100vh' }}>
-      {/* Header */}
-      <Paper sx={{ p: 2, mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <Box sx={{ p: 3 }}>
+      <Paper sx={{ p: 2, mb: 3, display: 'flex', flexWrap: 'wrap', gap: 2, justifyContent: 'space-between', alignItems: 'center' }}>
         <Box>
-          <Typography component="h1" variant="h4" fontWeight={700}>
-            Executive Ops Cockpit
-          </Typography>
+          <Typography component="h1" variant="h4" fontWeight={700}>Executive Ops Cockpit</Typography>
           <Typography variant="body2" color="text.secondary">
-            Today: {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} • Updated {new Date().toLocaleTimeString()}
+            Worked out from live records at {new Date(data.generatedAt).toLocaleString()}
           </Typography>
         </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          {/* Overall Risk Score */}
-          <Paper 
-            sx={{ 
-              px: 3, 
-              py: 1.5, 
-              bgcolor: cockpitData.overallRisk.level === 'MEDIUM' ? 'warning.tint' : 
-                       cockpitData.overallRisk.level === 'LOW' ? 'success.light' : 'error.light',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 2,
-            }}
-          >
-            {getStatusIcon(cockpitData.overallRisk.level)}
-            <Box>
-              <Typography variant="caption" color="text.secondary">Overall Status</Typography>
-              <Typography variant="h5" fontWeight={700}>
-                {cockpitData.overallRisk.level} RISK ({cockpitData.overallRisk.score})
-              </Typography>
-            </Box>
-            <Chip 
-              size="small"
-              icon={<ArrowUpward fontSize="small" />}
-              label={`+${cockpitData.overallRisk.trend} vs yesterday`}
-              color="error"
-              sx={{ ml: 1 }}
-            />
-          </Paper>
-          <IconButton aria-label="Refresh" onClick={() => window.location.reload()}>
-            <Refresh />
-          </IconButton>
-        </Box>
+        <Stack direction="row" spacing={2} alignItems="center">
+          <Tooltip title="Each risk below adds points; 60 or more is high, 30 or more is medium.">
+            <Chip icon={<Warning />} color={LEVEL_COLOR[risk.level]} label={`${risk.level} RISK (${risk.score})`} sx={{ fontWeight: 700, fontSize: '1rem', py: 2.5, px: 1 }} />
+          </Tooltip>
+          <Button variant="outlined" startIcon={loading ? <CircularProgress size={16} /> : <Refresh />} onClick={load} disabled={loading}>Refresh</Button>
+        </Stack>
       </Paper>
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {saved && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setSaved(null)} action={<Button color="inherit" onClick={() => navigate('/executive/decisions')}>Open log</Button>}>Decision {saved.id} logged.</Alert>}
 
-      {/* Main Tiles Grid */}
-      <Grid container spacing={2} sx={{ mb: 3 }}>
-        {/* Risk Summary Tile */}
-        <Grid item xs={12} md={3}>
-          <CockpitTile 
-            title="Today's Risk" 
-            icon={<Warning fontSize="small" />}
-            status="warning"
-          >
-            <Box sx={{ textAlign: 'center', my: 2 }}>
-              <Typography variant="h2" fontWeight={700} color="warning.main">
-                {cockpitData.tiles.risk.score}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Risk Score (0-100)
-              </Typography>
+      <Grid container spacing={2} sx={{ mb: 2 }}>
+        <Grid item xs={12} md={6} lg={3}>
+          <Tile title="Bookings & Sales (month to date)" icon={<TrendingUp color="primary" />} onClick={() => navigate('/orders')}
+            status={bookings.bookingsChangePct == null ? undefined : bookings.bookingsChangePct >= 0 ? 'success' : 'warning'}>
+            <Big value={usd(bookings.mtdBookings)} label={`booked on ${bookings.mtdOrders} orders${bookings.bookingsChangePct != null ? ` · ${signed(bookings.bookingsChangePct)} vs same days last month` : ''}`} />
+            <Line label="Invoiced" value={`${usd(bookings.mtdSales)}${bookings.salesChangePct != null ? ` (${signed(bookings.salesChangePct)})` : ''}`} />
+            <Line label="Cash collected" value={usd(bookings.mtdCashCollected)} />
+            <Line label="Book to bill" value={bookings.bookToBill ?? 'n/a'} />
+            <WeeklyBars weeks={bookings.weekly} />
+          </Tile>
+        </Grid>
+        <Grid item xs={12} md={6} lg={3}>
+          <Tile title="Gross Margin (month to date)" icon={<AttachMoney color="primary" />} onClick={() => navigate('/sales/dashboard')}
+            status={margin.changePts == null ? undefined : margin.changePts >= 0 ? 'success' : 'warning'}>
+            <Big value={pctText(margin.marginPct)} label={margin.changePts != null ? `${signed(margin.changePts, ' pts')} vs last month (${pctText(margin.priorMonthMarginPct)})` : 'margin on invoiced sales'} />
+            <Line label="Gross margin" value={usd(margin.grossMargin)} />
+            <Line label="Last 90 days" value={pctText(margin.last90MarginPct)} />
+            <Line label="Sales with a known cost" value={pctText(margin.coveragePct)} color={margin.coveragePct != null && margin.coveragePct < 80 ? 'warning.main' : undefined} />
+            <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>{margin.basis}</Typography>
+          </Tile>
+        </Grid>
+        <Grid item xs={12} md={6} lg={3}>
+          <Tile title="On-Time Delivery (30 days)" icon={<LocalShipping color="primary" />} onClick={() => navigate('/shipping')}
+            status={service.onTimePct == null ? undefined : service.onTimePct >= 95 ? 'success' : service.onTimePct >= 85 ? 'warning' : 'error'}>
+            <Big value={pctText(service.onTimePct)} label={`${service.onTimeLast30} of ${service.deliveredLast30} deliveries by the promised day${service.changePts != null ? ` · ${signed(service.changePts, ' pts')}` : ''}`} />
+            <Line label="Open orders past promise" value={`${service.lateCount} (${usd(service.valueLate)})`} color={service.lateCount ? 'error.main' : undefined} />
+            <Line label="Due in the next 2 days" value={`${service.dueSoonCount} (${usd(service.valueDueSoon)})`} />
+            <Line label="Loads scheduled today" value={service.shippingToday} />
+          </Tile>
+        </Grid>
+        <Grid item xs={12} md={6} lg={3}>
+          <Tile title="Backlog & Work in Progress" icon={<Assignment color="primary" />} onClick={() => navigate('/orders')}>
+            <Big value={usd(backlog.backlogValue)} label={`still to ship on ${backlog.openOrders} open orders`} />
+            <Line label="Oldest open order" value={backlog.oldestOpenDays == null ? 'none' : `${backlog.oldestOpenDays} days`} />
+            <Line label="Jobs in progress" value={backlog.wipJobs} />
+            {Object.entries(backlog.jobsByStatus).filter(([, n]) => n).map(([s, n]) => <Line key={s} label={`· ${s.replace(/_/g, ' ').toLowerCase()}`} value={n} />)}
+            <Line label="Coil work orders open" value={backlog.wipWorkOrders} />
+            {backlog.ordersOnHold > 0 && <Line label="Orders on hold" value={backlog.ordersOnHold} color="warning.main" />}
+          </Tile>
+        </Grid>
+      </Grid>
+
+      <Grid container spacing={2} sx={{ mb: 2 }}>
+        <Grid item xs={12} md={6} lg={3}>
+          <Tile title="Inventory" icon={<Inventory2 color="primary" />} onClick={() => navigate('/inventory')}
+            status={inventory.slowMovingPct != null && inventory.slowMovingPct > 25 ? 'warning' : undefined}>
+            <Big value={usd(inventory.totalValue)} label={`at cost, ${inventory.stockItems.toLocaleString()} stock items`} />
+            <Line label="Turns (annualised)" value={inventory.turns ?? 'n/a'} />
+            <Line label="Days on hand" value={inventory.daysOnHand ?? 'n/a'} />
+            <Line label="Not moved in 90 days" value={`${usd(inventory.slowMovingValue)} (${pctText(inventory.slowMovingPct)})`} />
+            <Line label="On hold" value={usd(inventory.onHoldValue)} />
+            {inventory.uncostedItems > 0 && <Typography variant="caption" color="warning.main">{inventory.uncostedItems} items have no cost on file</Typography>}
+          </Tile>
+        </Grid>
+        <Grid item xs={12} md={6} lg={3}>
+          <Tile title="Receivables" icon={<RequestQuote color="primary" />} onClick={() => navigate('/orders/invoices')}
+            status={ar.pastDuePct == null ? undefined : ar.pastDuePct > 20 ? 'error' : ar.pastDuePct > 10 ? 'warning' : 'success'}>
+            <Big value={usd(arTotal)} label={`open · ${pctText(ar.pastDuePct)} past due · DSO ${ar.dso ?? 'n/a'} days`} />
+            <Box sx={{ display: 'flex', height: 10, borderRadius: 1, overflow: 'hidden', my: 1 }} role="img" aria-label="Receivables by age">
+              {AGING.map(([k, , c]) => (arTotal ? <Box key={k} sx={{ width: `${(ar.buckets[k] / arTotal) * 100}%`, bgcolor: c }} /> : null))}
             </Box>
-            <Divider sx={{ my: 1 }} />
-            <Typography variant="caption" fontWeight={600}>Top Risks:</Typography>
-            {cockpitData.tiles.risk.topRisks.slice(0, 2).map((risk, idx) => (
-              <Box key={idx} sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.5 }}>
-                <Box sx={{ 
-                  width: 6, height: 6, borderRadius: '50%', 
-                  bgcolor: risk.impact === 'HIGH' ? 'error.main' : 'warning.main' 
-                }} />
-                <Typography variant="caption" noWrap>{risk.description}</Typography>
+            {AGING.map(([k, label, c]) => <Line key={k} label={<><Box component="span" sx={{ display: 'inline-block', width: 8, height: 8, bgcolor: c, mr: 0.5 }} />{label} days</>} value={usd(ar.buckets[k])} />)}
+          </Tile>
+        </Grid>
+        <Grid item xs={12} md={6} lg={3}>
+          <Tile title={`Throughput (last ${throughput.periodDays} days)`} icon={<Factory color="primary" />} onClick={() => navigate('/schedule')}>
+            <Big value={lbs(throughput.outputLb)} label={`${throughput.jobsCompleted} jobs finished on ${throughput.workCentersWithOutput} work centers`} />
+            {throughput.byWorkCenter.slice(0, 5).map((w) => (
+              <Box key={w.workCenterId} sx={{ mb: 0.5 }}>
+                <Line label={w.branch ? `${w.name} · ${w.branch}` : w.name} value={`${lbs(w.outputLb)} · ${w.jobsCompleted} jobs`} />
+                {w.utilizationPct != null && <LinearProgress variant="determinate" value={w.utilizationPct} color={w.utilizationPct >= 90 ? 'error' : 'primary'} sx={{ height: 5, borderRadius: 1 }} aria-label={`${w.name} ${w.utilizationPct}% of shift hours`} />}
               </Box>
             ))}
-          </CockpitTile>
+            {!throughput.byWorkCenter.length && <Typography variant="body2" color="text.secondary">No jobs finished in this period.</Typography>}
+            {throughput.hoursLogged > 0 && <Line label="Shop-floor hours logged" value={throughput.hoursLogged} />}
+          </Tile>
         </Grid>
-
-        {/* Service Commitments Tile */}
-        <Grid item xs={12} md={3}>
-          <CockpitTile 
-            title="Service Commitments" 
-            icon={<LocalShipping fontSize="small" />}
-            status={cockpitData.tiles.service.onTrackPct >= 95 ? 'success' : 'warning'}
-            trend={cockpitData.tiles.service.trend}
-            onClick={() => navigate('/freight/tracking')}
-          >
-            <Box sx={{ textAlign: 'center', my: 1 }}>
-              <Typography variant="h3" fontWeight={700} color={cockpitData.tiles.service.onTrackPct >= 95 ? 'success.main' : 'warning.main'}>
-                {cockpitData.tiles.service.onTrackPct}%
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                On-Time Delivery
-              </Typography>
-            </Box>
-            <Grid container spacing={1} sx={{ mt: 1 }}>
-              <Grid item xs={6}>
-                <Paper sx={{ p: 1, textAlign: 'center', bgcolor: 'grey.50' }}>
-                  <Typography variant="h6" fontWeight={600}>{cockpitData.tiles.service.ordersShippingToday}</Typography>
-                  <Typography variant="caption">Shipping Today</Typography>
-                </Paper>
-              </Grid>
-              <Grid item xs={6}>
-                <Paper sx={{ p: 1, textAlign: 'center', bgcolor: 'warning.50' }}>
-                  <Typography variant="h6" fontWeight={600} color="warning.main">{cockpitData.tiles.service.atRiskCount}</Typography>
-                  <Typography variant="caption">At Risk</Typography>
-                </Paper>
-              </Grid>
-            </Grid>
-            <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
-              ${(cockpitData.tiles.service.valueAtRisk / 1000).toFixed(0)}K value at risk
-            </Typography>
-          </CockpitTile>
-        </Grid>
-
-        {/* Capacity Utilization Tile */}
-        <Grid item xs={12} md={3}>
-          <CockpitTile 
-            title="Capacity Utilization" 
-            icon={<Speed fontSize="small" />}
-            status={cockpitData.tiles.capacity.overallUtilization > 90 ? 'error' : 
-                    cockpitData.tiles.capacity.overallUtilization > 85 ? 'warning' : 'success'}
-            trend={cockpitData.tiles.capacity.trend}
-            onClick={() => navigate('/executive/simulation')}
-          >
-            <Box sx={{ textAlign: 'center', my: 1 }}>
-              <Typography variant="h3" fontWeight={700}>
-                {cockpitData.tiles.capacity.overallUtilization}%
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Overall Utilization
-              </Typography>
-            </Box>
-            <Box sx={{ mt: 2 }}>
-              {cockpitData.tiles.capacity.byLocation.map((loc) => (
-                <Box key={loc.code} sx={{ mb: 1 }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-                    <Typography variant="caption" fontWeight={600}>{loc.code}</Typography>
-                    <Typography 
-                      variant="caption" 
-                      color={loc.status === 'CRITICAL' ? 'error.main' : 
-                             loc.status === 'LOW' ? 'info.main' : 'success.main'}
-                    >
-                      {loc.utilization}%
-                    </Typography>
-                  </Box>
-                  <LinearProgress 
-                    variant="determinate" 
-                    value={loc.utilization} 
-                    color={loc.status === 'CRITICAL' ? 'error' : 
-                           loc.status === 'LOW' ? 'info' : 'success'}
-                    sx={{ height: 6, borderRadius: 1 }}
-                  />
-                </Box>
-              ))}
-            </Box>
-          </CockpitTile>
-        </Grid>
-
-        {/* Inventory Exposure Tile */}
-        <Grid item xs={12} md={3}>
-          <CockpitTile 
-            title="Inventory Exposure" 
-            icon={<Inventory2 fontSize="small" />}
-            status={cockpitData.tiles.inventory.excessPct > 10 ? 'warning' : 'success'}
-            trend={cockpitData.tiles.inventory.trend}
-          >
-            <Box sx={{ textAlign: 'center', my: 1 }}>
-              <Typography variant="h3" fontWeight={700}>
-                ${(cockpitData.tiles.inventory.totalValue / 1000000).toFixed(1)}M
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Total Inventory
-              </Typography>
-            </Box>
-            <Grid container spacing={1} sx={{ mt: 1 }}>
-              <Grid item xs={6}>
-                <Paper sx={{ p: 1, textAlign: 'center', bgcolor: 'warning.50' }}>
-                  <Typography variant="body2" fontWeight={600} color="warning.main">
-                    {cockpitData.tiles.inventory.excessPct}%
-                  </Typography>
-                  <Typography variant="caption">Excess</Typography>
-                </Paper>
-              </Grid>
-              <Grid item xs={6}>
-                <Paper sx={{ p: 1, textAlign: 'center', bgcolor: 'error.50' }}>
-                  <Typography variant="body2" fontWeight={600} color="error.main">
-                    {cockpitData.tiles.inventory.shortageRiskItems}
-                  </Typography>
-                  <Typography variant="caption">Shortage Risk</Typography>
-                </Paper>
-              </Grid>
-            </Grid>
-            <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
-              {cockpitData.tiles.inventory.daysOfCoverage} days avg coverage
-            </Typography>
-          </CockpitTile>
+        <Grid item xs={12} md={6} lg={3}>
+          <Tile title="Safety & Quality" icon={<HealthAndSafety color="primary" />} onClick={() => navigate('/safety')}
+            status={safety.activeStopWork ? 'error' : safety.openIncidents || safety.activeQualityHolds ? 'warning' : 'success'}>
+            <Big value={safety.daysSinceRecordable == null ? (safety.incidentsOnFile ? 'None' : 'n/a') : safety.daysSinceRecordable}
+              label={safety.daysSinceRecordable == null ? (safety.incidentsOnFile ? 'no recordable incident on file' : 'no incidents recorded yet') : `days since the last recordable (${safety.lastRecordable.incidentNumber})`} />
+            <Line label="Open incidents" value={safety.openIncidents} />
+            <Line label="Stop-work orders in force" value={safety.activeStopWork} color={safety.activeStopWork ? 'error.main' : undefined} />
+            <Line label="Stock items on quality hold" value={safety.activeQualityHolds} />
+          </Tile>
         </Grid>
       </Grid>
 
-      {/* Second Row */}
-      <Grid container spacing={2} sx={{ mb: 3 }}>
-        {/* Safety & Quality Tile */}
-        <Grid item xs={12} md={4}>
-          <CockpitTile 
-            title="Safety & Quality" 
-            icon={<HealthAndSafety fontSize="small" />}
-            status={cockpitData.tiles.safetyQuality.stopWorkOrders > 0 ? 'error' : 
-                    cockpitData.tiles.safetyQuality.openNCRs > 0 ? 'warning' : 'success'}
-          >
-            <Grid container spacing={1} sx={{ mt: 1 }}>
-              <Grid item xs={4}>
-                <Paper sx={{ p: 1.5, textAlign: 'center', bgcolor: cockpitData.tiles.safetyQuality.stopWorkOrders > 0 ? 'error.50' : 'success.50' }}>
-                  <Typography variant="h5" fontWeight={700} color={cockpitData.tiles.safetyQuality.stopWorkOrders > 0 ? 'error.main' : 'success.main'}>
-                    {cockpitData.tiles.safetyQuality.stopWorkOrders}
-                  </Typography>
-                  <Typography variant="caption">Stop Work</Typography>
-                </Paper>
-              </Grid>
-              <Grid item xs={4}>
-                <Paper sx={{ p: 1.5, textAlign: 'center', bgcolor: cockpitData.tiles.safetyQuality.openNCRs > 0 ? 'warning.50' : 'success.50' }}>
-                  <Typography variant="h5" fontWeight={700} color={cockpitData.tiles.safetyQuality.openNCRs > 0 ? 'warning.main' : 'success.main'}>
-                    {cockpitData.tiles.safetyQuality.openNCRs}
-                  </Typography>
-                  <Typography variant="caption">Open NCRs</Typography>
-                </Paper>
-              </Grid>
-              <Grid item xs={4}>
-                <Paper sx={{ p: 1.5, textAlign: 'center', bgcolor: 'grey.50' }}>
-                  <Typography variant="h5" fontWeight={700}>
-                    {cockpitData.tiles.safetyQuality.qualityHolds}
-                  </Typography>
-                  <Typography variant="caption">Q Holds</Typography>
-                </Paper>
-              </Grid>
-            </Grid>
-            <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-              <CheckCircle color="success" fontSize="small" />
-              <Typography variant="body2" color="success.main" fontWeight={500}>
-                {cockpitData.tiles.safetyQuality.daysSinceIncident} days since last incident
-              </Typography>
-            </Box>
-          </CockpitTile>
-        </Grid>
-
-        {/* Margin & Cash Tile */}
-        <Grid item xs={12} md={4}>
-          <CockpitTile 
-            title="Margin & Cash" 
-            icon={<AttachMoney fontSize="small" />}
-            status={cockpitData.tiles.margin.vsTarget >= 0 ? 'success' : 'warning'}
-            trend={cockpitData.tiles.margin.trend}
-          >
-            <Box sx={{ textAlign: 'center', my: 1 }}>
-              <Typography variant="h3" fontWeight={700} color="success.main">
-                {cockpitData.tiles.margin.mtdMarginPct}%
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                MTD Margin
-              </Typography>
-              <Chip 
-                size="small" 
-                label={`+${cockpitData.tiles.margin.vsTarget}% vs target`} 
-                color="success" 
-                sx={{ ml: 1, height: 18 }}
-              />
-            </Box>
-            <Grid container spacing={1} sx={{ mt: 1 }}>
-              <Grid item xs={6}>
-                <Paper sx={{ p: 1, textAlign: 'center', bgcolor: 'grey.50' }}>
-                  <Typography variant="body2" fontWeight={600}>
-                    ${(cockpitData.tiles.margin.mtdRevenue / 1000000).toFixed(2)}M
-                  </Typography>
-                  <Typography variant="caption">MTD Revenue</Typography>
-                </Paper>
-              </Grid>
-              <Grid item xs={6}>
-                <Paper sx={{ p: 1, textAlign: 'center', bgcolor: 'warning.50' }}>
-                  <Typography variant="body2" fontWeight={600} color="warning.main">
-                    ${(cockpitData.tiles.margin.marginAtRisk / 1000).toFixed(0)}K
-                  </Typography>
-                  <Typography variant="caption">Margin at Risk</Typography>
-                </Paper>
-              </Grid>
-            </Grid>
-          </CockpitTile>
-        </Grid>
-
-        {/* Approvals Tile */}
-        <Grid item xs={12} md={4}>
-          <CockpitTile 
-            title="Pending Approvals" 
-            icon={<Approval fontSize="small" />}
-            status={cockpitData.tiles.approvals.oldestHours > 24 ? 'error' : 
-                    cockpitData.tiles.approvals.total > 5 ? 'warning' : 'success'}
-          >
-            <Box sx={{ textAlign: 'center', my: 1 }}>
-              <Badge badgeContent={cockpitData.tiles.approvals.total} color="warning">
-                <Typography variant="h3" fontWeight={700}>
-                  {cockpitData.tiles.approvals.total}
-                </Typography>
-              </Badge>
-              <Typography variant="caption" color="text.secondary" display="block">
-                Pending Approvals
-              </Typography>
-            </Box>
-            <List dense sx={{ mt: 1 }}>
-              {cockpitData.tiles.approvals.pricingOverrides > 0 && (
-                <ListItem sx={{ py: 0.5 }}>
-                  <ListItemIcon sx={{ minWidth: 32 }}><AttachMoney fontSize="small" /></ListItemIcon>
-                  <ListItemText 
-                    primary={`${cockpitData.tiles.approvals.pricingOverrides} Pricing Overrides`}
-                    primaryTypographyProps={{ variant: 'body2' }}
-                  />
-                </ListItem>
-              )}
-              {cockpitData.tiles.approvals.largeOrderApprovals > 0 && (
-                <ListItem sx={{ py: 0.5 }}>
-                  <ListItemIcon sx={{ minWidth: 32 }}><Gavel fontSize="small" /></ListItemIcon>
-                  <ListItemText 
-                    primary={`${cockpitData.tiles.approvals.largeOrderApprovals} Large Order`}
-                    primaryTypographyProps={{ variant: 'body2' }}
-                  />
-                </ListItem>
-              )}
-              {cockpitData.tiles.approvals.qualityWaivers > 0 && (
-                <ListItem sx={{ py: 0.5 }}>
-                  <ListItemIcon sx={{ minWidth: 32 }}><Report fontSize="small" /></ListItemIcon>
-                  <ListItemText 
-                    primary={`${cockpitData.tiles.approvals.qualityWaivers} Quality Waiver`}
-                    primaryTypographyProps={{ variant: 'body2' }}
-                  />
-                </ListItem>
-              )}
-            </List>
-            <Typography variant="caption" color={cockpitData.tiles.approvals.oldestHours > 12 ? 'error.main' : 'text.secondary'}>
-              Oldest: {cockpitData.tiles.approvals.oldestHours} hours
-            </Typography>
-          </CockpitTile>
-        </Grid>
-      </Grid>
-
-      {/* Bottom Section: Suggested Actions + AI Assistant */}
       <Grid container spacing={2}>
-        {/* Suggested Actions */}
-        <Grid item xs={12} md={8}>
-          <Paper sx={{ p: 2 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-              <Typography variant="h6" fontWeight={600}>
-                Suggested Actions
-              </Typography>
-              <Button variant="outlined" size="small" startIcon={<PlayArrow />} onClick={() => navigate('/executive/simulation')}>
-                Run Simulation
-              </Button>
-            </Box>
+        <Grid item xs={12} lg={8}>
+          <Paper sx={{ p: 2, mb: 2 }}>
+            <Typography variant="h6" fontWeight={600} gutterBottom>Suggested actions</Typography>
+            {!risk.actions.length && <Typography color="text.secondary">Nothing needs attention: no risk rule fired.</Typography>}
             <Grid container spacing={2}>
-              {cockpitData.suggestedActions.map((action, idx) => (
-                <Grid item xs={12} md={4} key={idx}>
-                  <Paper 
-                    sx={{ 
-                      p: 2, 
-                      bgcolor: 'grey.50',
-                      borderLeft: 4,
-                      borderColor: action.priority === 1 ? 'error.main' : 
-                                   action.priority === 2 ? 'warning.main' : 'info.main',
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                      <Chip 
-                        label={action.category} 
-                        size="small" 
-                        color={action.priority === 1 ? 'error' : 'default'}
-                        sx={{ height: 20, fontSize: '0.65rem' }}
-                      />
-                      <Typography variant="caption" color="text.secondary">
-                        Priority {action.priority}
-                      </Typography>
-                    </Box>
-                    <Typography variant="body2" fontWeight={500} gutterBottom>
-                      {action.action}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      Impact: {action.impact}
-                    </Typography>
-                    <Box sx={{ mt: 1.5 }}>
-                      <Button onClick={notBuilt} size="small" variant="contained" fullWidth>
-                        Take Action
-                      </Button>
-                    </Box>
+              {risk.actions.map((a) => (
+                <Grid item xs={12} md={6} key={a.priority}>
+                  <Paper variant="outlined" sx={{ p: 2, borderLeft: 4, borderLeftColor: a.priority === 1 ? 'error.main' : a.priority === 2 ? 'warning.main' : 'info.main' }}>
+                    <Stack direction="row" spacing={1} sx={{ mb: 1 }}><Chip size="small" label={a.category} /><Typography variant="caption" color="text.secondary">Priority {a.priority}</Typography></Stack>
+                    <Typography variant="body2" fontWeight={600}>{a.action}</Typography>
+                    <Typography variant="caption" color="text.secondary">{a.why}</Typography>
+                    <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
+                      <Button size="small" variant="contained" onClick={() => navigate(a.link)}>Go to it</Button>
+                      <Button size="small" variant="outlined" onClick={() => setLogging(a)}>Log decision</Button>
+                    </Stack>
                   </Paper>
                 </Grid>
               ))}
             </Grid>
           </Paper>
-        </Grid>
-
-        {/* AI Assistant Panel */}
-        <Grid item xs={12} md={4}>
-          <Paper sx={{ p: 2, height: '100%', bgcolor: 'primary.50' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-              <Avatar sx={{ bgcolor: 'primary.main', width: 32, height: 32 }}>
-                <SmartToy fontSize="small" />
-              </Avatar>
-              <Typography variant="h6" fontWeight={600}>
-                AI Executive Assistant
-              </Typography>
-            </Box>
-            <Typography variant="body2" color="text.secondary" paragraph>
-              Ask questions about operations, run simulations, or get explanations for any metric.
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
-              <Chip 
-                label="Why is Detroit capacity high?" 
-                size="small" 
-                onClick={() => { setAiQuery("Why is Detroit capacity showing red?"); setAiDialogOpen(true); }}
-                sx={{ cursor: 'pointer' }}
-              />
-              <Chip 
-                label="Today's risk summary" 
-                size="small" 
-                onClick={() => { setAiQuery("Give me today's risk summary"); setAiDialogOpen(true); }}
-                sx={{ cursor: 'pointer' }}
-              />
-              <Chip 
-                label="Margin forecast" 
-                size="small" 
-                onClick={() => { setAiQuery("What's the margin forecast for this month?"); setAiDialogOpen(true); }}
-                sx={{ cursor: 'pointer' }}
-              />
-            </Box>
-            <Button 
-              variant="contained" 
-              fullWidth 
-              startIcon={<SmartToy />}
-              onClick={() => setAiDialogOpen(true)}
-            >
-              Ask AI Assistant
-            </Button>
+          <Paper sx={{ p: 2 }}>
+            <Typography variant="h6" fontWeight={600} gutterBottom>Open orders past the promised date</Typography>
+            {service.late.length ? (
+              <Table size="small">
+                <TableHead><TableRow><TableCell>Order</TableCell><TableCell>Customer</TableCell><TableCell>Promised</TableCell><TableCell align="right">Days late</TableCell><TableCell align="right">Still to ship</TableCell></TableRow></TableHead>
+                <TableBody>
+                  {service.late.map((o) => (
+                    <TableRow key={o.orderId} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/orders/${o.orderId}`)}>
+                      <TableCell>{o.orderNumber}</TableCell><TableCell>{o.customer || ''}</TableCell><TableCell>{o.due}</TableCell>
+                      <TableCell align="right">{o.daysLate}</TableCell><TableCell align="right">{usd(o.openValue, false)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            ) : <Typography color="text.secondary">Every open order is within its promised date.</Typography>}
           </Paper>
         </Grid>
+        <Grid item xs={12} lg={4}>
+          <Paper sx={{ p: 2, mb: 2 }}>
+            <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}><Speed color="primary" /><Typography variant="h6" fontWeight={600}>What makes the risk score</Typography></Stack>
+            {!risk.risks.length && <Typography color="text.secondary">No risk rule fired.</Typography>}
+            {risk.risks.map((r) => (
+              <Stack key={r.description} direction="row" spacing={1} alignItems="flex-start" sx={{ py: 0.75, borderBottom: 1, borderColor: 'divider', cursor: 'pointer' }} onClick={() => navigate(r.link)}>
+                <Chip size="small" color={r.impact === 'HIGH' ? 'error' : r.impact === 'MEDIUM' ? 'warning' : 'default'} label={`+${r.points}`} />
+                <Typography variant="body2">{r.description}</Typography>
+              </Stack>
+            ))}
+          </Paper>
+          <Tile title="Waiting for approval" icon={<Assignment color="primary" />} onClick={() => navigate('/customer-quality/credits')}
+            status={approvals.oldestHours != null && approvals.oldestHours > 48 ? 'warning' : undefined}>
+            <Line label="Credit memo requests" value={`${approvals.creditRequests} (${usd(approvals.creditRequestAmount, false)})`} />
+            <Line label="Other approval requests" value={approvals.total - approvals.creditRequests} />
+            <Line label="Decisions not yet decided" value={approvals.decisionsPending} />
+            <Line label="Oldest waiting" value={approvals.oldestHours == null ? 'none' : approvals.oldestHours >= 48 ? `${Math.floor(approvals.oldestHours / 24)} days` : `${approvals.oldestHours} hours`} />
+          </Tile>
+        </Grid>
       </Grid>
-
-      {/* AI Dialog */}
-      <Dialog open={aiDialogOpen} onClose={() => setAiDialogOpen(false)} maxWidth="md" fullWidth>
-        <DialogTitle>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <SmartToy color="primary" />
-            AI Executive Assistant
-          </Box>
-        </DialogTitle>
-        <DialogContent>
-          <TextField inputProps={{ 'aria-label': "Ask about operations, risks, or run a simulation" }}
-            fullWidth
-            multiline
-            rows={2}
-            value={aiQuery}
-            onChange={(e) => setAiQuery(e.target.value)}
-            placeholder="Ask about operations, risks, or run a simulation..."
-            sx={{ mb: 2 }}
-          />
-          {aiResponse && (
-            <Paper sx={{ p: 2, bgcolor: 'grey.50' }} role="status">
-              <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>
-                {aiResponse.answer}
-              </Typography>
-            </Paper>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setAiDialogOpen(false)}>Close</Button>
-          <Button 
-            variant="contained" 
-            onClick={handleAiQuery}
-            disabled={!aiQuery || isAiLoading}
-            startIcon={<Send />}
-          >
-            Ask
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {logging && <LogDecisionDialog action={logging} onClose={() => setLogging(null)} onSaved={(d) => { setLogging(null); setSaved(d); load() }} />}
     </Box>
-  );
-};
-
-export default ExecutiveCockpit;
+  )
+}

@@ -56,7 +56,8 @@ export const COST_VIEWERS = new Set([...MONEY_MANAGERS, 'INVENTORY_MANAGER', 'BU
 export const INVOICE_READERS = new Set([...STAFF_GROUPS.admin, ...STAFF_GROUPS.leadership, ...STAFF_GROUPS.sales, ...STAFF_GROUPS.readOnly]);
 /** null when allowed, otherwise the reason for a 403. Only staff roles are judged; customers have their own rules. */
 export function invoiceReadDenial(role, rawPath, method) {
-  if (!READ_METHODS.has(method) || !under(ruledPath(rawPath), '/api/invoices')) return null;
+  // Credit memo requests carry invoice amounts: the same people read them (customer quality, 2026-12-01).
+  if (!READ_METHODS.has(method) || !['/api/invoices', '/api/returns/credit-requests'].some((x) => under(ruledPath(rawPath), x))) return null;
   if (!staffGroupOf(role) || INVOICE_READERS.has(role)) return null;
   return 'Invoices and payments can be read by sales, accounting and managers.';
 }
@@ -71,6 +72,9 @@ const MANAGER_ONLY = [
   /^\/api\/invoices\/[^/]+\/(credit|refund|cancel)$/,
   // Issuing or settling the credit of a return that was received without one (Phase 8, N-016).
   /^\/api\/returns\/[^/]+\/credit$/,
+  // Approving or rejecting a credit memo request (customer quality, 2026-12-01). The amount then decides
+  // which managers may approve it (lib/creditApproval.js).
+  /^\/api\/returns\/credit-requests\/[^/]+\/(approve|reject)$/,
   // Ending a shipment as lost credits its invoice (N-027, owner decision 10).
   /^\/api\/shipments\/[^/]+\/lost$/,
   /^\/api\/pos\/quick-sale\/[^/]+\/void$/,
@@ -81,7 +85,7 @@ const WRITE_RULES = [
   // Phase 9.5: the financial ledger. No department may change it; managers and leadership pass here and the route then narrows them to the CFO, the owner and administrators.
   [(p) => under(p, '/api/ledger'), [], 'The financial ledger', 'the CFO'],
   [(p) => /^\/api\/orders\/[^/]+\/allocate$/.test(p), ['sales', 'warehouse', 'production'], 'Reserving stock for an order'],
-  [(p) => /^\/api\/returns\/[^/]+\/receive$/.test(p), ['sales', 'warehouse', 'production'], 'Receiving a return'],
+  [(p) => /^\/api\/returns\/[^/]+\/(receive|inspect)$/.test(p), ['sales', 'warehouse', 'production'], 'Receiving and inspecting a return'],
   [(p) => under(p, '/api/pos'), ['sales', 'warehouse'], 'Counter sales'],
   // Phase 6 (K-002): purchase orders belong to purchasing. Managers and leadership may always change them.
   [(p) => under(p, '/api/purchase-orders'), ['BUYER', 'INVENTORY_MANAGER'], 'Purchase orders', 'a buyer or the inventory manager'],

@@ -78,7 +78,9 @@ const PASSWORD = 'qa-password-1';
     const page = await open(admin, '/help/manual');
     const exec = await chapter(page, 'executive');
     const text = await exec.getByTestId('manual-sample-notice').innerText().catch(() => '');
-    t.check('the executive chapter names its sample screens', /\/executive\/cockpit/.test(text) && /\/executive\/forecast/.test(text), text);
+    // 2026-12-01 (exec-cq): the cockpit, forecasts and decision log are live; simulation and digital twin are still samples.
+    t.check('the executive chapter names its sample screens', /\/executive\/simulation/.test(text) && /\/executive\/digital-twin/.test(text), text);
+    t.check('the executive chapter does not call the live screens samples', !/\/executive\/(cockpit|forecast|decisions)\b/.test(text), text);
     const ship = await chapter(page, 'finance-ledger');
     t.check('the finance chapter has no sample notice', (await ship.getByTestId('manual-sample-notice').count()) === 0);
   });
@@ -93,17 +95,14 @@ const PASSWORD = 'qa-password-1';
     t.check('no page error', page.errors.length === 0, page.errors.join(' | '));
   });
 
-  await sc('The executive cockpit question box gives no invented answer', async (t) => {
+  await sc('The executive cockpit gives no invented answer', async (t) => {
+    // 2026-12-01 (exec-cq): the cockpit is built on live figures and its question box was removed; questions
+    // go to the assistant in the top bar. Nothing on the cockpit may answer a question with made-up figures.
     const page = await open(coo, '/executive/cockpit');
-    await page.getByRole('button', { name: /Ask AI Assistant/ }).first().click();
-    const dialog = page.getByRole('dialog');
-    await dialog.getByRole('textbox').first().fill('Why is Detroit over capacity?');
-    await dialog.getByRole('button', { name: 'Ask', exact: true }).click();
-    await page.waitForTimeout(2600);   // the old dialog answered after two seconds
-    const text = await dialog.innerText();
-    t.check('it says the box is not built', /not built/.test(text), text);
-    t.check('it gives no percentage, no money and no "confidence"', !/\d+\s?%|\$\s?\d|Confidence|Root cause|Detroit is at/i.test(text.replace('Why is Detroit over capacity?', '')), text);
-    t.check('it points to the assistant in the top bar', /assistant in the top bar/.test(text), text);
+    await page.getByText('Receivables').first().waitFor({ timeout: 20000 }).catch(() => {});
+    t.check('there is no question box on the cockpit', (await page.getByRole('button', { name: /Ask AI Assistant/ }).count()) === 0);
+    const text = await page.locator('main').innerText().catch(() => '');
+    t.check('no invented root cause or confidence', !/Confidence:|Root cause:|Detroit is at/i.test(text), text.slice(0, 300));
   });
 
   await sc('When time records cannot be loaded the screen says so and shows no hours', async (t) => {

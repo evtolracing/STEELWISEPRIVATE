@@ -508,7 +508,7 @@ const router = createBrowserRouter([
         path: 'customer-quality/rma',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Customer returns (RMA)" instead="Real returns are opened, received and credited on the Returns screen."><RMAManagementPage /></SampleScreen>
+            <RMAManagementPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -526,7 +526,7 @@ const router = createBrowserRouter([
         path: 'customer-quality/credits',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Quality credits and approvals" instead="Real credits are issued on the Invoices screen."><CreditsApprovalsPage /></SampleScreen>
+            <CreditsApprovalsPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -1006,7 +1006,7 @@ const router = createBrowserRouter([
         path: 'executive/cockpit',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="The executive cockpit"><ExecutiveCockpit /></SampleScreen>
+            <ExecutiveCockpit />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -1024,7 +1024,7 @@ const router = createBrowserRouter([
         path: 'executive/forecast',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Executive forecasting"><ForecastExplorer /></SampleScreen>
+            <ForecastExplorer />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -1033,7 +1033,7 @@ const router = createBrowserRouter([
         path: 'executive/decisions',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="The executive decision log"><DecisionLog /></SampleScreen>
+            <DecisionLog />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,

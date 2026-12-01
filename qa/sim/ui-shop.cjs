@@ -99,7 +99,10 @@ const OUT = arg('out', 'qa/results/ui-shop.json');
     const text = await body(page);
     check('schedule: shows the real work centers and makes no claim it cannot back', text.includes(wc.name) && !/AI-optimized/.test(text), text);
     check('schedule: shows the job really scheduled today', onGrid, text);
+    // A job on the schedule opens its plan (PlanChangeDialog, since the plan-change work on main); the dialog's
+    // "Open the job" button opens the job's own screen.
     await page.getByText(job.jobNumber).first().click().catch(() => {});
+    await page.getByTestId('plan-change-open-job').click({ timeout: 8000 }).catch(() => {});
     await page.waitForURL(/\/jobs\/[^/]+$/, { timeout: 8000 }).catch(() => {});
     check('schedule: a job on the schedule opens its own screen', page.url().endsWith(`/jobs/${job.id}`), page.url());
     check('schedule: no script errors', page.errors.length === 0, page.errors.join(' | '));
@@ -133,7 +136,7 @@ const OUT = arg('out', 'qa/results/ui-shop.json');
     await list.getByRole('button', { name: 'New work order' }).click();
     await list.waitForURL(/\/work-orders\/new$/, { timeout: 8000 }).catch(() => {});
     check('work orders: the form carries no made-up scheduling tip', !/AI Tip|would optimize machine utilization/.test(await body(list)), 'tip is shown');
-    await list.getByLabel(/Source Coil/).click();
+    await list.getByLabel(/Source material/).click();
     await list.getByRole('option').first().click().catch(() => {});
     await list.getByRole('button', { name: /Create Work Order/i }).click().catch(() => {});
     await list.waitForURL(/\/work-orders\/[0-9a-f-]{36}$/, { timeout: 12000 }).catch(() => {});
@@ -171,15 +174,17 @@ const OUT = arg('out', 'qa/results/ui-shop.json');
     await gone.close();
   }
 
-  // The old sample kiosk is gone, and screens that are still samples say so.
+  // The old sample kiosk is gone, and the production quality screens that were samples are live.
   {
     const old = await open(floor, '/shop-floor');
     await old.waitForURL(/\/shopfloor/, { timeout: 8000 }).catch(() => {});
     check('the old sample operator screen now opens the real shop floor', /\/shopfloor/.test(old.url()), old.url());
     await old.close();
+    // Production quality reads the server since 2026-12-01 (ui-production-quality operates it): no sample notice.
     for (const url of ['/production-quality/dashboard', '/production-quality/ncr']) {
       const page = await open(office, url);
-      check(`${url}: says it is a sample screen`, await has(page, /Sample screen: these are example figures/), (await body(page)).slice(0, 200));
+      await page.waitForTimeout(1500);
+      check(`${url}: a live screen carries no sample notice`, !/Sample screen:/.test(await body(page)), (await body(page)).slice(0, 200));
       await page.close();
     }
   }

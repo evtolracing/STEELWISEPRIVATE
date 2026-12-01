@@ -389,3 +389,14 @@ test('a work center is offline, down, running, waiting or idle, in that order', 
   assert.equal(stateOf({ isActive: true, down: null, running: null, queue: 3 }), 'WAITING');
   assert.equal(stateOf({ isActive: true, down: null, running: null, queue: 0 }), 'IDLE');
 });
+
+// Demo sweep (2026-12-01): with no point on file a branch and a nearby customer share a ZIP area and the
+// distance read as zero miles. The data pack gives the five branches their map points, and takes them back.
+test('the freight data pack gives the branches map points so a nearby delivery is not zero miles', async () => {
+  const fs = await import('node:fs');
+  const pack = fs.readFileSync(new URL('../prisma/data-pack/freight-sim.sql', import.meta.url), 'utf8');
+  const remove = fs.readFileSync(new URL('../prisma/data-pack/remove-freight-sim.sql', import.meta.url), 'utf8');
+  for (const code of ['PV', 'CT', 'L2', 'BC', 'JX']) assert.match(pack, new RegExp(`\\('${code}', 4\\d\\.\\d+, -8\\d\\.\\d+\\)`));
+  assert.match(pack, /UPDATE "Location" l SET "lat" = v\.lat/);
+  assert.match(remove, /UPDATE "Location" l SET "lat" = NULL, "lng" = NULL/);
+});

@@ -1402,9 +1402,22 @@ model Shipment {
   invoices Invoice[]     @relation("InvoiceShipment")
   carrier  Organization? @relation("ShipmentCarrier", fields: [carrierId], references: [id], onDelete: SetNull)
 
+  // Freight rating (2026-12-01): the carrier chosen on Freight Comparison and what the rate tables said that day.
+  freightCarrierId      String?
+  freightCost           Decimal?        @db.Decimal(12, 2)
+  freightTransitDays    Int?
+  freightDistanceMiles  Decimal?        @db.Decimal(10, 1)
+  freightDistanceSource String?
+  freightAccessorials   String[]        @default([])
+  freightQuote          Json?
+  freightQuotedAt       DateTime?
+  freightQuotedById     String?
+  freightCarrier        FreightCarrier? @relation(fields: [freightCarrierId], references: [id], onDelete: SetNull)
+
   @@index([fromLocationId])
   @@index([orderId])
   @@index([carrierId])
+  @@index([freightCarrierId])
 }
 
 model ShipmentItem {
@@ -4004,6 +4017,8 @@ model SafetyCorrectiveAction {
   inspectionId           String?
   auditId                String?
   observationId          String?
+  /// The branch the action belongs to (from its incident, inspection or observation, or picked). Added 2026-12-01 (safety module).
+  locationId             String?
   title                  String
   description            String
   priority               CapaPriority        @default(MEDIUM)
@@ -4040,6 +4055,7 @@ model SafetyCorrectiveAction {
   @@index([incidentId])
   @@index([inspectionId])
   @@index([observationId])
+  @@index([locationId])
 }
 
 // ============================================================================
@@ -4856,6 +4872,9 @@ model SimulationScenario {
   changes     Json     @default("[]")
   baseline    Json?
   results     Json?
+  /// The branch the scenario is for; empty means the whole company (2026-12-01).
+  locationId  String?
+  horizonDays Int      @default(30)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -5693,6 +5712,240 @@ model LedgerReconciliation {
   checks     Json
 
   @@index([ranAt])
+}
+
+// ── Freight rating (package freight-sim, 2026-12-01) ─────────────────────────────────────────────────
+/// A carrier the business ships with: its own trucks, an LTL carrier, a flatbed truckload carrier or a partner.
+model FreightCarrier {
+  id            String   @id @default(uuid())
+  code          String   @unique
+  name          String
+  carrierType   String   @default("PARTNER") // OWN_FLEET, LTL, FLATBED_TL, PARTNER
+  scac          String?
+  contactName   String?
+  phone         String?
+  email         String?
+  maxWeightLb   Decimal? @db.Decimal(12, 2)
+  /// States it delivers to; empty means anywhere.
+  serviceStates String[] @default([])
+  milesPerDay   Int      @default(500)
+  handlingDays  Int      @default(0)
+  isActive      Boolean  @default(true)
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+
+  rates     FreightCarrierRate[]
+  shipments Shipment[]
+}
+
+/// One line of a carrier's rate table: a lane, a mileage band and a weight break, with its charges.
+model FreightCarrierRate {
+  id               String    @id @default(uuid())
+  carrierId        String
+  name             String
+  rateBasis        String    @default("PER_MILE") // PER_MILE, PER_CWT, FLAT
+  originStates     String[]  @default([])
+  destStates       String[]  @default([])
+  minMiles         Decimal?  @db.Decimal(10, 1)
+  maxMiles         Decimal?  @db.Decimal(10, 1)
+  minWeightLb      Decimal?  @db.Decimal(12, 2)
+  maxWeightLb      Decimal?  @db.Decimal(12, 2)
+  ratePerMile      Decimal?  @db.Decimal(10, 4)
+  ratePerCwt       Decimal?  @db.Decimal(10, 4)
+  flatCharge       Decimal?  @db.Decimal(12, 2)
+  minimumCharge    Decimal   @default(0) @db.Decimal(12, 2)
+  fuelSurchargePct Decimal   @default(0) @db.Decimal(6, 2)
+  stopFee          Decimal   @default(0) @db.Decimal(12, 2)
+  /// An accessorial with no fee on file is one the carrier does not offer on this rate.
+  liftgateFee      Decimal?  @db.Decimal(12, 2)
+  tarpFee          Decimal?  @db.Decimal(12, 2)
+  oversizeFee      Decimal?  @db.Decimal(12, 2)
+  residentialFee   Decimal?  @db.Decimal(12, 2)
+  transitDays      Int?
+  effectiveFrom    DateTime?
+  effectiveTo      DateTime?
+  isActive         Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @default(now()) @updatedAt
+
+  carrier FreightCarrier @relation(fields: [carrierId], references: [id], onDelete: Cascade)
+
+  @@index([carrierId])
+}
+
+// =====================================================================
+
+// SAFETY MODULE (2026-12-01, migration 20261201020000_safety_live)
+// ============================================================================
+
+/// Hours worked at a branch in one month, entered by the safety lead or payroll. The TRIR and DART rates
+/// on the safety dashboard are worked out from these and the recordable incidents (OSHA: cases x 200,000 / hours).
+model SafetyWorkHours {
+  id          String   @id @default(uuid())
+  tenantId    String
+  locationId  String
+  periodStart DateTime @db.Date
+  hoursWorked Decimal  @db.Decimal(12, 1)
+  headcount   Int?
+  source      String?
+  enteredById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([locationId, periodStart])
+  @@index([tenantId, periodStart])
+}
+
+// ════════════════════════════════════════════════════════════════════════════════════════════════
+// PRODUCTION QUALITY (package production-quality, migration 20261201060000_production_quality)
+// Inspection plans, in-process inspection records with their measurements (the source of the SPC
+// charts) and nonconformances (NCR). Jobs, stock items, heats, orders, work centers and people are
+// named by id and read by the routes; there is no relation back from those models.
+// ════════════════════════════════════════════════════════════════════════════════════════════════
+
+/// What to measure for one kind of work (saw, shear, laser...), optionally narrowed to a product or a grade.
+model InspectionPlan {
+  id              String                     @id @default(uuid())
+  planNumber      String                     @unique
+  name            String
+  operationType   String // the kind of work (WorkCenter.type): SAW, SHEAR, LASER...
+  description     String?
+  productId       String?
+  gradeId         String?
+  status          String                     @default("ACTIVE") // DRAFT, ACTIVE, RETIRED
+  revision        Int                        @default(1)
+  createdById     String?
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+  characteristics InspectionCharacteristic[]
+  records         InspectionRecord[]
+
+  @@index([operationType, status])
+}
+
+model InspectionCharacteristic {
+  id           String                  @id @default(uuid())
+  planId       String
+  sequence     Int
+  name         String
+  unit         String                  @default("in")
+  basis        String                  @default("VALUE") // VALUE: the reading; DEVIATION: the reading minus the piece's target
+  nominal      Decimal?                @db.Decimal(18, 6)
+  lsl          Decimal?                @db.Decimal(18, 6)
+  usl          Decimal?                @db.Decimal(18, 6)
+  sampleSize   Int                     @default(1)
+  frequency    String                  @default("FIRST_PIECE") // FIRST_PIECE, EVERY_N, LAST_PIECE, EVERY_PIECE, EACH_SETUP
+  frequencyN   Int?
+  gauge        String?
+  isActive     Boolean                 @default(true)
+  createdAt    DateTime                @default(now())
+  plan         InspectionPlan          @relation(fields: [planId], references: [id], onDelete: Cascade)
+  measurements InspectionMeasurement[]
+
+  @@index([planId])
+}
+
+/// One inspection at a job step: who, where, when, and whether every reading was inside its limits.
+model InspectionRecord {
+  id            String                  @id @default(uuid())
+  recordNumber  String                  @unique
+  planId        String
+  planRevision  Int                     @default(1)
+  stage         String                  @default("IN_PROCESS") // FIRST_PIECE, IN_PROCESS, LAST_PIECE, FINAL
+  jobId         String?
+  workCenterId  String?
+  locationId    String?
+  coilId        String?
+  heatId        String?
+  pieceNumber   Int?
+  result        String // PASS, FAIL
+  inspectedById String?
+  inspectedAt   DateTime                @default(now())
+  notes         String?
+  ncrId         String?
+  createdAt     DateTime                @default(now())
+  plan          InspectionPlan          @relation(fields: [planId], references: [id], onDelete: Restrict)
+  measurements  InspectionMeasurement[]
+
+  @@index([planId])
+  @@index([jobId])
+  @@index([workCenterId, inspectedAt])
+  @@index([locationId])
+  @@index([coilId])
+  @@index([heatId])
+  @@index([inspectedAt])
+}
+
+model InspectionMeasurement {
+  id               String                   @id @default(uuid())
+  recordId         String
+  characteristicId String
+  sampleNo         Int
+  reading          Decimal                  @db.Decimal(18, 6)
+  target           Decimal?                 @db.Decimal(18, 6)
+  value            Decimal                  @db.Decimal(18, 6) // what is charted: the reading, or reading minus target
+  inSpec           Boolean
+  record           InspectionRecord         @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  characteristic   InspectionCharacteristic @relation(fields: [characteristicId], references: [id], onDelete: Restrict)
+
+  @@index([recordId])
+  @@index([characteristicId])
+}
+
+/// A nonconformance report. Its material is held through QCHold (QCHold.ncrId) until the disposition is signed.
+model Nonconformance {
+  id                 String    @id @default(uuid())
+  ncrNumber          String    @unique
+  source             String // IN_PROCESS, FINAL, CUSTOMER, RECEIVING
+  status             String    @default("OPEN") // OPEN, MRB_REVIEW, DISPOSITIONED, CLOSED, CANCELLED
+  severity           String    @default("MINOR") // MINOR, MAJOR, CRITICAL
+  defectCode         String
+  title              String
+  description        String?
+  jobId              String?
+  coilId             String?
+  heatId             String?
+  orderId            String?
+  customerId         String?
+  workCenterId       String?
+  locationId         String?
+  inspectionRecordId String?
+  qtyAffected        Decimal?  @db.Decimal(18, 3)
+  unit               String    @default("EA")
+  disposition        String? // USE_AS_IS, REWORK, SCRAP, RETURN, SELL_SECONDARY
+  dispositionNotes   String?
+  proposedById       String?
+  proposedAt         DateTime?
+  mrbById            String?
+  mrbAt              DateTime?
+  mrbNotes           String?
+  costScrap          Decimal   @default(0) @db.Decimal(14, 2)
+  costRework         Decimal   @default(0) @db.Decimal(14, 2)
+  costSorting        Decimal   @default(0) @db.Decimal(14, 2)
+  costOther          Decimal   @default(0) @db.Decimal(14, 2)
+  costTotal          Decimal   @default(0) @db.Decimal(14, 2)
+  rootCause          String?
+  correctiveAction   String?
+  carReference       String? // the corrective action request this NCR is answered by, when there is one
+  qcHoldId           String?
+  raisedById         String?
+  raisedAt           DateTime  @default(now())
+  closedById         String?
+  closedAt           DateTime?
+  closeNotes         String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([status])
+  @@index([locationId])
+  @@index([jobId])
+  @@index([coilId])
+  @@index([heatId])
+  @@index([orderId])
+  @@index([customerId])
+  @@index([workCenterId])
+  @@index([raisedAt])
 }
 
 // ============================================================================

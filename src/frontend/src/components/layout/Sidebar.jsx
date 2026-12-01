@@ -17,17 +17,14 @@ import {
 import {
   ExpandLess,
   ExpandMore,
-  // PlayCircle as DemoPlayIcon,  // Alro Demo launcher hidden
 } from '@mui/icons-material'
 
-// import { useDemo } from '../../contexts/DemoContext'  // Alro Demo launcher hidden
 import { useAuth } from '../../hooks/useAuth'
 import { canAccessPath } from '../../config/roleAccess'
 import { navSections, navItemFor } from '../../config/navigation'
 
 export default function Sidebar({ drawerWidth, mobileOpen, onMobileClose }) {
   const location = useLocation()
-  // const { isActive, startDemo, stopDemo } = useDemo()  // Alro Demo launcher hidden
   const { user } = useAuth()
   const role = user?.role
   const permissions = user?.permissions
@@ -93,51 +90,6 @@ export default function Sidebar({ drawerWidth, mobileOpen, onMobileClose }) {
 
       <Divider />
 
-      {/* Alro Demo launcher hidden from the sidebar on request (2026-11-20). Restore by removing this comment block.
-      {/* Demo Launcher * /}
-      <Box sx={{ px: 2, py: 1.5 }}>
-        {!isActive ? (
-          <Button
-            fullWidth
-            variant="contained"
-            startIcon={<DemoPlayIcon />}
-            onClick={startDemo}
-            sx={{
-              background: 'linear-gradient(135deg, #1a237e 0%, #0d47a1 50%, #01579b 100%)',
-              color: 'white',
-              fontWeight: 700,
-              py: 1.2,
-              borderRadius: 2,
-              fontSize: '0.85rem',
-              textTransform: 'none',
-              letterSpacing: 0.5,
-              boxShadow: '0 4px 12px rgba(13, 71, 161, 0.4)',
-              '&:hover': {
-                background: 'linear-gradient(135deg, #0d47a1 0%, #01579b 50%, #006064 100%)',
-                boxShadow: '0 6px 16px rgba(13, 71, 161, 0.6)',
-                transform: 'translateY(-1px)',
-              },
-              transition: 'all 0.2s ease',
-            }}
-          >
-            ▶ Start Alro Demo
-          </Button>
-        ) : (
-          <Button
-            fullWidth
-            variant="outlined"
-            color="error"
-            onClick={stopDemo}
-            size="small"
-            sx={{ borderRadius: 2, fontWeight: 600, textTransform: 'none' }}
-          >
-            ■ End Demo Mode
-          </Button>
-        )}
-      </Box>
-
-      <Divider />
-      */}
 
       {/* Navigation */}
       <Box sx={{ flex: 1, overflowY: 'auto', py: 1 }}>

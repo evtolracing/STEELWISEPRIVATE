@@ -1,544 +1,163 @@
 /**
- * Permit Detail Page
- * View and manage individual permit details
+ * One permit: its conditions, the checks for its kind (locks and try-start, fire watch, atmosphere tests),
+ * the sign-offs, and the steps from review to close-out. The server refuses to start work until every
+ * sign-off is in and the checks pass.
  */
-
-import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
 import {
-  Box,
-  Paper,
-  Typography,
-  Button,
-  IconButton,
-  Stack,
-  Chip,
-  Grid,
-  Card,
-  CardContent,
-  Divider,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Avatar,
-  Alert,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  Stepper,
-  Step,
-  StepLabel,
-  LinearProgress,
-  FormControlLabel,
-  Checkbox,
-} from '@mui/material';
+  Alert, Button, Checkbox, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid, Paper, Stack, Table, TableBody,
+  TableCell, TableHead, TableRow, TextField, Typography,
+} from '@mui/material'
 import {
-  ArrowBack as BackIcon,
-  Print as PrintIcon,
-  Lock as LotoIcon,
-  Whatshot as HotWorkIcon,
-  CheckCircle as CheckIcon,
-  Cancel as CloseIcon,
-  Person as PersonIcon,
-  LocationOn as LocationIcon,
-  AccessTime as TimeIcon,
-  Warning as WarningIcon,
-  Build as EquipmentIcon,
-  VerifiedUser as VerifiedIcon,
-  Edit as EditIcon,
-  History as HistoryIcon,
-  Check as ApproveIcon,
-  Close as RejectIcon,
-} from '@mui/icons-material';
-import { notBuilt } from '../../utils/notBuilt'
+  safetyApi, errorText, label, dateTime, SafetyPage, StatusChip, NoteDialog, AuditTrail, KV, Empty, EnumField,
+  FormDialog,
+} from './safetyCommon'
+import { TypeFields, permitTypeLabel } from './PermitsPage'
 
-// Mock permit detail
-const mockPermitDetail = {
-  id: 'LOTO-2026-0089',
-  type: 'LOTO',
-  title: 'Shear Line #2 Maintenance',
-  description: 'Performing preventive maintenance on hydraulic system and blade replacement. All energy sources must be isolated and locked out during work.',
-  equipment: 'Shear Line #2',
-  equipmentId: 'EQ-SL-002',
-  location: 'Production Floor - Bay 2',
-  requestedBy: {
-    id: 'EMP-001',
-    name: 'Tom Brown',
-    role: 'Maintenance Supervisor',
-  },
-  requestedDate: '2026-02-03 08:00',
-  issuedTo: 'Maintenance Team',
-  workers: [
-    { id: 'EMP-002', name: 'Chris Wilson', role: 'Maintenance Tech' },
-    { id: 'EMP-003', name: 'Mike Johnson', role: 'Maintenance Tech' },
-    { id: 'EMP-004', name: 'Amy Chen', role: 'Electrician' },
-  ],
-  validFrom: '2026-02-03 09:00',
-  validUntil: '2026-02-03 17:00',
-  status: 'ACTIVE',
-  approvedBy: {
-    id: 'EMP-005',
-    name: 'Sarah Williams',
-    role: 'Safety Manager',
-  },
-  approvedDate: '2026-02-03 08:30',
-  closedBy: null,
-  closedDate: null,
-  energySources: [
-    { type: 'Electrical', location: 'MCC Panel 3, Breaker 12', isolationMethod: 'Breaker locked in OFF position', verified: true },
-    { type: 'Hydraulic', location: 'Main hydraulic valve HV-23', isolationMethod: 'Valve locked closed, pressure bled', verified: true },
-    { type: 'Pneumatic', location: 'Air supply valve AV-15', isolationMethod: 'Valve locked closed, lines vented', verified: true },
-    { type: 'Mechanical', location: 'Blade assembly', isolationMethod: 'Blade lowered and blocked', verified: true },
-  ],
-  hazards: [
-    'Moving machine parts',
-    'Stored hydraulic energy',
-    'Sharp blade edges',
-    'Electrical shock hazard',
-  ],
-  precautions: [
-    'All workers must apply personal locks',
-    'Verify zero energy state before starting work',
-    'Use cut-resistant gloves when handling blades',
-    'Arc flash PPE required at MCC panel',
-  ],
-  ppeRequired: ['Safety glasses', 'Steel toe boots', 'Cut-resistant gloves', 'Arc flash suit (at MCC)'],
-  locks: [
-    { lockNumber: 'L-234', worker: 'Chris Wilson', applied: '2026-02-03 09:05', removed: null },
-    { lockNumber: 'L-235', worker: 'Mike Johnson', applied: '2026-02-03 09:08', removed: null },
-    { lockNumber: 'L-236', worker: 'Amy Chen', applied: '2026-02-03 09:10', removed: null },
-  ],
-  timeline: [
-    { date: '2026-02-03 08:00', event: 'Permit requested', user: 'Tom Brown' },
-    { date: '2026-02-03 08:30', event: 'Permit approved', user: 'Sarah Williams' },
-    { date: '2026-02-03 09:00', event: 'Permit activated - work started', user: 'Tom Brown' },
-    { date: '2026-02-03 09:05', event: 'Lock L-234 applied', user: 'Chris Wilson' },
-    { date: '2026-02-03 09:08', event: 'Lock L-235 applied', user: 'Mike Johnson' },
-    { date: '2026-02-03 09:10', event: 'Lock L-236 applied', user: 'Amy Chen' },
-    { date: '2026-02-03 09:15', event: 'Zero energy verification completed', user: 'Tom Brown' },
-  ],
-};
+const REL = { LOTO: 'lotoData', HOT_WORK: 'hotWorkData', ELECTRICAL: 'electricalData', CONFINED_SPACE: 'confinedSpaceData' }
 
-const statusSteps = ['Requested', 'Approved', 'Active', 'Closed'];
-
-function getStatusStep(status) {
-  switch (status) {
-    case 'PENDING': return 0;
-    case 'APPROVED': return 1;
-    case 'ACTIVE': return 2;
-    case 'CLOSED': case 'EXPIRED': return 3;
-    default: return 0;
-  }
-}
-
-function getTypeColor(type) {
-  switch (type) {
-    case 'LOTO': return 'warning';
-    case 'HOT_WORK': return 'error';
-    case 'CONFINED_SPACE': return 'info';
-    default: return 'primary';
-  }
-}
-
-function getStatusColor(status) {
-  switch (status) {
-    case 'ACTIVE': return 'success';
-    case 'PENDING': return 'warning';
-    case 'APPROVED': return 'info';
-    case 'CLOSED': return 'default';
-    case 'EXPIRED': case 'REJECTED': return 'error';
-    default: return 'default';
-  }
+function AtmosphereDialog({ open, onClose, onSave }) {
+  const [f, setF] = useState({})
+  const [error, setError] = useState(null)
+  useEffect(() => { if (open) { setF({ oxygen: '20.9', lel: '0', h2s: '0', co: '0', testedBy: '' }); setError(null) } }, [open])
+  const save = async () => { try { await onSave(f); onClose() } catch (e) { setError(errorText(e, 'The test did not save')) } }
+  return (
+    <FormDialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>Record an atmosphere test</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Safe: oxygen 19.5 to 23.5 %, flammable gas under 10 % LEL, H2S under 10 ppm, CO under 35 ppm.</Typography>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+          {[['oxygen', 'Oxygen %'], ['lel', 'LEL %'], ['h2s', 'H2S ppm'], ['co', 'CO ppm']].map(([k, l]) => (
+            <TextField key={k} size="small" type="number" label={l} value={f[k] ?? ''} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+          ))}
+        </Stack>
+        <TextField size="small" fullWidth sx={{ mt: 2 }} label="Tested by" value={f.testedBy || ''} onChange={(e) => setF({ ...f, testedBy: e.target.value })} />
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Close</Button><Button variant="contained" disabled={!f.oxygen} onClick={save}>Save test</Button></DialogActions>
+    </FormDialog>
+  )
 }
 
 export default function PermitDetailPage() {
-  const navigate = useNavigate();
-  const { permitId } = useParams();
-  const [permit, setPermit] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [closeDialogOpen, setCloseDialogOpen] = useState(false);
-  const [closeNotes, setCloseNotes] = useState('');
-  const [locksRemoved, setLocksRemoved] = useState({});
+  const { permitId } = useParams()
+  const [p, setP] = useState(null)
+  const [t, setT] = useState({})
+  const [error, setError] = useState(null)
+  const [notice, setNotice] = useState(null)
+  const [signAs, setSignAs] = useState('')
+  const [signNote, setSignNote] = useState('')
+  const [reasonFor, setReasonFor] = useState(null)
+  const [atmo, setAtmo] = useState(false)
+  const load = useCallback(() => {
+    safetyApi.get(`/permits/${permitId}`).then((x) => { setP(x); setT(x[REL[x.type]] || {}); setError(null) }).catch((e) => setError(errorText(e, 'Could not load the permit')))
+  }, [permitId])
+  useEffect(load, [load])
+  const act = async (fn, msg) => { setError(null); setNotice(null); try { await fn(); setNotice(msg); load() } catch (e) { setError(errorText(e, 'That did not save')) } }
 
-  useEffect(() => {
-    // Simulate API call
-    setLoading(true);
-    setTimeout(() => {
-      setPermit(mockPermitDetail);
-      setLoading(false);
-    }, 500);
-  }, [permitId]);
-
-  const handleClosePermit = () => {
-    setPermit({
-      ...permit,
-      status: 'CLOSED',
-      closedBy: { name: 'Current User', role: 'Maintenance Supervisor' },
-      closedDate: new Date().toISOString(),
-    });
-    setCloseDialogOpen(false);
-  };
-
-  if (loading || !permit) {
-    return (
-      <Box sx={{ p: 3 }}>
-        <LinearProgress />
-      </Box>
-    );
-  }
+  if (!p) return <SafetyPage title="Permit" back="/safety/permits">{error ? <Alert severity="error">{error}</Alert> : <Typography color="text.secondary">Loading…</Typography>}</SafetyPage>
+  const live = ['DRAFT', 'PENDING_REVIEW', 'APPROVED', 'ACTIVE', 'SUSPENDED'].includes(p.status)
+  const signed = new Set(p.signoffs.map((s) => s.signoffType))
+  const canSign = ['PENDING_REVIEW', 'APPROVED', 'ACTIVE', 'SUSPENDED'].includes(p.status)
+  const signOptions = [...p.requiredSignoffs.filter((x) => !signed.has(x) || x === 'ENTRANT'), ...(p.status === 'ACTIVE' || p.status === 'SUSPENDED' ? ['CLOSEOUT'] : [])]
+  const saveChecks = (extra = {}) => act(() => safetyApi.patch(`/permits/${p.id}`, { typeData: { ...t, ...extra } }), 'Checks saved.')
+  const tests = p.confinedSpaceData?.atmosphereTestResults || []
 
   return (
-    <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 3 }}>
-        <Box>
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
-            <IconButton aria-label="Back" onClick={() => navigate('/safety/permits')} size="small">
-              <BackIcon />
-            </IconButton>
-            <Typography component="h1" variant="h4" fontWeight={700}>
-              {permit.id}
-            </Typography>
-            <Chip 
-              icon={permit.type === 'LOTO' ? <LotoIcon /> : <HotWorkIcon />}
-              label={permit.type.replace('_', ' ')} 
-              color={getTypeColor(permit.type)} 
-            />
-            <Chip label={permit.status} color={getStatusColor(permit.status)} />
-          </Stack>
-          <Typography variant="h6" sx={{ ml: 5 }}>
-            {permit.title}
-          </Typography>
-        </Box>
-        <Stack direction="row" spacing={1}>
-          <Button onClick={notBuilt} variant="outlined" startIcon={<PrintIcon />}>Print</Button>
-          {permit.status === 'ACTIVE' && (
-            <Button 
-              variant="contained" 
-              color="error"
-              startIcon={<CloseIcon />}
-              onClick={() => setCloseDialogOpen(true)}
-            >
-              Close Permit
-            </Button>
-          )}
-          {permit.status === 'PENDING' && (
-            <>
-              <Button onClick={notBuilt} variant="contained" color="success" startIcon={<ApproveIcon />}>
-                Approve
-              </Button>
-              <Button onClick={notBuilt} variant="outlined" color="error" startIcon={<RejectIcon />}>
-                Reject
-              </Button>
-            </>
-          )}
-        </Stack>
-      </Stack>
-
-      {/* Status Alert */}
-      {permit.status === 'ACTIVE' && (
-        <Alert severity="warning" sx={{ mb: 3 }}>
-          <strong>ACTIVE PERMIT</strong> - This equipment is currently locked out. 
-          Valid until {permit.validUntil}. Ensure all locks are removed before closing this permit.
-        </Alert>
-      )}
-
-      {/* Status Stepper */}
-      <Paper sx={{ p: 2, mb: 3 }}>
-        <Stepper activeStep={getStatusStep(permit.status)} alternativeLabel>
-          {statusSteps.map((label) => (
-            <Step key={label}>
-              <StepLabel>{label}</StepLabel>
-            </Step>
-          ))}
-        </Stepper>
-      </Paper>
-
-      <Grid container spacing={3}>
-        {/* Left Column */}
+    <SafetyPage
+      back="/safety/permits"
+      title={`${p.permitNumber} · ${p.title}`}
+      actions={<>
+        <StatusChip value={p.status} sx={{ alignSelf: 'center' }} />
+        {p.status === 'DRAFT' && <Button variant="outlined" onClick={() => act(() => safetyApi.post(`/permits/${p.id}/submit`), 'Sent for review.')}>Send for review</Button>}
+        {p.status === 'PENDING_REVIEW' && <Button variant="contained" onClick={() => act(() => safetyApi.post(`/permits/${p.id}/approve`), 'Permit approved.')}>Approve</Button>}
+        {p.status === 'APPROVED' && <Button variant="contained" color="warning" onClick={() => act(() => safetyApi.post(`/permits/${p.id}/activate`), 'Work may start under this permit.')}>Start work</Button>}
+        {p.status === 'ACTIVE' && <Button variant="outlined" color="warning" onClick={() => setReasonFor('suspend')}>Suspend</Button>}
+        {p.status === 'SUSPENDED' && <Button variant="outlined" onClick={() => act(() => safetyApi.post(`/permits/${p.id}/resume`), 'Work resumed.')}>Resume</Button>}
+        {['ACTIVE', 'SUSPENDED'].includes(p.status) && <Button variant="contained" color="success" onClick={() => act(() => safetyApi.post(`/permits/${p.id}/close`), 'Permit closed.')}>Close permit</Button>}
+        {['DRAFT', 'PENDING_REVIEW', 'APPROVED', 'SUSPENDED'].includes(p.status) && <Button variant="outlined" color="error" onClick={() => setReasonFor('cancel')}>Cancel</Button>}
+      </>}
+    >
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
+      {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
+      {p.activationProblems?.length > 0 && <Alert severity="info" sx={{ mb: 2 }}>Before work can start: {p.activationProblems.join(' ')}</Alert>}
+      <Grid container spacing={2}>
         <Grid item xs={12} md={8}>
-          {/* Description */}
-          <Paper sx={{ p: 2, mb: 3 }}>
-            <Typography variant="h6" gutterBottom>Work Description</Typography>
-            <Typography>{permit.description}</Typography>
-          </Paper>
-
-          {/* Energy Sources (LOTO specific) */}
-          {permit.type === 'LOTO' && (
-            <Paper sx={{ p: 2, mb: 3 }}>
-              <Typography variant="h6" gutterBottom>Energy Sources & Isolation Points</Typography>
-              <List>
-                {permit.energySources.map((source, index) => (
-                  <ListItem key={index}>
-                    <ListItemIcon>
-                      {source.verified ? (
-                        <CheckIcon color="success" />
-                      ) : (
-                        <WarningIcon color="warning" />
-                      )}
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={
-                        <Stack direction="row" alignItems="center" spacing={1}>
-                          <Typography fontWeight={600}>{source.type}</Typography>
-                          <Chip 
-                            label={source.verified ? 'Verified' : 'Not Verified'} 
-                            size="small" 
-                            color={source.verified ? 'success' : 'warning'}
-                          />
-                        </Stack>
-                      }
-                      secondary={
-                        <>
-                          <Typography variant="body2">Location: {source.location}</Typography>
-                          <Typography variant="body2">Method: {source.isolationMethod}</Typography>
-                        </>
-                      }
-                    />
-                  </ListItem>
-                ))}
-              </List>
-            </Paper>
-          )}
-
-          {/* Locks Applied */}
-          {permit.type === 'LOTO' && (
-            <Paper sx={{ p: 2, mb: 3 }}>
-              <Typography variant="h6" gutterBottom>Locks Applied</Typography>
-              <List>
-                {permit.locks.map((lock, index) => (
-                  <ListItem key={index}>
-                    <ListItemIcon>
-                      <Avatar sx={{ bgcolor: lock.removed ? 'grey.300' : 'warning.main', width: 32, height: 32 }}>
-                        <LotoIcon fontSize="small" />
-                      </Avatar>
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={`Lock ${lock.lockNumber} - ${lock.worker}`}
-                      secondary={`Applied: ${lock.applied}${lock.removed ? ` | Removed: ${lock.removed}` : ''}`}
-                    />
-                    <Chip 
-                      label={lock.removed ? 'Removed' : 'Active'} 
-                      size="small" 
-                      color={lock.removed ? 'default' : 'success'}
-                    />
-                  </ListItem>
-                ))}
-              </List>
-            </Paper>
-          )}
-
-          {/* Hazards & Precautions */}
-          <Paper sx={{ p: 2, mb: 3 }}>
-            <Grid container spacing={3}>
-              <Grid item xs={12} md={6}>
-                <Typography variant="subtitle1" fontWeight={600} gutterBottom>
-                  Identified Hazards
-                </Typography>
-                <List dense>
-                  {permit.hazards.map((hazard, index) => (
-                    <ListItem key={index}>
-                      <ListItemIcon sx={{ minWidth: 32 }}>
-                        <WarningIcon fontSize="small" color="error" />
-                      </ListItemIcon>
-                      <ListItemText primary={hazard} />
-                    </ListItem>
-                  ))}
-                </List>
+          <Stack spacing={2}>
+            <Paper variant="outlined" sx={{ p: 2 }}>
+              <Grid container spacing={2}>
+                <Grid item xs={6} md={3}><KV k="Kind" v={permitTypeLabel(p.type)} /></Grid>
+                <Grid item xs={6} md={3}><KV k="Branch" v={p.branch?.name} /></Grid>
+                <Grid item xs={6} md={3}><KV k="Where" v={[p.exactLocation, p.workCenter?.name].filter(Boolean).join(' · ')} /></Grid>
+                <Grid item xs={6} md={3}><KV k="Requested by" v={p.requestedByName} /></Grid>
+                <Grid item xs={6} md={3}><KV k="Valid from" v={dateTime(p.validFrom)} /></Grid>
+                <Grid item xs={6} md={3}><KV k="Valid to" v={dateTime(p.validTo)} /></Grid>
+                {p.activatedAt && <Grid item xs={6} md={3}><KV k="Work started" v={`${dateTime(p.activatedAt)}${p.activatedByName ? `, ${p.activatedByName}` : ''}`} /></Grid>}
+                {p.completedAt && <Grid item xs={6} md={3}><KV k="Closed" v={`${dateTime(p.completedAt)}${p.completedByName ? `, ${p.completedByName}` : ''}`} /></Grid>}
+                {p.suspendReason && <Grid item xs={12}><KV k="Suspended because" v={p.suspendReason} /></Grid>}
+                {p.cancelReason && <Grid item xs={12}><KV k="Cancelled because" v={p.cancelReason} /></Grid>}
+                {p.description && <Grid item xs={12}><KV k="Description" v={p.description} /></Grid>}
+                <Grid item xs={12} md={4}><KV k="Hazards" v={(p.hazardsIdentified || []).join('\n')} /></Grid>
+                <Grid item xs={12} md={4}><KV k="Controls" v={(p.controlMeasures || []).join('\n')} /></Grid>
+                <Grid item xs={12} md={4}><KV k="PPE" v={(p.ppeRequired || []).join('\n')} /></Grid>
+                {(p.workerIds || []).length > 0 && <Grid item xs={12}><KV k="Crew" v={p.workerIds.join(', ')} /></Grid>}
               </Grid>
-              <Grid item xs={12} md={6}>
-                <Typography variant="subtitle1" fontWeight={600} gutterBottom>
-                  Safety Precautions
-                </Typography>
-                <List dense>
-                  {permit.precautions.map((precaution, index) => (
-                    <ListItem key={index}>
-                      <ListItemIcon sx={{ minWidth: 32 }}>
-                        <CheckIcon fontSize="small" color="success" />
-                      </ListItemIcon>
-                      <ListItemText primary={precaution} />
-                    </ListItem>
-                  ))}
-                </List>
-              </Grid>
-            </Grid>
-          </Paper>
-
-          {/* Timeline */}
-          <Paper sx={{ p: 2 }}>
-            <Typography variant="h6" gutterBottom>Activity Timeline</Typography>
-            <List dense>
-              {permit.timeline.map((event, index) => (
-                <ListItem key={index}>
-                  <ListItemIcon sx={{ minWidth: 32 }}>
-                    <HistoryIcon fontSize="small" color="action" />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={event.event}
-                    secondary={`${event.date} by ${event.user}`}
-                  />
-                </ListItem>
-              ))}
-            </List>
-          </Paper>
+            </Paper>
+            {REL[p.type] && (
+              <Paper variant="outlined" sx={{ p: 2 }}>
+                <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 2 }}>{permitTypeLabel(p.type)} checks</Typography>
+                <TypeFields type={p.type} t={t} setT={setT} disabled={!live} />
+                {p.type === 'LOTO' && (
+                  <Stack direction="row" flexWrap="wrap" sx={{ mt: 1 }}>
+                    <FormControlLabel control={<Checkbox checked={Boolean(t.tryStartCompleted)} onChange={(e) => setT({ ...t, tryStartCompleted: e.target.checked })} disabled={!live} />} label="Try-start done: zero energy confirmed" />
+                    <FormControlLabel control={<Checkbox checked={Boolean(t.allLocksRemoved)} onChange={(e) => setT({ ...t, allLocksRemoved: e.target.checked })} disabled={!live} />} label="All locks removed (for close-out)" />
+                  </Stack>
+                )}
+                {p.type === 'CONFINED_SPACE' && (
+                  <>
+                    <Typography variant="subtitle2" sx={{ mt: 2 }}>Atmosphere tests</Typography>
+                    {tests.length ? (
+                      <Table size="small">
+                        <TableHead><TableRow><TableCell>When</TableCell><TableCell>O2 %</TableCell><TableCell>LEL %</TableCell><TableCell>H2S</TableCell><TableCell>CO</TableCell><TableCell>By</TableCell></TableRow></TableHead>
+                        <TableBody>{tests.map((x, i) => <TableRow key={i}><TableCell>{dateTime(x.at)}</TableCell><TableCell>{x.oxygen}</TableCell><TableCell>{x.lel ?? '—'}</TableCell><TableCell>{x.h2s ?? '—'}</TableCell><TableCell>{x.co ?? '—'}</TableCell><TableCell>{x.testedBy}</TableCell></TableRow>)}</TableBody>
+                      </Table>
+                    ) : <Empty>No test recorded.</Empty>}
+                    {live && <Button size="small" sx={{ mt: 1 }} onClick={() => setAtmo(true)}>Record test</Button>}
+                  </>
+                )}
+                {live && <Button variant="outlined" sx={{ mt: 2 }} onClick={() => saveChecks()}>Save checks</Button>}
+              </Paper>
+            )}
+            <Paper variant="outlined" sx={{ p: 2 }}>
+              <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 1 }}>Sign-offs</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Needed: {p.requiredSignoffs.map((x) => `${label(x)}${signed.has(x) ? ' (signed)' : ''}`).join(', ')}</Typography>
+              {p.signoffs.length ? (
+                <Table size="small">
+                  <TableHead><TableRow><TableCell>As</TableCell><TableCell>Who</TableCell><TableCell>When</TableCell><TableCell>Comment</TableCell></TableRow></TableHead>
+                  <TableBody>{p.signoffs.map((s) => <TableRow key={s.id}><TableCell>{label(s.signoffType)}</TableCell><TableCell>{s.userName}</TableCell><TableCell>{dateTime(s.signedAt)}</TableCell><TableCell>{s.comments}</TableCell></TableRow>)}</TableBody>
+                </Table>
+              ) : <Empty>No one has signed yet.</Empty>}
+              {canSign && signOptions.length > 0 && (
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mt: 2 }}>
+                  <EnumField label="Sign as" options={signOptions} value={signAs} onChange={setSignAs} sx={{ minWidth: 200 }} />
+                  <TextField size="small" label="Comment" value={signNote} onChange={(e) => setSignNote(e.target.value)} sx={{ flex: 1 }} />
+                  <Button variant="contained" disabled={!signAs} onClick={() => act(async () => { await safetyApi.post(`/permits/${p.id}/signoffs`, { signoffType: signAs, comments: signNote }); setSignAs(''); setSignNote('') }, 'Signed.')}>Sign</Button>
+                </Stack>
+              )}
+            </Paper>
+          </Stack>
         </Grid>
-
-        {/* Right Column */}
         <Grid item xs={12} md={4}>
-          {/* Permit Details */}
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Permit Details
-            </Typography>
-            <List dense>
-              <ListItem sx={{ px: 0 }}>
-                <ListItemIcon sx={{ minWidth: 36 }}>
-                  <EquipmentIcon fontSize="small" />
-                </ListItemIcon>
-                <ListItemText 
-                  primary="Equipment" 
-                  secondary={`${permit.equipment} (${permit.equipmentId})`} 
-                />
-              </ListItem>
-              <ListItem sx={{ px: 0 }}>
-                <ListItemIcon sx={{ minWidth: 36 }}>
-                  <LocationIcon fontSize="small" />
-                </ListItemIcon>
-                <ListItemText primary="Location" secondary={permit.location} />
-              </ListItem>
-              <ListItem sx={{ px: 0 }}>
-                <ListItemIcon sx={{ minWidth: 36 }}>
-                  <TimeIcon fontSize="small" />
-                </ListItemIcon>
-                <ListItemText 
-                  primary="Valid Period" 
-                  secondary={`${permit.validFrom} to ${permit.validUntil}`} 
-                />
-              </ListItem>
-            </List>
-          </Paper>
-
-          {/* Requested By */}
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Requested By
-            </Typography>
-            <Stack direction="row" alignItems="center" spacing={2}>
-              <Avatar>{permit.requestedBy.name.charAt(0)}</Avatar>
-              <Box>
-                <Typography fontWeight={600}>{permit.requestedBy.name}</Typography>
-                <Typography variant="body2" color="text.secondary">{permit.requestedBy.role}</Typography>
-                <Typography variant="caption" color="text.secondary">{permit.requestedDate}</Typography>
-              </Box>
-            </Stack>
-          </Paper>
-
-          {/* Approved By */}
-          {permit.approvedBy && (
-            <Paper sx={{ p: 2, mb: 2 }}>
-              <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                Approved By
-              </Typography>
-              <Stack direction="row" alignItems="center" spacing={2}>
-                <Avatar sx={{ bgcolor: 'success.main' }}>
-                  <VerifiedIcon />
-                </Avatar>
-                <Box>
-                  <Typography fontWeight={600}>{permit.approvedBy.name}</Typography>
-                  <Typography variant="body2" color="text.secondary">{permit.approvedBy.role}</Typography>
-                  <Typography variant="caption" color="text.secondary">{permit.approvedDate}</Typography>
-                </Box>
-              </Stack>
-            </Paper>
-          )}
-
-          {/* Workers */}
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Authorized Workers ({permit.workers.length})
-            </Typography>
-            <List dense>
-              {permit.workers.map((worker) => (
-                <ListItem key={worker.id} sx={{ px: 0 }}>
-                  <ListItemIcon sx={{ minWidth: 36 }}>
-                    <Avatar sx={{ width: 28, height: 28, fontSize: '0.8rem' }}>
-                      {worker.name.charAt(0)}
-                    </Avatar>
-                  </ListItemIcon>
-                  <ListItemText 
-                    primary={worker.name} 
-                    secondary={worker.role}
-                    primaryTypographyProps={{ variant: 'body2' }}
-                  />
-                </ListItem>
-              ))}
-            </List>
-          </Paper>
-
-          {/* PPE Required */}
-          <Paper sx={{ p: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Required PPE
-            </Typography>
-            <Stack direction="row" flexWrap="wrap" gap={1}>
-              {permit.ppeRequired.map((ppe, index) => (
-                <Chip key={index} label={ppe} size="small" variant="outlined" />
-              ))}
-            </Stack>
+          <Paper variant="outlined" sx={{ p: 2 }}>
+            <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 1 }}>History</Typography>
+            <AuditTrail rows={p.audit} />
           </Paper>
         </Grid>
       </Grid>
-
-      {/* Close Permit Dialog */}
-      <Dialog open={closeDialogOpen} onClose={() => setCloseDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Close Permit</DialogTitle>
-        <DialogContent>
-          <Alert severity="warning" sx={{ mb: 2 }}>
-            Ensure all work is complete and all personal locks have been removed before closing this permit.
-          </Alert>
-          
-          <Typography variant="subtitle2" gutterBottom>
-            Confirm Lock Removal
-          </Typography>
-          {permit.locks.map((lock, index) => (
-            <FormControlLabel
-              key={index}
-              control={
-                <Checkbox
-                  checked={locksRemoved[lock.lockNumber] || false}
-                  onChange={(e) => setLocksRemoved({ ...locksRemoved, [lock.lockNumber]: e.target.checked })}
-                />
-              }
-              label={`Lock ${lock.lockNumber} (${lock.worker}) removed`}
-            />
-          ))}
-
-          <TextField
-            fullWidth
-            multiline
-            rows={3}
-            label="Closing Notes"
-            value={closeNotes}
-            onChange={(e) => setCloseNotes(e.target.value)}
-            placeholder="Any notes about work completed, issues encountered, etc."
-            sx={{ mt: 2 }}
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setCloseDialogOpen(false)}>Cancel</Button>
-          <Button 
-            variant="contained" 
-            color="error"
-            onClick={handleClosePermit}
-            disabled={Object.values(locksRemoved).filter(Boolean).length !== permit.locks.length}
-          >
-            Close Permit
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
-  );
+      <NoteDialog open={Boolean(reasonFor)} title={reasonFor === 'suspend' ? 'Suspend permit' : 'Cancel permit'} confirm={reasonFor === 'suspend' ? 'Suspend' : 'Cancel permit'} fieldLabel="Reason" required
+        onClose={() => setReasonFor(null)} onConfirm={async (reason) => { await safetyApi.post(`/permits/${p.id}/${reasonFor}`, { reason }); setNotice(reasonFor === 'suspend' ? 'Permit suspended.' : 'Permit cancelled.'); load() }} />
+      <AtmosphereDialog open={atmo} onClose={() => setAtmo(false)} onSave={async (test) => { await safetyApi.patch(`/permits/${p.id}`, { typeData: { ...t, atmosphereTestResults: [...tests, { ...test, at: new Date().toISOString() }] } }); setNotice('Atmosphere test saved.'); load() }} />
+    </SafetyPage>
+  )
 }

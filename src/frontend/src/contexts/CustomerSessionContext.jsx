@@ -6,6 +6,7 @@ import React, { createContext, useContext, useState, useCallback, useMemo, useEf
 import { getCustomerPreferences, buildSmartDefaults, summarizePreferences } from '../services/customerPreferencesApi'
 import { getStoreBranches } from '../services/cutoffRulesApi'
 import { useAuth } from '../hooks/useAuth'
+import { getDefaultAccount, LEGACY_ACCOUNT_IDS } from '../services/customerAccountApi'
 
 const CustomerSessionContext = createContext(null)
 const STORAGE_KEY = 'steelwise_customer_session'
@@ -16,8 +17,10 @@ const DEFAULT_SESSION = {
   locationName: '',
   division: 'METALS',
   shipTo: null,
-  customerId: 'ACME', // organization code or id; demo account until customer logins exist
-  customerName: 'Acme Manufacturing',
+  // A customer login's own account; for staff the account they chose, or the one the server names
+  // (a real active customer) until they choose. Never a hardcoded account.
+  customerId: null,
+  customerName: '',
   accountType: 'ACCOUNT',
   priceLevel: 'CONTRACT_A',
   recentConfigs: [],
@@ -29,7 +32,7 @@ function loadSession() {
     if (!raw) return DEFAULT_SESSION
     const saved = JSON.parse(raw)
     // Sessions saved before the store used real accounts point at a placeholder customer.
-    if (saved.customerId === 'cust-001') { saved.customerId = DEFAULT_SESSION.customerId; saved.customerName = DEFAULT_SESSION.customerName }
+    if (LEGACY_ACCOUNT_IDS.has(saved.customerId)) { saved.customerId = null; saved.customerName = '' }
     // Sessions saved while the store listed four made-up locations.
     if (/^loc-\d+$/.test(String(saved.locationId || ''))) { saved.locationId = null; saved.locationName = '' }
     return { ...DEFAULT_SESSION, ...saved }
@@ -51,6 +54,20 @@ export function CustomerSessionProvider({ children }) {
     setSession(prev => (prev.customerId === linkedCustomer.id ? prev
       : { ...prev, customerId: linkedCustomer.id, customerName: linkedCustomer.name, shipTo: null, recentConfigs: [] }))
   }, [linkedCustomer?.id, linkedCustomer?.name])
+
+  // Staff with no account chosen open on the account the server names.
+  const staffNeedsAccount = Boolean(user?.id) && !linkedCustomer && !session.customerId
+  useEffect(() => {
+    if (!staffNeedsAccount) return
+    let live = true
+    getDefaultAccount()
+      .then((account) => {
+        if (!live || !account) return
+        setSession(prev => (prev.customerId ? prev : { ...prev, customerId: account.id, customerName: account.name, shipTo: null, recentConfigs: [] }))
+      })
+      .catch(() => { /* the store still opens; account pages say what failed */ })
+    return () => { live = false }
+  }, [staffNeedsAccount])
 
   useEffect(() => { persistSession(session) }, [session])
 

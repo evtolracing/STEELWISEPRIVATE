@@ -958,7 +958,7 @@ const manualModules = [
         title: 'What This Module Does',
         blocks: [
           { type: 'text', value: 'A shipment is one truckload for one order: which lines, how much of each, from which branch, and on which carrier. Dispatching it takes the reserved stock out of inventory, updates the order, marks its jobs shipped and raises the invoice. Marking it delivered records who signed for it. Every step is recorded with the name of the person who did it.' },
-          { type: 'text', value: 'The Freight screens (planner, comparison, tracking, exceptions, route optimization, dispatch planning) show example figures only and say so at the top. They are not connected to real shipments.' },
+          { type: 'text', value: 'The Freight and Delivery screens (planner, comparison, route, tracking, exceptions) read the real shipments.' },
         ],
       },
       {
@@ -1633,7 +1633,7 @@ const manualModules = [
   {
     moduleId: 'executive',
     // These screens of the chapter are design samples with example data.
-    sampleRoutes: ['/executive/cockpit', '/executive/simulation', '/executive/forecast', '/executive/decisions', '/executive/digital-twin'],
+    sampleRoutes: [],
     title: 'Executive Suite',
     shortDescription: 'Strategic analytics for leadership — simulations, forecasts, decision logs, digital twin, and speed metrics.',
     icon: 'Insights',
@@ -1652,42 +1652,45 @@ const manualModules = [
         id: 'executive-cockpit',
         title: 'Executive Cockpit',
         blocks: [
+          { type: 'text', value: 'Every figure on the cockpit is worked out from your records when the screen opens: orders booked and invoiced, gross margin, on-time delivery, the open backlog and work in progress, inventory value and turns, receivables aging, throughput by work center, and safety and quality holds. Each tile says what it counts and over which period.' },
           { type: 'steps', items: [
             'Click "Executive Cockpit" under the Executive section in the sidebar.',
-            'The cockpit displays high-level KPIs: revenue, margin, throughput, on-time delivery, and customer satisfaction.',
-            'Use the date range picker to compare periods (this month vs. last month, this quarter vs. same quarter last year).',
-            'Click any KPI card to drill down into the underlying data.',
-            'Use the "Compare Locations" toggle to see side-by-side performance across service centers.',
+            'The risk score at the top adds up the rules that fire (late orders, past-due receivables, slow-moving stock, stop-work orders, waiting approvals and others). The breakdown lists each one with its points.',
+            'Suggested actions name what to do first. "Go to it" opens the screen where it is done; "Log decision" records what leadership decided in the Decision Log.',
+            'The late orders table lists open orders past their promised date. Click a row to open the order.',
+            'Click "Refresh" to work the figures out again.',
           ]},
+          { type: 'tip', value: 'Gross margin is measured only on sales whose material cost is known, and the tile shows how much of the sales that covers. Inventory turns use the same costed sales of the last 90 days.' },
         ],
       },
       {
         id: 'simulation',
         title: 'Simulation Workspace',
         blocks: [
-          { type: 'text', value: 'Run what-if scenarios to test the impact of pricing changes, capacity additions, or demand shifts before making real decisions.' },
+          { type: 'text', value: 'The simulation asks "what if" of the plant as it stands today. It reads the open jobs, the active work centers and their hours, the stock on file and the last 90 days of orders, works out what the coming 30, 60 or 90 days look like with nothing changed, and then works it out again with your changes.' },
           { type: 'steps', items: [
             'Click "Simulation" in the sidebar under Executive.',
-            'Choose a scenario type: Pricing Change, Capacity Change, Demand Shift, or Custom.',
-            'Set your variables (e.g., "Increase plate prices by 5%" or "Add one saw shift").',
-            'Click "Run Simulation" — the system calculates projected revenue, margin, throughput, and delivery times.',
-            'Review the results. Save the scenario for comparison or share it with other executives.',
-            'Use "Compare Scenarios" to put two or more saved scenarios side by side.',
+            'Pick the branch (or all branches) and how far ahead to look. "Things as they stand" shows the baseline.',
+            'Add changes: demand up or down by a percentage for one category or all; a shift added or removed for a kind of work center; a machine down for a number of days; prices up or down; lead time longer or shorter.',
+            'Click "Run". Throughput, on-time percentage, backlog in days, revenue and margin are shown beside the baseline with the difference.',
+            'Read the assumptions under the result. They say exactly how each figure is worked out.',
+            'Give the scenario a name and click "Save". Saved scenarios are listed for everyone in leadership and open again with their changes.',
+            'Tick two or more saved scenarios and click "Compare" to see them side by side.',
           ]},
-          { type: 'tip', value: 'Simulations use the last 90 days of real data as their baseline. For more accurate results, make sure recent data (orders, production, costs) is up to date.' },
+          { type: 'tip', value: 'A change that names a category or a kind of work center with nothing on file does nothing, and the result says so.' },
         ],
       },
       {
         id: 'forecast-explorer',
         title: 'Forecast Explorer',
         blocks: [
+          { type: 'text', value: 'The forecast is a statistical forecast of weekly orders, made from your order history. The method depends on how much history a series has: a 4-week moving average for 6 to 15 weeks, Holt exponential smoothing with a damped trend for 16 to 103 weeks, and Holt-Winters with a 52-week season from 104 weeks. The screen shows the method, its settings and its accuracy on the last 4 weeks (WAPE: the misses as a share of what was ordered).' },
           { type: 'steps', items: [
             'Click "Forecasts" under Executive in the sidebar.',
-            'The forecast dashboard shows projected demand, revenue, and capacity utilization for the next 30, 60, and 90 days.',
-            'Use the product filter to focus on specific product lines (plate, bar, tube, sheet).',
-            'Toggle between "Revenue Forecast," "Volume Forecast," and "Capacity Forecast" views.',
-            'The confidence band (shaded area on the chart) shows the range of likely outcomes.',
-            'Click "Export" to download forecast data as CSV for offline analysis.',
+            'Choose to forecast the total, by product category or by branch, in dollars or pounds, 4, 13 or 26 weeks ahead.',
+            'Click a series in the table to see its history, the forecast and the P10 to P90 band (the range the orders should fall in 8 times out of 10).',
+            'Click "Save forecast" to keep the forecast as it stands, with a note.',
+            'Saved forecasts are listed below. Open one to compare what was forecast with what was then ordered, week by week.',
           ]},
         ],
       },
@@ -1698,12 +1701,11 @@ const manualModules = [
           { type: 'text', value: 'A running record of strategic decisions made by leadership — pricing changes, investment approvals, policy updates — with context and outcomes tracked over time.' },
           { type: 'steps', items: [
             'Click "Decision Log" under Executive.',
-            'The log shows all recorded decisions with date, author, category, and status.',
-            'Click "New Decision" to record a new strategic decision.',
-            'Fill in the title, category (Pricing, Capacity, Policy, Investment), description, and expected impact.',
-            'Attach supporting documents or simulation results if applicable.',
-            'Click "Save." The decision is timestamped and added to the log.',
-            'After implementation, update the decision with actual outcomes using the "Record Outcome" button.',
+            'The log shows the decisions with their number, date, type, who decided and status. Search and filter by type, status and date.',
+            'Click "Log decision" to record one: title, type, description, the conditions it depends on (one per line) and the expected outcome (one "name: figure" per line).',
+            'Click a decision to open it. A pending decision can be approved, rejected or cancelled; an approved one executed or cancelled. "Edit" changes a pending or approved decision.',
+            'When the result is known, click "Record outcome" to enter the actual figures next to the expected ones.',
+            '"Export CSV" downloads the log as filtered; "Board summary" gives a printable summary of the period.',
           ]},
         ],
       },
@@ -1711,14 +1713,14 @@ const manualModules = [
         id: 'digital-twin',
         title: 'Digital Twin',
         blocks: [
-          { type: 'text', value: 'A virtual model of your service center — equipment layout, material flow, and process relationships — used for planning, optimization, and bottleneck analysis.' },
+          { type: 'text', value: 'A live view of one branch, read from the floor\'s own records: each work center with the job running on it, how many jobs are waiting, how much of today it has been on the clock, and whether it is down.' },
           { type: 'steps', items: [
-            'Click "Digital Twin" under Executive.',
-            'The twin view renders a visual model of your plant floor with equipment nodes and material flow arrows.',
-            'Color-coded nodes show real-time status: green (running), yellow (idle), red (down), blue (maintenance).',
-            'Click any equipment node to see its current job, utilization rate, and upcoming schedule.',
-            'Use "Highlight Bottleneck" to identify the constraint in your current workflow.',
-            'Toggle "Heat Map" to overlay throughput density across the plant.',
+            'Click "Digital Twin" under Executive and pick the branch.',
+            'Each card is a work center. Running means a job is in process on it; Waiting means jobs are queued and none is running; Idle means nothing is queued; Down means its machine is out of service, has open downtime or an open maintenance work order.',
+            'The percentage is the time clocked on that work center today against its hours for the day.',
+            'Use the state buttons to show only the running, waiting, idle or down work centers.',
+            'Below the cards: stock on hand at the branch by category, the shipments leaving today, and the purchase orders and transfers arriving.',
+            'The screen reads the plant again every 30 seconds. Turn "Live" off to hold it still, and click "Refresh" to read it now.',
           ]},
         ],
       },
@@ -1984,20 +1986,19 @@ const manualModules = [
   // ─── 19. LOGISTICS ───────────────────────────────────────────────────
   {
     moduleId: 'logistics',
-    // These screens of the chapter are design samples with example data.
-    sampleRoutes: ['/logistics/tracking', '/logistics/dispatch', '/logistics/route-optimization'],
     title: 'Logistics',
-    shortDescription: 'Manage outbound shipments, live tracking, dispatch planning, and AI-powered route optimization.',
+    shortDescription: 'Where outbound loads are built, dispatched, delivered and followed: Shipping, the Shipment Planner and Shipment Tracking.',
     icon: 'LocalShipping',
     roles: ['SHIPPING', 'LOGISTICS', 'DISPATCH', 'BRANCH_MANAGER', 'ADMIN'],
     divisions: ['METALS', 'PLASTICS', 'SUPPLIES', 'OUTLET'],
-    routes: ['/logistics/shipments', '/logistics/tracking', '/logistics/dispatch', '/logistics/route-optimization'],
+    routes: ['/shipping', '/freight/planner', '/freight/tracking'],
     sections: [
       {
         id: 'what-it-does',
         title: 'What This Module Does',
         blocks: [
-          { type: 'text', value: 'Logistics is the transportation management hub. It covers four key areas: Shipments (creating and managing outbound loads), Tracking (real-time GPS and status updates), Dispatch Planning (assigning drivers and trucks to routes), and Route Optimization (AI-calculated optimal delivery routes to save fuel and time).' },
+          { type: 'text', value: 'Logistics is the outbound side of the business. Loads are built and dispatched on the Shipping screen, planned on the Shipment Planner and followed on Shipment Tracking. Every figure on these screens comes from the shipments on file.' },
+          { type: 'tip', value: 'The older addresses Logistics > Tracking, Dispatch Planning and Route Optimization now open Shipment Tracking and the Shipment Planner, so old bookmarks still work.' },
         ],
       },
       {
@@ -2005,60 +2006,19 @@ const manualModules = [
         title: 'Shipments',
         blocks: [
           { type: 'steps', items: [
-            'Click "Shipments" under Logistics in the sidebar.',
-            'The shipment list shows all outbound loads with shipment ID, carrier, status, pickup date, and destination.',
-            'Click "Create Shipment" to build a new load.',
-            'Select the orders/packages to include in the shipment.',
-            'Choose the carrier (company truck, LTL, FTL, UPS, FedEx) and enter the trailer/truck number.',
-            'Set the pickup date/time and expected delivery date.',
-            'Generate the BOL (Bill of Lading) by clicking "Generate BOL." Review and print.',
-            'When the truck departs, click "Mark as Shipped." The tracking timeline begins.',
+            'Open Shipping from the sidebar.',
+            'The list shows every shipment with its number, order, branch, carrier and status.',
+            'Create a shipment from an order, choose the lines and quantities on the load, and pick the carrier.',
+            'Dispatch the shipment when the truck leaves. Dispatch takes the stock out of inventory and raises the invoice.',
+            'Mark the shipment delivered when the customer signs for it.',
           ]},
         ],
       },
       {
-        id: 'tracking',
-        title: 'Live Tracking',
+        id: 'planning',
+        title: 'Planning and Tracking',
         blocks: [
-          { type: 'steps', items: [
-            'Click "Tracking" under Logistics.',
-            'The tracking map shows all active shipments with their current GPS position (for company trucks) or last carrier scan (for third-party carriers).',
-            'Click a shipment pin on the map to see details: driver, ETA, stops remaining, and delivery status.',
-            'The timeline view below the map shows chronological events: departed, in transit, at stop, delivered.',
-            'Click "Notify Customer" to send the customer an email/SMS with a tracking link.',
-          ]},
-          { type: 'tip', value: 'For third-party carriers (UPS, FedEx, LTL), tracking updates come from the carrier API and may have a 15-30 minute delay.' },
-        ],
-      },
-      {
-        id: 'dispatch',
-        title: 'Dispatch Planning',
-        blocks: [
-          { type: 'steps', items: [
-            'Click "Dispatch Planning" under Logistics.',
-            'The dispatch board shows available drivers, trucks, and pending loads.',
-            'Drag loads onto drivers/trucks to build routes.',
-            'The system calculates estimated drive time, distance, and delivery windows for each route.',
-            'Review the route summary. Adjust stop order if needed by dragging stops up or down.',
-            'Click "Confirm Dispatch" to assign the routes. Drivers receive their assignments on the mobile app.',
-          ]},
-        ],
-      },
-      {
-        id: 'route-optimization',
-        title: 'Route Optimization',
-        blocks: [
-          { type: 'text', value: 'AI-powered route optimization analyzes all pending deliveries and calculates the most efficient routes based on distance, traffic patterns, delivery windows, truck capacity, and driver hours.' },
-          { type: 'steps', items: [
-            'Click "Route Optimization" under Logistics.',
-            'Select the date you want to optimize routes for.',
-            'The system loads all pending deliveries for that date and available trucks/drivers.',
-            'Click "Optimize Routes." The AI engine calculates optimal route assignments.',
-            'Review the suggested routes on the map. Each route is color-coded.',
-            'Accept the routes as-is, or manually adjust by moving stops between routes.',
-            'Click "Apply & Dispatch" to finalize the optimized routes.',
-          ]},
-          { type: 'tip', value: 'Run route optimization the evening before to give drivers time to review their routes. Re-optimize in the morning if there are last-minute changes.' },
+          { type: 'text', value: 'The Shipment Planner lists the loads waiting to go out so they can be grouped by day and branch. Shipment Tracking shows the shipments on the road and their latest status.' },
         ],
       },
     ],
@@ -2312,52 +2272,47 @@ const manualModules = [
   // ─── 24. QUALITY & COMPLIANCE ─────────────────────────────────────────
   {
     moduleId: 'quality-compliance',
-    // Every screen of this chapter is a design sample with example data (qa/tools/phase12-manual.mjs keeps this true).
-    sample: true,
     title: 'Quality & Compliance',
-    shortDescription: 'QA/QC inspection management and material provenance tracking for regulatory compliance.',
+    shortDescription: 'QC inspections of received and produced material, and the provenance of any stock item or heat.',
     icon: 'VerifiedUser',
     roles: ['QA', 'QC_INSPECTOR', 'QA_MANAGER', 'COMPLIANCE', 'ADMIN'],
     divisions: ['METALS', 'PLASTICS', 'SUPPLIES'],
-    routes: ['/qaqc', '/provenance'],
+    routes: ['/qc', '/provenance'],
     sections: [
       {
         id: 'what-it-does',
         title: 'What This Module Does',
         blocks: [
-          { type: 'text', value: 'Quality & Compliance is the umbrella module for all QA/QC activities and regulatory compliance. QA/QC handles inspection plans, hold/release decisions, and quality certifications. Provenance tracks the origin and chain of custody of materials to satisfy regulatory requirements (Buy America, DFARS, ITAR, EN 10204, etc.).' },
+          { type: 'text', value: 'QC Inspections is where material is inspected and held or released. Provenance Lookup answers where a stock item or a heat came from and where it went: the mill, the tests on file, every receipt, transfer, processing step and shipment.' },
+          { type: 'tip', value: 'The older address QA/QC now opens QC Inspections.' },
         ],
       },
       {
         id: 'qaqc',
-        title: 'QA/QC',
+        title: 'QC Inspections',
         blocks: [
           { type: 'steps', items: [
-            'Click "QA/QC" under Quality & Compliance in the sidebar.',
-            'The QA dashboard shows items pending inspection, items on hold, and recent pass/fail rates.',
-            'Click "Pending Inspections" to see the inspection queue.',
-            'Select an item to inspect. The inspection form loads with the inspection plan (what to check, tolerances, pass/fail criteria).',
-            'Enter measurements, observations, and pass/fail results for each checkpoint.',
-            'If all checkpoints pass, click "Release" — the item moves forward to the next stage.',
-            'If any checkpoint fails, click "Hold" and select the disposition: Rework, Scrap, Use As-Is (requires approval), or Return to Supplier.',
-            'Attach photos, measurement data, or documents as evidence.',
+            'Open QC Inspections from the sidebar.',
+            'The queue lists the material waiting for inspection.',
+            'Open an item, record what was checked and the result.',
+            'Release material that passes. Put material that fails on hold with the reason.',
           ]},
-          { type: 'warning', value: 'Never release material that fails a critical checkpoint without documented engineering approval. "Use As-Is" dispositions require QA Manager sign-off.' },
+          { type: 'warning', value: 'Never release material that fails a critical check without documented approval.' },
         ],
       },
       {
         id: 'provenance',
-        title: 'Provenance / Chain of Custody',
+        title: 'Provenance Lookup',
         blocks: [
-          { type: 'text', value: 'Provenance tracks where materials came from and validates compliance with domestic sourcing requirements.' },
           { type: 'steps', items: [
-            'Click "Provenance" under Quality & Compliance.',
-            'The provenance dashboard shows all materials with their origin status: Verified, Pending, or Exception.',
-            'Click a material to see its full provenance chain: country of melt, country of manufacture, mill, distributor, and your service center.',
-            'For Buy America orders, the system automatically flags materials that don\'t meet domestic sourcing requirements.',
-            'Upload supporting documents (mill certs, customs declarations, supplier attestations) to verify provenance.',
-            'Generate a provenance report for a specific order or shipment by clicking "Generate Report."',
+            'Open Provenance (address /provenance).',
+            'Type a stock item number (from the stock tag) or a heat number (from the mill test report) and press Search.',
+            'The left side shows the item: grade, size, weight, where it is now and who owns it, then the mill test report and test results on file for its heat.',
+            'The journey summary names the mill, where the material was received and the customer it shipped to.',
+            'The trace history lists every event in date order: the heat cast, tests, receipts, transfers, processing and shipments.',
+            'Press "Open heat" to see the heat with all its stock, or "Print report" to print the trace.',
           ]},
+          { type: 'tip', value: 'The search is kept in the address, so a lookup can be bookmarked or sent to a colleague.' },
         ],
       },
     ],
@@ -2478,8 +2433,8 @@ const manualModules = [
   // ─── 26. CUSTOMER QUALITY ─────────────────────────────────────────────
   {
     moduleId: 'customer-quality',
-    // Every screen of this chapter is a design sample with example data (qa/tools/phase12-manual.mjs keeps this true).
-    sample: true,
+    // These screens of the chapter are design samples with example data.
+    sampleRoutes: ['/customer-quality/claims', '/customer-quality/car'],
     title: 'Customer Quality',
     shortDescription: 'Handle customer claims, RMAs, corrective actions, and credit/refund approvals.',
     icon: 'SupportAgent',
@@ -2515,13 +2470,12 @@ const manualModules = [
         title: 'RMA Management',
         blocks: [
           { type: 'steps', items: [
-            'Click "RMA Management" under Customer Quality.',
-            'If a claim requires a return, click "Create RMA" from the claim detail page.',
-            'The RMA form generates a return authorization number and return shipping instructions.',
-            'Send the RMA to the customer with instructions on how to return the material.',
-            'When the return arrives, the receiving team logs it against the RMA number.',
-            'QA inspects the returned material and confirms the defect.',
-            'The RMA is resolved with a replacement shipment, credit, or repair.',
+            'Click "RMA Management" under Customer Quality. The cards count the returns at each stage; click one to list only those.',
+            'Click "New RMA", find the sales order, and enter the quantity coming back on each line (never more than shipped) and what to do with it when it arrives: put back in stock, hold for inspection, or scrap. Give the reason and click "Authorize return".',
+            'When the material arrives, open the RMA and click "Receive". Enter what came back on each line. Restocked material goes back into the stock item it shipped from; material for inspection comes back on hold.',
+            'The customer is credited for what was invoiced on the quantity received, and the credit memo is listed on the RMA.',
+            'For material on hold, click "Record inspection": passed puts it back in stock, failed scraps it (say why).',
+            'If a return was received without its credit, it waits at "credit not issued": click "Issue the credit", or "Credit given another way" with how it was settled.',
           ]},
         ],
       },
@@ -2547,14 +2501,12 @@ const manualModules = [
         title: 'Credits & Approvals',
         blocks: [
           { type: 'steps', items: [
-            'Click "Credits & Approvals" under Customer Quality.',
-            'The credit queue shows all pending credit/refund requests arising from claims or RMAs.',
-            'Each request shows the claim number, customer, amount, and reason.',
-            'Review the request and supporting documentation.',
-            'Approve, modify, or reject the credit. Credits above a threshold require manager or finance approval.',
-            'Approved credits are posted to the customer\'s account and reflected on their next invoice.',
+            'Click "Credits & Approvals" under Customer Quality. The cards count the requests waiting, approved, rejected and withdrawn; click one to list them.',
+            'Click "New credit request", find the invoice, and enter the amount (never more than is left to credit on it), the reason and an explanation. A claim number and a return can be linked.',
+            'Who approves depends on the amount: up to $1,000 anyone who may issue credits; up to $10,000 the credit manager, a branch or operations manager or above; more than $10,000 the CFO or the executive. Nobody approves their own request.',
+            'Open a request to decide it. "Approve and post" issues the credit memo against the invoice and posts it to the ledger. "Reject" needs a reason. "Withdraw" takes back a request still waiting.',
+            'Each request keeps its decisions: who, when and with what comments.',
           ]},
-          { type: 'tip', value: 'Use the "Credit History" tab to see all credits issued to a customer over time. High credit volumes for a customer may indicate a recurring quality issue that needs a CAR.' },
         ],
       },
     ],
@@ -3146,8 +3098,6 @@ const manualModules = [
   // ─── 33. FREIGHT & DELIVERY ───────────────────────────────────────────
   {
     moduleId: 'freight-delivery',
-    // The rate comparison is a design sample: no carrier is connected (qa/tools/phase12-manual.mjs keeps this true).
-    sampleRoutes: ['/freight/comparison'],
     title: 'Freight & Delivery',
     shortDescription: 'See orders ready to ship, follow open shipments, find the ones that need attention, and read proof of delivery.',
     icon: 'LocalShipping',
@@ -3161,7 +3111,8 @@ const manualModules = [
         blocks: [
           { type: 'text', value: 'Freight & Delivery reads the real shipments and orders on file. The Shipment Planner lists orders with finished work and nothing on the dock yet. The Tracking Board shows every open shipment under its status. The Exception Inbox lists the shipments that need someone. Proof of delivery shows what was recorded when a shipment was delivered. Shipments are still created, dispatched and delivered on the Shipping screen; these screens are where you see what to do next.' },
           { type: 'text', value: 'You see the shipments and orders of your own branches. People whose role covers every branch see all of them.' },
-          { type: 'warning', value: 'Freight Comparison is a design sample with example figures. No carrier is connected, so there are no live rates, truck positions or carrier tracking events in the system.' },
+          { type: 'text', value: 'Freight Comparison prices a shipment with the carriers and rate tables the business keeps on its "Carriers and rates" tab: per mile, per hundredweight by weight break, or a flat charge, with a minimum, a fuel surcharge and charges for liftgate, tarp, oversize and residential delivery. Pick a shipment, tick what it needs, and choose a carrier; the carrier, cost, transit days and miles are saved on the shipment. Miles come from the map service when a map key is set up, otherwise from an estimate between ZIP code areas, and the screen says which. "Route" shows the stops in order with the miles and expected arrival of each.' },
+          { type: 'warning', value: 'No outside carrier system is connected: the prices are worked out from the rate tables kept here, and there are no truck positions or carrier tracking events.' },
         ],
       },
       {

@@ -1,0 +1,374 @@
+{
+  "ranAt": "2026-12-01T00:13:03.650Z",
+  "app": "http://localhost:5261",
+  "api": "http://localhost:3161",
+  "passed": 73,
+  "failed": 0,
+  "checks": [
+    {
+      "what": "dashboard: the old sample banner is gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "dashboard: the period is kept in the address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "dashboard: first pass yield matches the server after a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "dashboard: NCR count matches the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "dashboard: defects and work centers are listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "dashboard: the MRB queue is listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "dashboard: out-of-control characteristics are listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "dashboard: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "dashboard: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "dashboard: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "dashboard: an out-of-control row opens its chart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "plans: a new plan is saved with both characteristics",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "plans: a plan can be retired",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "plans: the status filter hides the retired plan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "plans: the edit and the activation survive a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspection plans: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspection plans: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspection plans: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "record: an inspection inside its limits is saved as passed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "record: a reading outside its limits is flagged before saving",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "record: the failed inspection says what failed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "record: the NCR is raised from the failed inspection",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "record an inspection: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "record an inspection: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "record an inspection: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "records: the result filter shows only failed inspections",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "records: the filter survives a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "records: the detail shows the readings and the NCR",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "records: search finds one inspection by number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "recorded inspections: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "recorded inspections: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "recorded inspections: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "tests: a result under its minimum is called out",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "tests: the entered test is listed with its verdict",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "tests: the tab survives a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "tests: the verdict filter keeps the failed test",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "mill and lab tests: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "mill and lab tests: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "mill and lab tests: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCRs: the status filter shows only NCRs waiting for the board",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCRs: search finds the NCR raised from the inspection",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCRs: the detail links the failed inspection",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCRs: the open NCR, its edit and its proposal survive a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCRs: the history shows every step",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCRs: the server has it closed with its cost",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCRs: a raised NCR opens and is in the address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCRs: raising against a stock item puts it on hold",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCRs: cancelling releases the hold",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCRs: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCRs: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCRs: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC: charts that are out of control are listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC: the chosen chart is in the address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC: two control charts are drawn",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC: flagged points and their rules are listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC: capability is worked out",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC: period, baseline and chart survive a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC: the readings behind the chart open as a table",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC charts: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC charts: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC charts: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "trace: a search with no match says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "trace: picking a result puts it in the address",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "trace: the job trace shows its NCR and inspections",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "trace: the trace survives a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "trace: a heat trace opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "traceability search: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "traceability search: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "traceability search: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "plans: a plan with inspections can be retired but not deleted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "retire plan: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "retire plan: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "retire plan: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

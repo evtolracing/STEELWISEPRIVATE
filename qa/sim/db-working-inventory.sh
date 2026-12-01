@@ -15,6 +15,9 @@ dropdb -h "$HOST" -U "$USER_" --if-exists "$COPY" 2>/dev/null
 createdb -h "$HOST" -U "$USER_" "$COPY"
 [ -n "${KEEP:-}" ] || trap 'dropdb -h "$HOST" -U "$USER_" --if-exists "$COPY"' EXIT
 pg_dump -h "$HOST" -U "$USER_" "$SRC" | $P >/dev/null 2>&1
+# The update was written for the live database, which still carries the old starter names (DEMO-JAX, SO-DEMO-001 ...):
+# put them back on the copy (2026-12-01: the starter data was renamed).
+$P -f "$(dirname "$0")/../../src/backend/prisma/data-pack/rename-seed-names-reverse.sql" >/dev/null
 PARTS=$(ls "$DIR" | grep working_inventory | sort)
 NAMES=$(for f in $PARTS; do printf "'%s'," "${f%.sql}"; done)
 $P -c "DELETE FROM _prisma_migrations WHERE migration_name IN (${NAMES}'20261122100000_first_five_locations','20261124070000_move_old_stock_to_real_branches','20261126053000_move_old_machines_to_real_branches','20261126080000_product_weight_per_foot')" >/dev/null

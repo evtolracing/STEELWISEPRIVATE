@@ -21,8 +21,6 @@ const ShippingPage = lazy(() => import('../pages/Shipping/ShippingPage'))
 const ShipmentPage = lazy(() => import('../pages/Shipping/ShipmentPage'))
 const PricingDashboardPage = lazy(() => import('../pages/Pricing/PricingDashboardPage'))
 const DemandShapingDashboard = lazy(() => import('../pages/Commercial/DemandShapingDashboard'))
-const QualityDashboardPage = lazy(() => import('../pages/QAQC/QualityDashboardPage'))
-const TestEntryPage = lazy(() => import('../pages/QAQC/TestEntryPage'))
 
 // Supplier Quality Management (SQM) / IQC Pages
 const InboundReceivingPage = lazy(() => import('../pages/SQM/InboundReceivingPage'))
@@ -123,7 +121,6 @@ const MobilePromisePreview = lazy(() => import('../pages/MobileRep/MobilePromise
 const MobileOrderPlacement = lazy(() => import('../pages/MobileRep/MobileOrderPlacement'))
 
 // POS - Point of Sale
-const POSPage = lazy(() => import('../pages/POSPage'))
 
 // Order Intake + POS + Retail Counter
 const CSRIntakePage = lazy(() => import('../pages/Orders/CSRIntakePage'))
@@ -156,7 +153,6 @@ const ShippingScreen = lazy(() => import('../components/production/ShippingScree
 
 // New App Pages
 const OrdersPage = lazy(() => import('../apps/orders/OrdersPage'))
-const BOMsPage = lazy(() => import('../apps/boms/BOMsPage'))
 
 // Inventory App
 const InventoryApp = lazy(() => import('../apps/inventory/InventoryApp'))
@@ -168,9 +164,6 @@ const BomRecipesApp = lazy(() => import('../apps/bom/BomRecipesApp'))
 const OptimizationApp = lazy(() => import('../apps/optimization/OptimizationApp'))
 
 // Logistics & Optimization
-const RouteOptimizationScreen = lazy(() => import('../screens/RouteOptimizationScreen'))
-const ShipmentTrackingScreen = lazy(() => import('../screens/ShipmentTrackingScreen'))
-const DispatchPlanningScreen = lazy(() => import('../screens/DispatchPlanningScreen'))
 
 // Ops Cockpit
 const OpsCockpitPage = lazy(() => import('../pages/OpsCockpit/OpsCockpitPage'))
@@ -442,24 +435,8 @@ const router = createBrowserRouter([
       },
 
       // QA/QC
-      {
-        path: 'qaqc',
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="The quality dashboard"><QualityDashboardPage /></SampleScreen>
-          </Suspense>
-        ),
-        errorElement: <RouteErrorPage />,
-      },
-      {
-        path: 'qaqc/test-entry',
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Test entry"><TestEntryPage /></SampleScreen>
-          </Suspense>
-        ),
-        errorElement: <RouteErrorPage />,
-      },
+      { path: 'qaqc', element: <Navigate to="/qc" replace />, errorElement: <RouteErrorPage /> },
+      { path: 'qaqc/test-entry', element: <Navigate to="/qc" replace />, errorElement: <RouteErrorPage /> },
 
       // Supplier Quality Management (SQM) / Inbound Quality Control
       {
@@ -531,7 +508,7 @@ const router = createBrowserRouter([
         path: 'customer-quality/rma',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Customer returns (RMA)" instead="Real returns are opened, received and credited on the Returns screen."><RMAManagementPage /></SampleScreen>
+            <RMAManagementPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -549,7 +526,7 @@ const router = createBrowserRouter([
         path: 'customer-quality/credits',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Quality credits and approvals" instead="Real credits are issued on the Invoices screen."><CreditsApprovalsPage /></SampleScreen>
+            <CreditsApprovalsPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -656,7 +633,7 @@ const router = createBrowserRouter([
         path: 'production-quality/dashboard',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Production quality" instead="Real inspections are under QC Inspections."><ProdQualityDashboard /></SampleScreen>
+            <ProdQualityDashboard />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -665,7 +642,7 @@ const router = createBrowserRouter([
         path: 'production-quality/inspections',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Production quality" instead="Real inspections are under QC Inspections."><InspectionExecution /></SampleScreen>
+            <InspectionExecution />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -674,7 +651,7 @@ const router = createBrowserRouter([
         path: 'production-quality/ncr',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Production quality" instead="Real inspections are under QC Inspections."><NCRManagement /></SampleScreen>
+            <NCRManagement />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -683,7 +660,7 @@ const router = createBrowserRouter([
         path: 'production-quality/spc',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Production quality" instead="Real inspections are under QC Inspections."><SPCChartsPage /></SampleScreen>
+            <SPCChartsPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -692,7 +669,7 @@ const router = createBrowserRouter([
         path: 'production-quality/trace',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Production quality" instead="Real inspections are under QC Inspections."><TraceabilitySearch /></SampleScreen>
+            <TraceabilitySearch />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -750,7 +727,7 @@ const router = createBrowserRouter([
         path: 'provenance',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Provenance lookup" instead="Every search here returns the same example record. Real heats and their stock are on the Heats screen."><ProvenanceLookupPage /></SampleScreen>
+            <ProvenanceLookupPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -761,7 +738,7 @@ const router = createBrowserRouter([
         path: 'safety/*',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Safety (incidents, inspections, permits, training, observations and stop work)"><SafetyApp /></SampleScreen>
+            <SafetyApp />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -938,7 +915,7 @@ const router = createBrowserRouter([
         path: 'freight/comparison',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Freight planning" instead="Real shipments are created, dispatched and delivered on the Shipping screen."><FreightComparison /></SampleScreen>
+            <FreightComparison />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -947,7 +924,7 @@ const router = createBrowserRouter([
         path: 'freight/comparison/:shipmentId',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Freight planning" instead="Real shipments are created, dispatched and delivered on the Shipping screen."><FreightComparison /></SampleScreen>
+            <FreightComparison />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -956,7 +933,7 @@ const router = createBrowserRouter([
         path: 'freight/route/:shipmentId',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Freight planning" instead="Real shipments are created, dispatched and delivered on the Shipping screen."><RouteView /></SampleScreen>
+            <RouteView />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -1029,7 +1006,7 @@ const router = createBrowserRouter([
         path: 'executive/cockpit',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="The executive cockpit"><ExecutiveCockpit /></SampleScreen>
+            <ExecutiveCockpit />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -1038,7 +1015,7 @@ const router = createBrowserRouter([
         path: 'executive/simulation',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Executive simulation"><SimulationWorkspace /></SampleScreen>
+            <SimulationWorkspace />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -1047,7 +1024,7 @@ const router = createBrowserRouter([
         path: 'executive/forecast',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Executive forecasting"><ForecastExplorer /></SampleScreen>
+            <ForecastExplorer />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -1056,7 +1033,7 @@ const router = createBrowserRouter([
         path: 'executive/decisions',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="The executive decision log"><DecisionLog /></SampleScreen>
+            <DecisionLog />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -1065,7 +1042,7 @@ const router = createBrowserRouter([
         path: 'executive/digital-twin',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="The digital twin"><DigitalTwinViewer /></SampleScreen>
+            <DigitalTwinViewer />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -1136,37 +1113,13 @@ const router = createBrowserRouter([
       },
 
       // Route Optimization
-      {
-        path: 'logistics/route-optimization',
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Freight planning" instead="Real shipments are created, dispatched and delivered on the Shipping screen."><RouteOptimizationScreen /></SampleScreen>
-          </Suspense>
-        ),
-        errorElement: <RouteErrorPage />,
-      },
+      { path: 'logistics/route-optimization', element: <Navigate to="/freight/planner" replace />, errorElement: <RouteErrorPage /> },
 
       // Shipment Tracking
-      {
-        path: 'logistics/tracking',
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Freight planning" instead="Real shipments are created, dispatched and delivered on the Shipping screen."><ShipmentTrackingScreen /></SampleScreen>
-          </Suspense>
-        ),
-        errorElement: <RouteErrorPage />,
-      },
+      { path: 'logistics/tracking', element: <Navigate to="/freight/tracking" replace />, errorElement: <RouteErrorPage /> },
 
       // Dispatch Planning
-      {
-        path: 'logistics/dispatch',
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Freight planning" instead="Real shipments are created, dispatched and delivered on the Shipping screen."><DispatchPlanningScreen /></SampleScreen>
-          </Suspense>
-        ),
-        errorElement: <RouteErrorPage />,
-      },
+      { path: 'logistics/dispatch', element: <Navigate to="/freight/planner" replace />, errorElement: <RouteErrorPage /> },
 
       {
         path: 'orders/invoices',
@@ -1208,15 +1161,7 @@ const router = createBrowserRouter([
       },
 
       // BOMs / Recipes
-      {
-        path: 'boms',
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Bills of material" instead="Real processing recipes are under Admin, Processing Recipes."><BOMsPage /></SampleScreen>
-          </Suspense>
-        ),
-        errorElement: <RouteErrorPage />,
-      },
+      { path: 'boms', element: <Navigate to="/bom" replace />, errorElement: <RouteErrorPage /> },
 
       // Inventory App (with AI Assistant)
       {
@@ -1300,15 +1245,7 @@ const router = createBrowserRouter([
       },
 
       // POS - Point of Sale
-      {
-        path: 'pos',
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <POSPage />
-          </Suspense>
-        ),
-        errorElement: <RouteErrorPage />,
-      },
+      { path: 'pos', element: <Navigate to="/pos/retail" replace />, errorElement: <RouteErrorPage /> },
       {
         path: 'pos/retail',
         element: (

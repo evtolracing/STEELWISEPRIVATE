@@ -6,7 +6,30 @@
 import express from 'express';
 import prisma from '../lib/db.js';
 import crypto from 'crypto';
-import { stopWorkEvents, auditEntries, clearanceSteps, evidence, nextEventNumber } from './stopWorkStore.js';
+import { stopWorkEvents as store, auditEntries, clearanceSteps, evidence, nextEventNumber } from './stopWorkStore.js';
+import { currentScope } from '../lib/branchScope.js';
+
+/**
+ * Who is acting: the signed-in login (2026-12-01; this used to be a fixed placeholder). Who may move a
+ * stop-work on or clear it is decided before the route runs by the role permission safety:clear
+ * (lib/permissionCatalog.js), so the routes below no longer check role names of their own.
+ */
+const actor = (req) => ({
+  id: req.user?.id || req.user?.userId || 'unknown',
+  role: req.user?.role || 'STAFF',
+  name: [req.user?.firstName, req.user?.lastName].filter(Boolean).join(' ') || req.user?.email || null,
+});
+/** A stop-work belongs to the branch it was raised at; a login sees its own branches' (and any with no branch). */
+const visible = (e) => {
+  const scope = currentScope();
+  return Boolean(e) && (!scope?.branches || scope.bypass > 0 || !e.locationId || scope.branches.includes(e.locationId));
+};
+const stopWorkEvents = {
+  ...store,
+  all: async (...args) => (await store.all(...args)).filter(visible),
+  get: async (id) => { const e = await store.get(id); return visible(e) ? e : null; },
+  set: (...args) => store.set(...args),
+};
 
 const router = express.Router();
 
@@ -33,13 +56,6 @@ const SWA_REASON_CODES = [
   'EHS_DIRECTIVE', 'MANAGEMENT_DIRECTIVE', 'EXTERNAL_REGULATORY'
 ];
 
-// Clearance authority by severity and scope
-const CLEARANCE_AUTHORITY = {
-  LOW: ['SUPERVISOR', 'MAINTENANCE_LEAD', 'EHS_MANAGER', 'OPS_MANAGER', 'BRANCH_MANAGER'],
-  MEDIUM: ['MAINTENANCE_LEAD', 'EHS_MANAGER', 'OPS_MANAGER', 'BRANCH_MANAGER'],
-  HIGH: ['EHS_MANAGER', 'BRANCH_MANAGER'],
-  CRITICAL: ['EHS_MANAGER', 'BRANCH_MANAGER'],
-};
 
 // Default clearance steps by reason code
 const DEFAULT_CLEARANCE_STEPS = {
@@ -104,11 +120,6 @@ function calculateAuditHash(entry, previousHash = '') {
   return crypto.createHash('sha256').update(content).digest('hex');
 }
 
-// Check if user role can clear a SWA based on severity
-function canClearSWA(userRole, severity) {
-  const authorizedRoles = CLEARANCE_AUTHORITY[severity] || [];
-  return authorizedRoles.includes(userRole);
-}
 
 // Get default clearance steps for a reason code
 function getDefaultClearanceSteps(reasonCode) {
@@ -323,9 +334,12 @@ router.post('/', async (req, res) => {
     const eventNumber = await nextEventNumber();
     const now = new Date().toISOString();
     
-    // TODO: Get actual user from auth context
-    const initiatedBy = 'current-user-id';
-    const initiatedByRole = 'OPERATOR';
+    const initiatedBy = actor(req).id;
+    const initiatedByRole = actor(req).role;
+    const locationId = req.body.locationId || currentScope()?.home || req.user?.homeLocationId || null;
+    if (locationId && currentScope()?.branches && !currentScope().branches.includes(locationId)) {
+      return res.status(403).json({ success: false, error: 'That branch is not one of yours.' });
+    }
     
     const event = {
       id: eventId,
@@ -345,7 +359,9 @@ router.post('/', async (req, res) => {
       affectedJobs,
       affectedOperators,
       initiatedBy,
+      initiatedByName: actor(req).name,
       initiatedByRole,
+      locationId,
       initiatedBySource,
       initiatedAt: now,
       status: 'ACTIVE',
@@ -378,6 +394,7 @@ router.post('/', async (req, res) => {
       previousValue: null,
       newValue: { status: 'ACTIVE', severity, scopeType, scopeId },
       performedBy: initiatedBy,
+      performedByName: actor(req).name,
       performedByRole: initiatedByRole,
       performedAt: now,
       previousHash: '',
@@ -419,19 +436,11 @@ router.patch('/:id/status', async (req, res) => {
       return res.status(400).json({ success: false, error: `Invalid status. Must be one of: ${SWA_STATUSES.join(', ')}` });
     }
     
-    // TODO: Get actual user from auth context
-    const userId = 'current-user-id';
-    const userRole = 'SUPERVISOR';
+    const userId = actor(req).id;
+    const userRole = actor(req).role;
     
     // Check authorization for CLEARED status
     if (status === 'CLEARED') {
-      if (!canClearSWA(userRole, event.severity)) {
-        return res.status(403).json({
-          success: false,
-          error: `Unauthorized: ${userRole} cannot clear ${event.severity} severity events`,
-          requiredRoles: CLEARANCE_AUTHORITY[event.severity],
-        });
-      }
       
       // Check all clearance steps are complete
       const steps = (await clearanceSteps.forEvent(id))
@@ -455,6 +464,7 @@ router.patch('/:id/status', async (req, res) => {
     event.updatedAt = now;
     if (status === 'CLEARED') {
       event.clearedBy = userId;
+      event.clearedByName = actor(req).name;
       event.clearedByRole = userRole;
       event.clearedAt = now;
       event.clearanceNotes = notes;
@@ -476,6 +486,7 @@ router.patch('/:id/status', async (req, res) => {
       previousValue: { status: previousStatus },
       newValue: { status },
       performedBy: userId,
+      performedByName: actor(req).name,
       performedByRole: userRole,
       performedAt: now,
       previousHash: lastAudit?.hash || '',
@@ -513,14 +524,14 @@ router.post('/:id/steps/:stepId/complete', async (req, res) => {
       return res.status(404).json({ success: false, error: 'Clearance step not found' });
     }
     
-    // TODO: Get actual user from auth context
-    const userId = 'current-user-id';
-    const userRole = 'OPERATOR';
+    const userId = actor(req).id;
+    const userRole = actor(req).role;
     
     const now = new Date().toISOString();
     
     step.status = 'COMPLETED';
     step.completedBy = userId;
+    step.completedByName = actor(req).name;
     step.completedAt = now;
     step.notes = notes;
     step.evidenceIds = evidenceIds;
@@ -541,6 +552,7 @@ router.post('/:id/steps/:stepId/complete', async (req, res) => {
       previousValue: null,
       newValue: { stepId, stepNumber: step.stepNumber, notes },
       performedBy: userId,
+      performedByName: actor(req).name,
       performedByRole: userRole,
       performedAt: now,
       previousHash: lastAudit?.hash || '',
@@ -581,8 +593,7 @@ router.post('/:id/evidence', async (req, res) => {
       return res.status(404).json({ success: false, error: 'Stop-work event not found' });
     }
     
-    // TODO: Get actual user from auth context
-    const userId = 'current-user-id';
+    const userId = actor(req).id;
     
     const now = new Date().toISOString();
     const evidenceId = crypto.randomUUID();
@@ -596,6 +607,7 @@ router.post('/:id/evidence', async (req, res) => {
       fileName,
       mimeType,
       uploadedBy: userId,
+      uploadedByName: actor(req).name,
       uploadedAt: now,
       verified: false,
     };
@@ -616,7 +628,8 @@ router.post('/:id/evidence', async (req, res) => {
       previousValue: null,
       newValue: { evidenceId, evidenceType, fileName },
       performedBy: userId,
-      performedByRole: 'OPERATOR',
+      performedByName: actor(req).name,
+      performedByRole: actor(req).role,
       performedAt: now,
       previousHash: lastAudit?.hash || '',
     };
@@ -648,22 +661,13 @@ router.post('/:id/clearance', async (req, res) => {
       return res.status(404).json({ success: false, error: 'Stop-work event not found' });
     }
     
-    // TODO: Get actual user from auth context
-    const userId = 'current-user-id';
-    const userRole = 'EHS_MANAGER';
+    const userId = actor(req).id;
+    const userRole = actor(req).role;
     
     if (!['APPROVE', 'REJECT'].includes(action)) {
       return res.status(400).json({ success: false, error: 'Action must be APPROVE or REJECT' });
     }
     
-    // Check authorization
-    if (!canClearSWA(userRole, event.severity)) {
-      return res.status(403).json({
-        success: false,
-        error: `Unauthorized: ${userRole} cannot clear ${event.severity} severity events`,
-        requiredRoles: CLEARANCE_AUTHORITY[event.severity],
-      });
-    }
     
     const now = new Date().toISOString();
     const previousStatus = event.status;
@@ -684,6 +688,7 @@ router.post('/:id/clearance', async (req, res) => {
       
       event.status = 'CLEARED';
       event.clearedBy = userId;
+      event.clearedByName = actor(req).name;
       event.clearedByRole = userRole;
       event.clearedAt = now;
       event.clearanceNotes = notes;
@@ -708,6 +713,7 @@ router.post('/:id/clearance', async (req, res) => {
       previousValue: { status: previousStatus },
       newValue: { status: event.status },
       performedBy: userId,
+      performedByName: actor(req).name,
       performedByRole: userRole,
       performedAt: now,
       previousHash: lastAudit?.hash || '',
@@ -863,9 +869,8 @@ router.post('/check-override', async (req, res) => {
   try {
     const { swaId, reason } = req.body;
     
-    // TODO: Get actual user from auth context
-    const userId = 'current-user-id';
-    const userRole = 'OPERATOR';
+    const userId = actor(req).id;
+    const userRole = actor(req).role;
     
     // ALWAYS reject override attempts
     const now = new Date().toISOString();
@@ -887,6 +892,7 @@ router.post('/check-override', async (req, res) => {
           previousValue: null,
           newValue: { attempted: true, rejected: true, reason },
           performedBy: userId,
+          performedByName: actor(req).name,
           performedByRole: userRole,
           performedAt: now,
           previousHash: lastAudit?.hash || '',

@@ -2,6 +2,7 @@
  * Customer portal API.
  *
  * Enterprise account (mounted at /api/enterprise); `accountId` is an organization id or code:
+ *   GET  /default-account                  the account to open on (a login's own, else a real active customer)
  *   GET  /accounts/:accountId              profile, branches, stats
  *   GET  /accounts/:accountId/kpis
  *   GET  /orders?accountId=&branchId=&status=&search=&dateFrom=&dateTo=&sortBy=
@@ -50,6 +51,11 @@ const safeName = (s) => s.replace(/[^\w .()-]+/g, '_');
 
 export const enterpriseRouter = Router();
 enterpriseRouter.use(requireLinkedCustomer);
+// GET /api/enterprise/default-account: the account to open on (a login's own; for staff a real active customer).
+enterpriseRouter.get('/default-account', wrap('load default account', async (req) => {
+  const data = await portal.defaultAccount(isCustomerLogin(req.user) ? scopedCustomerId(req) : undefined);
+  return { data: data || null };
+}));
 enterpriseRouter.get('/accounts/:accountId', wrap('load account', async (req) => {
   const data = await portal.accountProfile(accountParam(req));
   return data && { data };

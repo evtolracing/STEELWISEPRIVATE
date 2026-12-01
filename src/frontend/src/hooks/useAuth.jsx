@@ -1,20 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { setCurrentAccess } from '../config/roleAccess'
 
-// ============================================
-// DEMO MODE - skips login and signs everyone in as a demo admin.
-// Off unless the build sets VITE_DEMO_MODE=true. Never enable it on a
-// deployment that holds real data.
-// ============================================
-const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true'
-
-const DEMO_USER = {
-  id: 1,
-  email: 'admin@steelwise.com',
-  name: 'Admin User',
-  role: 'ADMIN',
-}
-
 const AuthContext = createContext(null)
 
 // The branch picked in the top bar and an administrator's role preview. The API client sends both
@@ -27,26 +13,20 @@ const writeView = (key, value) => {
 const clearView = () => { writeView(VIEW_KEYS.branch, ''); writeView(VIEW_KEYS.viewAs, '') }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(DEMO_MODE ? DEMO_USER : null)
+  const [user, setUser] = useState(null)
   // The menu and every page go by the permissions the server sent for this login (config/roleAccess.js).
   // Set while rendering, so the pages below never see an older login's access.
   setCurrentAccess(user)
-  const [token, setToken] = useState(() => DEMO_MODE ? 'demo-token' : localStorage.getItem('token'))
+  const [token, setToken] = useState(() => localStorage.getItem('token'))
   // Start loading when a saved token exists, so a page refresh waits for /auth/me
   // instead of bouncing to the login page.
-  const [loading, setLoading] = useState(() => !DEMO_MODE && !!localStorage.getItem('token'))
+  const [loading, setLoading] = useState(() => !!localStorage.getItem('token'))
   const [error, setError] = useState(null)
   // Changes whenever the branch or the previewed role changes, so the screens load again.
   const [viewVersion, setViewVersion] = useState(0)
 
-  // Load user on mount if token exists (skip in demo mode)
+  // Load user on mount if token exists
   useEffect(() => {
-    if (DEMO_MODE) {
-      setUser(DEMO_USER)
-      setLoading(false)
-      return
-    }
-    
     if (token) {
       fetchCurrentUser()
     } else {
@@ -55,12 +35,6 @@ export function AuthProvider({ children }) {
   }, [])
 
   const fetchCurrentUser = async () => {
-    if (DEMO_MODE) {
-      setUser(DEMO_USER)
-      setLoading(false)
-      return
-    }
-    
     try {
       setLoading(true)
       const { apiClient } = await import('../api/client')
@@ -81,13 +55,6 @@ export function AuthProvider({ children }) {
   }
 
   const login = useCallback(async (email, password) => {
-    if (DEMO_MODE) {
-      setUser(DEMO_USER)
-      setToken('demo-token')
-      localStorage.setItem('token', 'demo-token')
-      return { success: true }
-    }
-    
     try {
       setLoading(true)
       setError(null)
@@ -115,12 +82,6 @@ export function AuthProvider({ children }) {
   }, [])
 
   const register = useCallback(async (userData) => {
-    if (DEMO_MODE) {
-      setUser(DEMO_USER)
-      setToken('demo-token')
-      return { success: true }
-    }
-    
     try {
       setLoading(true)
       setError(null)
@@ -147,25 +108,18 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('token')
     clearView()
     setToken(null)
-    setUser(DEMO_MODE ? DEMO_USER : null)
+    setUser(null)
     setError(null)
   }, [])
 
   // Ends every sign-in of this login on every device, this one included, then shows the sign-in page.
   const logoutEverywhere = useCallback(async () => {
-    if (!DEMO_MODE) {
-      const { apiClient } = await import('../api/client')
-      await apiClient.post('/auth/logout-all').catch(() => {})
-    }
+    const { apiClient } = await import('../api/client')
+    await apiClient.post('/auth/logout-all').catch(() => {})
     logout()
   }, [logout])
 
   const updateProfile = useCallback(async (profileData) => {
-    if (DEMO_MODE) {
-      setUser({ ...DEMO_USER, ...profileData })
-      return { success: true }
-    }
-    
     try {
       const { apiClient } = await import('../api/client')
       const response = await apiClient.put('/auth/profile', profileData)
@@ -179,10 +133,6 @@ export function AuthProvider({ children }) {
   }, [])
 
   const changePassword = useCallback(async (currentPassword, newPassword) => {
-    if (DEMO_MODE) {
-      return { success: true }
-    }
-    
     try {
       const { apiClient } = await import('../api/client')
       const response = await apiClient.put('/auth/password', { currentPassword, newPassword })
@@ -217,7 +167,7 @@ export function AuthProvider({ children }) {
     token,
     loading,
     error,
-    isAuthenticated: DEMO_MODE ? true : !!user,
+    isAuthenticated: !!user,
     login,
     register,
     logout,

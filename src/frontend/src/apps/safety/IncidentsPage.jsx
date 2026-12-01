@@ -1,691 +1,141 @@
 /**
- * Incidents Page
- * List and management of safety incidents
+ * Incidents: injuries, near misses, damage, spills and fires reported at the branches. Report a new one,
+ * filter the list, open one to triage, investigate, raise corrective actions and close it.
  */
-
-import { useState, useEffect, useMemo } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  Box,
-  Paper,
-  Typography,
-  Button,
-  IconButton,
-  Stack,
-  Chip,
-  TextField,
-  InputAdornment,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TablePagination,
-  TableSortLabel,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Grid,
-  Alert,
-  Tooltip,
-  Menu,
-  Avatar,
-  Tabs,
-  Tab,
-  Divider,
-} from '@mui/material';
+  Alert, Button, Checkbox, DialogActions, DialogContent, DialogTitle, FormControlLabel, Paper, Stack, Table, TableBody,
+  TableCell, TableHead, TableRow, TextField, Typography,
+} from '@mui/material'
 import {
-  Add as AddIcon,
-  Search as SearchIcon,
-  FilterList as FilterIcon,
-  Refresh as RefreshIcon,
-  Warning as WarningIcon,
-  LocalHospital as MedicalIcon,
-  ReportProblem as NearMissIcon,
-  MoreVert as MoreIcon,
-  Edit as EditIcon,
-  Visibility as ViewIcon,
-  Delete as DeleteIcon,
-  Download as DownloadIcon,
-  Assignment as InvestigateIcon,
-  Close as CloseIcon,
-  ArrowBack as BackIcon,
-} from '@mui/icons-material';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import dayjs from 'dayjs';
-import { notBuilt } from '../../utils/notBuilt'
-import { activateOnKey } from '../../utils/activateOnKey'
+  safetyApi, useLookups, useRequestKey, errorText, label, day, dateTimeInput, lines, SafetyPage, Empty, StatusChip, BranchField,
+  EnumField, WorkCenterField,
+  FormDialog,
+} from './safetyCommon'
 
-// Mock data
-const mockIncidents = [
-  { id: 'INC-2026-0045', type: 'NEAR_MISS', severity: 'LOW', title: 'Forklift near-miss in aisle 4', description: 'Forklift operator nearly collided with pedestrian in aisle 4', location: 'Warehouse A', reportedBy: 'John Smith', reportedDate: '2026-02-02', status: 'INVESTIGATING', assignee: 'Safety Team' },
-  { id: 'INC-2026-0044', type: 'FIRST_AID', severity: 'LOW', title: 'Minor laceration - sheet metal handling', description: 'Employee received minor cut on finger while handling sheet metal', location: 'Production Floor', reportedBy: 'Mike Johnson', reportedDate: '2026-01-28', status: 'CLOSED', assignee: 'Sarah Williams' },
-  { id: 'INC-2026-0043', type: 'NEAR_MISS', severity: 'MEDIUM', title: 'Crane load shift during lift', description: 'Load shifted unexpectedly during crane lift operation', location: 'Bay 3', reportedBy: 'Tom Brown', reportedDate: '2026-01-25', status: 'CAPA_ASSIGNED', assignee: 'Operations Manager' },
-  { id: 'INC-2026-0042', type: 'RECORDABLE', severity: 'HIGH', title: 'Employee injury - caught between', description: 'Employee hand caught between conveyor rollers', location: 'Production Line 2', reportedBy: 'Lisa Davis', reportedDate: '2026-01-20', status: 'CLOSED', assignee: 'Safety Manager' },
-  { id: 'INC-2026-0041', type: 'NEAR_MISS', severity: 'LOW', title: 'Slip hazard identified', description: 'Oil spill in maintenance area created slip hazard', location: 'Maintenance Shop', reportedBy: 'Chris Wilson', reportedDate: '2026-01-18', status: 'CLOSED', assignee: 'Maintenance Team' },
-  { id: 'INC-2026-0040', type: 'PROPERTY_DAMAGE', severity: 'MEDIUM', title: 'Forklift struck rack', description: 'Forklift backed into storage rack causing damage', location: 'Warehouse B', reportedBy: 'David Lee', reportedDate: '2026-01-15', status: 'CAPA_ASSIGNED', assignee: 'Warehouse Supervisor' },
-  { id: 'INC-2026-0039', type: 'FIRST_AID', severity: 'LOW', title: 'Foreign object in eye', description: 'Metal shaving entered eye during grinding operation', location: 'Finishing Area', reportedBy: 'Amy Chen', reportedDate: '2026-01-12', status: 'CLOSED', assignee: 'Safety Team' },
-  { id: 'INC-2026-0038', type: 'ENVIRONMENTAL', severity: 'MEDIUM', title: 'Minor chemical spill', description: 'Small hydraulic fluid leak from equipment', location: 'Production Floor', reportedBy: 'Mark Taylor', reportedDate: '2026-01-10', status: 'CLOSED', assignee: 'Environmental Team' },
-];
+export const INCIDENT_TYPES = ['INJURY', 'ILLNESS', 'NEAR_MISS', 'PROPERTY_DAMAGE', 'ENVIRONMENTAL', 'VEHICLE', 'FIRE', 'SECURITY', 'OTHER']
+export const SEVERITIES = ['NEAR_MISS', 'FIRST_AID', 'MINOR', 'MODERATE', 'SERIOUS', 'SEVERE', 'FATALITY']
+const STATUSES = [['OPEN', 'All open'], ['DRAFT', 'Draft'], ['SUBMITTED', 'Submitted'], ['TRIAGED', 'Triaged'], ['INVESTIGATING', 'Investigating'], ['CAPA_ASSIGNED', 'Actions assigned'], ['VERIFICATION', 'Verification'], ['CLOSED', 'Closed'], ['REOPENED', 'Reopened']]
 
-const incidentTypes = [
-  { value: 'NEAR_MISS', label: 'Near Miss', color: 'warning' },
-  { value: 'FIRST_AID', label: 'First Aid', color: 'info' },
-  { value: 'RECORDABLE', label: 'Recordable', color: 'error' },
-  { value: 'LOST_TIME', label: 'Lost Time', color: 'error' },
-  { value: 'PROPERTY_DAMAGE', label: 'Property Damage', color: 'secondary' },
-  { value: 'ENVIRONMENTAL', label: 'Environmental', color: 'success' },
-];
-
-const severityLevels = [
-  { value: 'LOW', label: 'Low', color: 'success' },
-  { value: 'MEDIUM', label: 'Medium', color: 'warning' },
-  { value: 'HIGH', label: 'High', color: 'error' },
-  { value: 'CRITICAL', label: 'Critical', color: 'error' },
-];
-
-const statusOptions = [
-  { value: 'DRAFT', label: 'Draft', color: 'default' },
-  { value: 'REPORTED', label: 'Reported', color: 'info' },
-  { value: 'INVESTIGATING', label: 'Investigating', color: 'warning' },
-  { value: 'CAPA_ASSIGNED', label: 'CAPA Assigned', color: 'primary' },
-  { value: 'CLOSED', label: 'Closed', color: 'success' },
-];
-
-function getTypeIcon(type) {
-  switch (type) {
-    case 'NEAR_MISS': return <NearMissIcon fontSize="small" />;
-    case 'FIRST_AID': 
-    case 'RECORDABLE': 
-    case 'LOST_TIME': return <MedicalIcon fontSize="small" />;
-    default: return <WarningIcon fontSize="small" />;
-  }
-}
-
-function getTypeColor(type) {
-  const typeObj = incidentTypes.find(t => t.value === type);
-  return typeObj?.color || 'default';
-}
-
-function getSeverityColor(severity) {
-  const severityObj = severityLevels.find(s => s.value === severity);
-  return severityObj?.color || 'default';
-}
-
-function getStatusColor(status) {
-  const statusObj = statusOptions.find(s => s.value === status);
-  return statusObj?.color || 'default';
-}
-
-// New Incident Dialog
-function NewIncidentDialog({ open, onClose, onSubmit }) {
-  const [formData, setFormData] = useState({
-    type: '',
-    severity: '',
-    title: '',
-    description: '',
-    location: '',
-    incidentDate: dayjs(),
-    immediateActions: '',
-  });
-
-  const handleChange = (field) => (event) => {
-    setFormData({ ...formData, [field]: event.target.value });
-  };
-
-  const handleSubmit = () => {
-    onSubmit(formData);
-    onClose();
-    setFormData({
-      type: '',
-      severity: '',
-      title: '',
-      description: '',
-      location: '',
-      incidentDate: dayjs(),
-      immediateActions: '',
-    });
-  };
-
+export function IncidentForm({ f, set, lookups }) {
+  const injury = ['INJURY', 'ILLNESS'].includes(f.type)
   return (
-    <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-        <DialogTitle>
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Typography variant="h6">Report New Incident</Typography>
-            <IconButton aria-label="Close" onClick={onClose} size="small">
-              <CloseIcon />
-            </IconButton>
-          </Stack>
-        </DialogTitle>
-        <DialogContent dividers>
-          <Grid container spacing={2} sx={{ mt: 0 }}>
-            <Grid item xs={12} sm={6}>
-              <FormControl fullWidth required>
-                <InputLabel>Incident Type</InputLabel>
-                <Select
-                  value={formData.type}
-                  label="Incident Type"
-                  onChange={handleChange('type')}
-                >
-                  {incidentTypes.map(type => (
-                    <MenuItem key={type.value} value={type.value}>{type.label}</MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <FormControl fullWidth required>
-                <InputLabel>Severity</InputLabel>
-                <Select
-                  value={formData.severity}
-                  label="Severity"
-                  onChange={handleChange('severity')}
-                >
-                  {severityLevels.map(level => (
-                    <MenuItem key={level.value} value={level.value}>{level.label}</MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                required
-                label="Title"
-                value={formData.title}
-                onChange={handleChange('title')}
-                placeholder="Brief description of the incident"
-              />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField
-                fullWidth
-                required
-                label="Location"
-                value={formData.location}
-                onChange={handleChange('location')}
-                placeholder="Where did this occur?"
-              />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <DatePicker
-                label="Incident Date"
-                value={formData.incidentDate}
-                onChange={(newValue) => setFormData({ ...formData, incidentDate: newValue })}
-                slotProps={{ textField: { fullWidth: true, required: true } }}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                required
-                multiline
-                rows={4}
-                label="Description"
-                value={formData.description}
-                onChange={handleChange('description')}
-                placeholder="Detailed description of what happened..."
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                multiline
-                rows={2}
-                label="Immediate Actions Taken"
-                value={formData.immediateActions}
-                onChange={handleChange('immediateActions')}
-                placeholder="What actions were taken immediately after the incident?"
-              />
-            </Grid>
-          </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button
-            variant="contained"
-            color="error"
-            onClick={handleSubmit}
-            disabled={!formData.type || !formData.severity || !formData.title || !formData.location || !formData.description}
-          >
-            Report Incident
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </LocalizationProvider>
-  );
+    <Stack spacing={2}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+        <EnumField label="What kind" options={INCIDENT_TYPES} value={f.type} onChange={set('type')} sx={{ minWidth: 180 }} required />
+        <EnumField label="How bad" options={SEVERITIES} value={f.severity} onChange={set('severity')} sx={{ minWidth: 160 }} />
+        <TextField size="small" type="datetime-local" label="When it happened" InputLabelProps={{ shrink: true }} value={f.occurredAt || ''} onChange={set('occurredAt')} required />
+      </Stack>
+      <TextField size="small" label="Short title" value={f.title || ''} onChange={set('title')} inputProps={{ maxLength: 200 }} />
+      <TextField size="small" label="What happened" value={f.description || ''} onChange={set('description')} multiline minRows={3} required />
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+        <BranchField lookups={lookups} value={f.locationId} onChange={set('locationId')} sx={{ minWidth: 180 }} required />
+        <TextField size="small" label="Where exactly" value={f.exactLocation || ''} onChange={set('exactLocation')} sx={{ flex: 1 }} />
+        <WorkCenterField lookups={lookups} branchId={f.locationId} value={f.workCenterId} onChange={set('workCenterId')} sx={{ minWidth: 200 }} />
+      </Stack>
+      {(injury || f.type === 'NEAR_MISS' || f.affectedPersonName) && (
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+          <TextField size="small" label={injury ? 'Injured or ill person' : 'Person involved'} value={f.affectedPersonName || ''} onChange={set('affectedPersonName')} sx={{ flex: 1 }} />
+          <EnumField label="Who they are" options={['EMPLOYEE', 'CONTRACTOR', 'VISITOR', 'CUSTOMER', 'OTHER']} value={f.affectedPersonType} onChange={set('affectedPersonType')} sx={{ minWidth: 160 }} />
+          <TextField size="small" label="Their company (if not ours)" value={f.affectedPersonCompany || ''} onChange={set('affectedPersonCompany')} />
+        </Stack>
+      )}
+      <TextField size="small" label="What was done right away" value={f.immediateActions || ''} onChange={set('immediateActions')} multiline minRows={2} />
+      <TextField size="small" label="Witnesses (one per line)" value={f.witnesses || ''} onChange={set('witnesses')} multiline minRows={1} />
+    </Stack>
+  )
+}
+
+function NewIncidentDialog({ open, lookups, onClose, onSaved }) {
+  const [f, setF] = useState({})
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [key, renewKey] = useRequestKey()
+  useEffect(() => { if (open) { setF({ type: 'NEAR_MISS', severity: 'NEAR_MISS', occurredAt: dateTimeInput(new Date()), locationId: lookups?.defaultBranchId || '', asDraft: false }); setError(null); renewKey() } }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  const set = (k) => (v) => setF((x) => ({ ...x, [k]: v?.target ? v.target.value : v }))
+  const save = async () => {
+    setBusy(true); setError(null)
+    try {
+      const { witnesses, ...rest } = f
+      const made = await safetyApi.post('/incidents', { ...rest, occurredAt: new Date(f.occurredAt).toISOString(), witnessNames: lines(witnesses) }, key)
+      onClose(); onSaved(made)
+    } catch (e) { setError(errorText(e, 'The incident did not save')) } finally { setBusy(false) }
+  }
+  return (
+    <FormDialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+      <DialogTitle>Report an incident</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <IncidentForm f={f} set={set} lookups={lookups} />
+        <FormControlLabel sx={{ mt: 1 }} control={<Checkbox checked={Boolean(f.asDraft)} onChange={(e) => setF({ ...f, asDraft: e.target.checked })} />} label="Save as a draft (not sent to the safety lead yet)" />
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Close</Button>
+        <Button variant="contained" disabled={busy || !String(f.description || '').trim() || !f.locationId || !f.occurredAt} onClick={save}>{f.asDraft ? 'Save draft' : 'Report incident'}</Button>
+      </DialogActions>
+    </FormDialog>
+  )
 }
 
 export default function IncidentsPage() {
-  const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  
-  const [incidents, setIncidents] = useState(mockIncidents);
-  const [loading, setLoading] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filters, setFilters] = useState({
-    type: 'all',
-    severity: 'all',
-    status: 'all',
-  });
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [orderBy, setOrderBy] = useState('reportedDate');
-  const [order, setOrder] = useState('desc');
-  const [anchorEl, setAnchorEl] = useState(null);
-  const [selectedIncident, setSelectedIncident] = useState(null);
-  const [newDialogOpen, setNewDialogOpen] = useState(false);
-  const [tabValue, setTabValue] = useState(0);
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const { lookups } = useLookups()
+  const [rows, setRows] = useState(null)
+  const [total, setTotal] = useState(0)
+  const [error, setError] = useState(null)
+  const [search, setSearch] = useState(params.get('search') || '')
+  const filters = { status: params.get('status') || '', type: params.get('type') || '', severity: params.get('severity') || '', locationId: params.get('locationId') || '', recordable: params.get('recordable') || '' }
+  const setFilter = (k) => (v) => { const p = new URLSearchParams(params); if (k !== 'new') p.delete('new'); if (v) p.set(k, v); else p.delete(k); setParams(p, { replace: true }) }
 
-  // Check for ?new=true to open dialog
-  useEffect(() => {
-    if (searchParams.get('new') === 'true') {
-      setNewDialogOpen(true);
-      setSearchParams({});
-    }
-  }, [searchParams, setSearchParams]);
-
-  // Filter and sort data
-  const filteredIncidents = useMemo(() => {
-    let result = [...incidents];
-
-    // Apply search
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      result = result.filter(
-        (inc) =>
-          inc.id.toLowerCase().includes(query) ||
-          inc.title.toLowerCase().includes(query) ||
-          inc.location.toLowerCase().includes(query) ||
-          inc.reportedBy.toLowerCase().includes(query)
-      );
-    }
-
-    // Apply filters
-    if (filters.type !== 'all') {
-      result = result.filter((inc) => inc.type === filters.type);
-    }
-    if (filters.severity !== 'all') {
-      result = result.filter((inc) => inc.severity === filters.severity);
-    }
-    if (filters.status !== 'all') {
-      result = result.filter((inc) => inc.status === filters.status);
-    }
-
-    // Apply tab filter
-    if (tabValue === 1) { // Open
-      result = result.filter((inc) => !['CLOSED'].includes(inc.status));
-    } else if (tabValue === 2) { // Closed
-      result = result.filter((inc) => inc.status === 'CLOSED');
-    }
-
-    // Apply sort
-    result.sort((a, b) => {
-      const aValue = a[orderBy];
-      const bValue = b[orderBy];
-      if (order === 'asc') {
-        return aValue < bValue ? -1 : 1;
-      }
-      return aValue > bValue ? -1 : 1;
-    });
-
-    return result;
-  }, [incidents, searchQuery, filters, orderBy, order, tabValue]);
-
-  const handleSort = (property) => {
-    const isAsc = orderBy === property && order === 'asc';
-    setOrder(isAsc ? 'desc' : 'asc');
-    setOrderBy(property);
-  };
-
-  const handleMenuClick = (event, incident) => {
-    setAnchorEl(event.currentTarget);
-    setSelectedIncident(incident);
-  };
-
-  const handleMenuClose = () => {
-    setAnchorEl(null);
-    setSelectedIncident(null);
-  };
-
-  const handleNewIncident = (formData) => {
-    const newIncident = {
-      id: `INC-2026-${String(incidents.length + 46).padStart(4, '0')}`,
-      ...formData,
-      incidentDate: formData.incidentDate.format('YYYY-MM-DD'),
-      reportedBy: 'Current User', // Would come from auth context
-      reportedDate: dayjs().format('YYYY-MM-DD'),
-      status: 'REPORTED',
-      assignee: 'Unassigned',
-    };
-    setIncidents([newIncident, ...incidents]);
-  };
-
-  const handleRefresh = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setIncidents(mockIncidents);
-      setLoading(false);
-    }, 500);
-  };
-
-  // Stats
-  const stats = useMemo(() => ({
-    total: incidents.length,
-    open: incidents.filter(i => !['CLOSED'].includes(i.status)).length,
-    nearMiss: incidents.filter(i => i.type === 'NEAR_MISS').length,
-    recordable: incidents.filter(i => ['RECORDABLE', 'LOST_TIME'].includes(i.type)).length,
-  }), [incidents]);
+  const load = useCallback(() => {
+    const q = Object.fromEntries(Object.entries({ ...filters, search: params.get('search') || '' }).filter(([, v]) => v))
+    safetyApi.get('/incidents', q).then((r) => { setRows(r.data); setTotal(r.meta.total); setError(null) }).catch((e) => setError(errorText(e, 'Could not load incidents')))
+  }, [params.toString()]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(load, [load])
 
   return (
-    <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
-        <Box>
-          <Stack direction="row" alignItems="center" spacing={1}>
-            <IconButton aria-label="Back" onClick={() => navigate('/safety')} size="small">
-              <BackIcon />
-            </IconButton>
-            <Typography component="h1" variant="h4" fontWeight={700}>
-              Incidents
-            </Typography>
-          </Stack>
-          <Typography variant="body2" color="text.secondary" sx={{ ml: 5 }}>
-            Report, track, and investigate safety incidents
-          </Typography>
-        </Box>
-        <Stack direction="row" spacing={1}>
-          <Button onClick={notBuilt}
-            variant="outlined"
-            startIcon={<DownloadIcon />}
-          >
-            Export
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<RefreshIcon />}
-            onClick={handleRefresh}
-            disabled={loading}
-          >
-            Refresh
-          </Button>
-          <Button
-            variant="contained"
-            color="error"
-            startIcon={<AddIcon />}
-            onClick={() => setNewDialogOpen(true)}
-          >
-            Report Incident
-          </Button>
+    <SafetyPage
+      title="Incidents"
+      subtitle="Every injury, illness, near miss, damage, spill and fire. Open one to triage it, run the investigation, raise corrective actions and close it."
+      actions={<Button variant="contained" onClick={() => setFilter('new')('1')}>Report incident</Button>}
+    >
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+          <TextField size="small" label="Search number, title, person" value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') setFilter('search')(search.trim()) }} onBlur={() => setFilter('search')(search.trim())} sx={{ minWidth: 220 }} />
+          <EnumField label="Status" options={STATUSES} value={filters.status} onChange={setFilter('status')} allowAll sx={{ minWidth: 160 }} />
+          <EnumField label="Kind" options={INCIDENT_TYPES} value={filters.type} onChange={setFilter('type')} allowAll sx={{ minWidth: 160 }} />
+          <EnumField label="Severity" options={SEVERITIES} value={filters.severity} onChange={setFilter('severity')} allowAll sx={{ minWidth: 140 }} />
+          <BranchField lookups={lookups} value={filters.locationId} onChange={setFilter('locationId')} allowAll sx={{ minWidth: 170 }} />
+          <FormControlLabel control={<Checkbox checked={filters.recordable === 'true'} onChange={(e) => setFilter('recordable')(e.target.checked ? 'true' : '')} />} label="OSHA recordable only" />
         </Stack>
-      </Stack>
-
-      {/* Stats Cards */}
-      <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={6} sm={3}>
-          <Paper sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="h4" color="text.primary">{stats.total}</Typography>
-            <Typography variant="body2" color="text.secondary">Total Incidents</Typography>
-          </Paper>
-        </Grid>
-        <Grid item xs={6} sm={3}>
-          <Paper sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="h4" color="warning.main">{stats.open}</Typography>
-            <Typography variant="body2" color="text.secondary">Open</Typography>
-          </Paper>
-        </Grid>
-        <Grid item xs={6} sm={3}>
-          <Paper sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="h4" color="info.main">{stats.nearMiss}</Typography>
-            <Typography variant="body2" color="text.secondary">Near Misses</Typography>
-          </Paper>
-        </Grid>
-        <Grid item xs={6} sm={3}>
-          <Paper sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="h4" color="error.main">{stats.recordable}</Typography>
-            <Typography variant="body2" color="text.secondary">Recordable</Typography>
-          </Paper>
-        </Grid>
-      </Grid>
-
-      {/* Filters & Table */}
-      <Paper>
-        {/* Tabs */}
-        <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)} sx={{ borderBottom: 1, borderColor: 'divider', px: 2 }}>
-          <Tab label={`All (${incidents.length})`} />
-          <Tab label={`Open (${stats.open})`} />
-          <Tab label={`Closed (${incidents.length - stats.open})`} />
-        </Tabs>
-
-        {/* Search & Filters */}
-        <Box sx={{ p: 2 }}>
-          <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} md={4}>
-              <TextField inputProps={{ 'aria-label': "Search incidents" }}
-                fullWidth
-                size="small"
-                placeholder="Search incidents..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon />
-                    </InputAdornment>
-                  ),
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={8}>
-              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                <FormControl size="small" sx={{ minWidth: 120 }}>
-                  <InputLabel>Type</InputLabel>
-                  <Select
-                    value={filters.type}
-                    label="Type"
-                    onChange={(e) => setFilters({ ...filters, type: e.target.value })}
-                  >
-                    <MenuItem value="all">All Types</MenuItem>
-                    {incidentTypes.map(type => (
-                      <MenuItem key={type.value} value={type.value}>{type.label}</MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-                <FormControl size="small" sx={{ minWidth: 120 }}>
-                  <InputLabel>Severity</InputLabel>
-                  <Select
-                    value={filters.severity}
-                    label="Severity"
-                    onChange={(e) => setFilters({ ...filters, severity: e.target.value })}
-                  >
-                    <MenuItem value="all">All Severities</MenuItem>
-                    {severityLevels.map(level => (
-                      <MenuItem key={level.value} value={level.value}>{level.label}</MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-                <FormControl size="small" sx={{ minWidth: 120 }}>
-                  <InputLabel>Status</InputLabel>
-                  <Select
-                    value={filters.status}
-                    label="Status"
-                    onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-                  >
-                    <MenuItem value="all">All Statuses</MenuItem>
-                    {statusOptions.map(status => (
-                      <MenuItem key={status.value} value={status.value}>{status.label}</MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Stack>
-            </Grid>
-          </Grid>
-        </Box>
-
-        <Divider />
-
-        {/* Table */}
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>
-                  <TableSortLabel
-                    active={orderBy === 'id'}
-                    direction={orderBy === 'id' ? order : 'asc'}
-                    onClick={() => handleSort('id')}
-                  >
-                    Incident ID
-                  </TableSortLabel>
-                </TableCell>
-                <TableCell>Type</TableCell>
-                <TableCell>Severity</TableCell>
-                <TableCell>
-                  <TableSortLabel
-                    active={orderBy === 'title'}
-                    direction={orderBy === 'title' ? order : 'asc'}
-                    onClick={() => handleSort('title')}
-                  >
-                    Title
-                  </TableSortLabel>
-                </TableCell>
-                <TableCell>Location</TableCell>
-                <TableCell>
-                  <TableSortLabel
-                    active={orderBy === 'reportedDate'}
-                    direction={orderBy === 'reportedDate' ? order : 'asc'}
-                    onClick={() => handleSort('reportedDate')}
-                  >
-                    Reported
-                  </TableSortLabel>
-                </TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell align="right">Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {filteredIncidents
-                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                .map((incident) => (
-                  <TableRow tabIndex={0} onKeyDown={activateOnKey}
-                    key={incident.id}
-                    hover
-                    sx={{ cursor: 'pointer' }}
-                    onClick={() => navigate(`/safety/incidents/${incident.id}`)}
-                  >
-                    <TableCell>
-                      <Typography variant="body2" fontWeight={600}>
-                        {incident.id}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        icon={getTypeIcon(incident.type)}
-                        label={incident.type.replace('_', ' ')}
-                        size="small"
-                        color={getTypeColor(incident.type)}
-                        variant="outlined"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        label={incident.severity}
-                        size="small"
-                        color={getSeverityColor(incident.severity)}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2" noWrap sx={{ maxWidth: 200 }}>
-                        {incident.title}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>{incident.location}</TableCell>
-                    <TableCell>
-                      <Stack>
-                        <Typography variant="body2">{incident.reportedDate}</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          by {incident.reportedBy}
-                        </Typography>
-                      </Stack>
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        label={incident.status.replace('_', ' ')}
-                        size="small"
-                        color={getStatusColor(incident.status)}
-                      />
-                    </TableCell>
-                    <TableCell align="right" onClick={(e) => e.stopPropagation()}>
-                      <IconButton aria-label="More actions"
-                        size="small"
-                        onClick={(e) => handleMenuClick(e, incident)}
-                      >
-                        <MoreIcon />
-                      </IconButton>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              {filteredIncidents.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
-                    <Typography color="text.secondary">No incidents found</Typography>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
-
-        <TablePagination
-          component="div"
-          count={filteredIncidents.length}
-          page={page}
-          onPageChange={(e, newPage) => setPage(newPage)}
-          rowsPerPage={rowsPerPage}
-          onRowsPerPageChange={(e) => {
-            setRowsPerPage(parseInt(e.target.value, 10));
-            setPage(0);
-          }}
-          rowsPerPageOptions={[5, 10, 25, 50]}
-        />
       </Paper>
-
-      {/* Action Menu */}
-      <Menu
-        anchorEl={anchorEl}
-        open={Boolean(anchorEl)}
-        onClose={handleMenuClose}
-      >
-        <MenuItem onClick={() => { navigate(`/safety/incidents/${selectedIncident?.id}`); handleMenuClose(); }}>
-          <ViewIcon fontSize="small" sx={{ mr: 1 }} /> View Details
-        </MenuItem>
-        <MenuItem onClick={handleMenuClose}>
-          <EditIcon fontSize="small" sx={{ mr: 1 }} /> Edit
-        </MenuItem>
-        <MenuItem onClick={handleMenuClose}>
-          <InvestigateIcon fontSize="small" sx={{ mr: 1 }} /> Start Investigation
-        </MenuItem>
-        <Divider />
-        <MenuItem onClick={handleMenuClose} sx={{ color: 'error.main' }}>
-          <DeleteIcon fontSize="small" sx={{ mr: 1 }} /> Delete
-        </MenuItem>
-      </Menu>
-
-      {/* New Incident Dialog */}
-      <NewIncidentDialog
-        open={newDialogOpen}
-        onClose={() => setNewDialogOpen(false)}
-        onSubmit={handleNewIncident}
-      />
-    </Box>
-  );
+      <Paper variant="outlined">
+        <Table size="small">
+          <TableHead>
+            <TableRow><TableCell>Number</TableCell><TableCell>When</TableCell><TableCell>What happened</TableCell><TableCell>Kind</TableCell><TableCell>Severity</TableCell><TableCell>Branch</TableCell><TableCell>Status</TableCell><TableCell align="right">Actions</TableCell></TableRow>
+          </TableHead>
+          <TableBody>
+            {(rows || []).map((i) => (
+              <TableRow key={i.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/safety/incidents/${i.id}`)}>
+                <TableCell><b>{i.incidentNumber}</b></TableCell>
+                <TableCell>{day(i.occurredAt)}</TableCell>
+                <TableCell sx={{ maxWidth: 360 }}>{i.title || i.description.slice(0, 80)}{i.oshaRecordable && <StatusChip value="RECORDABLE" text="OSHA recordable" color="error" sx={{ ml: 1 }} />}</TableCell>
+                <TableCell>{label(i.type)}</TableCell>
+                <TableCell><StatusChip value={i.severity} /></TableCell>
+                <TableCell>{i.branch?.name}</TableCell>
+                <TableCell><StatusChip value={i.status} /></TableCell>
+                <TableCell align="right">{i._count?.capas || 0}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {rows && !rows.length && <Empty>No incidents match these filters.</Empty>}
+        {rows && rows.length > 0 && <Typography variant="caption" color="text.secondary" sx={{ p: 1, display: 'block' }}>{rows.length} of {total} shown</Typography>}
+      </Paper>
+      <NewIncidentDialog open={params.get('new') === '1'} lookups={lookups} onClose={() => setFilter('new')('')} onSaved={(made) => navigate(`/safety/incidents/${made.id}`)} />
+    </SafetyPage>
+  )
 }

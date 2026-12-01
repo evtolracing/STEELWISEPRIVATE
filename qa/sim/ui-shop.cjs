@@ -177,7 +177,7 @@ const OUT = arg('out', 'qa/results/ui-shop.json');
     await old.waitForURL(/\/shopfloor/, { timeout: 8000 }).catch(() => {});
     check('the old sample operator screen now opens the real shop floor', /\/shopfloor/.test(old.url()), old.url());
     await old.close();
-    for (const url of ['/production-quality/dashboard', '/production-quality/ncr', '/boms']) {
+    for (const url of ['/production-quality/dashboard', '/production-quality/ncr']) {
       const page = await open(office, url);
       check(`${url}: says it is a sample screen`, await has(page, /Sample screen: these are example figures/), (await body(page)).slice(0, 200));
       await page.close();

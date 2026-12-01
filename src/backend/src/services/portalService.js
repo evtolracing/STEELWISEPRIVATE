@@ -26,6 +26,21 @@ export async function resolveCustomer(idOrCode) {
   return prisma.organization.findFirst({ where: { OR: [{ id: key }, { code: key }] } });
 }
 
+/**
+ * The account the store and the account pages open on when no account was chosen: the customer a
+ * login belongs to, otherwise the active top-level customer with the most recent sales order (then
+ * the first by name). Never a made-up account: null when no customer exists yet.
+ */
+export async function defaultAccount(linkedCustomerId) {
+  const pick = { id: true, code: true, name: true };
+  if (linkedCustomerId) return prisma.organization.findUnique({ where: { id: linkedCustomerId }, select: pick });
+  const customer = { type: { in: ['OEM', 'FABRICATOR', 'DISTRIBUTOR'] }, isActive: true, parentId: null };
+  const recent = await prisma.order.findFirst({
+    where: { orderType: 'SO', buyer: customer }, orderBy: { createdAt: 'desc' }, select: { buyer: { select: pick } },
+  });
+  return recent?.buyer || prisma.organization.findFirst({ where: customer, orderBy: { name: 'asc' }, select: pick });
+}
+
 /** The account root and every division under it (two levels). */
 /**
  * The account a login or a staff member is looking at: that customer and the
@@ -171,8 +186,8 @@ export async function accountProfile(idOrCode) {
   const ytd = mapped.filter((o) => new Date(o.createdAt) >= yearStart).reduce((s, o) => s + o.total, 0);
   const open = mapped.filter((o) => OPEN_STATUSES.has(o.status));
   const invoices = orders.flatMap((o) => o.invoices || []);
-  const unpaid = invoices.filter((i) => i.status !== 'PAID' && i.status !== 'CANCELLED')
-    .reduce((s, i) => s + num(i.totalAmount) - num(i.paidAmount), 0);
+  const openInvoices = invoices.filter((i) => i.status !== 'PAID' && i.status !== 'CANCELLED');
+  const unpaid = openInvoices.reduce((s, i) => s + num(i.totalAmount) - num(i.paidAmount), 0);
   return {
     id: root.id,
     companyName: root.name,
@@ -180,6 +195,9 @@ export async function accountProfile(idOrCode) {
     priceLevel: levelForTier(tier),
     creditLimit: tier?.creditLimit != null ? num(tier.creditLimit) : null,
     creditUsed: money(unpaid + open.reduce((s, o) => s + o.total, 0)),
+    // What the account owes on invoices not yet paid in full.
+    balanceDue: money(unpaid),
+    openInvoices: openInvoices.length,
     paymentTerms: tier?.paymentTerms || root.paymentTerms || company.paymentTerms || null,
     accountRep: null,
     branches: tree.orgs.map((o) => toBranch(o, root)),

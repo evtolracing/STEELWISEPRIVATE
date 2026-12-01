@@ -1,751 +1,278 @@
 /**
- * Incident Detail Page
- * View and manage individual incident details, investigation, and CAPAs
+ * One incident: what happened, triage, the investigation, injury details (which decide OSHA recordability),
+ * corrective actions and the history. Closing needs a finished investigation for recordable or serious
+ * cases and every corrective action verified (the server checks).
  */
-
-import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { FileUploadZone } from '../../components/common';
+import { useCallback, useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
-  Box,
-  Paper,
-  Typography,
-  Button,
-  IconButton,
-  Stack,
-  Chip,
-  Grid,
-  Card,
-  CardContent,
-  Divider,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Avatar,
-  Tabs,
-  Tab,
-  TextField,
-  Alert,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Stepper,
-  Step,
-  StepLabel,
-  LinearProgress,
-} from '@mui/material';
+  Alert, Button, Checkbox, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid, Paper, Stack, Table,
+  TableBody, TableCell, TableHead, TableRow, TextField, Typography,
+} from '@mui/material'
 import {
-  Timeline,
-  TimelineItem,
-  TimelineSeparator,
-  TimelineConnector,
-  TimelineContent,
-  TimelineDot,
-  TimelineOppositeContent,
-} from '@mui/lab';
-import {
-  ArrowBack as BackIcon,
-  Edit as EditIcon,
-  Print as PrintIcon,
-  Share as ShareIcon,
-  Warning as WarningIcon,
-  LocalHospital as MedicalIcon,
-  Person as PersonIcon,
-  LocationOn as LocationIcon,
-  AccessTime as TimeIcon,
-  Description as DescriptionIcon,
-  Assignment as InvestigateIcon,
-  CheckCircle as CheckIcon,
-  Add as AddIcon,
-  AttachFile as AttachIcon,
-  Comment as CommentIcon,
-  History as HistoryIcon,
-  Close as CloseIcon,
-  PlayArrow as StartIcon,
-  TaskAlt as TaskIcon,
-  Flag as FlagIcon,
-  Build as CAPAIcon,
-  VerifiedUser as VerifiedIcon,
-} from '@mui/icons-material';
-import { notBuilt } from '../../utils/notBuilt'
+  safetyApi, useLookups, errorText, label, day, dateTime, dateInput, dateTimeInput, lines, SafetyPage, StatusChip, NoteDialog,
+  CapaDialog, AuditTrail, KV, Empty, EnumField, PersonField,
+  FormDialog,
+} from './safetyCommon'
+import { IncidentForm } from './IncidentsPage'
 
-// Mock incident data
-const mockIncidentDetail = {
-  id: 'INC-2026-0043',
-  type: 'NEAR_MISS',
-  severity: 'MEDIUM',
-  title: 'Crane load shift during lift',
-  description: 'During a routine lift operation in Bay 3, the load (steel coil, approx. 5000 lbs) shifted unexpectedly when being transported from the staging area to the processing line. The load swung approximately 18 inches to the left, coming within 3 feet of an employee who was walking in the designated pedestrian pathway.',
-  location: 'Bay 3 - Production Floor',
-  department: 'Production',
-  shift: 'Day Shift',
-  incidentDate: '2026-01-25',
-  incidentTime: '10:45',
-  reportedBy: {
-    id: 'EMP-001',
-    name: 'Tom Brown',
-    role: 'Crane Operator',
-    avatar: null,
-  },
-  reportedDate: '2026-01-25',
-  status: 'CAPA_ASSIGNED',
-  assignee: {
-    id: 'EMP-002',
-    name: 'Sarah Williams',
-    role: 'Safety Manager',
-    avatar: null,
-  },
-  witnesses: [
-    { id: 'EMP-003', name: 'Mike Johnson', role: 'Production Worker' },
-    { id: 'EMP-004', name: 'Lisa Davis', role: 'Quality Inspector' },
-  ],
-  immediateActions: [
-    'Stopped all crane operations in Bay 3',
-    'Secured the load in a safe position',
-    'Cleared the area and established safety perimeter',
-    'Notified shift supervisor and safety manager',
-    'Documented scene with photos',
-  ],
-  rootCauses: [
-    { type: 'PRIMARY', description: 'Rigging was not properly balanced - load center of gravity was not correctly identified' },
-    { type: 'CONTRIBUTING', description: 'Pre-lift inspection checklist not fully completed' },
-    { type: 'CONTRIBUTING', description: 'Recent maintenance on rigging equipment may have affected balance' },
-  ],
-  investigation: {
-    status: 'COMPLETED',
-    investigator: 'Sarah Williams',
-    startDate: '2026-01-25',
-    completedDate: '2026-01-28',
-    findings: 'Investigation determined that the primary cause was improper load balancing due to incorrect center of gravity estimation. Contributing factors included incomplete pre-lift inspection and recent rigging maintenance. No equipment defects were found.',
-    recommendations: [
-      'Implement mandatory two-person verification for load center of gravity calculations',
-      'Update pre-lift checklist to include explicit balance verification step',
-      'Require post-maintenance verification lift before returning rigging to service',
-      'Enhance pedestrian pathway marking and visibility in crane operation zones',
-    ],
-  },
-  capas: [
-    {
-      id: 'CAPA-2026-0021',
-      title: 'Implement dual verification for load calculations',
-      type: 'CORRECTIVE',
-      status: 'IN_PROGRESS',
-      dueDate: '2026-02-15',
-      assignee: 'Operations Manager',
-      progress: 60,
-    },
-    {
-      id: 'CAPA-2026-0022',
-      title: 'Update pre-lift inspection checklist',
-      type: 'CORRECTIVE',
-      status: 'COMPLETED',
-      dueDate: '2026-02-01',
-      assignee: 'Safety Team',
-      completedDate: '2026-01-30',
-      progress: 100,
-    },
-    {
-      id: 'CAPA-2026-0023',
-      title: 'Post-maintenance verification procedure',
-      type: 'PREVENTIVE',
-      status: 'NOT_STARTED',
-      dueDate: '2026-02-20',
-      assignee: 'Maintenance Manager',
-      progress: 0,
-    },
-  ],
-  attachments: [
-    { id: 1, name: 'Scene_Photo_1.jpg', type: 'image', size: '2.4 MB', uploadedBy: 'Tom Brown', uploadedDate: '2026-01-25' },
-    { id: 2, name: 'Scene_Photo_2.jpg', type: 'image', size: '2.1 MB', uploadedBy: 'Tom Brown', uploadedDate: '2026-01-25' },
-    { id: 3, name: 'Rigging_Inspection_Report.pdf', type: 'pdf', size: '1.2 MB', uploadedBy: 'Sarah Williams', uploadedDate: '2026-01-26' },
-    { id: 4, name: 'Investigation_Report.pdf', type: 'pdf', size: '850 KB', uploadedBy: 'Sarah Williams', uploadedDate: '2026-01-28' },
-  ],
-  timeline: [
-    { date: '2026-01-25 10:45', event: 'Incident occurred', user: 'System', type: 'incident' },
-    { date: '2026-01-25 10:52', event: 'Incident reported', user: 'Tom Brown', type: 'report' },
-    { date: '2026-01-25 11:15', event: 'Investigation assigned to Sarah Williams', user: 'Safety Manager', type: 'assign' },
-    { date: '2026-01-25 11:30', event: 'Scene photos uploaded', user: 'Tom Brown', type: 'attachment' },
-    { date: '2026-01-25 14:00', event: 'Witness interviews conducted', user: 'Sarah Williams', type: 'investigation' },
-    { date: '2026-01-26 09:00', event: 'Rigging inspection report attached', user: 'Sarah Williams', type: 'attachment' },
-    { date: '2026-01-28 16:00', event: 'Investigation completed', user: 'Sarah Williams', type: 'investigation' },
-    { date: '2026-01-28 16:30', event: 'CAPAs assigned', user: 'Sarah Williams', type: 'capa' },
-    { date: '2026-01-30 14:00', event: 'CAPA-2026-0022 completed', user: 'Safety Team', type: 'capa' },
-  ],
-  comments: [
-    { id: 1, user: 'Sarah Williams', date: '2026-01-26 10:30', text: 'Initial investigation suggests rigging issue. Will conduct full root cause analysis.' },
-    { id: 2, user: 'Tom Brown', date: '2026-01-26 14:15', text: 'Confirmed the rigging was last serviced on Jan 20th. Maintenance records attached.' },
-    { id: 3, user: 'Operations Manager', date: '2026-01-28 17:00', text: 'Approved proposed corrective actions. Will implement dual verification immediately.' },
-  ],
-};
+const NEXT = {
+  DRAFT: [['SUBMITTED', 'Submit']],
+  SUBMITTED: [['TRIAGED', 'Triage'], ['INVESTIGATING', 'Start investigation']],
+  TRIAGED: [['INVESTIGATING', 'Start investigation']],
+  INVESTIGATING: [['VERIFICATION', 'Send to verification']],
+  CAPA_ASSIGNED: [['VERIFICATION', 'Send to verification']],
+  VERIFICATION: [['CAPA_ASSIGNED', 'Back to actions']],
+  REOPENED: [['INVESTIGATING', 'Investigate again']],
+}
+const TREATMENTS = [['FIRST_AID', 'First aid only'], ['MEDICAL_TREATMENT', 'Medical treatment beyond first aid'], ['EMERGENCY_ROOM', 'Emergency room'], ['HOSPITALIZED', 'Admitted to hospital'], ['NONE', 'No treatment']]
 
-const statusSteps = ['Reported', 'Investigating', 'CAPA Assigned', 'Closed'];
-
-function getStatusStep(status) {
-  switch (status) {
-    case 'DRAFT': return 0;
-    case 'REPORTED': return 0;
-    case 'INVESTIGATING': return 1;
-    case 'CAPA_ASSIGNED': return 2;
-    case 'CLOSED': return 3;
-    default: return 0;
+function EditDialog({ open, incident, lookups, onClose, onSaved }) {
+  const [f, setF] = useState({})
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (open && incident) setF({ ...incident, occurredAt: dateTimeInput(incident.occurredAt), witnesses: (incident.witnessNames || []).join('\n') })
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  const set = (k) => (v) => setF((x) => ({ ...x, [k]: v?.target ? v.target.value : v }))
+  const save = async () => {
+    setBusy(true); setError(null)
+    try {
+      await safetyApi.patch(`/incidents/${incident.id}`, {
+        type: f.type, severity: f.severity || null, title: f.title, description: f.description, occurredAt: new Date(f.occurredAt).toISOString(),
+        locationId: f.locationId, exactLocation: f.exactLocation, workCenterId: f.workCenterId || null, affectedPersonName: f.affectedPersonName,
+        affectedPersonType: f.affectedPersonType || null, affectedPersonCompany: f.affectedPersonCompany, immediateActions: f.immediateActions, witnessNames: lines(f.witnesses),
+        estimatedCost: f.estimatedCost === '' ? null : f.estimatedCost,
+      })
+      onSaved(); onClose()
+    } catch (e) { setError(errorText(e, 'The changes did not save')) } finally { setBusy(false) }
   }
+  return (
+    <FormDialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+      <DialogTitle>Edit {incident?.incidentNumber}</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <IncidentForm f={f} set={set} lookups={lookups} />
+        <TextField size="small" type="number" label="Estimated cost ($)" sx={{ mt: 2 }} value={f.estimatedCost ?? ''} onChange={set('estimatedCost')} inputProps={{ min: 0 }} />
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Close</Button>
+        <Button variant="contained" disabled={busy} onClick={save}>Save changes</Button>
+      </DialogActions>
+    </FormDialog>
+  )
 }
 
-function getTypeColor(type) {
-  switch (type) {
-    case 'NEAR_MISS': return 'warning';
-    case 'FIRST_AID': return 'info';
-    case 'RECORDABLE': case 'LOST_TIME': return 'error';
-    default: return 'default';
+function Investigation({ incident, lookups, onSaved }) {
+  const inv = incident.investigation
+  const [f, setF] = useState({})
+  const [error, setError] = useState(null)
+  const [msg, setMsg] = useState(null)
+  useEffect(() => {
+    setF({
+      leadInvestigatorId: inv?.leadInvestigatorId || lookups?.me?.id || '', dueDate: dateInput(inv?.dueDate || new Date(Date.now() + 14 * 86400000)),
+      methodology: inv?.methodology || '5 Whys', rootCauseDescription: inv?.rootCauseDescription || '', whys: (inv?.fiveWhysAnalysis || []).join('\n'),
+      factors: (inv?.contributingFactors || []).join('\n'), findings: inv?.findings?.summary || '', lessonsLearned: inv?.lessonsLearned || '',
+    })
+  }, [inv?.id, inv?.updatedAt, lookups?.me?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const set = (k) => (v) => setF((x) => ({ ...x, [k]: v?.target ? v.target.value : v }))
+  const closed = incident.status === 'CLOSED'
+  const save = async (complete) => {
+    setError(null); setMsg(null)
+    try {
+      await safetyApi.put(`/incidents/${incident.id}/investigation`, {
+        leadInvestigatorId: f.leadInvestigatorId, dueDate: f.dueDate ? new Date(`${f.dueDate}T17:00:00`).toISOString() : undefined, methodology: f.methodology,
+        rootCauseDescription: f.rootCauseDescription, fiveWhys: lines(f.whys), contributingFactors: lines(f.factors), findings: f.findings, lessonsLearned: f.lessonsLearned,
+        ...(complete !== undefined && { complete }),
+      })
+      setMsg(complete ? 'Investigation finished.' : 'Investigation saved.'); onSaved()
+    } catch (e) { setError(errorText(e, 'The investigation did not save')) }
   }
+  return (
+    <Paper variant="outlined" sx={{ p: 2 }}>
+      <Stack direction="row" alignItems="center" sx={{ mb: 1 }}>
+        <Typography variant="subtitle1" fontWeight={600} sx={{ flexGrow: 1 }}>Investigation</Typography>
+        {inv?.completedAt ? <StatusChip value="COMPLETED" text={`Finished ${day(inv.completedAt)}${inv.signoffUserName ? ` by ${inv.signoffUserName}` : ''}`} /> : inv ? <StatusChip value="IN_PROGRESS" text={`Due ${day(inv.dueDate)}`} /> : <StatusChip value="DRAFT" text="Not started" />}
+      </Stack>
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {msg && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMsg(null)}>{msg}</Alert>}
+      <Stack spacing={2}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+          <PersonField lookups={lookups} label="Lead investigator" value={f.leadInvestigatorId} onChange={set('leadInvestigatorId')} branchId={incident.locationId} sx={{ minWidth: 220 }} disabled={closed} />
+          <TextField size="small" type="date" label="Due" InputLabelProps={{ shrink: true }} value={f.dueDate || ''} onChange={set('dueDate')} disabled={closed} />
+          <EnumField label="Method" options={[['5 Whys', '5 Whys'], ['Fishbone', 'Fishbone'], ['Timeline', 'Timeline'], ['Root cause tree', 'Root cause tree']]} value={f.methodology} onChange={set('methodology')} sx={{ minWidth: 150 }} disabled={closed} />
+        </Stack>
+        <TextField size="small" label="Why? Why? Why? (one answer per line)" multiline minRows={3} value={f.whys || ''} onChange={set('whys')} disabled={closed} />
+        <TextField size="small" label="Root cause" multiline minRows={2} value={f.rootCauseDescription || ''} onChange={set('rootCauseDescription')} disabled={closed} />
+        <TextField size="small" label="Contributing factors (one per line)" multiline minRows={2} value={f.factors || ''} onChange={set('factors')} disabled={closed} />
+        <TextField size="small" label="Findings" multiline minRows={2} value={f.findings || ''} onChange={set('findings')} disabled={closed} />
+        <TextField size="small" label="Lessons learned" multiline minRows={1} value={f.lessonsLearned || ''} onChange={set('lessonsLearned')} disabled={closed} />
+        {!closed && (
+          <Stack direction="row" spacing={1}>
+            <Button variant="outlined" onClick={() => save()}>Save investigation</Button>
+            {inv?.completedAt ? <Button onClick={() => save(false)}>Reopen investigation</Button> : <Button variant="contained" onClick={() => save(true)} disabled={!String(f.rootCauseDescription || '').trim()}>Finish investigation</Button>}
+          </Stack>
+        )}
+      </Stack>
+    </Paper>
+  )
 }
 
-function getSeverityColor(severity) {
-  switch (severity) {
-    case 'CRITICAL': case 'HIGH': return 'error';
-    case 'MEDIUM': return 'warning';
-    case 'LOW': return 'info';
-    default: return 'default';
+function Injury({ incident, onSaved }) {
+  const d = incident.injuryDetails
+  const [f, setF] = useState({})
+  const [error, setError] = useState(null)
+  const [msg, setMsg] = useState(null)
+  useEffect(() => {
+    setF({
+      bodyParts: (d?.bodyPartAffected || []).join(', '), nature: (d?.injuryNature || []).join(', '), treatmentType: d?.treatmentType || 'FIRST_AID', treatedOnsite: d?.treatedOnsite ?? true,
+      medicalFacility: d?.medicalFacility || '', physicianName: d?.physicianName || '', restrictionsNotes: d?.restrictionsNotes || '', returnToWorkDate: dateInput(d?.returnToWorkDate),
+      hospitalizedOvernight: Boolean(d?.hospitalizedOvernight), daysAwayFromWork: incident.daysAwayFromWork ?? 0, daysRestricted: incident.daysRestricted ?? 0, lostConsciousness: false,
+    })
+  }, [d?.id, d?.updatedAt, incident.daysAwayFromWork, incident.daysRestricted]) // eslint-disable-line react-hooks/exhaustive-deps
+  const set = (k) => (v) => setF((x) => ({ ...x, [k]: v?.target ? (v.target.type === 'checkbox' ? v.target.checked : v.target.value) : v }))
+  const closed = incident.status === 'CLOSED'
+  const save = async () => {
+    setError(null); setMsg(null)
+    try {
+      const r = await safetyApi.put(`/incidents/${incident.id}/injury`, {
+        ...f, bodyPartAffected: f.bodyParts.split(',').map((x) => x.trim()).filter(Boolean), injuryNature: f.nature.split(',').map((x) => x.trim()).filter(Boolean),
+        returnToWorkDate: f.returnToWorkDate ? new Date(`${f.returnToWorkDate}T07:00:00`).toISOString() : null,
+      })
+      setMsg(r.recordable ? `Saved. This is an OSHA recordable case (${label(r.classification)}).` : 'Saved. Not OSHA recordable (first aid only).'); onSaved()
+    } catch (e) { setError(errorText(e, 'The injury details did not save')) }
   }
-}
-
-function getCAPAStatusColor(status) {
-  switch (status) {
-    case 'COMPLETED': return 'success';
-    case 'IN_PROGRESS': return 'primary';
-    case 'NOT_STARTED': return 'default';
-    case 'OVERDUE': return 'error';
-    default: return 'default';
-  }
-}
-
-function getTimelineColor(type) {
-  switch (type) {
-    case 'incident': return 'error';
-    case 'report': return 'warning';
-    case 'investigation': return 'info';
-    case 'capa': return 'success';
-    case 'attachment': return 'grey';
-    default: return 'grey';
-  }
+  return (
+    <Paper variant="outlined" sx={{ p: 2 }}>
+      <Stack direction="row" alignItems="center" sx={{ mb: 1 }}>
+        <Typography variant="subtitle1" fontWeight={600} sx={{ flexGrow: 1 }}>Injury and OSHA</Typography>
+        {incident.oshaRecordable != null && <StatusChip value={incident.oshaRecordable ? 'HIGH' : 'COMPLETED'} text={incident.oshaRecordable ? `OSHA recordable: ${label(incident.oshaClassification)}` : 'Not recordable'} />}
+      </Stack>
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {msg && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setMsg(null)}>{msg}</Alert>}
+      <Stack spacing={2}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+          <TextField size="small" label="Body parts (comma separated)" value={f.bodyParts || ''} onChange={set('bodyParts')} sx={{ flex: 1 }} disabled={closed} />
+          <TextField size="small" label="Nature (cut, strain, burn...)" value={f.nature || ''} onChange={set('nature')} sx={{ flex: 1 }} disabled={closed} />
+        </Stack>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+          <EnumField label="Treatment" options={TREATMENTS} value={f.treatmentType} onChange={set('treatmentType')} sx={{ minWidth: 260 }} disabled={closed} />
+          <TextField size="small" label="Clinic or hospital" value={f.medicalFacility || ''} onChange={set('medicalFacility')} sx={{ flex: 1 }} disabled={closed} />
+        </Stack>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+          <TextField size="small" type="number" label="Days away from work" value={f.daysAwayFromWork ?? 0} onChange={set('daysAwayFromWork')} inputProps={{ min: 0 }} disabled={closed} />
+          <TextField size="small" type="number" label="Days restricted or transferred" value={f.daysRestricted ?? 0} onChange={set('daysRestricted')} inputProps={{ min: 0 }} disabled={closed} />
+          <TextField size="small" type="date" label="Back to full duty" InputLabelProps={{ shrink: true }} value={f.returnToWorkDate || ''} onChange={set('returnToWorkDate')} disabled={closed} />
+        </Stack>
+        <TextField size="small" label="Restrictions" value={f.restrictionsNotes || ''} onChange={set('restrictionsNotes')} disabled={closed} />
+        <Stack direction="row" flexWrap="wrap">
+          <FormControlLabel control={<Checkbox checked={Boolean(f.treatedOnsite)} onChange={set('treatedOnsite')} disabled={closed} />} label="Treated on site" />
+          <FormControlLabel control={<Checkbox checked={Boolean(f.hospitalizedOvernight)} onChange={set('hospitalizedOvernight')} disabled={closed} />} label="Kept in hospital overnight" />
+          <FormControlLabel control={<Checkbox checked={Boolean(f.lostConsciousness)} onChange={set('lostConsciousness')} disabled={closed} />} label="Lost consciousness" />
+        </Stack>
+        {!closed && <Button variant="outlined" sx={{ alignSelf: 'flex-start' }} onClick={save}>Save injury details</Button>}
+      </Stack>
+    </Paper>
+  )
 }
 
 export default function IncidentDetailPage() {
-  const navigate = useNavigate();
-  const { incidentId } = useParams();
-  const [incident, setIncident] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [tabValue, setTabValue] = useState(0);
-  const [newComment, setNewComment] = useState('');
-  const [addCAPAOpen, setAddCAPAOpen] = useState(false);
+  const { incidentId } = useParams()
+  const navigate = useNavigate()
+  const { lookups } = useLookups()
+  const [i, setI] = useState(null)
+  const [error, setError] = useState(null)
+  const [notice, setNotice] = useState(null)
+  const [editing, setEditing] = useState(false)
+  const [step, setStep] = useState(null) // { to, title }
+  const [capaOpen, setCapaOpen] = useState(false)
+  const load = useCallback(() => {
+    safetyApi.get(`/incidents/${incidentId}`).then((x) => { setI(x); setError(null) }).catch((e) => setError(errorText(e, 'Could not load the incident')))
+  }, [incidentId])
+  useEffect(load, [load])
 
-  useEffect(() => {
-    // Simulate API call
-    setLoading(true);
-    setTimeout(() => {
-      setIncident(mockIncidentDetail);
-      setLoading(false);
-    }, 500);
-  }, [incidentId]);
-
-  const handleAddComment = () => {
-    if (newComment.trim()) {
-      // Would call API
-      setNewComment('');
-    }
-  };
-
-  if (loading || !incident) {
-    return (
-      <Box sx={{ p: 3 }}>
-        <LinearProgress />
-      </Box>
-    );
+  const move = async (to, notes) => {
+    const path = to === 'CLOSED' ? 'close' : to === 'REOPENED' ? 'reopen' : 'status'
+    await safetyApi.post(`/incidents/${i.id}/${path}`, { status: to, notes })
+    setNotice(`${i.incidentNumber} is now ${label(to).toLowerCase()}.`); load()
   }
 
+  if (!i) return <SafetyPage title="Incident" back="/safety/incidents">{error ? <Alert severity="error">{error}</Alert> : <Typography color="text.secondary">Loading…</Typography>}</SafetyPage>
+  const closed = i.status === 'CLOSED'
+  const injury = ['INJURY', 'ILLNESS'].includes(i.type)
+
   return (
-    <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 3 }}>
-        <Box>
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
-            <IconButton aria-label="Back" onClick={() => navigate('/safety/incidents')} size="small">
-              <BackIcon />
-            </IconButton>
-            <Typography component="h1" variant="h4" fontWeight={700}>
-              {incident.id}
-            </Typography>
-            <Chip label={incident.type.replace('_', ' ')} color={getTypeColor(incident.type)} />
-            <Chip label={incident.severity} color={getSeverityColor(incident.severity)} variant="outlined" />
-          </Stack>
-          <Typography variant="h6" sx={{ ml: 5 }}>
-            {incident.title}
-          </Typography>
-        </Box>
-        <Stack direction="row" spacing={1}>
-          <Button onClick={notBuilt} variant="outlined" startIcon={<PrintIcon />}>Print</Button>
-          <Button onClick={notBuilt} variant="outlined" startIcon={<ShareIcon />}>Share</Button>
-          <Button onClick={notBuilt} variant="contained" startIcon={<EditIcon />}>Edit</Button>
-        </Stack>
-      </Stack>
-
-      {/* Status Stepper */}
-      <Paper sx={{ p: 2, mb: 3 }}>
-        <Stepper activeStep={getStatusStep(incident.status)} alternativeLabel>
-          {statusSteps.map((label) => (
-            <Step key={label}>
-              <StepLabel>{label}</StepLabel>
-            </Step>
-          ))}
-        </Stepper>
-      </Paper>
-
-      {/* Main Content */}
-      <Grid container spacing={3}>
-        {/* Left Column - Details */}
+    <SafetyPage
+      back="/safety/incidents"
+      title={`${i.incidentNumber} · ${i.title || label(i.type)}`}
+      actions={<>
+        <StatusChip value={i.status} sx={{ alignSelf: 'center' }} />
+        {!closed && <Button variant="outlined" onClick={() => setEditing(true)}>Edit</Button>}
+        {(NEXT[i.status] || []).map(([to, text]) => <Button key={to} variant="outlined" onClick={() => setStep({ to, title: text })}>{text}</Button>)}
+        {!closed && <Button variant="outlined" onClick={() => setCapaOpen(true)}>Raise corrective action</Button>}
+        {!closed && <Button variant="contained" color="success" onClick={() => setStep({ to: 'CLOSED', title: 'Close incident' })} disabled={i.closeProblems?.length > 0}>Close incident</Button>}
+        {closed && <Button variant="outlined" color="warning" onClick={() => setStep({ to: 'REOPENED', title: 'Reopen incident' })}>Reopen</Button>}
+      </>}
+    >
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
+      {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
+      {!closed && i.closeProblems?.length > 0 && <Alert severity="info" sx={{ mb: 2 }}>Before this can close: {i.closeProblems.join(' ')}</Alert>}
+      <Grid container spacing={2}>
         <Grid item xs={12} md={8}>
-          {/* Tabs */}
-          <Paper sx={{ mb: 3 }}>
-            <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)} sx={{ borderBottom: 1, borderColor: 'divider' }}>
-              <Tab label="Details" />
-              <Tab label="Investigation" />
-              <Tab label="CAPAs" />
-              <Tab label="Attachments" />
-              <Tab label="Timeline" />
-            </Tabs>
-
-            <Box sx={{ p: 2 }}>
-              {/* Details Tab */}
-              {tabValue === 0 && (
-                <Grid container spacing={3}>
-                  <Grid item xs={12}>
-                    <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                      Description
-                    </Typography>
-                    <Typography variant="body1">
-                      {incident.description}
-                    </Typography>
-                  </Grid>
-
-                  <Grid item xs={12} sm={6}>
-                    <Stack spacing={2}>
-                      <Box>
-                        <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
-                          <LocationIcon fontSize="small" color="action" />
-                          <Typography variant="subtitle2" color="text.secondary">Location</Typography>
-                        </Stack>
-                        <Typography>{incident.location}</Typography>
-                      </Box>
-                      <Box>
-                        <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
-                          <TimeIcon fontSize="small" color="action" />
-                          <Typography variant="subtitle2" color="text.secondary">Date & Time</Typography>
-                        </Stack>
-                        <Typography>{incident.incidentDate} at {incident.incidentTime}</Typography>
-                      </Box>
-                    </Stack>
-                  </Grid>
-
-                  <Grid item xs={12} sm={6}>
-                    <Stack spacing={2}>
-                      <Box>
-                        <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
-                          <PersonIcon fontSize="small" color="action" />
-                          <Typography variant="subtitle2" color="text.secondary">Reported By</Typography>
-                        </Stack>
-                        <Stack direction="row" alignItems="center" spacing={1}>
-                          <Avatar sx={{ width: 24, height: 24, fontSize: '0.8rem' }}>
-                            {incident.reportedBy.name.charAt(0)}
-                          </Avatar>
-                          <Typography>{incident.reportedBy.name}</Typography>
-                        </Stack>
-                      </Box>
-                      <Box>
-                        <Typography variant="subtitle2" color="text.secondary" gutterBottom>Department / Shift</Typography>
-                        <Typography>{incident.department} - {incident.shift}</Typography>
-                      </Box>
-                    </Stack>
-                  </Grid>
-
-                  <Grid item xs={12}>
-                    <Divider sx={{ my: 1 }} />
-                    <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                      Immediate Actions Taken
-                    </Typography>
-                    <List dense>
-                      {incident.immediateActions.map((action, index) => (
-                        <ListItem key={index}>
-                          <ListItemIcon sx={{ minWidth: 32 }}>
-                            <CheckIcon fontSize="small" color="success" />
-                          </ListItemIcon>
-                          <ListItemText primary={action} />
-                        </ListItem>
-                      ))}
-                    </List>
-                  </Grid>
-
-                  {incident.witnesses.length > 0 && (
-                    <Grid item xs={12}>
-                      <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                        Witnesses
-                      </Typography>
-                      <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                        {incident.witnesses.map((witness) => (
-                          <Chip
-                            key={witness.id}
-                            avatar={<Avatar>{witness.name.charAt(0)}</Avatar>}
-                            label={`${witness.name} (${witness.role})`}
-                            variant="outlined"
-                          />
-                        ))}
-                      </Stack>
-                    </Grid>
-                  )}
-                </Grid>
-              )}
-
-              {/* Investigation Tab */}
-              {tabValue === 1 && (
-                <Box>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-                    <Stack direction="row" alignItems="center" spacing={1}>
-                      <InvestigateIcon color="info" />
-                      <Typography variant="h6">Investigation</Typography>
-                      <Chip
-                        label={incident.investigation.status}
-                        size="small"
-                        color={incident.investigation.status === 'COMPLETED' ? 'success' : 'warning'}
-                      />
-                    </Stack>
-                  </Stack>
-
-                  <Grid container spacing={2} sx={{ mb: 3 }}>
-                    <Grid item xs={12} sm={4}>
-                      <Typography variant="subtitle2" color="text.secondary">Investigator</Typography>
-                      <Typography>{incident.investigation.investigator}</Typography>
-                    </Grid>
-                    <Grid item xs={12} sm={4}>
-                      <Typography variant="subtitle2" color="text.secondary">Started</Typography>
-                      <Typography>{incident.investigation.startDate}</Typography>
-                    </Grid>
-                    <Grid item xs={12} sm={4}>
-                      <Typography variant="subtitle2" color="text.secondary">Completed</Typography>
-                      <Typography>{incident.investigation.completedDate || '-'}</Typography>
-                    </Grid>
-                  </Grid>
-
-                  <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                    Root Causes
-                  </Typography>
-                  <List sx={{ mb: 2 }}>
-                    {incident.rootCauses.map((cause, index) => (
-                      <ListItem key={index}>
-                        <ListItemIcon>
-                          <Chip
-                            label={cause.type}
-                            size="small"
-                            color={cause.type === 'PRIMARY' ? 'error' : 'warning'}
-                          />
-                        </ListItemIcon>
-                        <ListItemText primary={cause.description} />
-                      </ListItem>
+          <Stack spacing={2}>
+            <Paper variant="outlined" sx={{ p: 2 }}>
+              <Grid container spacing={2}>
+                <Grid item xs={6} md={3}><KV k="Kind" v={label(i.type)} /></Grid>
+                <Grid item xs={6} md={3}><KV k="Severity" v={label(i.severity)} /></Grid>
+                <Grid item xs={6} md={3}><KV k="When" v={dateTime(i.occurredAt)} /></Grid>
+                <Grid item xs={6} md={3}><KV k="Reported" v={`${dateTime(i.reportedAt)}${i.reportedByName ? ` by ${i.reportedByName}` : ''}`} /></Grid>
+                <Grid item xs={6} md={3}><KV k="Branch" v={i.branch?.name} /></Grid>
+                <Grid item xs={6} md={3}><KV k="Where" v={[i.exactLocation, i.workCenter?.name].filter(Boolean).join(' · ')} /></Grid>
+                <Grid item xs={6} md={3}><KV k="Person involved" v={[i.affectedPersonName, i.affectedPersonType && label(i.affectedPersonType), i.affectedPersonCompany].filter(Boolean).join(', ')} /></Grid>
+                <Grid item xs={6} md={3}><KV k="Estimated cost" v={i.estimatedCost != null ? `$${Number(i.estimatedCost).toLocaleString()}` : null} /></Grid>
+                <Grid item xs={12}><KV k="What happened" v={i.description} /></Grid>
+                <Grid item xs={12} md={6}><KV k="Done right away" v={i.immediateActions} /></Grid>
+                <Grid item xs={12} md={6}><KV k="Witnesses" v={(i.witnessNames || []).join(', ')} /></Grid>
+                {i.triageNotes && <Grid item xs={12}><KV k={`Triage${i.triagedByName ? ` by ${i.triagedByName}` : ''}`} v={i.triageNotes} /></Grid>}
+                {i.reopenReason && <Grid item xs={12}><KV k={`Reopened ${day(i.reopenedAt)}`} v={i.reopenReason} /></Grid>}
+                {closed && <Grid item xs={12}><KV k={`Closed ${day(i.closedAt)}${i.closedByName ? ` by ${i.closedByName}` : ''}`} v={i.closureNotes} /></Grid>}
+              </Grid>
+            </Paper>
+            {injury && <Injury incident={i} onSaved={load} />}
+            <Investigation incident={i} lookups={lookups} onSaved={load} />
+            <Paper variant="outlined" sx={{ p: 2 }}>
+              <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 1 }}>Corrective actions</Typography>
+              {i.capas.length ? (
+                <Table size="small">
+                  <TableHead><TableRow><TableCell>Number</TableCell><TableCell>Action</TableCell><TableCell>Owner</TableCell><TableCell>Due</TableCell><TableCell>Status</TableCell></TableRow></TableHead>
+                  <TableBody>
+                    {i.capas.map((c) => (
+                      <TableRow key={c.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/safety/capa?open=${c.id}`)}>
+                        <TableCell>{c.capaNumber}</TableCell><TableCell>{c.title}</TableCell><TableCell>{c.assignedToName}</TableCell><TableCell>{day(c.dueDate)}</TableCell><TableCell><StatusChip value={c.status} /></TableCell>
+                      </TableRow>
                     ))}
-                  </List>
-
-                  <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                    Findings
-                  </Typography>
-                  <Typography sx={{ mb: 2 }}>{incident.investigation.findings}</Typography>
-
-                  <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                    Recommendations
-                  </Typography>
-                  <List>
-                    {incident.investigation.recommendations.map((rec, index) => (
-                      <ListItem key={index}>
-                        <ListItemIcon sx={{ minWidth: 32 }}>
-                          <FlagIcon fontSize="small" color="primary" />
-                        </ListItemIcon>
-                        <ListItemText primary={rec} />
-                      </ListItem>
-                    ))}
-                  </List>
-                </Box>
-              )}
-
-              {/* CAPAs Tab */}
-              {tabValue === 2 && (
-                <Box>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-                    <Typography variant="h6">Corrective & Preventive Actions</Typography>
-                    <Button startIcon={<AddIcon />} variant="outlined" onClick={() => setAddCAPAOpen(true)}>
-                      Add CAPA
-                    </Button>
-                  </Stack>
-
-                  <Stack spacing={2}>
-                    {incident.capas.map((capa) => (
-                      <Card key={capa.id} variant="outlined">
-                        <CardContent>
-                          <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
-                            <Box>
-                              <Stack direction="row" alignItems="center" spacing={1}>
-                                <Typography variant="subtitle1" fontWeight={600}>
-                                  {capa.id}
-                                </Typography>
-                                <Chip
-                                  label={capa.type}
-                                  size="small"
-                                  color={capa.type === 'CORRECTIVE' ? 'error' : 'info'}
-                                  variant="outlined"
-                                />
-                                <Chip
-                                  label={capa.status.replace('_', ' ')}
-                                  size="small"
-                                  color={getCAPAStatusColor(capa.status)}
-                                />
-                              </Stack>
-                              <Typography sx={{ mt: 1 }}>{capa.title}</Typography>
-                            </Box>
-                          </Stack>
-
-                          <Grid container spacing={2} sx={{ mt: 1 }}>
-                            <Grid item xs={4}>
-                              <Typography variant="caption" color="text.secondary">Assignee</Typography>
-                              <Typography variant="body2">{capa.assignee}</Typography>
-                            </Grid>
-                            <Grid item xs={4}>
-                              <Typography variant="caption" color="text.secondary">Due Date</Typography>
-                              <Typography variant="body2">{capa.dueDate}</Typography>
-                            </Grid>
-                            <Grid item xs={4}>
-                              <Typography variant="caption" color="text.secondary">Progress</Typography>
-                              <Stack direction="row" alignItems="center" spacing={1}>
-                                <LinearProgress
-                                  variant="determinate"
-                                  value={capa.progress}
-                                  sx={{ flex: 1, height: 8, borderRadius: 4 }}
-                                  color={capa.progress === 100 ? 'success' : 'primary'}
-                                />
-                                <Typography variant="body2">{capa.progress}%</Typography>
-                              </Stack>
-                            </Grid>
-                          </Grid>
-                        </CardContent>
-                      </Card>
-                    ))}
-                  </Stack>
-                </Box>
-              )}
-
-              {/* Attachments Tab */}
-              {tabValue === 3 && (
-                <Box>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-                    <Typography variant="h6">Attachments ({incident.attachments.length})</Typography>
-                    <FileUploadZone
-                      compact
-                      entityType="INCIDENT"
-                      accept="application/pdf,image/*"
-                      buttonLabel="Add Attachment"
-                      multiple
-                    />
-                  </Stack>
-
-                  <List>
-                    {incident.attachments.map((attachment) => (
-                      <ListItem
-                        key={attachment.id}
-                        secondaryAction={
-                          <Button onClick={notBuilt} size="small">Download</Button>
-                        }
-                      >
-                        <ListItemIcon>
-                          <AttachIcon />
-                        </ListItemIcon>
-                        <ListItemText
-                          primary={attachment.name}
-                          secondary={`${attachment.size} • Uploaded by ${attachment.uploadedBy} on ${attachment.uploadedDate}`}
-                        />
-                      </ListItem>
-                    ))}
-                  </List>
-                </Box>
-              )}
-
-              {/* Timeline Tab */}
-              {tabValue === 4 && (
-                <Box>
-                  <Typography variant="h6" sx={{ mb: 2 }}>Activity Timeline</Typography>
-                  <Timeline position="alternate">
-                    {incident.timeline.map((event, index) => (
-                      <TimelineItem key={index}>
-                        <TimelineOppositeContent color="text.secondary" sx={{ fontSize: '0.875rem' }}>
-                          {event.date}
-                        </TimelineOppositeContent>
-                        <TimelineSeparator>
-                          <TimelineDot color={getTimelineColor(event.type)} />
-                          {index < incident.timeline.length - 1 && <TimelineConnector />}
-                        </TimelineSeparator>
-                        <TimelineContent>
-                          <Typography variant="body2" fontWeight={500}>
-                            {event.event}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            by {event.user}
-                          </Typography>
-                        </TimelineContent>
-                      </TimelineItem>
-                    ))}
-                  </Timeline>
-                </Box>
-              )}
-            </Box>
-          </Paper>
-
-          {/* Comments Section */}
-          <Paper sx={{ p: 2 }}>
-            <Typography variant="h6" sx={{ mb: 2 }}>
-              Comments ({incident.comments.length})
-            </Typography>
-
-            <Stack spacing={2} sx={{ mb: 2 }}>
-              {incident.comments.map((comment) => (
-                <Box key={comment.id}>
-                  <Stack direction="row" spacing={1} alignItems="flex-start">
-                    <Avatar sx={{ width: 32, height: 32, fontSize: '0.875rem' }}>
-                      {comment.user.charAt(0)}
-                    </Avatar>
-                    <Box sx={{ flex: 1 }}>
-                      <Stack direction="row" alignItems="center" spacing={1}>
-                        <Typography variant="subtitle2">{comment.user}</Typography>
-                        <Typography variant="caption" color="text.secondary">{comment.date}</Typography>
-                      </Stack>
-                      <Typography variant="body2">{comment.text}</Typography>
-                    </Box>
-                  </Stack>
-                </Box>
-              ))}
-            </Stack>
-
-            <Divider sx={{ my: 2 }} />
-
-            <Stack direction="row" spacing={1}>
-              <TextField inputProps={{ 'aria-label': "Add a comment" }}
-                fullWidth
-                size="small"
-                placeholder="Add a comment..."
-                value={newComment}
-                onChange={(e) => setNewComment(e.target.value)}
-              />
-              <Button variant="contained" onClick={handleAddComment} disabled={!newComment.trim()}>
-                Post
-              </Button>
-            </Stack>
-          </Paper>
+                  </TableBody>
+                </Table>
+              ) : <Empty>No corrective action raised yet.</Empty>}
+            </Paper>
+          </Stack>
         </Grid>
-
-        {/* Right Column - Summary & Actions */}
         <Grid item xs={12} md={4}>
-          {/* Assignee Card */}
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Assigned To
-            </Typography>
-            <Stack direction="row" alignItems="center" spacing={2}>
-              <Avatar sx={{ width: 48, height: 48 }}>
-                {incident.assignee.name.charAt(0)}
-              </Avatar>
-              <Box>
-                <Typography fontWeight={600}>{incident.assignee.name}</Typography>
-                <Typography variant="body2" color="text.secondary">{incident.assignee.role}</Typography>
-              </Box>
-            </Stack>
-            <Button onClick={notBuilt} fullWidth variant="outlined" sx={{ mt: 2 }}>
-              Reassign
-            </Button>
-          </Paper>
-
-          {/* Quick Actions */}
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Actions
-            </Typography>
-            <Stack spacing={1}>
-              {incident.status !== 'CLOSED' && (
-                <>
-                  <Button onClick={notBuilt} fullWidth variant="outlined" startIcon={<InvestigateIcon />}>
-                    Update Investigation
-                  </Button>
-                  <Button onClick={notBuilt} fullWidth variant="outlined" startIcon={<CAPAIcon />}>
-                    Add CAPA
-                  </Button>
-                  <Button onClick={notBuilt} fullWidth variant="contained" color="success" startIcon={<VerifiedIcon />}>
-                    Close Incident
-                  </Button>
-                </>
-              )}
-            </Stack>
-          </Paper>
-
-          {/* Related Info */}
-          <Paper sx={{ p: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Related Information
-            </Typography>
-            <List dense>
-              <ListItem>
-                <ListItemText
-                  primary="Similar Incidents"
-                  secondary="2 similar incidents in last 12 months"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  primary="Equipment"
-                  secondary="Overhead Crane Bay 3 (CR-003)"
-                />
-              </ListItem>
-              <ListItem>
-                <ListItemText
-                  primary="Last Inspection"
-                  secondary="Monthly crane inspection - Jan 15, 2026"
-                />
-              </ListItem>
-            </List>
+          <Paper variant="outlined" sx={{ p: 2 }}>
+            <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 1 }}>History</Typography>
+            <AuditTrail rows={i.audit} />
           </Paper>
         </Grid>
       </Grid>
-
-      {/* Add CAPA Dialog */}
-      <Dialog open={addCAPAOpen} onClose={() => setAddCAPAOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Add Corrective/Preventive Action</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 1 }}>
-            <FormControl fullWidth>
-              <InputLabel>Type</InputLabel>
-              <Select label="Type" defaultValue="CORRECTIVE">
-                <MenuItem value="CORRECTIVE">Corrective Action</MenuItem>
-                <MenuItem value="PREVENTIVE">Preventive Action</MenuItem>
-              </Select>
-            </FormControl>
-            <TextField fullWidth label="Title" required />
-            <TextField fullWidth label="Description" multiline rows={3} />
-            <TextField fullWidth label="Assignee" />
-            <TextField fullWidth label="Due Date" type="date" InputLabelProps={{ shrink: true }} />
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setAddCAPAOpen(false)}>Cancel</Button>
-          <Button variant="contained" onClick={() => setAddCAPAOpen(false)}>Add CAPA</Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
-  );
+      <EditDialog open={editing} incident={i} lookups={lookups} onClose={() => setEditing(false)} onSaved={load} />
+      <NoteDialog
+        open={Boolean(step)} title={step?.title} confirm={step?.title}
+        required={step?.to === 'REOPENED'} fieldLabel={step?.to === 'REOPENED' ? 'Why it is reopened' : step?.to === 'TRIAGED' ? 'Triage notes' : 'Notes'}
+        prompt={step?.to === 'CLOSED' ? 'Closing records that the investigation is done and every corrective action is verified.' : undefined}
+        onClose={() => setStep(null)} onConfirm={(notes) => move(step.to, notes)}
+      />
+      <CapaDialog open={capaOpen} lookups={lookups} branchId={i.locationId} path={`/incidents/${i.id}/corrective-actions`} title={`Corrective action for ${i.incidentNumber}`}
+        defaults={{ priority: i.oshaRecordable ? 'HIGH' : 'MEDIUM' }} onClose={() => setCapaOpen(false)} onSaved={(c) => { setNotice(`${c.capaNumber} raised.`); load() }} />
+    </SafetyPage>
+  )
 }

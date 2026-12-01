@@ -1,6 +1,6 @@
 import client from './client'
 
-export const lookupProvenance = (identifier) => client.get(`/provenance/lookup/${identifier}`).then(r => r.data)
+export const lookupProvenance = (identifier) => client.get(`/heats/provenance/${encodeURIComponent(identifier)}`).then(r => r.data)
 
 export const getProvenanceChain = (unitId) => client.get(`/provenance/chain/${unitId}`).then(r => r.data)
 

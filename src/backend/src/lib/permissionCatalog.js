@@ -53,7 +53,7 @@ export const AREAS = [
     ['plan', 'Plan an order and mark it for packaging'],
     ['releaseCreditHold', 'Release an order from credit hold', true],
   ]),
-  area('returns', 'Returns', 'Sales', null, CRUD, [['receive', 'Receive a return']]),
+  area('returns', 'Returns', 'Sales', null, CRUD, [['receive', 'Receive a return and record its inspection']]),
   area('billing', 'Invoices and payments', 'Sales', 'billing', ['view', ...CRUD], [
     ['credit', 'Issue credits and refunds, cancel an invoice', true],
   ]),
@@ -100,8 +100,8 @@ export const AREAS = [
   area('customerQuality', 'Customer quality', 'Quality and safety', 'customerQuality', ['view', ...CRUD], [
     ['decide', 'Accept or reject a customer claim', true],
   ]),
-  area('safety', 'Stop-work records', 'Quality and safety', null, CRUD, [
-    ['clear', 'Move a stop-work on and clear it'],
+  area('safety', 'Safety records: incidents, inspections, permits, observations, corrective actions, training and stop-work', 'Quality and safety', null, CRUD, [
+    ['clear', 'Clear a stop-work; close or reopen an incident; approve and close a permit; verify and close a corrective action'],
   ]),
   area('events', 'Exception events', 'Quality and safety', null, CRUD),
   area('documents', 'Documents', 'Quality and safety', null, CRUD),
@@ -176,6 +176,8 @@ export const OPEN_PAGES_PERMISSION = 'general:view';
 
 // Questions that change nothing and sit under no area: any staff login may send them.
 const ASK_FREELY = ['/api/auth', '/api/ai', '/api/v1/ai', '/api/pricing'];
+// The supervisor's steps of the safety module (2026-12-01): the same right as clearing a stop-work.
+export const SAFETY_SIGN_OFF = /^\/api\/safety\/(incidents\/[^/]+\/(close|reopen)|permits\/[^/]+\/(approve|close)|corrective-actions\/[^/]+\/(verify|close))$/;
 const LEDGER_SWITCHES = /^\/api\/ledger\/(activate|deactivate|resume|settings|sandbox\/start)$/;
 const LEDGER_COMPANY_READS = /^\/api\/ledger\/(chart|periods|reconciliations|external-accounts|exports)(\/|$)/;
 
@@ -186,7 +188,7 @@ const CHANGES = [
   [(p) => any(p, ['/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest']), 'recipes', 'ask'],
   [(p) => under(p, '/api/v1/pipeline/simulate'), 'sales', 'ask'],
 
-  [(p) => /^\/api\/invoices\/[^/]+\/(credit|refund|cancel)$/.test(p) || /^\/api\/returns\/[^/]+\/credit$/.test(p), 'billing', 'credit'],
+  [(p) => /^\/api\/invoices\/[^/]+\/(credit|refund|cancel)$/.test(p) || /^\/api\/returns\/[^/]+\/credit$/.test(p) || /^\/api\/returns\/credit-requests\/[^/]+\/(approve|reject)$/.test(p), 'billing', 'credit'],
   [(p) => /^\/api\/shipments\/[^/]+\/lost$/.test(p), 'logistics', 'markLost'],
   [(p) => /^\/api\/pos\/quick-sale\/[^/]+\/void$/.test(p), 'counterSales', 'void'],
   [(p) => under(p, '/api/tax-rates'), 'taxRates'],
@@ -195,7 +197,7 @@ const CHANGES = [
   [(p) => under(p, '/api/ledger'), 'finance'],
 
   [(p) => /^\/api\/orders\/[^/]+\/allocate$/.test(p), 'orders', 'allocate'],
-  [(p) => /^\/api\/returns\/[^/]+\/receive$/.test(p), 'returns', 'receive'],
+  [(p) => /^\/api\/returns\/[^/]+\/(receive|inspect)$/.test(p), 'returns', 'receive'],
   [(p) => under(p, '/api/pos'), 'counterSales'],
   [(p) => under(p, '/api/purchase-orders'), 'purchasing'],
   [(p) => under(p, '/api/orders'), 'orders'],
@@ -219,7 +221,8 @@ const CHANGES = [
   [(p) => under(p, '/api/drop-tags'), 'dropTags'],
   [(p) => under(p, '/api/print-queue'), 'printQueue'],
   [(p) => /^\/api\/safety\/stop-work\/[^/]+\/(status|clearance|steps\/[^/]+\/complete)$/.test(p), 'safety', 'clear'],
-  [(p) => under(p, '/api/safety/stop-work'), 'safety'],
+  [(p) => SAFETY_SIGN_OFF.test(p), 'safety', 'clear'],
+  [(p) => under(p, '/api/safety'), 'safety'],
   [(p) => /^\/api\/v1\/orders\/[^/]+\/(plan|mark-packaging)$/.test(p), 'orders', 'plan'],
   [(p) => under(p, '/api/v1/contacts'), 'customers'],
   [(p) => any(p, ['/api/v1/rfq', '/api/v1/quotes']), 'quotes'],
@@ -229,7 +232,7 @@ const CHANGES = [
   [(p) => under(p, '/api/v1/events'), 'events'],
   [(p) => under(p, '/api/material-tracking'), 'materialTracking'],
   [(p) => under(p, '/api/v1/operations'), 'shopFloor'],
-  [(p) => under(p, '/api/qc'), 'quality'],
+  [(p) => any(p, ['/api/qc', '/api/production-quality']), 'quality'],
   [(p) => /^\/api\/supplier-quality\/suppliers\/[^/]+\/approval$/.test(p), 'supplierQuality', 'approve'],
   [(p) => under(p, '/api/supplier-quality'), 'supplierQuality'],
   [(p) => /^\/api\/customer-quality\/claims\/[^/]+\/decision$/.test(p), 'customerQuality', 'decide'],
@@ -251,7 +254,7 @@ const CHANGES = [
 
 // Reading requests the server limits. Every other read is open to any signed-in staff login.
 const READS = [
-  [(p) => under(p, '/api/invoices'), 'billing:view'],
+  [(p) => any(p, ['/api/invoices', '/api/returns/credit-requests']), 'billing:view'],
   [(p) => any(p, ['/api/executive', '/api/metrics/compression']), 'executive:view'],
   [(p) => LEDGER_COMPANY_READS.test(p), 'finance:company'],
   [(p) => under(p, '/api/ledger'), 'finance:view'],

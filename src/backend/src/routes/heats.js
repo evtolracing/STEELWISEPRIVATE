@@ -72,6 +72,97 @@ router.get('/mills', async (_req, res) => {
   }
 });
 
+// GET /api/heats/provenance/:identifier: the provenance of one stock item or one heat, from the records:
+// the heat and its mill, the mill and lab tests, every movement of the stock and the trace events written
+// against it. The identifier is a stock item number (coil, bar, sheet) or a heat number.
+router.get('/provenance/:identifier', async (req, res) => {
+  try {
+    const key = String(req.params.identifier || '').trim().slice(0, 80);
+    if (!key) return res.status(400).json({ error: 'Enter a stock item number or a heat number' });
+    const located = { select: { id: true, code: true, name: true, city: true, state: true } };
+    let coil = await prisma.coil.findFirst({
+      where: { coilNumber: { equals: key, mode: 'insensitive' } },
+      include: { grade: gradeName, location: located, owner: partyName, product: { select: { id: true, sku: true, name: true } }, parentCoil: { select: { id: true, coilNumber: true } } },
+    });
+    const heatId = coil?.heatId || (await prisma.heat.findFirst({ where: { heatNumber: { equals: key, mode: 'insensitive' } }, select: { id: true } }))?.id;
+    if (!coil && !heatId) return res.status(404).json({ error: `No stock item or heat numbered ${key}` });
+    const heat = heatId ? await prisma.heat.findUnique({
+      where: { id: heatId },
+      include: { grade: gradeName, mill: partyName, mtrDocument: { select: { id: true, fileName: true, createdAt: true } }, testResults: { orderBy: { testDate: 'asc' } }, coils: { select: { id: true, coilNumber: true }, orderBy: { coilNumber: 'asc' }, take: 500 } },
+    }) : null;
+    // A heat alone stands for all of its stock; a stock item stands for itself and the pieces cut from it.
+    const coilIds = coil ? [coil.id, ...(await prisma.coil.findMany({ where: { parentCoilId: coil.id }, select: { id: true } })).map((c) => c.id)] : (heat?.coils || []).map((c) => c.id);
+    const [movements, traceEvents] = await Promise.all([
+      coilIds.length ? prisma.materialMovement.findMany({
+        where: { coilId: { in: coilIds } }, orderBy: { createdAt: 'asc' }, take: 500,
+        select: {
+          id: true, coilId: true, movementType: true, qtyMoved: true, unit: true, reasonCode: true, notes: true, createdAt: true,
+          fromLocation: located, toLocation: located, createdBy: { select: { firstName: true, lastName: true } },
+          workOrder: { select: { id: true, woNumber: true } },
+          shipment: { select: { id: true, shipmentNumber: true, carrierName: true, order: { select: { orderNumber: true, buyer: partyName } } } },
+          order: { select: { orderNumber: true, buyer: partyName } },
+        },
+      }) : [],
+      coilIds.length || heat ? prisma.traceEvent.findMany({
+        where: { OR: [...(coilIds.length ? [{ resourceType: 'Coil', resourceId: { in: coilIds } }] : []), ...(heat ? [{ resourceType: 'Heat', resourceId: heat.id }] : [])] },
+        orderBy: { occurredAt: 'asc' }, take: 500,
+      }) : [],
+    ]);
+    const where = (l) => (l ? [l.name || l.code, [l.city, l.state].filter(Boolean).join(', ')].filter(Boolean).join(', ') : null);
+    const person = (u) => (u ? [u.firstName, u.lastName].filter(Boolean).join(' ') : null);
+    const numberOf = new Map((heat?.coils || []).map((c) => [c.id, c.coilNumber]));
+    if (coil) numberOf.set(coil.id, coil.coilNumber);
+    const MOVE = { RECEIVE: ['RECEIVED', 'Received'], SHIP: ['SHIPPED', 'Shipped'], TRANSFER: ['TRANSFERRED', 'Transferred'], ADJUST: ['ADJUSTED', 'Quantity adjusted'], PROCESS: ['PROCESSED', 'Processed'], CONSUME: ['PROCESSED', 'Consumed in processing'], SCRAP: ['SCRAPPED', 'Scrapped'], COUNT: ['COUNTED', 'Counted'] };
+    const journey = [];
+    if (heat) journey.push({ id: `heat-${heat.id}`, type: 'CREATED', title: `Heat ${heat.heatNumber} cast`, location: heat.mill?.name || null, actor: heat.mill?.name || null, timestamp: heat.castDate, description: [heat.grade?.code, heat.meltType, heat.castType].filter(Boolean).join(' · ') || undefined });
+    for (const t of heat?.testResults || []) journey.push({ id: `test-${t.id}`, type: 'TESTED', title: `${t.testType.charAt(0)}${t.testType.slice(1).toLowerCase()} test: ${t.passFail}`, timestamp: t.testDate, description: [t.certNumber && `Certificate ${t.certNumber}`, t.notes].filter(Boolean).join(' · ') || undefined });
+    for (const m of movements) {
+      const [type, verb] = MOVE[m.movementType] || ['MOVED', m.movementType];
+      const buyer = m.shipment?.order?.buyer || m.order?.buyer;
+      journey.push({
+        id: `move-${m.id}`, type, title: `${verb}${numberOf.get(m.coilId) && coilIds.length > 1 ? ` (${numberOf.get(m.coilId)})` : ''}`,
+        location: where(m.toLocation) || where(m.fromLocation), actor: person(m.createdBy), timestamp: m.createdAt,
+        description: [`${Number(m.qtyMoved).toLocaleString('en-US')} ${m.unit}`, m.workOrder && `Work order ${m.workOrder.woNumber}`, m.shipment && `Shipment ${m.shipment.shipmentNumber}`, buyer && `for ${buyer.name}`, m.reasonCode, m.notes].filter(Boolean).join(' · '),
+      });
+    }
+    for (const e of traceEvents) journey.push({ id: `event-${e.id}`, type: e.eventType, title: e.eventType.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase()), actor: e.actorName || null, timestamp: e.occurredAt, description: [e.previousState && e.newState && `${e.previousState} to ${e.newState}`].filter(Boolean).join(' ') || undefined });
+    journey.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+    const certificates = [
+      ...(heat?.mtrDocument ? [{ id: `mtr-${heat.mtrDocument.id}`, name: 'Mill test report', type: 'MTR', issuer: heat.mill?.name || null, date: heat.mtrDocument.createdAt, documentId: heat.mtrDocument.id, verified: true }] : []),
+      ...(heat?.testResults || []).map((t) => ({ id: t.id, name: `${t.testType.charAt(0)}${t.testType.slice(1).toLowerCase()} test${t.certNumber ? ` ${t.certNumber}` : ''}`, type: t.testType, issuer: heat.mill?.name || null, date: t.testDate, result: t.passFail, verified: t.passFail === 'PASS' })),
+    ];
+    const lastShip = [...movements].reverse().find((m) => m.movementType === 'SHIP');
+    const firstReceipt = movements.find((m) => m.movementType === 'RECEIVE');
+    const unit = coil ? {
+      id: coil.id, unitNumber: coil.coilNumber, unitTag: coil.coilNumber, heatNumber: heat?.heatNumber || null,
+      grade: coil.grade?.code || heat?.grade?.code || null, form: coil.form,
+      dimensions: [coil.thicknessIn && `${Number(coil.thicknessIn)}" thick`, coil.widthIn && `${Number(coil.widthIn)}" wide`, coil.lengthIn && `${Number(coil.lengthIn)}" long`].filter(Boolean).join(' x ') || null,
+      weight: Number(coil.netWeightLb), status: coil.status, qualityStatus: coil.qcStatus,
+      ownerName: coil.owner?.name || null, currentOwner: coil.owner?.name || null, location: where(coil.location), parentUnit: coil.parentCoil?.coilNumber || null,
+    } : {
+      id: heat.id, unitNumber: heat.heatNumber, unitTag: heat.heatNumber, heatNumber: heat.heatNumber, grade: heat.grade?.code || null, form: 'HEAT',
+      weight: heat.totalWeightLb != null ? Number(heat.totalWeightLb) : null, status: heat.status, stockItems: heat.coils.length,
+    };
+    res.json({
+      kind: coil ? 'STOCK_ITEM' : 'HEAT',
+      unit,
+      heat: heat ? { id: heat.id, heatNumber: heat.heatNumber, castDate: heat.castDate, mill: heat.mill, grade: heat.grade, chemistry: heat.chemistry, mechanicalProps: heat.mechanicalProps, stockItems: heat.coils.length } : null,
+      certificates,
+      journey,
+      summary: {
+        origin: heat?.mill?.name || null,
+        receivedAt: firstReceipt ? where(firstReceipt.toLocation) : null,
+        currentLocation: coil ? where(coil.location) : null,
+        deliveredTo: (lastShip?.shipment?.order?.buyer || lastShip?.order?.buyer)?.name || null,
+      },
+    });
+  } catch (error) {
+    console.error('Heats: provenance failed:', error);
+    res.status(500).json({ error: 'Failed to look up provenance' });
+  }
+});
+
 router.get('/:id', async (req, res) => {
   try {
     const heat = await prisma.heat.findUnique({

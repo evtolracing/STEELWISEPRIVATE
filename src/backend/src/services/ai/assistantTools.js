@@ -52,6 +52,9 @@ export function cleanParams(params) {
   return out;
 }
 
+/** A record number such as SO-04282, JS-00221, INV-005276 or JOB-00080-1. */
+export const RECORD_NUMBER = /^[A-Z]{1,6}-[A-Z0-9][A-Z0-9-]{1,30}$/i;
+
 const UUIDISH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NOISE_KEYS = new Set(['updatedAt', 'passwordHash', 'password', 'token', 'secret', 'apiKey', 'clientSecret', 'tokenHash', 'refreshToken']);
 
@@ -383,7 +386,12 @@ export async function runTool(call, { app, req }, { part = false } = {}) {
   const day = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) ? v.trim() : null);
   const from = day(args.from);
   const to = day(args.to);
-  if (groupBy || sum || from || to) {
+  // A record number to find (SO-04282, JS-00221), or any match text: read every page and keep the records
+  // that carry it, so a list that ignores its search filter, or holds the record past the first page,
+  // still finds it.
+  const numberSought = [args.match, params.search, params.q].map((v) => (typeof v === 'string' ? v.trim() : '')).find((v) => RECORD_NUMBER.test(v)) || null;
+  const matchText = typeof args.match === 'string' && args.match.trim() ? args.match.trim() : numberSought;
+  if (groupBy || sum || from || to || matchText) {
     // Read every page (100 at a time, at most MAX_AGGREGATE records), then count and sum here,
     // so totals are exact instead of read off one page by the model.
     const first = listOf(body);
@@ -407,8 +415,12 @@ export async function runTool(call, { app, req }, { part = false } = {}) {
     if (missing.length) {
       return { text: JSON.stringify({ error: `No record here has the field ${missing.map((f) => `"${f}"`).join(' or ')}. Ask again with one of fieldsAvailable.`, fieldsAvailable: fieldsOf(rows[0]) }).slice(0, MAX_CHARS), area };
     }
-    const needle = typeof args.match === 'string' && args.match.trim() ? args.match.trim().toLowerCase() : null;
-    if (needle) rows = rows.filter((r) => JSON.stringify(r).toLowerCase().includes(needle));
+    const needle = matchText ? matchText.toLowerCase() : null;
+    if (needle) {
+      // A record number matches whole (SO-1 is not SO-10); other text matches anywhere.
+      const whole = RECORD_NUMBER.test(matchText) ? new RegExp(`(^|[^a-z0-9-])${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9-])`) : null;
+      rows = rows.filter((r) => { const t = JSON.stringify(r).toLowerCase(); return whole ? whole.test(t) : t.includes(needle); });
+    }
     let dateField = null;
     if (from || to) {
       dateField = dateAsked
@@ -417,7 +429,7 @@ export async function runTool(call, { app, req }, { part = false } = {}) {
     }
     const result = aggregate(rows, { groupBy, sum });
     if (!groupBy && !sum) result.records = rows.slice(0, Math.min(MAX_ROWS, Number.parseInt(args.limit, 10) || DEFAULT_ROWS)).map((r) => shrink(r));
-    return { text: JSON.stringify({ ...(Number.isFinite(total) ? { totalRecords: total } : {}), ...(needle ? { match: args.match } : {}), ...(dateField ? { dateField, from, to } : {}), ...result,
+    return { text: JSON.stringify({ ...(Number.isFinite(total) ? { totalRecords: total } : {}), ...(needle ? { match: matchText } : {}), ...(dateField ? { dateField, from, to } : {}), ...result,
       ...(Number.isFinite(total) && total > MAX_AGGREGATE ? { note: `Only the newest ${MAX_AGGREGATE} of ${total} records were counted.` } : {}),
       ...(!Number.isFinite(total) && first.rows.length >= pageSize ? { note: 'The server gave no total; this counted one page only.' } : {})
     }).slice(0, MAX_CHARS), area };

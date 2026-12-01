@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-01T07:39:10.779Z",
-  "passed": 28,
+  "ranAt": "2026-12-01T08:00:12.397Z",
+  "passed": 29,
   "failed": 0,
   "results": [
     {
@@ -135,6 +135,11 @@
     },
     {
       "name": "a module screen opens by name",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the oldest job is found by its number, past the records a plain lookup shows",
       "pass": true,
       "detail": ""
     },

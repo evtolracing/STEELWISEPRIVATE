@@ -16,6 +16,8 @@ import http from 'node:http';
 export const MAX_ROWS = 40;
 export const DEFAULT_ROWS = 20;
 export const MAX_CHARS = 14_000;
+/** At most this many records are read for one group_by or sum (pages of 100). */
+export const MAX_AGGREGATE = 2_000;
 
 // Addresses the assistant never calls, even though they answer GET: itself, sign-in, health and
 // scheduler addresses, partner APIs, and anything that sends a file or a stream instead of records.
@@ -164,6 +166,11 @@ export const TOOLS = [
           params: { type: 'object', description: 'Query parameters for the address, e.g. {"search":"Acme","limit":"50"}', additionalProperties: { type: 'string' } },
           match: { type: 'string', description: 'Optional: keep only records whose text contains this (e.g. an order number, a customer name, a grade)' },
           limit: { type: 'integer', description: `How many records to show you, 1 to ${MAX_ROWS}. Default ${DEFAULT_ROWS}.` },
+          group_by: { type: 'string', description: `Optional, for lists: count ALL matching records (up to ${MAX_AGGREGATE} across pages) by this field, e.g. "buyer.name", "status", "grade", "locationName". Use it for top-N, "by customer", "by branch" and similar questions instead of counting rows yourself.` },
+          sum: { type: 'string', description: 'Optional, with or without group_by: add up this numeric field over ALL matching records, e.g. "totalAmount", "weightLb", "qtyOnHand".' },
+          from: { type: 'string', description: 'Optional, for lists: keep records dated on or after this day (YYYY-MM-DD). Reads every page. Use for "this month", "last week" and similar.' },
+          to: { type: 'string', description: 'Optional: keep records dated on or before this day (YYYY-MM-DD).' },
+          date_field: { type: 'string', description: 'The date field from/to apply to, e.g. "invoiceDate", "orderDate", "shipDate", "createdAt". Default: the first of invoiceDate, orderDate, shipDate, scheduledDate, createdAt that the records have.' },
         },
         required: ['path'],
       },
@@ -226,6 +233,39 @@ export async function loopbackGet(app, url, headers, timeoutMs = 15_000) {
   });
 }
 
+/** The value at a dotted path: valueAt({ buyer: { name: 'A' } }, 'buyer.name') → 'A'. */
+export function valueAt(record, path) {
+  return String(path || '').split('.').reduce((v, k) => (v && typeof v === 'object' ? v[k] : undefined), record);
+}
+
+/**
+ * Counts (and optionally sums) records by a field. Pure. Returns what the model gets:
+ * { counted, groups: [{ value, count, sum? }] } with groups biggest first (by sum when one is asked for).
+ */
+export function aggregate(rows, { groupBy, sum, top = 30 } = {}) {
+  const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+  const round = (n) => Math.round(n * 100) / 100;
+  if (!groupBy) {
+    return { counted: rows.length, ...(sum ? { sum: round(rows.reduce((a, r) => a + num(valueAt(r, sum)), 0)), sumOf: sum } : {}) };
+  }
+  const groups = new Map();
+  for (const r of rows) {
+    let v = valueAt(r, groupBy);
+    if (v === undefined || v === null || v === '') v = '(none)';
+    if (typeof v === 'object') v = JSON.stringify(v).slice(0, 80);
+    const g = groups.get(v) || { value: v, count: 0, sum: 0 };
+    g.count += 1;
+    if (sum) g.sum += num(valueAt(r, sum));
+    groups.set(v, g);
+  }
+  const list = [...groups.values()].sort((a, b) => (sum ? b.sum - a.sum : b.count - a.count) || String(a.value).localeCompare(String(b.value)));
+  return {
+    counted: rows.length, groupedBy: groupBy, ...(sum ? { sumOf: sum } : {}), distinctValues: list.length,
+    groups: list.slice(0, top).map((g) => (sum ? { value: g.value, count: g.count, sum: round(g.sum) } : { value: g.value, count: g.count })),
+    ...(list.length > top ? { moreGroups: list.length - top } : {}),
+  };
+}
+
 /** The record area a lookup belongs to, for the audit line: "/api/orders/123" → "orders". */
 export const areaOf = (path) => String(path || '').replace(/^\/api\/(v1\/)?/, '').split('/')[0] || 'unknown';
 
@@ -262,9 +302,48 @@ export async function runTool(call, { app, req }) {
   let body;
   try { body = JSON.parse(res.text); } catch { body = null; }
   if (res.statusCode === 403) return { text: JSON.stringify({ notAllowed: true, reason: body?.error || 'This person is not allowed to see this.' }), area, refused: true };
-  if (res.statusCode === 404) return { text: JSON.stringify({ notFound: true, reason: body?.error || 'Nothing at that address. Check the guide or use list_addresses.' }), area };
+  if (res.statusCode === 404) return { text: JSON.stringify({ notFound: true, reason: body?.error || 'Nothing at that address. Check the guide or use list_addresses.', hint: 'Addresses ending in {id} need the record id, not its number. To find a record by its number (SO-, Q-, INV-, J-, SHP-), look up the list with params search=<number> or match=<number> first.' }), area };
   if (res.statusCode === 401) return { text: JSON.stringify({ error: 'The sign-in has expired.' }), area };
   if (res.statusCode >= 400) return { text: JSON.stringify({ error: body?.error || `The lookup failed (${res.statusCode}).` }), area };
   if (body === null) return { text: JSON.stringify({ error: 'That address does not return records.' }), area };
+
+  const groupBy = typeof args.group_by === 'string' && args.group_by.trim() ? args.group_by.trim().slice(0, 60) : null;
+  const sum = typeof args.sum === 'string' && args.sum.trim() ? args.sum.trim().slice(0, 60) : null;
+  const day = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) ? v.trim() : null);
+  const from = day(args.from);
+  const to = day(args.to);
+  if (groupBy || sum || from || to) {
+    // Read every page (100 at a time, at most MAX_AGGREGATE records), then count and sum here,
+    // so totals are exact instead of read off one page by the model.
+    const first = listOf(body);
+    if (!first) return { text: JSON.stringify({ error: 'group_by and sum work on lists only.' }), area };
+    const totalOf = (r, b) => Number(r.headers['x-total-count'] ?? b?.meta?.total ?? b?.pagination?.total ?? NaN);
+    const total = totalOf(res, body);
+    let rows = [...first.rows];
+    const pageSize = Number(params.limit || 100) || 100;
+    if (Number.isFinite(total) && total > rows.length && first.rows.length >= pageSize) {
+      const offsets = [];
+      for (let off = rows.length; off < Math.min(total, MAX_AGGREGATE); off += pageSize) offsets.push(off);
+      const pages = await Promise.all(offsets.map((off) => loopbackGet(app, urlOf({ ...params, limit: String(pageSize), offset: String(off) }), headers)));
+      for (const pg of pages) {
+        if (pg.statusCode !== 200) continue;
+        try { const more = listOf(JSON.parse(pg.text)); if (more) rows.push(...more.rows); } catch { /* skip a page that is not JSON */ }
+      }
+    }
+    const needle = typeof args.match === 'string' && args.match.trim() ? args.match.trim().toLowerCase() : null;
+    if (needle) rows = rows.filter((r) => JSON.stringify(r).toLowerCase().includes(needle));
+    let dateField = null;
+    if (from || to) {
+      dateField = typeof args.date_field === 'string' && args.date_field.trim() ? args.date_field.trim()
+        : ['invoiceDate', 'orderDate', 'shipDate', 'scheduledDate', 'createdAt'].find((f) => rows.some((r) => valueAt(r, f)));
+      rows = rows.filter((r) => { const d = String(valueAt(r, dateField) || '').slice(0, 10); return d && (!from || d >= from) && (!to || d <= to); });
+    }
+    const result = aggregate(rows, { groupBy, sum });
+    if (!groupBy && !sum) result.records = rows.slice(0, Math.min(MAX_ROWS, Number.parseInt(args.limit, 10) || DEFAULT_ROWS)).map((r) => shrink(r));
+    return { text: JSON.stringify({ ...(Number.isFinite(total) ? { totalRecords: total } : {}), ...(needle ? { match: args.match } : {}), ...(dateField ? { dateField, from, to } : {}), ...result,
+      ...(Number.isFinite(total) && total > MAX_AGGREGATE ? { note: `Only the newest ${MAX_AGGREGATE} of ${total} records were counted.` } : {}),
+      ...(!Number.isFinite(total) && first.rows.length >= pageSize ? { note: 'The server gave no total; this counted one page only.' } : {})
+    }).slice(0, MAX_CHARS), area };
+  }
   return { text: compactResult(body, { match: args.match, limit: args.limit, total: res.headers['x-total-count'] }), area };
 }

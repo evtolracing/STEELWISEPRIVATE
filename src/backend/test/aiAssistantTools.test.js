@@ -58,6 +58,8 @@ test('compacting: the list, the total, a match filter, and no secrets or empty f
   assert.equal(one.matching, 1);
   assert.equal(one.records[0].orderNumber, 'SO-1007');
   assert.deepEqual(one.other, { meta: { total: 60 } });
+  // The count a list carries in its body is the total when there is no header.
+  assert.equal(JSON.parse(compactResult({ data: rows.slice(0, 2), meta: { total: 19 } })).totalRecords, 19);
   assert.equal(JSON.parse(compactResult(rows, { limit: 999 })).shown, MAX_ROWS);
   const big = Array.from({ length: 40 }, (_, i) => ({ id: i, text: 'y'.repeat(190), more: 'z'.repeat(190), again: 'w'.repeat(190) }));
   const cut = compactResult(big, { limit: 40 });
@@ -79,11 +81,12 @@ function standIn() {
     next();
   });
   const orders = express.Router();
-  orders.get('/', (req, res) => { res.set('X-Total-Count', '2'); res.json([{ id: 'a', orderNumber: 'SO-1', status: req.query.status || 'ANY' }, { id: 'b', orderNumber: 'SO-2' }]); });
+  orders.get('/', (req, res) => { if (req.query.limit) res.set('X-Total-Count', '2'); res.json([{ id: 'a', orderNumber: 'SO-1', status: req.query.status || 'ANY' }, { id: 'b', orderNumber: 'SO-2' }]); });
   orders.get('/:id', (req, res) => (req.params.id === 'a' ? res.json({ id: 'a', orderNumber: 'SO-1' }) : res.status(404).json({ error: 'Order not found' })));
   orders.post('/', (req, res) => res.status(201).json({ created: true }));
   app.use('/api/orders', orders);
   app.get('/api/ledger/status', (req, res) => res.json({ active: true }));
+  app.get('/api/picky', (req, res) => (req.query.limit ? res.status(400).json({ error: 'no limit here' }) : res.json([{ id: 1 }])));
   app.get('/api/documents/:id/download', (req, res) => res.send('file'));
   app.get('/api/ai/assistant/x', (req, res) => res.json({}));
   return { app, seen };
@@ -98,7 +101,21 @@ test('a lookup runs as the person: their sign-in, branch and address, GET only',
   assert.equal(body.totalRecords, 2);
   assert.equal(body.records[0].status, 'OPEN');
   assert.equal(r.area, 'orders');
-  assert.deepEqual(seen[0], { method: 'GET', url: '/api/orders?status=OPEN', auth: 'Bearer clerk', branch: 'L01', ip: '10.1.2.3' });
+  assert.deepEqual(seen[0], { method: 'GET', url: '/api/orders?status=OPEN&limit=100', auth: 'Bearer clerk', branch: 'L01', ip: '10.1.2.3' });
+});
+
+test('a list without a limit is asked with limit=100 so the server gives the full count; a refused limit is dropped', async () => {
+  const { app, seen } = standIn();
+  const counted = JSON.parse((await runTool(call('look_up', { path: '/api/orders' }), { app, req: fakeReq('boss') })).text);
+  assert.equal(counted.totalRecords, 2);
+  assert.equal(counted.note, undefined);
+  const own = JSON.parse((await runTool(call('look_up', { path: '/api/orders', params: { limit: '1' } }), { app, req: fakeReq('boss') })).text);
+  assert.equal(own.totalRecords, 2);
+  assert.equal(seen.at(-1).url, '/api/orders?limit=1');
+  const picky = JSON.parse((await runTool(call('look_up', { path: '/api/picky' }), { app, req: fakeReq('boss') })).text);
+  assert.equal(picky.shown, 1);
+  assert.match(picky.note, /no total/);
+  assert.deepEqual(seen.slice(-2).map((x) => x.url), ['/api/picky?limit=100', '/api/picky']);
 });
 
 test('a refusal reaches the model as a refusal, and a missing record as not found', async () => {
@@ -127,7 +144,7 @@ test('blocked addresses are never sent to the app', async () => {
 
 test('the address list holds the GET routes only, without blocked ones', () => {
   const { app } = standIn();
-  assert.deepEqual(routeList(app), ['/api/ledger/status', '/api/orders', '/api/orders/:id']);
+  assert.deepEqual(routeList(app), ['/api/ledger/status', '/api/orders', '/api/orders/:id', '/api/picky']);
 });
 
 // A provider stand-in that asks for a lookup first and then answers from what it was given.
@@ -190,6 +207,9 @@ test('the instructions name the person and keep the ground rules', () => {
   assert.match(p, /2026-12-01/);
   assert.match(p, /You can read; you cannot change anything/);
   assert.match(p, /\/api\/invoices\/aging/);
+  assert.match(p, /"open" orders are PENDING, CONFIRMED, PARTIAL and HOLD/);
+  assert.doesNotMatch(p, /picked one branch/);
+  assert.match(agentSystemPrompt('x', new Date(), true), /picked one branch in the top bar/);
   assert.equal(describeUser(null), 'a signed-in user');
   assert.equal(statusLine({ name: 'look_up', arguments: '{"path":"/api/work-centers/1"}' }), 'Checking work centers…');
 });

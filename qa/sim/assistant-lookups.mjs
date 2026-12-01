@@ -146,7 +146,27 @@ try {
   await prisma.$disconnect();
   ok('the audit line names the areas read and how many lookups, without the question', audit[0]?.details?.mode === 'lookups' && JSON.stringify(audit[0]?.details?.recordKinds) === '["jobs"]' && !JSON.stringify(audit[0]).includes('LOOKUP'), JSON.stringify(audit[0]?.details));
 
-  // 10. A provider failure is a plain error, not the provider's words.
+  // 10. Every address in the guide answers for the admin, and any total the assistant is given is the
+  // same total the screen's own request reports.
+  const { ADDRESS_GUIDE } = await import('../../src/backend/src/services/ai/assistantAgent.js');
+  const guidePaths = [...new Set(ADDRESS_GUIDE.match(/\/api\/[a-z0-9\-/]+/gi))].filter((p) => !p.includes('{') && !/\/$/.test(p));
+  const broken = [];
+  const wrongTotals = [];
+  for (const p of guidePaths) {
+    if (['/api/production-quality', '/api/supplier-quality', '/api/customer-quality', '/api/safety', '/api/maintenance', '/api/assets', '/api/executive', '/api/ops-cockpit'].includes(p)) continue; // list_addresses prefixes
+    const got = resultOf((await ask('admin', `LOOKUP ${p}`)).body.content);
+    if (got.error || got.notFound) { broken.push(`${p}: ${got.error || got.reason}`); continue; }
+    const screen = await direct('admin', `${p}?limit=100`);
+    const screenTotal = screen.total ?? screen.body?.meta?.total ?? screen.body?.total;
+    if (screenTotal !== undefined && screenTotal !== null && String(got.totalRecords ?? got.total ?? got.meta?.total) !== String(screenTotal)) wrongTotals.push(`${p}: ${got.totalRecords ?? got.total} vs ${screenTotal}`);
+  }
+  ok(`every address in the guide answers (${guidePaths.length} checked)`, broken.length === 0, broken.join('; '));
+  ok('every total the assistant is given matches the screen\'s own count', wrongTotals.length === 0, wrongTotals.join('; '));
+  const confirmed = resultOf((await ask('admin', 'LOOKUP /api/orders {"status":"CONFIRMED"}')).body.content);
+  const confirmedScreen = await direct('admin', '/api/orders?status=CONFIRMED&limit=100');
+  ok('a status filter gives the full count of that status, not one page', String(confirmed.totalRecords) === confirmedScreen.total, `${confirmed.totalRecords} vs ${confirmedScreen.total}`);
+
+  // 11. A provider failure is a plain error, not the provider's words.
   stub.removeAllListeners('request');
   stub.on('request', (req, res) => { res.writeHead(500, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: { message: 'internal detail sk-SECRET' } })); });
   const down = await ask('admin', 'hello');

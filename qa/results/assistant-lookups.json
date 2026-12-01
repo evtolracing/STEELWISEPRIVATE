@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-01T06:34:25.435Z",
-  "passed": 17,
+  "ranAt": "2026-12-01T06:48:37.250Z",
+  "passed": 20,
   "failed": 0,
   "results": [
     {
@@ -80,6 +80,21 @@
     },
     {
       "name": "the audit line names the areas read and how many lookups, without the question",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "every address in the guide answers (45 checked)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "every total the assistant is given matches the screen's own count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a status filter gives the full count of that status, not one page",
       "pass": true,
       "detail": ""
     },

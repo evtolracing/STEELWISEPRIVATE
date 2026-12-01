@@ -100,13 +100,36 @@ export function boardCounts(jobs = [], now = new Date()) {
 
 /**
  * The board's quick views: the Hot, Overdue and In Progress figures are buttons that narrow the board to those jobs.
- * Each view keeps only open jobs, so the Completed column empties while one is on.
+ * Every view but Recently finished keeps only open jobs, so the Completed column empties while one is on.
  */
 export const BOARD_VIEWS = {
+  open: { label: 'Open jobs', match: (j) => isOpen(j) },
+  finished: { label: 'Recently finished', match: (j) => !isOpen(j) },
   hot: { label: 'Hot jobs', match: (j) => isOpen(j) && j.priority === 'HOT' },
   overdue: { label: 'Overdue', match: (j, now) => isOverdue(j, now) },
   inProgress: { label: 'In progress', match: (j) => isOpen(j) && j.status === 'IN_PROCESS' },
 }
+/**
+ * The priorities a job on the board can have, highest first. The server stores 1 to 5 and sends HOT, HIGH, NORMAL or
+ * LOW; older screens said URGENT or RUSH for HIGH, so those read as HIGH here and are saved as HIGH.
+ */
+export const BOARD_PRIORITIES = ['HOT', 'HIGH', 'NORMAL', 'LOW']
+export function boardPriority(p) {
+  const v = String(p || '').toUpperCase()
+  if (v === 'URGENT' || v === 'RUSH') return 'HIGH'
+  return BOARD_PRIORITIES.includes(v) ? v : 'NORMAL'
+}
+
+/**
+ * The instructions a job made with New Job on the board carries: the customer first (the card reads it from there),
+ * then the material, the pieces and the notes. The server keeps instructions, not separate notes or piece counts.
+ */
+export function newJobInstructions({ customerName = '', material = '', targetPieces = '', notes = '' } = {}) {
+  const pieces = Number(targetPieces) > 0 ? `${Number(targetPieces)} pieces` : ''
+  return [`${customerName.trim()} - ${material.trim() || 'No material specified'}`, pieces, notes.trim() && `Notes: ${notes.trim()}`]
+    .filter(Boolean).join(' · ').slice(0, 2000)
+}
+
 /** The jobs one quick view shows. No view, or a name the board does not have, shows every job. */
 export function inBoardView(jobs = [], view, now = new Date()) {
   const v = BOARD_VIEWS[view]

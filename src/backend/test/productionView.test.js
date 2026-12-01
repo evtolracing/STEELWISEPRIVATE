@@ -266,7 +266,12 @@ test('the board quick views keep only the jobs their figure counts', async () =>
   assert.equal(ids('overdue').length, counts.overdue);
   assert.equal(ids('hot').length, counts.hot);
   assert.equal(ids('inProgress').length, counts.inProgress);
-  assert.deepEqual(Object.keys(BOARD_VIEWS).sort(), ['hot', 'inProgress', 'overdue']);
+  assert.deepEqual(Object.keys(BOARD_VIEWS).sort(), ['finished', 'hot', 'inProgress', 'open', 'overdue']);
+  // Owner, 2026-12-01: Open jobs and Recently finished are buttons too.
+  assert.deepEqual(ids('open'), ['late', 'hotLate', 'onTime', 'noDate']);
+  assert.equal(ids('open').length, counts.open);
+  assert.deepEqual(ids('finished'), ['shippedLate']);
+  assert.equal(ids('finished').length, counts.finished);
   assert.equal(boardViewFrom('?view=overdue'), 'overdue');
   assert.equal(boardViewFrom('?search=SO-1&view=hot'), 'hot');
   assert.equal(boardViewFrom('?view=drop-table'), null);
@@ -277,10 +282,39 @@ test('the Order Board wires its Overdue, Hot and In Progress figures to the quic
   const fs = await import('node:fs');
   const board = fs.readFileSync(new URL('../../frontend/src/components/jobs/ModernKanbanBoard.jsx', import.meta.url), 'utf8');
   const page = fs.readFileSync(new URL('../../frontend/src/pages/ModernOrderBoardPage.jsx', import.meta.url), 'utf8');
-  for (const name of ['hot', 'overdue', 'inProgress']) {
+  for (const name of ['open', 'hot', 'overdue', 'inProgress']) {
     assert.match(board, new RegExp(`viewChip\\('${name}'\\)`), `board chip ${name} is a button`);
     assert.match(page, new RegExp(`tileButton\\('${name}'\\)`), `header figure ${name} is a button`);
   }
   assert.match(board, /jobs=\{shownJobs\}/, 'the columns show the quick view');
   assert.match(page, /view=\{view\}\s+onViewChange=\{setView\}/, 'the page and the board share one view');
+});
+
+// Owner, 2026-12-01: every control on the Order Board works. The browser run is qa/sim/ui-order-board-controls.cjs.
+test('the board\'s priorities are the ones the server sends, so each filter finds its jobs', async () => {
+  const { BOARD_PRIORITIES, boardPriority } = await import('../../frontend/src/components/production/productionView.js');
+  assert.deepEqual(BOARD_PRIORITIES, ['HOT', 'HIGH', 'NORMAL', 'LOW']);
+  assert.equal(boardPriority('URGENT'), 'HIGH');
+  assert.equal(boardPriority('rush'), 'HIGH');
+  assert.equal(boardPriority('HOT'), 'HOT');
+  assert.equal(boardPriority(undefined), 'NORMAL');
+  // What the server sends for each stored priority is one the board offers.
+  const fs = await import('node:fs');
+  const jobs = fs.readFileSync(new URL('../src/routes/jobs.js', import.meta.url), 'utf8');
+  const sent = jobs.match(/PRIORITY_INT_TO_STRING = \{([^}]*)\}/)[1].match(/'([A-Z]+)'/g).map((x) => x.replace(/'/g, ''));
+  for (const p of sent) assert.ok(BOARD_PRIORITIES.includes(p), `${p} is offered on the board`);
+});
+
+test('New Job keeps everything typed in the job\'s instructions', async () => {
+  const { newJobInstructions } = await import('../../frontend/src/components/production/productionView.js');
+  assert.equal(newJobInstructions({ customerName: 'Acme ', material: 'HR plate', targetPieces: '12', notes: ' Deburr ' }), 'Acme - HR plate · 12 pieces · Notes: Deburr');
+  assert.equal(newJobInstructions({ customerName: 'Acme' }), 'Acme - No material specified');
+  assert.equal(newJobInstructions({ customerName: 'Acme', targetPieces: '0' }), 'Acme - No material specified');
+});
+
+test('the card buttons only ask for moves the board allows', async () => {
+  const fs = await import('node:fs');
+  const page = fs.readFileSync(new URL('../../frontend/src/pages/ModernOrderBoardPage.jsx', import.meta.url), 'utf8');
+  assert.match(page, /handlePauseJob = async \(job\) => \{\s*await handleStatusChange\(job\.id, JOB_STATUSES\.ON_HOLD\)/);
+  assert.match(page, /WAITING_QC\) \{ navigate\('\/qc'\)/);
 });

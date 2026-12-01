@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react'
-import { workOrderText } from '../production/productionView'
+import { workOrderText, boardPriority, BOARD_PRIORITIES } from '../production/productionView'
 import {
   Card,
   CardContent,
@@ -71,14 +71,14 @@ import ChangePlanButton from './ChangePlanButton'
 import StepLights from './StepLights'
 const PRIORITY_GRADIENTS = {
   HOT: 'linear-gradient(135deg, rgba(244,67,54,0.15) 0%, rgba(255,138,128,0.1) 100%)',
-  URGENT: 'linear-gradient(135deg, rgba(255,152,0,0.15) 0%, rgba(255,193,7,0.1) 100%)',
+  HIGH: 'linear-gradient(135deg, rgba(255,152,0,0.15) 0%, rgba(255,193,7,0.1) 100%)',
   NORMAL: 'linear-gradient(135deg, rgba(33,150,243,0.08) 0%, rgba(100,181,246,0.05) 100%)',
   LOW: 'linear-gradient(135deg, rgba(158,158,158,0.08) 0%, rgba(189,189,189,0.05) 100%)',
 }
 
 const PRIORITY_ICONS = {
   HOT: FireIcon,
-  URGENT: BoltIcon,
+  HIGH: BoltIcon,
   NORMAL: null,
   LOW: null,
 }
@@ -105,9 +105,10 @@ const ModernJobCard = ({
   const [isHovered, setIsHovered] = useState(false)
   
   const statusConfig = JOB_STATUS_CONFIG[job.status] || {}
-  const priorityConfig = PRIORITY_LEVELS_CONFIG?.[job.priority] || {}
+  const priority = boardPriority(job.priority)
+  const priorityConfig = PRIORITY_LEVELS_CONFIG?.[priority] || {}
   const processingType = PROCESSING_TYPES[job.processingType] || job.processingType
-  const PriorityIconComponent = PRIORITY_ICONS[job.priority]
+  const PriorityIconComponent = PRIORITY_ICONS[priority]
 
   const formatWeight = (lbs) => {
     if (!lbs) return '—'
@@ -146,7 +147,7 @@ const ModernJobCard = ({
   }
 
   const isHotJob = job.priority === 'HOT'
-  const isUrgent = job.priority === 'URGENT'
+  const isUrgent = priority === 'HIGH'
   const isOverdue = job.dueDate && new Date(job.dueDate) < new Date()
 
   // AI-generated hints based on job data
@@ -182,8 +183,9 @@ const ModernJobCard = ({
   }
 
   const handleSave = async () => {
+    // Only what the card lets a person change goes back: the instructions and the priority.
     if (onUpdate) {
-      await onUpdate(job.id, editedJob)
+      await onUpdate(job.id, { instructions: editedJob.instructions ?? '', priority: boardPriority(editedJob.priority) })
     }
     setEditing(false)
   }
@@ -213,7 +215,7 @@ const ModernJobCard = ({
         }}
         sx={{
           cursor: draggable && !editing ? 'grab' : onClick && !editing ? 'pointer' : 'default',
-          background: PRIORITY_GRADIENTS[job.priority] || PRIORITY_GRADIENTS.NORMAL,
+          background: PRIORITY_GRADIENTS[priority] || PRIORITY_GRADIENTS.NORMAL,
           backdropFilter: 'blur(10px)',
           border: '1px solid',
           borderColor: isHotJob 
@@ -358,14 +360,11 @@ const ModernJobCard = ({
                 </Zoom>
               )}
               <Chip
-                label={editedJob.priority || job.priority}
+                label={editing ? boardPriority(editedJob.priority) : priority}
                 size="small"
-                onClick={(e) => {
-                  if (editing && onUpdate) {
-                    e.stopPropagation()
-                    setPriorityMenu(e.currentTarget)
-                  }
-                }}
+                data-testid="card-priority"
+                // Only a card being edited changes its priority; otherwise the chip is a label, not a button.
+                onClick={editing && onUpdate ? (e) => { e.stopPropagation(); setPriorityMenu(e.currentTarget) } : undefined}
                 sx={{
                   background: priorityConfig.bgColor 
                     ? `linear-gradient(135deg, ${priorityConfig.bgColor}, ${alpha(priorityConfig.color || '#666', 0.1)})`
@@ -393,19 +392,20 @@ const ModernJobCard = ({
             onClose={() => setPriorityMenu(null)}
             TransitionComponent={Fade}
           >
-            {['HOT', 'URGENT', 'NORMAL', 'LOW'].map((priority) => (
+            {BOARD_PRIORITIES.map((p) => (
               <MenuItem
-                key={priority}
-                selected={editedJob.priority === priority}
-                onClick={() => {
-                  setEditedJob({ ...editedJob, priority })
+                key={p}
+                selected={boardPriority(editedJob.priority) === p}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setEditedJob({ ...editedJob, priority: p })
                   setPriorityMenu(null)
                 }}
               >
                 <Stack direction="row" spacing={1} alignItems="center">
-                  {priority === 'HOT' && <FireIcon sx={{ color: 'error.main', fontSize: 18 }} />}
-                  {priority === 'URGENT' && <BoltIcon sx={{ color: 'warning.main', fontSize: 18 }} />}
-                  <span>{priority}</span>
+                  {p === 'HOT' && <FireIcon sx={{ color: 'error.main', fontSize: 18 }} />}
+                  {p === 'HIGH' && <BoltIcon sx={{ color: 'warning.main', fontSize: 18 }} />}
+                  <span>{p}</span>
                 </Stack>
               </MenuItem>
             ))}
@@ -682,6 +682,25 @@ const ModernJobCard = ({
                     <Tooltip title="Start Job">
                       <IconButton
                         size="small"
+                        aria-label="Start Job"
+                        onClick={(e) => { e.stopPropagation(); onStart(job); }}
+                        sx={{
+                          bgcolor: 'success.main',
+                          color: 'white',
+                          width: 28,
+                          height: 28,
+                          '&:hover': { bgcolor: 'success.dark', transform: 'scale(1.1)' },
+                        }}
+                      >
+                        <PlayIcon sx={{ fontSize: 16 }} />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  {job.status === 'ON_HOLD' && onStart && (
+                    <Tooltip title="Resume Job">
+                      <IconButton
+                        size="small"
+                        aria-label="Resume Job"
                         onClick={(e) => { e.stopPropagation(); onStart(job); }}
                         sx={{
                           bgcolor: 'success.main',
@@ -696,9 +715,10 @@ const ModernJobCard = ({
                     </Tooltip>
                   )}
                   {job.status === 'IN_PROCESS' && onPause && (
-                    <Tooltip title="Pause Job">
+                    <Tooltip title="Pause Job: put it on hold">
                       <IconButton
                         size="small"
+                        aria-label="Pause Job"
                         onClick={(e) => { e.stopPropagation(); onPause(job); }}
                         sx={{
                           bgcolor: 'warning.main',
@@ -713,9 +733,10 @@ const ModernJobCard = ({
                     </Tooltip>
                   )}
                   {(job.status === 'IN_PROCESS' || job.status === 'WAITING_QC') && onComplete && (
-                    <Tooltip title="Complete Job">
+                    <Tooltip title={job.status === 'WAITING_QC' ? 'Inspect in Quality: a pass moves it to Packaging' : 'Complete Job: send to QC'}>
                       <IconButton
                         size="small"
+                        aria-label={job.status === 'WAITING_QC' ? 'Inspect in Quality' : 'Complete Job'}
                         onClick={(e) => { e.stopPropagation(); onComplete(job); }}
                         sx={{
                           bgcolor: 'primary.main',

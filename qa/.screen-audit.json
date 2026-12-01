@@ -2,8 +2,7 @@
  "screens": 139,
  "tally": {
   "STATIC": 5,
-  "REAL": 123,
-  "SAMPLE, LABELLED": 11
+  "REAL": 134
  },
  "unlabelled": [],
  "mixed": [],
@@ -173,49 +172,49 @@
   {
    "route": "contractors/active",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ContractorPortal/ActiveVisitorsDashboard.jsx"
   },
   {
    "route": "contractors/registry",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ContractorPortal/ContractorRegistryPage.jsx"
   },
   {
    "route": "contractors/invitations",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ContractorPortal/PreRegistrationPage.jsx"
   },
   {
    "route": "contractors/kiosk",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ContractorPortal/CheckInKiosk.jsx"
   },
   {
    "route": "training/dashboard",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Training/TrainingDashboard.jsx"
   },
   {
    "route": "training/courses",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Training/CourseCatalogPage.jsx"
   },
   {
    "route": "training/my-certs",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Training/MyCertificationsPage.jsx"
   },
   {
    "route": "training/matrix",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Training/CompetencyMatrixPage.jsx"
   },
   {
@@ -263,7 +262,7 @@
   {
    "route": "maintenance/dashboard",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Maintenance/MaintenanceDashboard.jsx"
   },
   {
@@ -281,13 +280,13 @@
   {
    "route": "maintenance/pm-schedules",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Maintenance/PMSchedules.jsx"
   },
   {
    "route": "maintenance/parts",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Maintenance/PartsInventory.jsx"
   },
   {

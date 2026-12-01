@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, Navigate, Link as RouterLink } from 'react-router-dom'
 import { Alert, Box, Button, Paper, Typography, useMediaQuery, useTheme } from '@mui/material'
 import { useAuth } from '../../hooks/useAuth'
-import { canAccessPath, homeFor, roleLabel, workspaceFor } from '../../config/roleAccess'
+import { canAccessPath, homeFor, isExternalRole, roleLabel, workspaceFor } from '../../config/roleAccess'
 import Sidebar from './Sidebar'
 import TopBar from './TopBar'
 import PrintQueueDrawer from './PrintQueueDrawer'
@@ -90,6 +90,9 @@ export default function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const mainRef = useRef(null)
   const pageName = usePageName(mainRef)
+  // The print queue is the shop's own: a customer or partner login has no right to read it and is not asked to.
+  const { user: signedIn } = useAuth()
+  const staffLogin = Boolean(signedIn) && !isExternalRole(signedIn.role)
   // The phone menu never stays open behind a wide screen.
   useEffect(() => { if (!isMobile) setMobileOpen(false) }, [isMobile])
 
@@ -134,7 +137,7 @@ export default function AppLayout() {
           <RoleGate />
         </Box>
 
-        <PrintQueueDrawer />
+        {staffLogin && <PrintQueueDrawer />}
       </Box>
     </>
   )

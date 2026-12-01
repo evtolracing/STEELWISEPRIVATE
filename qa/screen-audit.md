@@ -6,8 +6,7 @@ How to read the verdict. REAL: the screen or a component it uses calls the serve
 
 | Verdict | Screens |
 |---|---:|
-| REAL | 123 |
-| SAMPLE, LABELLED | 11 |
+| REAL | 134 |
 | STATIC | 5 |
 
 ## Screens that show made-up data with no notice
@@ -50,14 +49,14 @@ None.
 | /customer-quality/rma | Yes | REAL | pages/CustomerQuality/RMAManagementPage.jsx |
 | /customer-quality/car | Yes | REAL | pages/CustomerQuality/CARManagementPage.jsx |
 | /customer-quality/credits | Yes | REAL | pages/CustomerQuality/CreditsApprovalsPage.jsx |
-| /contractors/active | Yes | SAMPLE, LABELLED | pages/ContractorPortal/ActiveVisitorsDashboard.jsx |
-| /contractors/registry | Yes | SAMPLE, LABELLED | pages/ContractorPortal/ContractorRegistryPage.jsx |
-| /contractors/invitations | Yes | SAMPLE, LABELLED | pages/ContractorPortal/PreRegistrationPage.jsx |
-| /contractors/kiosk | Yes | SAMPLE, LABELLED | pages/ContractorPortal/CheckInKiosk.jsx |
-| /training/dashboard | Yes | SAMPLE, LABELLED | pages/Training/TrainingDashboard.jsx |
-| /training/courses | Yes | SAMPLE, LABELLED | pages/Training/CourseCatalogPage.jsx |
-| /training/my-certs | Yes | SAMPLE, LABELLED | pages/Training/MyCertificationsPage.jsx |
-| /training/matrix | Yes | SAMPLE, LABELLED | pages/Training/CompetencyMatrixPage.jsx |
+| /contractors/active | Yes | REAL | pages/ContractorPortal/ActiveVisitorsDashboard.jsx |
+| /contractors/registry | Yes | REAL | pages/ContractorPortal/ContractorRegistryPage.jsx |
+| /contractors/invitations | Yes | REAL | pages/ContractorPortal/PreRegistrationPage.jsx |
+| /contractors/kiosk | Yes | REAL | pages/ContractorPortal/CheckInKiosk.jsx |
+| /training/dashboard | Yes | REAL | pages/Training/TrainingDashboard.jsx |
+| /training/courses | Yes | REAL | pages/Training/CourseCatalogPage.jsx |
+| /training/my-certs | Yes | REAL | pages/Training/MyCertificationsPage.jsx |
+| /training/matrix | Yes | REAL | pages/Training/CompetencyMatrixPage.jsx |
 | /qc | Yes | REAL | pages/QC/QCDashboardPage.jsx |
 | /qc/inspect/:id | No | REAL | pages/QC/QCInspectionPage.jsx |
 | /production-quality/dashboard | Yes | REAL | pages/ProductionQuality/QualityDashboard.jsx |
@@ -65,11 +64,11 @@ None.
 | /production-quality/ncr | Yes | REAL | pages/ProductionQuality/NCRManagement.jsx |
 | /production-quality/spc | Yes | REAL | pages/ProductionQuality/SPCChartsPage.jsx |
 | /production-quality/trace | Yes | REAL | pages/ProductionQuality/TraceabilitySearch.jsx |
-| /maintenance/dashboard | Yes | SAMPLE, LABELLED | pages/Maintenance/MaintenanceDashboard.jsx |
+| /maintenance/dashboard | Yes | REAL | pages/Maintenance/MaintenanceDashboard.jsx |
 | /maintenance/work-orders | Yes | REAL | pages/Maintenance/WorkOrderCenter.jsx |
 | /maintenance/assets | Yes | REAL | pages/Maintenance/AssetRegistry.jsx |
-| /maintenance/pm-schedules | Yes | SAMPLE, LABELLED | pages/Maintenance/PMSchedules.jsx |
-| /maintenance/parts | Yes | SAMPLE, LABELLED | pages/Maintenance/PartsInventory.jsx |
+| /maintenance/pm-schedules | Yes | REAL | pages/Maintenance/PMSchedules.jsx |
+| /maintenance/parts | Yes | REAL | pages/Maintenance/PartsInventory.jsx |
 | /provenance | Yes | REAL | pages/Provenance/ProvenanceLookupPage.jsx |
 | /safety | Yes | REAL | apps/safety/SafetyDashboard.jsx |
 | /safety/incidents | Yes | REAL | apps/safety/IncidentsPage.jsx |

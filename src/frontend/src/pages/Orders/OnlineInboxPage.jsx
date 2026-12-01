@@ -49,7 +49,14 @@ export default function OnlineInboxPage() {
     try {
       const filter = statusFilter === 'ALL' ? {} : { status: statusFilter }
       const res = await listOnlineOrders(filter)
-      setOrders(res.data || [])
+      // The inbox row is the web order as stored: its number, lines, total and time have the store's names.
+      setOrders((res.data || []).map((o) => ({
+        ...o,
+        orderNumber: o.orderNumber || o.externalOrderId,
+        lineCount: o.lineCount ?? (Array.isArray(o.items) ? o.items.length : undefined),
+        total: o.total ?? o.subtotal,
+        createdAt: o.createdAt || o.receivedAt,
+      })))
     } catch { setOrders([]) }
     setLoading(false)
   }, [statusFilter])

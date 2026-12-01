@@ -328,7 +328,7 @@ router.post('/', async (req, res) => {
     if (await aiProvider.toolProvider()) {
       const answer = await runAgent({ messages: userMessages, user: req.user, app: req.app, req, config, timeZone: req.body?.timeZone });
       await recordAsked(req.user, answer.areas, 'ANSWERED', { lookups: answer.lookups, refusedLookups: answer.refused, mode: 'lookups' });
-      return res.json({ content: answer.content || 'I could not put an answer together. Please ask again.', queryTypes: answer.areas, hasDbData: answer.lookups > 0 });
+      return res.json({ content: answer.content || 'I could not put an answer together. Please ask again.', queryTypes: answer.areas, hasDbData: answer.lookups > 0, ...(answer.action ? { action: answer.action } : {}) });
     }
 
     const lastUserMsg = userMessages.filter(m => m.role === 'user').pop()?.content || '';
@@ -410,6 +410,8 @@ router.post('/stream', async (req, res) => {
       const answer = await runAgent({ messages: userMessages, user: req.user, app: req.app, req, config, timeZone: req.body?.timeZone, onStatus: (text) => sendSSE('status', { text }) });
       const content = answer.content || 'I could not put an answer together. Please ask again.';
       sendSSE('meta', { queryTypes: answer.areas, hasDbData: answer.lookups > 0, mode: 'lookups' });
+      // A screen the person asked to open: the window moves there (the page's own role checks still apply).
+      if (answer.action) sendSSE('action', answer.action);
       // Sent a sentence at a time, so the voice can start on the first sentence.
       for (const part of content.match(/[^.!?\n]+[.!?]*\s*|\n+/g) || [content]) sendSSE('delta', { text: part });
       await recordAsked(req.user, answer.areas, 'ANSWERED', { lookups: answer.lookups, refusedLookups: answer.refused, mode: 'lookups' });

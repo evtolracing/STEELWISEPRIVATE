@@ -11,6 +11,7 @@
  * Pure parts (checkLookupPath, compactResult, routeList) are tested in test/aiAssistantTools.test.js.
  */
 import http from 'node:http';
+import { OPEN_SCREEN_TOOL, openScreen } from './assistantScreens.js';
 
 /** At most this many records of one list go to the model, and at most this many characters per lookup. */
 export const MAX_ROWS = 40;
@@ -44,7 +45,9 @@ export function cleanParams(params) {
   if (!params || typeof params !== 'object' || Array.isArray(params)) return out;
   for (const [k, v] of Object.entries(params).slice(0, 12)) {
     if (!/^[A-Za-z][A-Za-z0-9_]{0,40}$/.test(k)) continue;
-    if (['string', 'number', 'boolean'].includes(typeof v) && String(v).length <= 120) out[k] = String(v);
+    // A list of values (status: ["PENDING", "HOLD"]) is sent as "PENDING,HOLD"; runTool splits it if the address wants one.
+    const val = Array.isArray(v) && v.length && v.every((x) => ['string', 'number'].includes(typeof x)) ? v.join(',') : v;
+    if (['string', 'number', 'boolean'].includes(typeof val) && String(val).length <= 120) out[k] = String(val);
   }
   return out;
 }
@@ -188,6 +191,7 @@ export const TOOLS = [
       },
     },
   },
+  OPEN_SCREEN_TOOL,
 ];
 
 /** The headers that carry who is asking, copied from the person's own request. */
@@ -286,12 +290,52 @@ export function fieldsOf(record) {
 export const areaOf = (path) => String(path || '').replace(/^\/api\/(v1\/)?/, '').split('/')[0] || 'unknown';
 
 /**
+ * Puts back together the lookups of a split filter (status=PENDING,HOLD done as status=PENDING and
+ * status=HOLD): counts and sums are added, groups merged, and each value's own count is listed.
+ */
+export function combineParts(key, values, parts) {
+  const res = parts.map((p) => { try { return JSON.parse(p.text); } catch { return { error: 'unreadable' }; } });
+  const refused = res.find((r) => r.notAllowed);
+  if (refused) return JSON.stringify(refused);
+  const add = (f) => (res.every((r) => Number.isFinite(Number(r[f]))) ? Math.round(res.reduce((a, r) => a + Number(r[f]), 0) * 100) / 100 : undefined);
+  const out = {
+    splitBy: key,
+    note: `This address takes one ${key} at a time, so each was looked up separately and the results added. The totals below cover all of them together.`,
+    perValue: values.map((v, i) => ({ [key]: v, ...Object.fromEntries(['totalRecords', 'counted', 'sum', 'error'].filter((f) => res[i][f] !== undefined).map((f) => [f, res[i][f]])) })),
+  };
+  for (const f of ['totalRecords', 'counted', 'sum']) { const t = add(f); if (t !== undefined) out[f] = t; }
+  if (res.some((r) => Array.isArray(r.groups))) {
+    const merged = new Map();
+    for (const r of res) for (const g of r.groups || []) {
+      const m = merged.get(g.value) || { value: g.value, count: 0, ...(g.sum !== undefined ? { sum: 0 } : {}) };
+      m.count += g.count;
+      if (g.sum !== undefined) m.sum = Math.round((m.sum + g.sum) * 100) / 100;
+      merged.set(g.value, m);
+    }
+    out.groupedBy = res.find((r) => r.groupedBy)?.groupedBy;
+    out.groups = [...merged.values()].sort((a, b) => (b.sum ?? b.count) - (a.sum ?? a.count)).slice(0, 30);
+  }
+  const records = res.flatMap((r) => r.records || []);
+  if (records.length) out.records = records.slice(0, DEFAULT_ROWS);
+  let text = JSON.stringify(out);
+  while (text.length > MAX_CHARS && out.records?.length > 1) { out.records = out.records.slice(0, Math.floor(out.records.length / 2)); text = JSON.stringify(out); }
+  return text.slice(0, MAX_CHARS);
+}
+
+/**
  * Runs one tool call the model asked for. Returns { text, area } where text goes back to the model.
  * `app` is the Express app (req.app) and `req` the person's request.
  */
-export async function runTool(call, { app, req }) {
+export async function runTool(call, { app, req }, { part = false } = {}) {
   let args;
   try { args = JSON.parse(call.arguments || '{}'); } catch { return { text: JSON.stringify({ error: 'The tool arguments were not valid JSON.' }), area: null }; }
+
+  if (call.name === 'open_screen') {
+    // Opening a record page needs the same read the page itself makes, as the person.
+    const headers = { ...callerHeaders(req), ...(req.ip ? { 'x-forwarded-for': req.ip } : {}) };
+    const r = await openScreen(args, { canRead: async (apiPath) => (await loopbackGet(app, apiPath, headers)).statusCode });
+    return { ...r, area: null };
+  }
 
   if (call.name === 'list_addresses') {
     const prefix = typeof args.prefix === 'string' ? args.prefix.trim() : '';
@@ -315,6 +359,17 @@ export async function runTool(call, { app, req }) {
   const urlOf = (p) => { const q = new URLSearchParams(p).toString(); return q ? `${path}?${q}` : path; };
   let res = await loopbackGet(app, urlOf(addedLimit ? { ...params, limit: '100' } : params), headers);
   if (addedLimit && res.statusCode === 400) res = await loopbackGet(app, urlOf(params), headers);
+  // A filter with several values (status=PENDING,CONFIRMED,HOLD) that the address refuses: look each
+  // value up on its own and add them, rather than leave the model to fall back to an unfiltered count.
+  if (res.statusCode === 400 && !part) {
+    const multi = Object.entries(params).filter(([, v]) => v.includes(','));
+    if (multi.length === 1) {
+      const [key, joined] = multi[0];
+      const values = [...new Set(joined.split(',').map((x) => x.trim()).filter(Boolean))].slice(0, 8);
+      const parts = await Promise.all(values.map((v) => runTool({ ...call, arguments: JSON.stringify({ ...args, params: { ...params, [key]: v } }) }, { app, req }, { part: true })));
+      return { text: combineParts(key, values, parts), area, refused: parts.some((p) => p.refused) };
+    }
+  }
   let body;
   try { body = JSON.parse(res.text); } catch { body = null; }
   if (res.statusCode === 403) return { text: JSON.stringify({ notAllowed: true, reason: body?.error || 'This person is not allowed to see this.' }), area, refused: true };

@@ -89,6 +89,16 @@ function standIn() {
   // 250 orders over 3 pages, like the real list: X-Total-Count and limit/offset.
   const many = Array.from({ length: 250 }, (_, i) => ({ id: `m${i}`, orderNumber: `SO-${i}`, orderDate: i < 30 ? '2026-11-15T10:00:00Z' : '2026-10-01T10:00:00Z', totalAmount: String(i % 5 === 0 ? 100 : 10), buyer: { name: i % 5 === 0 ? 'Big Co' : `Small ${i % 3}` } }));
   app.get('/api/many', (req, res) => { const lim = Number(req.query.limit || 100); const off = Number(req.query.offset || 0); res.set('X-Total-Count', String(many.length)); res.json(many.slice(off, off + lim)); });
+  // Takes one status at a time, like the real orders list: "PENDING,HOLD" is a 400.
+  const byStatus = { PENDING: 10, CONFIRMED: 41, HOLD: 3, COMPLETE: 204 };
+  app.get('/api/one-status', (req, res) => {
+    const st = req.query.status;
+    if (st !== undefined && !byStatus[st]) return res.status(400).json({ error: 'Invalid status' });
+    const n = st ? byStatus[st] : 258;
+    const lim = Number(req.query.limit || 100); const off = Number(req.query.offset || 0);
+    res.set('X-Total-Count', String(n));
+    res.json(Array.from({ length: Math.max(0, Math.min(lim, n - off)) }, (_, i) => ({ id: `${st}${off + i}`, status: st || 'ANY', totalAmount: 1, buyer: { name: i % 2 ? 'A' : 'B' } })));
+  });
   app.get('/api/picky', (req, res) => (req.query.limit ? res.status(400).json({ error: 'no limit here' }) : res.json([{ id: 1 }])));
   app.get('/api/documents/:id/download', (req, res) => res.send('file'));
   app.get('/api/ai/assistant/x', (req, res) => res.json({}));
@@ -147,7 +157,7 @@ test('blocked addresses are never sent to the app', async () => {
 
 test('the address list holds the GET routes only, without blocked ones', () => {
   const { app } = standIn();
-  assert.deepEqual(routeList(app), ['/api/ledger/status', '/api/many', '/api/orders', '/api/orders/:id', '/api/picky']);
+  assert.deepEqual(routeList(app), ['/api/ledger/status', '/api/many', '/api/one-status', '/api/orders', '/api/orders/:id', '/api/picky']);
 });
 
 // A provider stand-in that asks for a lookup first and then answers from what it was given.
@@ -287,4 +297,34 @@ test('the guide names the field for the customer on orders and treats every aged
   assert.match(p, /buyer\.name = the customer/);
   assert.match(p, /days1to30, days31to60, days61to90 and over90 are all PAST DUE/);
   assert.match(p, /fieldsAvailable/);
+});
+
+test('a filter with several values the address refuses is looked up one value at a time and added, never dropped', async () => {
+  const { app, seen } = standIn();
+  const r = JSON.parse((await runTool(call('look_up', { path: '/api/one-status', params: { status: 'PENDING,CONFIRMED,PARTIAL,HOLD' } }), { app, req: fakeReq('boss') })).text);
+  // PARTIAL is refused by this address, so it reports an error and the rest still add up.
+  assert.equal(r.totalRecords, undefined);
+  assert.deepEqual(r.perValue.map((p) => [p.status, p.totalRecords]), [['PENDING', 10], ['CONFIRMED', 41], ['PARTIAL', undefined], ['HOLD', 3]]);
+  const ok = JSON.parse((await runTool(call('look_up', { path: '/api/one-status', params: { status: ['PENDING', 'CONFIRMED', 'HOLD'] } }), { app, req: fakeReq('boss') })).text);
+  assert.equal(ok.totalRecords, 54);
+  assert.equal(ok.splitBy, 'status');
+  assert.ok(!seen.some((x) => x.url === '/api/one-status?limit=100'), 'never falls back to the unfiltered list');
+  const grouped = JSON.parse((await runTool(call('look_up', { path: '/api/one-status', params: { status: 'PENDING,HOLD' }, group_by: 'buyer.name', sum: 'totalAmount' }), { app, req: fakeReq('boss') })).text);
+  assert.equal(grouped.counted, 13);
+  assert.equal(grouped.groups.reduce((a, g) => a + g.sum, 0), 13);
+  assert.equal(grouped.groups.reduce((a, g) => a + g.count, 0), 13);
+});
+
+test('lookups for answers run at a low temperature whatever the screen asks for', async () => {
+  const seenCfg = [];
+  const ai = { toolProvider: async () => ({}), chatWithTools: async ({ config }) => { seenCfg.push(config); return { content: 'ok', toolCalls: [] }; } };
+  await runAgent({ messages: [{ role: 'user', content: 'hi' }], ai, config: { temperature: 0.7 } });
+  assert.equal(seenCfg[0].temperature, 0.2);
+});
+
+test('the guide says how to count open orders and what a "(none)" group is', () => {
+  const p = agentSystemPrompt('x');
+  assert.match(p, /"Open" never means all orders/);
+  assert.match(p, /status=PENDING,CONFIRMED,PARTIAL,HOLD/);
+  assert.match(p, /leave it out of a top-N ranking/);
 });

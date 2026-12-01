@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-01T07:25:32.803Z",
-  "passed": 24,
+  "ranAt": "2026-12-01T07:39:10.779Z",
+  "passed": 28,
   "failed": 0,
   "results": [
     {
@@ -9,7 +9,7 @@
       "detail": ""
     },
     {
-      "name": "it offers exactly the two read-only tools",
+      "name": "it offers its two read-only tools and open_screen",
       "pass": true,
       "detail": ""
     },
@@ -115,6 +115,26 @@
     },
     {
       "name": "the aging buckets the guide calls past due exist on the aging screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "open orders asked as several statuses at once give the sum of each status screen, not every order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "\"pull up\" an order opens its page for someone who may read it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a branch-limited seller cannot open another branch's order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a module screen opens by name",
       "pass": true,
       "detail": ""
     },

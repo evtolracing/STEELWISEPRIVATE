@@ -33,6 +33,12 @@ const stub = http.createServer((req, res) => {
     if (!toolResults.length && body.tools?.length) {
       // The question is the lookup to make: "LOOKUP <path> <json params>".
       // "ARGS <json>" passes the tool arguments as they are (group_by, sum, from, to, date_field).
+      const opening = question.match(/^OPEN (\{.*\})$/);
+      if (opening) {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ id: 'x', object: 'chat.completion', created: 0, model: body.model, choices: [{ index: 0, message: { role: 'assistant', content: null, tool_calls: [{ id: 'call_o', type: 'function', function: { name: 'open_screen', arguments: opening[1] } }] }, finish_reason: 'tool_calls' }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } }));
+        return;
+      }
       const full = question.match(/^ARGS (\{.*\})$/);
       const [, p, params] = full ? [null, 'ARGS', null] : (question.match(/^LOOKUP (\S+)\s*(\{.*\})?$/) || []);
       const args = full ? JSON.parse(full[1]) : p ? { path: p, ...(params ? { params: JSON.parse(params) } : {}) } : { path: '/api/dashboard/kpis' };
@@ -96,10 +102,10 @@ function ok(name, pass, detail = '') {
 }
 
 try {
-  // 1. The assistant is on Qwen and offers its two read-only tools.
+  // 1. The assistant is on Qwen and offers its two read-only tools and open_screen.
   const first = await ask('admin', 'LOOKUP /api/orders {"view":"summary"}');
   ok('the assistant answers through the Qwen address with the configured model', first.status === 200 && hits[0]?.model === 'qwen-plus' && hits[0]?.auth === 'Bearer qa-not-a-real-qwen-key', `${first.status} ${JSON.stringify(hits[0]?.model)}`);
-  ok('it offers exactly the two read-only tools', JSON.stringify(hits[0]?.tools) === '["look_up","list_addresses"]', JSON.stringify(hits[0]?.tools));
+  ok('it offers its two read-only tools and open_screen', JSON.stringify(hits[0]?.tools) === '["look_up","list_addresses","open_screen"]', JSON.stringify(hits[0]?.tools));
   ok('the instructions name the person asking and their role', /QA admin \(role [A-Z_]+\)/.test(hits[0]?.messages?.[0]?.content || ''), hits[0]?.messages?.[0]?.content?.slice(0, 200));
 
   // 2. What it reads is what the person's own screen reads: same total for the admin.
@@ -179,6 +185,24 @@ try {
   const aging = await direct('admin', '/api/invoices/aging');
   const agingRow = (aging.body?.customers || [])[0] || {};
   ok('the aging buckets the guide calls past due exist on the aging screen', ['notDue', 'days1to30', 'days31to60', 'days61to90', 'over90'].every((k) => k in agingRow), Object.keys(agingRow).join(','));
+
+  // 10c. Open orders: several statuses in one filter are counted one by one and added, never the whole list.
+  const open = resultOf((await ask('admin', 'ARGS {"path":"/api/orders","params":{"status":"PENDING,CONFIRMED,PARTIAL,HOLD"}}')).body.content);
+  let openScreen = 0;
+  for (const st of ['PENDING', 'CONFIRMED', 'PARTIAL', 'HOLD']) openScreen += Number((await direct('admin', `/api/orders?status=${st}&limit=100`)).total || 0);
+  const allScreen = Number((await direct('admin', '/api/orders?limit=100')).total);
+  ok('open orders asked as several statuses at once give the sum of each status screen, not every order', open.totalRecords === openScreen && openScreen < allScreen, `${JSON.stringify(open).slice(0, 300)} vs ${openScreen} of ${allScreen}`);
+
+  // 10d. Opening screens: a record page opens only for someone who may read it; a module screen by name.
+  const adminList = (await direct('admin', '/api/orders?limit=100')).body || [];
+  const branchIds = new Set(((await direct('branchA', '/api/orders?limit=100')).body || []).map((o) => o.id));
+  const otherBranch = adminList.find((o) => !branchIds.has(o.id));
+  const openAdmin = await ask('admin', `OPEN ${JSON.stringify({ record: 'order', id: otherBranch?.id })}`);
+  ok('"pull up" an order opens its page for someone who may read it', openAdmin.body?.action?.path === `/orders/${otherBranch?.id}`, JSON.stringify(openAdmin.body).slice(0, 300));
+  const openBranch = await ask('branchA', `OPEN ${JSON.stringify({ record: 'order', id: otherBranch?.id })}`);
+  ok('a branch-limited seller cannot open another branch\'s order', otherBranch && !openBranch.body?.action, JSON.stringify(openBranch.body).slice(0, 300));
+  const openBoard = await ask('branchA', 'OPEN {"screen":"order_board"}');
+  ok('a module screen opens by name', openBoard.body?.action?.path === '/order-board', JSON.stringify(openBoard.body).slice(0, 300));
 
   // 11. A provider failure is a plain error, not the provider's words.
   stub.removeAllListeners('request');

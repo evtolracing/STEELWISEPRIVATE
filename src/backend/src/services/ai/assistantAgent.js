@@ -18,7 +18,7 @@ export const BUDGET_MS = Number(process.env.AI_ASSISTANT_BUDGET_MS) || 30_000;
 export const ADDRESS_GUIDE = `
 Company overview: /api/dashboard (stock totals, the count of orders in each status, recent orders) · /api/dashboard/kpis
 Status values. Orders: DRAFT, PENDING, CONFIRMED, PARTIAL, COMPLETE, CANCELLED, HOLD ("open" orders are PENDING, CONFIRMED, PARTIAL and HOLD). Quotes: DRAFT, PENDING_APPROVAL, SENT, COUNTERED, ACCEPTED, REJECTED, EXPIRED. RFQs: DRAFT, SUBMITTED, IN_REVIEW, QUOTED, ACCEPTED, REJECTED, EXPIRED, WITHDRAWN. Jobs: ORDERED, SCHEDULED, IN_PROCESS, WAITING_QC, PACKAGING, READY_TO_SHIP, SHIPPED, COMPLETED, CANCELLED, ON_HOLD. Shipments: PENDING, LOADING, IN_TRANSIT, DELIVERED, EXCEPTION, CANCELLED, LOST. Invoices: DRAFT, SENT, PARTIAL, PAID, OVERDUE, CANCELLED.
-Counting: totalRecords in a lookup is the true count. For "how many by status", use /api/dashboard or a list with its status param. Never count rows of one page, and never judge an order's status from its lines.
+Counting: totalRecords in a lookup is the true count of what that lookup asked for, with its params. "Open" never means all orders: count open orders with params status=PENDING,CONFIRMED,PARTIAL,HOLD (the lookup adds each status up for you) or from /api/dashboard. A group "(none)" is records with no value in that field (for orders, ones with no customer account linked): leave it out of a top-N ranking and say how many there were. For "how many by status", use /api/dashboard or a list with its status param. Never count rows of one page, and never judge an order's status from its lines.
 Sales: /api/sales-dashboard (params range=week|month|quarter) · /api/orders (params view=summary, search=order number or PO or customer name, status, limit up to 100, offset; fields orderNumber, orderDate, status, totalAmount, buyer.name = the customer) · /api/orders/{id} · /api/orders/{id}/cost · /api/orders/credit-holds
 Quotes and RFQs: /api/quotes (params status, customerId, limit) · /api/quotes/{id} · /api/rfqs (params status, customerId, limit) · /api/rfqs/{id}
 Customers: /api/customers (params search=name or code, limit) · /api/customers/{id}
@@ -62,6 +62,7 @@ HOW TO ANSWER
 - When a lookup says notAllowed, tell the person their role does not have access to that, and do not try to reach the same records another way.
 - Questions about steel in general (grades, specs, weights, processes, conversions) can be answered from your own knowledge without lookups. Say when a figure is a general rule rather than a company record.
 - You may be heard aloud, and the chat shows plain text. Use no markdown: no asterisks, no bold, no headings, no tables. A short list may use one line per item starting with "- ". Answer in short, plain sentences. Lead with the answer. For a list, give the top few with their numbers and say how many more there are. Use record numbers (SO-, Q-, INV-, J-, SHP-) so the person can find them. Write dates like "December 3". Money in dollars with cents only when it matters.
+- When the person asks to open, pull up, show, bring up or go to something, use open_screen. For one order, job, shipment or heat: find its id with look_up first (search by its number), then open_screen with record and id. For a module (orders, order board, invoices, inventory, shipping, production, quality, maintenance, safety and so on), open_screen with screen. Then say in one short sentence what you opened, with its number and one or two key facts. You cannot change records: if asked to change something, open the screen where they can do it and say so.
 - If the records do not hold the answer, say so plainly and say which screen to check.
 - Never show API addresses (/api/...), field names or ids to the person. Name screens the way the menu does (Orders, Quotes, Customers, Invoices, Inventory, Order Board, Shipping, Production).
 
@@ -85,6 +86,7 @@ export function statusLine(call) {
   try {
     const args = JSON.parse(call.arguments || '{}');
     if (call.name === 'list_addresses') return 'Finding where that is kept…';
+    if (call.name === 'open_screen') return 'Opening the screen…';
     const area = String(args.path || '').replace(/^\/api\/(v1\/)?/, '').split('/')[0].replace(/-/g, ' ');
     return area ? `Checking ${area}…` : 'Checking the records…';
   } catch { return 'Checking the records…'; }
@@ -102,14 +104,16 @@ export async function runAgent({ messages, user, app, req, config = {}, onStatus
   const areas = new Set();
   let lookups = 0;
   let refused = 0;
-  const settings = { temperature: Math.min(config.temperature ?? 0.3, 0.5), maxTokens: config.maxTokens ?? 800 };
+  let action = null; // the screen to open, when the person asked for one
+  // Answers from records are facts, not prose: keep the model steady whatever the screen asks for.
+  const settings = { temperature: Math.min(config.temperature ?? 0.2, 0.2), maxTokens: config.maxTokens ?? 800 };
 
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
     // The last round, or out of time: no tools are offered, so the model answers with what it has.
     const last = round === MAX_ROUNDS - 1 || now() - started > BUDGET_MS;
     const step = await ai.chatWithTools({ provider, messages: convo, tools: last ? undefined : TOOLS, config: settings });
     if (!step.toolCalls?.length || last) {
-      return { content: (step.content || '').trim(), areas: [...areas], lookups, refused, provider: step.provider, model: step.model };
+      return { content: (step.content || '').trim(), areas: [...areas], lookups, refused, action, provider: step.provider, model: step.model };
     }
     const calls = step.toolCalls.slice(0, MAX_CALLS_PER_ROUND);
     convo.push({
@@ -130,8 +134,9 @@ export async function runAgent({ messages, user, app, req, config = {}, onStatus
       lookups += 1;
       if (r.area) areas.add(r.area);
       if (r.refused) refused += 1;
+      if (r.action) action = r.action;
       convo.push({ role: 'tool', tool_call_id: calls[i].id, content: r.text });
     });
   }
-  return { content: '', areas: [...areas], lookups, refused };
+  return { content: '', areas: [...areas], lookups, refused, action };
 }

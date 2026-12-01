@@ -27,10 +27,12 @@ import {
   ContentCopy as CopyIcon,
   GraphicEq as GraphicEqIcon,
   Storage as StorageIcon,
+  OpenInNew as OpenIcon,
 } from '@mui/icons-material';
 import { speak, stopSpeaking, isSpeaking, isVoiceEnabled, setVoiceEnabled, createSpeechQueue } from '../../services/voiceService';
 import VoiceSettingsDialog from './VoiceSettingsDialog';
 import { tell } from '../../utils/ask'
+import { useNavigate } from 'react-router-dom'
 
 const ASSISTANT_API = '/api/ai/assistant';
 const STREAM_API = '/api/ai/assistant/stream';
@@ -40,6 +42,7 @@ const SENTENCE_RE = /(?<=[.!?])\s+/;
 
 export default function HeaderAIAssistant() {
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -342,6 +345,12 @@ export default function HeaderAIAssistant() {
 
               if (eventType === 'meta') {
                 meta = data;
+              } else if (eventType === 'action') {
+                // The person asked to open a screen: go there, and keep a link on the answer to come back to it.
+                if (data.type === 'navigate' && typeof data.path === 'string' && data.path.startsWith('/') && !data.path.startsWith('//')) {
+                  meta = { ...meta, action: data };
+                  navigate(data.path);
+                }
               } else if (eventType === 'status') {
                 setStatusText(data.text || '');
               } else if (eventType === 'delta') {
@@ -359,6 +368,7 @@ export default function HeaderAIAssistant() {
                       content: fullContent,
                       hasDbData: meta.hasDbData,
                       queryTypes: meta.queryTypes,
+                      action: meta.action,
                     };
                   }
                   return updated;
@@ -406,6 +416,7 @@ export default function HeaderAIAssistant() {
             content: fullContent || 'I processed your request but got no response.',
             hasDbData: meta.hasDbData,
             queryTypes: meta.queryTypes,
+            action: meta.action,
           };
         }
         return updated;
@@ -737,6 +748,18 @@ export default function HeaderAIAssistant() {
                             >
                               {msg.content}
                             </Typography>
+                            {/* The screen the assistant opened, to go back to it */}
+                            {msg.role === 'assistant' && msg.action?.path && (
+                              <Chip
+                                size="small"
+                                icon={<OpenIcon sx={{ fontSize: 14 }} />}
+                                label={msg.action.label || 'Open'}
+                                onClick={() => navigate(msg.action.path)}
+                                sx={{ mt: 0.75, fontSize: '0.7rem', cursor: 'pointer' }}
+                                color="primary"
+                                variant="outlined"
+                              />
+                            )}
                           </Paper>
                           {/* Action buttons for assistant messages */}
                           {msg.role === 'assistant' && (

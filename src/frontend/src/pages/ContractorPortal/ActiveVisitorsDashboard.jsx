@@ -1,572 +1,189 @@
+/**
+ * Who is on site: contractors and visitors signed in now, visits expected today, contractor
+ * insurance that needs attention, and the visit log. Check people out here, or check in an expected visit.
+ */
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
-  Box,
-  Paper,
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  Button,
-  Chip,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  IconButton,
-  TextField,
-  InputAdornment,
-  Tabs,
-  Tab,
-  Avatar,
-  Badge,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  LinearProgress,
-  Alert,
+  Alert, Box, Button, Card, CardContent, CardHeader, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid, MenuItem,
+  Paper, Stack, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, TextField, Tooltip, Typography,
 } from '@mui/material'
-import {
-  Search as SearchIcon,
-  PersonAdd as AddIcon,
-  Visibility as ViewIcon,
-  Badge as BadgeIcon,
-  Timer as TimerIcon,
-  Warning as WarningIcon,
-  CheckCircle as CheckedInIcon,
-  Logout as CheckoutIcon,
-  Engineering as ContractorIcon,
-  LocalShipping as DriverIcon,
-  Person as VisitorIcon,
-  Security as InspectorIcon,
-  Refresh as RefreshIcon,
-  Print as PrintIcon,
-} from '@mui/icons-material'
-import { notBuilt } from '../../utils/notBuilt'
+import { HowToReg, Logout, Refresh } from '@mui/icons-material'
+import { contractors } from '../../api/peopleAssets'
+import { dateTime, day, daysFromNow, EmptyRow, ErrorLine, errorText, Loading, PageHeader, Stat, Status, time, useLoad, useNotice, words } from '../../components/peopleAssets/kit'
 
-// Mock Active Visitors Data
-const mockActiveVisitors = [
-  {
-    id: '1',
-    name: 'John Smith',
-    company: 'ABC Electric',
-    type: 'ELECTRICAL_CONTRACTOR',
-    purpose: 'Panel maintenance - Saw Line',
-    sponsor: 'Mike Johnson',
-    badgeNumber: 'C-2026-0847',
-    checkedInAt: '2026-02-04T08:30:00',
-    validUntil: '2026-02-04T17:00:00',
-    areas: ['Electrical Room A', 'Panel 7B'],
-    escortRequired: false,
-    activePermits: ['LOTO-26-0089'],
-    status: 'ACTIVE_ONSITE',
-    photo: null,
-    ppeVerified: true,
-  },
-  {
-    id: '2',
-    name: 'Maria Garcia',
-    company: 'FastFreight Logistics',
-    type: 'CARRIER_DRIVER',
-    purpose: 'Pickup - Order #5847',
-    sponsor: 'Shipping Desk',
-    badgeNumber: 'D-2026-0412',
-    checkedInAt: '2026-02-04T10:15:00',
-    validUntil: '2026-02-04T14:15:00',
-    areas: ['Shipping Dock B'],
-    escortRequired: false,
-    activePermits: [],
-    status: 'ACTIVE_ONSITE',
-    photo: null,
-    ppeVerified: true,
-  },
-  {
-    id: '3',
-    name: 'David Chen',
-    company: 'Quality Auditing Services',
-    type: 'INSPECTOR_AUDITOR',
-    purpose: 'Annual ISO audit',
-    sponsor: 'Sarah Williams',
-    badgeNumber: 'V-2026-0155',
-    checkedInAt: '2026-02-04T09:00:00',
-    validUntil: '2026-02-04T16:00:00',
-    areas: ['Production Floor', 'Quality Lab'],
-    escortRequired: true,
-    escort: 'Sarah Williams',
-    activePermits: [],
-    status: 'ACTIVE_ONSITE',
-    photo: null,
-    ppeVerified: true,
-  },
-  {
-    id: '4',
-    name: 'Robert Williams',
-    company: 'Industrial HVAC Inc.',
-    type: 'MAINTENANCE_CONTRACTOR',
-    purpose: 'AC unit inspection',
-    sponsor: 'Facilities',
-    badgeNumber: 'C-2026-0848',
-    checkedInAt: '2026-02-04T07:00:00',
-    validUntil: '2026-02-04T15:00:00',
-    areas: ['Roof', 'Mechanical Room'],
-    escortRequired: false,
-    activePermits: [],
-    status: 'ACTIVE_ONSITE',
-    photo: null,
-    ppeVerified: true,
-  },
-  {
-    id: '5',
-    name: 'Jennifer Lee',
-    company: 'XYZ Manufacturing',
-    type: 'VISITOR_NONWORKING',
-    purpose: 'Customer tour',
-    sponsor: 'Sales Manager',
-    badgeNumber: 'V-2026-0156',
-    checkedInAt: '2026-02-04T11:00:00',
-    validUntil: '2026-02-04T13:00:00',
-    areas: ['Conference Room', 'Tour Path'],
-    escortRequired: true,
-    escort: 'Sales Manager',
-    activePermits: [],
-    status: 'ACTIVE_ONSITE',
-    photo: null,
-    ppeVerified: false,
-  },
-]
-
-const typeConfig = {
-  MAINTENANCE_CONTRACTOR: { label: 'Maintenance', color: 'warning', icon: ContractorIcon },
-  ELECTRICAL_CONTRACTOR: { label: 'Electrical', color: 'error', icon: ContractorIcon },
-  RIGGING_CRANE_CONTRACTOR: { label: 'Rigging/Crane', color: 'error', icon: ContractorIcon },
-  HOT_WORK_CONTRACTOR: { label: 'Hot Work', color: 'error', icon: ContractorIcon },
-  IT_VENDOR: { label: 'IT Vendor', color: 'info', icon: ContractorIcon },
-  CARRIER_DRIVER: { label: 'Driver', color: 'info', icon: DriverIcon },
-  INSPECTOR_AUDITOR: { label: 'Inspector', color: 'secondary', icon: InspectorIcon },
-  VISITOR_NONWORKING: { label: 'Visitor', color: 'default', icon: VisitorIcon },
-}
-
-function getTimeRemaining(validUntil) {
-  const now = new Date()
-  const end = new Date(validUntil)
-  const diffMs = end - now
-  if (diffMs <= 0) return { text: 'Expired', warning: true, expired: true }
-  const hours = Math.floor(diffMs / (1000 * 60 * 60))
-  const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60))
-  if (hours < 1) return { text: `${minutes}m remaining`, warning: true, expired: false }
-  return { text: `${hours}h ${minutes}m remaining`, warning: false, expired: false }
+function VisitLog({ locationId }) {
+  const [search, setSearch] = useState('')
+  const [type, setType] = useState('')
+  const [from, setFrom] = useState(daysFromNow(-14))
+  const [to, setTo] = useState(daysFromNow(0))
+  const { data, error, loading } = useLoad(() => contractors.signIns({ locationId: locationId || undefined, search: search || undefined, type: type || undefined, from, to: `${to}T23:59:59` }), [locationId, search, type, from, to])
+  return (
+    <Box sx={{ p: 2 }}>
+      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 2 }}>
+        <TextField size="small" label="Search name, company, badge or host" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ minWidth: 280 }} />
+        <TextField select size="small" label="Type" value={type} onChange={(e) => setType(e.target.value)} sx={{ minWidth: 150 }}>
+          <MenuItem value="">All</MenuItem>{['CONTRACTOR', 'VISITOR', 'VENDOR', 'DRIVER'].map((t) => <MenuItem key={t} value={t}>{words(t)}</MenuItem>)}
+        </TextField>
+        <TextField size="small" type="date" label="From" value={from} onChange={(e) => setFrom(e.target.value)} InputLabelProps={{ shrink: true }} />
+        <TextField size="small" type="date" label="To" value={to} onChange={(e) => setTo(e.target.value)} InputLabelProps={{ shrink: true }} />
+      </Stack>
+      <Loading on={loading} /><ErrorLine error={error} />
+      <Table size="small">
+        <TableHead><TableRow><TableCell>Badge</TableCell><TableCell>Name</TableCell><TableCell>Company</TableCell><TableCell>Type</TableCell><TableCell>Host</TableCell><TableCell>Branch</TableCell><TableCell>In</TableCell><TableCell>Out</TableCell><TableCell align="right">Hours</TableCell></TableRow></TableHead>
+        <TableBody>
+          {data && data.length === 0 && <EmptyRow cols={9}>No visits in this range.</EmptyRow>}
+          {(data || []).map((v) => (
+            <TableRow key={v.id} hover>
+              <TableCell>{v.badgeNumber}</TableCell><TableCell>{v.visitorName}</TableCell><TableCell>{v.company || '—'}</TableCell>
+              <TableCell>{words(v.visitorType)}</TableCell><TableCell>{v.hostName || '—'}</TableCell><TableCell>{v.location?.name}</TableCell>
+              <TableCell>{dateTime(v.signedInAt)}</TableCell><TableCell>{v.signedOutAt ? dateTime(v.signedOutAt) : <Chip size="small" color="info" label="On site" />}</TableCell>
+              <TableCell align="right">{v.hours}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Box>
+  )
 }
 
 export default function ActiveVisitorsDashboard() {
-  const [tabValue, setTabValue] = useState(0)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedVisitor, setSelectedVisitor] = useState(null)
-  const [checkoutDialog, setCheckoutDialog] = useState(null)
+  const navigate = useNavigate()
+  const [locationId, setLocationId] = useState('')
+  const [tab, setTab] = useState('now')
+  const locations = useLoad(() => contractors.locations())
+  const { data, error, loading, reload } = useLoad(() => contractors.summary({ locationId: locationId || undefined }), [locationId])
+  const { notice, say } = useNotice()
+  const [actionError, setActionError] = useState(null)
+  const [arriving, setArriving] = useState(null)
+  const [rulesOk, setRulesOk] = useState(false)
+  const s = data?.stats
+  const max = Math.max(1, ...(data?.visitsByDay || []).map((d) => d.count))
 
-  const filteredVisitors = mockActiveVisitors.filter((visitor) => {
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase()
-      return (
-        visitor.name.toLowerCase().includes(query) ||
-        visitor.company.toLowerCase().includes(query) ||
-        visitor.badgeNumber.toLowerCase().includes(query)
-      )
-    }
-    if (tabValue === 1) return visitor.type.includes('CONTRACTOR')
-    if (tabValue === 2) return visitor.type === 'CARRIER_DRIVER'
-    if (tabValue === 3) return ['INSPECTOR_AUDITOR', 'VISITOR_NONWORKING'].includes(visitor.type)
-    return true
-  })
-
-  const contractorCount = mockActiveVisitors.filter((v) => v.type.includes('CONTRACTOR')).length
-  const driverCount = mockActiveVisitors.filter((v) => v.type === 'CARRIER_DRIVER').length
-  const visitorCount = mockActiveVisitors.filter((v) =>
-    ['INSPECTOR_AUDITOR', 'VISITOR_NONWORKING'].includes(v.type)
-  ).length
-  const expiringCount = mockActiveVisitors.filter((v) => {
-    const timeLeft = getTimeRemaining(v.validUntil)
-    return timeLeft.warning && !timeLeft.expired
-  }).length
-
-  const handleCheckout = (visitor) => {
-    setCheckoutDialog(null)
-    // Would trigger API call
+  const checkOut = async (v) => {
+    setActionError(null)
+    try { await contractors.checkOut(v.id); say(`${v.visitorName} checked out`); reload() } catch (e) { setActionError(errorText(e, 'Check-out did not save')) }
+  }
+  const checkIn = async () => {
+    setActionError(null)
+    try {
+      const r = await contractors.checkIn({ locationId: arriving.locationId, invitationId: arriving.id, orientationConfirmed: true })
+      say(`${r.visitorName} checked in with badge ${r.badgeNumber}`); setArriving(null); reload()
+    } catch (e) { setActionError(errorText(e, 'Check-in did not save')); setArriving(null) }
   }
 
   return (
     <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-            Active Visitors Dashboard
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Real-time view of all contractors, drivers, and visitors currently on-site
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button onClick={notBuilt} variant="outlined" startIcon={<RefreshIcon />}>
-            Refresh
-          </Button>
-          <Button onClick={notBuilt} variant="contained" startIcon={<AddIcon />}>
-            Quick Check-In
-          </Button>
-        </Box>
-      </Box>
-
-      {/* Stats Cards */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Total On-Site
-              </Typography>
-              <Typography variant="h3" sx={{ fontWeight: 700, color: 'primary.main' }}>
-                {mockActiveVisitors.length}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Active right now
-              </Typography>
-            </CardContent>
-          </Card>
+      <PageHeader title="Visitors and Contractors on Site" subtitle="Who is in the building right now, and who is expected"
+        actions={<>
+          <TextField select size="small" label="Branch" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
+            <MenuItem value="">All my branches</MenuItem>
+            {(locations.data || []).map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
+          </TextField>
+          <Button startIcon={<Refresh />} onClick={reload}>Refresh</Button>
+          <Button variant="contained" startIcon={<HowToReg />} onClick={() => navigate('/contractors/kiosk')}>Open check-in kiosk</Button>
+        </>} />
+      <Loading on={loading} /><ErrorLine error={error || actionError} />
+      {s && (
+        <Grid container spacing={2} sx={{ mb: 3 }}>
+          <Grid item xs={6} md={2}><Stat label="On site now" value={s.onSite} /></Grid>
+          <Grid item xs={6} md={2}><Stat label="Contractors" value={s.contractorsOnSite} /></Grid>
+          <Grid item xs={6} md={2}><Stat label="Visitors" value={s.visitorsOnSite} /></Grid>
+          <Grid item xs={6} md={2}><Stat label="Checked in today" value={s.checkedInToday} /></Grid>
+          <Grid item xs={6} md={2}><Stat label="Still expected today" value={s.expectedToday} /></Grid>
+          <Grid item xs={6} md={2}><Stat label="Insurance to chase" value={s.insuranceAttention} tone={s.insuranceAttention ? 'warn' : undefined} hint={`${s.approvedCompanies} approved companies`} /></Grid>
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Contractors
-              </Typography>
-              <Typography variant="h3" sx={{ fontWeight: 700, color: 'warning.main' }}>
-                {contractorCount}
-              </Typography>
-              <ContractorIcon sx={{ color: 'warning.main' }} />
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Drivers
-              </Typography>
-              <Typography variant="h3" sx={{ fontWeight: 700, color: 'info.main' }}>
-                {driverCount}
-              </Typography>
-              <DriverIcon sx={{ color: 'info.main' }} />
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ bgcolor: expiringCount > 0 ? 'warning.lighter' : 'inherit' }}>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Expiring Soon
-              </Typography>
-              <Typography
-                variant="h3"
-                sx={{ fontWeight: 700, color: expiringCount > 0 ? 'warning.main' : 'success.main' }}
-              >
-                {expiringCount}
-              </Typography>
-              <TimerIcon sx={{ color: expiringCount > 0 ? 'warning.main' : 'success.main' }} />
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-
-      {/* Table */}
-      <Paper sx={{ p: 2 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-          <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)}>
-            <Tab label={`All (${mockActiveVisitors.length})`} />
-            <Tab label={`Contractors (${contractorCount})`} />
-            <Tab label={`Drivers (${driverCount})`} />
-            <Tab label={`Visitors (${visitorCount})`} />
+      )}
+      {data && (
+        <Paper variant="outlined">
+          <Tabs value={tab} onChange={(_, v) => setTab(v)}>
+            <Tab value="now" label={`On site (${s.onSite})`} />
+            <Tab value="expected" label={`Expected today (${s.expectedToday})`} />
+            <Tab value="log" label="Visit log" />
           </Tabs>
-          <TextField inputProps={{ 'aria-label': "Search by name, company, badge" }}
-            size="small"
-            placeholder="Search by name, company, badge..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon fontSize="small" />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ width: 300 }}
-          />
-        </Box>
-
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Visitor</TableCell>
-                <TableCell>Type</TableCell>
-                <TableCell>Purpose</TableCell>
-                <TableCell>Badge #</TableCell>
-                <TableCell>Areas</TableCell>
-                <TableCell>Time Remaining</TableCell>
-                <TableCell>Escort</TableCell>
-                <TableCell align="center">Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {filteredVisitors.map((visitor) => {
-                const type = typeConfig[visitor.type]
-                const TypeIcon = type.icon
-                const timeRemaining = getTimeRemaining(visitor.validUntil)
-
-                return (
-                  <TableRow key={visitor.id} hover>
-                    <TableCell>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Badge
-                          overlap="circular"
-                          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                          badgeContent={
-                            visitor.ppeVerified ? (
-                              <CheckedInIcon sx={{ fontSize: 14, color: 'success.main' }} />
-                            ) : (
-                              <WarningIcon sx={{ fontSize: 14, color: 'warning.main' }} />
-                            )
-                          }
-                        >
-                          <Avatar sx={{ bgcolor: `${type.color}.main` }}>
-                            <TypeIcon fontSize="small" />
-                          </Avatar>
-                        </Badge>
-                        <Box>
-                          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                            {visitor.name}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {visitor.company}
-                          </Typography>
-                        </Box>
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Chip label={type.label} color={type.color} size="small" />
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2" sx={{ maxWidth: 200 }} noWrap>
-                        {visitor.purpose}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 600, fontFamily: 'monospace' }}
-                      >
-                        {visitor.badgeNumber}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                        {visitor.areas.slice(0, 2).map((area, idx) => (
-                          <Chip key={idx} label={area} size="small" variant="outlined" />
-                        ))}
-                        {visitor.areas.length > 2 && (
-                          <Chip label={`+${visitor.areas.length - 2}`} size="small" />
-                        )}
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        {timeRemaining.warning && !timeRemaining.expired && (
-                          <WarningIcon sx={{ fontSize: 16, color: 'warning.main' }} />
-                        )}
-                        {timeRemaining.expired && (
-                          <WarningIcon sx={{ fontSize: 16, color: 'error.main' }} />
-                        )}
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            color: timeRemaining.expired
-                              ? 'error.main'
-                              : timeRemaining.warning
-                              ? 'warning.main'
-                              : 'text.primary',
-                            fontWeight: timeRemaining.warning ? 600 : 400,
-                          }}
-                        >
-                          {timeRemaining.text}
-                        </Typography>
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      {visitor.escortRequired ? (
-                        <Typography variant="body2" color="primary">
-                          {visitor.escort}
-                        </Typography>
-                      ) : (
-                        <Typography variant="caption" color="text.secondary">
-                          Not required
-                        </Typography>
-                      )}
-                    </TableCell>
-                    <TableCell align="center">
-                      <IconButton aria-label="View"
-                        size="small"
-                        color="primary"
-                        onClick={() => setSelectedVisitor(visitor)}
-                      >
-                        <ViewIcon fontSize="small" />
-                      </IconButton>
-                      <IconButton onClick={notBuilt} aria-label="Print" size="small">
-                        <PrintIcon fontSize="small" />
-                      </IconButton>
-                      <IconButton aria-label="Sign out"
-                        size="small"
-                        color="error"
-                        onClick={() => setCheckoutDialog(visitor)}
-                      >
-                        <CheckoutIcon fontSize="small" />
-                      </IconButton>
-                    </TableCell>
+          {tab === 'now' && (
+            <TableContainer>
+              <Table size="small">
+                <TableHead><TableRow><TableCell>Badge</TableCell><TableCell>Name</TableCell><TableCell>Company</TableCell><TableCell>Type</TableCell><TableCell>Host</TableCell><TableCell>Purpose</TableCell><TableCell>Branch</TableCell><TableCell>Since</TableCell><TableCell align="right" /></TableRow></TableHead>
+                <TableBody>
+                  {data.onSite.length === 0 && <EmptyRow cols={9}>Nobody is signed in.</EmptyRow>}
+                  {data.onSite.map((v) => (
+                    <TableRow key={v.id} hover>
+                      <TableCell><Chip size="small" label={v.badgeNumber} /></TableCell>
+                      <TableCell>{v.visitorName}</TableCell><TableCell>{v.company || '—'}</TableCell>
+                      <TableCell><Status value={v.visitorType === 'CONTRACTOR' ? 'IN_PROGRESS' : 'SCHEDULED'} label={words(v.visitorType)} /></TableCell>
+                      <TableCell>{v.hostName}</TableCell><TableCell>{v.purpose || '—'}</TableCell><TableCell>{v.location?.name}</TableCell>
+                      <TableCell><Tooltip title={dateTime(v.signedInAt)}><span>{time(v.signedInAt)} · {v.hours} h</span></Tooltip>{v.hours >= 8 && <Chip size="small" color="warning" label="Over 8 h" sx={{ ml: 1 }} />}</TableCell>
+                      <TableCell align="right"><Button size="small" startIcon={<Logout />} onClick={() => checkOut(v)}>Check out</Button></TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          )}
+          {tab === 'expected' && (
+            <Table size="small">
+              <TableHead><TableRow><TableCell>Visit</TableCell><TableCell>Name</TableCell><TableCell>Company</TableCell><TableCell>Host</TableCell><TableCell>Purpose</TableCell><TableCell>Arrives</TableCell><TableCell align="right" /></TableRow></TableHead>
+              <TableBody>
+                {data.expected.length === 0 && <EmptyRow cols={7}>No more visits announced for today.</EmptyRow>}
+                {data.expected.map((i) => (
+                  <TableRow key={i.id} hover>
+                    <TableCell>{i.inviteNumber}</TableCell><TableCell>{i.visitorName}</TableCell><TableCell>{i.visitorCompany || '—'}</TableCell>
+                    <TableCell>{i.hostName || '—'}</TableCell><TableCell>{i.purpose || '—'}</TableCell><TableCell>{time(i.expectedArrival)}</TableCell>
+                    <TableCell align="right"><Button size="small" variant="outlined" onClick={() => { setRulesOk(false); setArriving(i) }}>Check in</Button></TableCell>
                   </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Paper>
-
-      {/* Visitor Detail Dialog */}
-      <Dialog
-        open={!!selectedVisitor}
-        onClose={() => setSelectedVisitor(null)}
-        maxWidth="sm"
-        fullWidth
-      >
-        {selectedVisitor && (
-          <>
-            <DialogTitle>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <Avatar sx={{ bgcolor: `${typeConfig[selectedVisitor.type].color}.main`, width: 56, height: 56 }}>
-                  {(() => {
-                    const TypeIcon = typeConfig[selectedVisitor.type].icon
-                    return <TypeIcon />
-                  })()}
-                </Avatar>
-                <Box>
-                  <Typography variant="h6">{selectedVisitor.name}</Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {selectedVisitor.company}
-                  </Typography>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+          {tab === 'log' && <VisitLog locationId={locationId} />}
+        </Paper>
+      )}
+      {data && (
+        <Grid container spacing={2} sx={{ mt: 1 }}>
+          <Grid item xs={12} md={7}>
+            <Card variant="outlined">
+              <CardHeader title="Visits, last 14 days" titleTypographyProps={{ variant: 'h6' }} />
+              <CardContent>
+                <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1, height: 140 }}>
+                  {data.visitsByDay.map((d) => (
+                    <Tooltip key={d.date} title={`${day(`${d.date}T12:00:00`)}: ${d.count}`}>
+                      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end' }}>
+                        <Typography variant="caption">{d.count || ''}</Typography>
+                        <Box sx={{ width: '100%', bgcolor: 'primary.main', borderRadius: '3px 3px 0 0', height: `${(d.count / max) * 100}px`, minHeight: d.count ? 2 : 0 }} />
+                        <Typography variant="caption" color="text.secondary">{d.date.slice(8)}</Typography>
+                      </Box>
+                    </Tooltip>
+                  ))}
                 </Box>
-              </Box>
-            </DialogTitle>
-            <DialogContent dividers>
-              <Grid container spacing={2}>
-                <Grid item xs={6}>
-                  <Typography variant="caption" color="text.secondary">Badge Number</Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 600, fontFamily: 'monospace' }}>
-                    {selectedVisitor.badgeNumber}
-                  </Typography>
-                </Grid>
-                <Grid item xs={6}>
-                  <Typography variant="caption" color="text.secondary">Type</Typography>
-                  <Box>
-                    <Chip
-                      label={typeConfig[selectedVisitor.type].label}
-                      color={typeConfig[selectedVisitor.type].color}
-                      size="small"
-                    />
-                  </Box>
-                </Grid>
-                <Grid item xs={12}>
-                  <Typography variant="caption" color="text.secondary">Purpose</Typography>
-                  <Typography variant="body1">{selectedVisitor.purpose}</Typography>
-                </Grid>
-                <Grid item xs={6}>
-                  <Typography variant="caption" color="text.secondary">Checked In</Typography>
-                  <Typography variant="body1">
-                    {new Date(selectedVisitor.checkedInAt).toLocaleString()}
-                  </Typography>
-                </Grid>
-                <Grid item xs={6}>
-                  <Typography variant="caption" color="text.secondary">Valid Until</Typography>
-                  <Typography variant="body1">
-                    {new Date(selectedVisitor.validUntil).toLocaleString()}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12}>
-                  <Typography variant="caption" color="text.secondary">Authorized Areas</Typography>
-                  <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', mt: 0.5 }}>
-                    {selectedVisitor.areas.map((area, idx) => (
-                      <Chip key={idx} label={area} size="small" variant="outlined" />
-                    ))}
-                  </Box>
-                </Grid>
-                {selectedVisitor.activePermits.length > 0 && (
-                  <Grid item xs={12}>
-                    <Typography variant="caption" color="text.secondary">Active Permits</Typography>
-                    <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', mt: 0.5 }}>
-                      {selectedVisitor.activePermits.map((permit, idx) => (
-                        <Chip key={idx} label={permit} size="small" color="warning" />
-                      ))}
-                    </Box>
-                  </Grid>
-                )}
-                <Grid item xs={12}>
-                  <Typography variant="caption" color="text.secondary">Sponsor</Typography>
-                  <Typography variant="body1">{selectedVisitor.sponsor}</Typography>
-                </Grid>
-              </Grid>
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={() => setSelectedVisitor(null)}>Close</Button>
-              <Button
-                variant="contained"
-                color="error"
-                startIcon={<CheckoutIcon />}
-                onClick={() => {
-                  setCheckoutDialog(selectedVisitor)
-                  setSelectedVisitor(null)
-                }}
-              >
-                Check Out
-              </Button>
-            </DialogActions>
-          </>
-        )}
-      </Dialog>
-
-      {/* Checkout Confirmation Dialog */}
-      <Dialog open={!!checkoutDialog} onClose={() => setCheckoutDialog(null)}>
-        <DialogTitle>Confirm Check-Out</DialogTitle>
-        <DialogContent>
-          {checkoutDialog && (
-            <Typography>
-              Are you sure you want to check out <strong>{checkoutDialog.name}</strong> from{' '}
-              <strong>{checkoutDialog.company}</strong>?
-            </Typography>
-          )}
-          {checkoutDialog?.activePermits?.length > 0 && (
-            <Alert severity="warning" sx={{ mt: 2 }}>
-              This visitor has active permits that will be closed: {checkoutDialog.activePermits.join(', ')}
-            </Alert>
-          )}
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={12} md={5}>
+            <Card variant="outlined">
+              <CardHeader title="Contractor insurance to chase" titleTypographyProps={{ variant: 'h6' }} action={<Button size="small" onClick={() => navigate('/contractors/registry')}>Registry</Button>} />
+              <Table size="small">
+                <TableBody>
+                  {data.insurance.length === 0 && <EmptyRow cols={2}>All approved contractors have current insurance.</EmptyRow>}
+                  {data.insurance.map((c) => (
+                    <TableRow key={c.id}><TableCell>{c.companyName}</TableCell><TableCell align="right"><Status value={c.insuranceStatus} label={c.insuranceExpiresAt ? `${c.insuranceStatus === 'EXPIRED' ? 'Expired' : 'Expires'} ${day(c.insuranceExpiresAt)}` : 'Not on file'} /></TableCell></TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Card>
+          </Grid>
+        </Grid>
+      )}
+      <Dialog open={Boolean(arriving)} onClose={() => setArriving(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>Check in {arriving?.visitorName}</DialogTitle>
+        <DialogContent dividers>
+          <Typography variant="body2" gutterBottom>{arriving?.visitorCompany} · here to see {arriving?.hostName}</Typography>
+          <Alert severity="info" sx={{ my: 1 }}>Hand the visitor the site safety rules: PPE in the warehouse, stay in marked walkways, never walk under a suspended load.</Alert>
+          <FormControlLabel control={<Checkbox checked={rulesOk} onChange={(e) => setRulesOk(e.target.checked)} />} label="The visitor has read and accepted the site safety rules" />
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setCheckoutDialog(null)}>Cancel</Button>
-          <Button
-            variant="contained"
-            color="error"
-            onClick={() => handleCheckout(checkoutDialog)}
-          >
-            Confirm Check-Out
-          </Button>
-        </DialogActions>
+        <DialogActions><Button onClick={() => setArriving(null)}>Cancel</Button><Button variant="contained" disabled={!rulesOk} onClick={checkIn}>Check in</Button></DialogActions>
       </Dialog>
+      {notice}
     </Box>
   )
 }

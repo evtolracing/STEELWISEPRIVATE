@@ -337,8 +337,8 @@ export default function OnlineSettingsPage() {
                     {procs.length} process(es)
                   </Typography>
                   <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                    {procs.map(p => (
-                      <Chip key={p.code || p.id} label={`${p.name} ($${p.pricePerOp})`}
+                    {procs.map((p, i) => (
+                      <Chip key={`${p.code || p.id || p.name}-${i}`} label={`${p.name} ($${p.pricePerOp})`}
                         size="small" variant="outlined" />
                     ))}
                     {procs.length === 0 && (

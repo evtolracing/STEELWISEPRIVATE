@@ -26,10 +26,12 @@ import orderRoutes from './routes/orders.js';
 import purchaseOrderRoutes from './routes/purchaseOrders.js';
 import workOrderRoutes from './routes/workOrders.js';
 import shipmentRoutes from './routes/shipments.js';
+import freightRoutes from './routes/freight.js';
 import invoiceRoutes from './routes/invoices.js';
 import ledgerRoutes from './routes/ledger.js';
 import quickSaleRoutes from './routes/quickSale.js';
 import returnRoutes from './routes/returns.js';
+import creditRequestRoutes from './routes/creditRequests.js';
 import taxRateRoutes from './routes/taxRates.js';
 import adminLocationRoutes from './routes/adminLocations.js';
 import overrideRoutes from './routes/overrides.js';
@@ -70,6 +72,7 @@ import aiOrderHubRoutes from './routes/aiOrderHubRoutes.js';
 import ingestRoutes from './routes/ingestRoutes.js';
 import pipelineRoutes from './routes/pipelineRoutes.js';
 import stopWorkRoutes from './routes/stopWork.js';
+import safetyRoutes from './routes/safety.js';
 import intakeOrderRoutes from './routes/intakeOrders.js';
 import salesRoutes from './routes/salesRoutes.js';
 import executiveRoutes from './routes/executive.js';
@@ -77,6 +80,9 @@ import adminRoutes from './routes/admin.js';
 import dropTagRoutes from './routes/dropTagRoutes.js';
 import staffRoutes from './routes/staff.js';
 import qcRoutes from './routes/qcRoutes.js';
+import supplierQualityRoutes from './routes/supplierQuality.js';
+import customerQualityRoutes from './routes/customerQuality.js';
+import productionQualityRoutes from './routes/productionQuality.js';
 import materialTrackingRoutes from './routes/materialTrackingRoutes.js';
 import partnerAuthRoutes from './routes/partner/partnerAuthRoutes.js';
 import partnerCustomerRoutes from './routes/partner/customerRoutes.js';
@@ -86,6 +92,9 @@ import partnerWebhookRoutes from './routes/partner/webhookRoutes.js';
 import partnerAdminRoutes from './routes/partner/adminRoutes.js';
 import maintenanceOrderRoutes from './routes/maintenanceOrders.js';
 import assetRoutes from './routes/assets.js';
+import trainingRoutes from './routes/training.js';
+import contractorRoutes from './routes/contractors.js';
+import maintenanceRoutes from './routes/maintenance.js';
 import specRoutes from './routes/specInheritance.js';
 import ttsRoutes from './routes/tts.js';
 import aiAssistantRoutes from './routes/aiAssistant.js';
@@ -253,9 +262,11 @@ app.use('/api/processing', intakeProcessingRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/purchase-orders', purchaseOrderRoutes);
 app.use('/api/work-orders', workOrderRoutes);
+app.use('/api/shipments/freight', freightRoutes);
 app.use('/api/shipments', shipmentRoutes);
 app.use('/api/invoices', invoiceRoutes);
 app.use('/api/ledger', ledgerRoutes);
+app.use('/api/returns/credit-requests', creditRequestRoutes);
 app.use('/api/returns', returnRoutes);
 app.use('/api/tax-rates', taxRateRoutes);
 app.use('/api/overrides', overrideRoutes);
@@ -294,6 +305,8 @@ app.use('/api/v1/pipeline', pipelineRoutes);
 
 // Safety Module
 app.use('/api/safety/stop-work', stopWorkRoutes);
+// Incidents, inspections, permits, observations, corrective actions, training and the dashboard (after stop-work).
+app.use('/api/safety', safetyRoutes);
 
 // Sales & Pricing Intelligence
 app.use('/api/sales', salesRoutes);
@@ -314,6 +327,12 @@ app.use('/api/staff', staffRoutes);
 
 // QC Inspection
 app.use('/api/qc', qcRoutes);
+// Supplier quality (suppliers, incoming inspections, nonconformances, SCARs, scorecards) and customer quality (claims, CARs).
+app.use('/api/supplier-quality', supplierQualityRoutes);
+app.use('/api/customer-quality', customerQualityRoutes);
+
+// Production quality: inspection plans, in-process inspections, NCRs, SPC, traceability
+app.use('/api/production-quality', productionQualityRoutes);
 
 // Material Tracking
 app.use('/api/material-tracking', materialTrackingRoutes);
@@ -323,6 +342,11 @@ app.use('/api/maintenance-orders', maintenanceOrderRoutes);
 
 // Asset Registry
 app.use('/api/assets', assetRoutes);
+
+// People and assets: training records, contractors and visitors, preventive maintenance and spare parts
+app.use('/api/training', trainingRoutes);
+app.use('/api/contractors', contractorRoutes);
+app.use('/api/maintenance', maintenanceRoutes);
 
 // Spec Inheritance
 app.use('/api/specs', specRoutes);

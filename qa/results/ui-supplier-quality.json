@@ -1,0 +1,649 @@
+{
+  "ranAt": "2026-12-01T00:30:40.812Z",
+  "app": "http://localhost:5277",
+  "api": "http://localhost:3477",
+  "passed": 128,
+  "failed": 0,
+  "checks": [
+    {
+      "what": "suppliers: the sample banner is gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: the approval counts are the server's",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: the tile filters the list to that status",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: a search with no match says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: a new supplier opens as pending",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: an edit is shown on the record",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: conditions are required to approve with conditions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: the approval status changes and is in the history",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: a contact is added",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: the contact is changed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: a certificate about to expire is flagged",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: after a reload the supplier is listed with its status, contact and certificate flag",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: the server holds the same record",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: a certificate can be removed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "suppliers: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "receiving: the sample banner is gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "receiving: receipts awaiting inspection are the server's",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "receiving: the period filter asks the server again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "receiving: the search finds one receipt by its tag",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "receiving: starting an inspection opens it on IQC Inspections",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "receiving: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "receiving: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "receiving: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: the sample banner is gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: the new inspection shows its receipt and three pieces to check",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: an inspection with nothing entered cannot be finished",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: saved measurements are judged by the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: after a reload the entries are still there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: the lot is passed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: a finished inspection is read-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: the Passed tab shows the server's count",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: the search finds it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: an undersize thickness is flagged out of limits",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: finishing a failed lot offers to fail it or accept a deviation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: the lot fails and a nonconformance is raised",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: the stock item is on a quality hold through the existing hold",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: a deviation needs its reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: the lot is accepted with a deviation and the item stays available",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "nonconformances: the sample banner is gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "nonconformances: the Open tab shows the server's count",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "nonconformances: the record shows the hold and the inspection that raised it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "nonconformances: the cost is saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "nonconformances: it cannot be closed before a disposition",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "nonconformances: return to vendor is recorded and the item stays on hold",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "nonconformances: after a reload the disposition is still there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "nonconformances: use as is releases the hold",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "nonconformances: one raised by hand takes its supplier from the heat and holds the item",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "nonconformances: closing a reworked one releases the hold",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "nonconformances: a closed one offers no change",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "nonconformances: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "nonconformances: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "nonconformances: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: the sample banner is gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: one drafted from a nonconformance carries its supplier and problem",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: steps cannot be signed off on a draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: the draft is edited",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: issuing sets the response due date",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: D1 is signed off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: the supplier's response is recorded as on time",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: it cannot be closed with steps open, and says why",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: after a reload the step, the response and the title are still there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: a step can be reopened",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: the Responded tab shows the server's count",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: one can be drafted without a nonconformance",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: a SCAR is cancelled with its reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: the search finds it by title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SCARs: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "scorecards: the sample banner is gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "scorecards: recalculating works them out from the records",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "scorecards: the latest month lists what the server worked out, best first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "scorecards: the score and grade shown are the server's",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "scorecards: the supplier of the failed lot shows a rejected lot this month",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "scorecards: choosing another month loads that month",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "scorecards: the grade tile filters the list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "scorecards: the search narrows to one supplier",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "scorecards: a supplier opens its months",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "scorecards: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "scorecards: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "scorecards: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: the sample banner is gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: the open count is the server's",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: the Investigating tab shows the server's count",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: the priority filter asks the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: an unknown order number says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: the order number finds the customer and what shipped",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: the claim is entered as new, against the order and its customer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: a return cannot be opened before the claim is accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: the claim moves to investigating",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: investigation notes and the amount are saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: a photo is attached through the document store",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: more than was claimed cannot be approved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: the claim is accepted with the amount approved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: more than shipped cannot be returned",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: a return is opened for the accepted claim",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: it is a real return on the Returns screen, against the same order, naming the claim",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: after a reload the decision, the photo and the return are still there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: a claim gets one return",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: the search finds the claim by its number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "claims: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: the sample banner is gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: one opened from a claim is linked to it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: a SCAR is not offered until the root cause is the mill",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: containment and root cause are saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: an action is added",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: signing off D1 moves it to in progress",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: it cannot be closed with steps open, and says why",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: a supplier SCAR is raised from the CAR and stays linked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: the SCAR on the supplier quality side names the CAR",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: the action is marked done",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: after a reload the root cause, the action, the step and the SCAR are still there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: the In progress tab shows the server's count",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: one can be opened from an audit with no claim",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: a claim is linked afterwards",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: a CAR is cancelled with its reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: the search finds it by title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: no failed call to the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "tidy up: the return opened by this run is cancelled",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

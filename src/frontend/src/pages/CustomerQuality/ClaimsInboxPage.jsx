@@ -1,724 +1,486 @@
-import { useState } from 'react'
-import { FileUploadZone } from '../../components/common'
+/**
+ * Customer claims: what a customer says was wrong with what they received. A claim names the
+ * customer and, where known, the sales order, invoice, shipment and the heat the material came from.
+ * Triage, investigate, accept or reject, close. An accepted claim can open a return (made by the
+ * Returns screen's own rules) and a corrective action request.
+ * Data: /api/customer-quality/claims. Photos are kept in the document store.
+ */
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  Box,
-  Paper,
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  Button,
-  Chip,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  IconButton,
-  TextField,
-  InputAdornment,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Tabs,
-  Tab,
-  Avatar,
-  Tooltip,
-  Badge,
-  LinearProgress,
-  Divider,
+  Box, Paper, Typography, Table, TableHead, TableRow, TableCell, TableBody, TableContainer, Button, Dialog, DialogTitle, DialogContent,
+  DialogActions, TextField, MenuItem, Alert, Stack, IconButton, Divider, Grid, Link, InputAdornment,
 } from '@mui/material'
-import {
-  Add as AddIcon,
-  Search as SearchIcon,
-  Visibility as ViewIcon,
-  Warning as WarningIcon,
-  CheckCircle as ResolvedIcon,
-  Schedule as ScheduleIcon,
-  AttachFile as AttachIcon,
-  Message as MessageIcon,
-  Person as PersonIcon,
-  TrendingUp as TrendUpIcon,
-  TrendingDown as TrendDownIcon,
-} from '@mui/icons-material'
-import { notBuilt } from '../../utils/notBuilt'
-import { activateOnKey } from '../../utils/activateOnKey'
+import { Inbox as ClaimsIcon, Refresh as RefreshIcon, Add as AddIcon, Close as CloseIcon, Search as SearchIcon, UploadFile as UploadIcon, Delete as DeleteIcon } from '@mui/icons-material'
+import { uploadDocument, getEntityDocuments, deleteDocument } from '../../api/documents'
+import { CQ, call, query, fmtDate, fmtDateTime, fmtQty, money, words, StatusChip, useLoad, useDebounced, useToast, PageHeader, Tiles, StatusTabs, EmptyRow, Pager, Field, ReasonDialog } from '../SQM/qualityKit'
 
-// Mock Claims Data
-const mockClaims = [
-  {
-    id: '1',
-    claimNumber: 'CLM-26-0042',
-    customer: 'ABC Manufacturing',
-    customerId: 'CUST-001',
-    orderNumber: 'SO-26-1234',
-    claimType: 'WRONG_MATERIAL',
-    severity: 'MAJOR',
-    status: 'NEW',
-    priority: 1,
-    description: 'Received 0.125" material instead of ordered 0.100"',
-    claimedAmount: 3500,
-    createdAt: '2026-02-04T08:30:00',
-    owner: 'Sarah Chen',
-    ownerInitials: 'SC',
-    slaAtRisk: false,
-    hasAttachments: true,
-    hasUnreadMessages: true,
-    unreadCount: 2,
-  },
-  {
-    id: '2',
-    claimNumber: 'CLM-26-0041',
-    customer: 'XYZ Industries',
-    customerId: 'CUST-002',
-    orderNumber: 'SO-26-1228',
-    claimType: 'QUALITY_DEFECT',
-    severity: 'CRITICAL',
-    status: 'UNDER_REVIEW',
-    priority: 1,
-    description: 'Surface scratches on galvanized material. Not acceptable for exposed use.',
-    claimedAmount: 8200,
-    createdAt: '2026-02-03T14:15:00',
-    owner: 'Mike Johnson',
-    ownerInitials: 'MJ',
-    slaAtRisk: true,
-    hasAttachments: true,
-    hasUnreadMessages: false,
-    unreadCount: 0,
-  },
-  {
-    id: '3',
-    claimNumber: 'CLM-26-0040',
-    customer: 'Premier Fabrication',
-    customerId: 'CUST-003',
-    orderNumber: 'SO-26-1220',
-    claimType: 'WRONG_QUANTITY',
-    severity: 'STANDARD',
-    status: 'ACKNOWLEDGED',
-    priority: 3,
-    description: 'Short shipped by 500 lbs on order',
-    claimedAmount: 450,
-    createdAt: '2026-02-02T11:00:00',
-    owner: 'Sarah Chen',
-    ownerInitials: 'SC',
-    slaAtRisk: false,
-    hasAttachments: false,
-    hasUnreadMessages: true,
-    unreadCount: 1,
-  },
-  {
-    id: '4',
-    claimNumber: 'CLM-26-0039',
-    customer: 'Delta Steel Works',
-    customerId: 'CUST-004',
-    orderNumber: 'SO-26-1215',
-    claimType: 'DAMAGE_TRANSIT',
-    severity: 'MAJOR',
-    status: 'DISPOSITION_SET',
-    priority: 2,
-    description: 'Coil damaged during shipping - edge bent',
-    claimedAmount: 2100,
-    createdAt: '2026-01-30T09:45:00',
-    owner: 'Mike Johnson',
-    ownerInitials: 'MJ',
-    slaAtRisk: false,
-    hasAttachments: true,
-    hasUnreadMessages: false,
-    unreadCount: 0,
-  },
-  {
-    id: '5',
-    claimNumber: 'CLM-26-0038',
-    customer: 'ABC Manufacturing',
-    customerId: 'CUST-001',
-    orderNumber: 'SO-26-1210',
-    claimType: 'PAPERWORK_ERROR',
-    severity: 'MINOR',
-    status: 'RESOLVED',
-    priority: 4,
-    description: 'MTR shows incorrect heat number',
-    claimedAmount: 0,
-    createdAt: '2026-01-28T16:30:00',
-    resolvedAt: '2026-01-29T10:00:00',
-    owner: 'Sarah Chen',
-    ownerInitials: 'SC',
-    slaAtRisk: false,
-    hasAttachments: false,
-    hasUnreadMessages: false,
-    unreadCount: 0,
-  },
-  {
-    id: '6',
-    claimNumber: 'CLM-26-0037',
-    customer: 'Omega Parts Inc',
-    customerId: 'CUST-005',
-    orderNumber: 'SO-26-1205',
-    claimType: 'LATE_DELIVERY',
-    severity: 'STANDARD',
-    status: 'CLOSED',
-    priority: 3,
-    description: 'Delivery 2 days late, missed production window',
-    claimedAmount: 500,
-    createdAt: '2026-01-25T08:00:00',
-    resolvedAt: '2026-01-27T14:00:00',
-    closedAt: '2026-01-28T09:00:00',
-    owner: 'Mike Johnson',
-    ownerInitials: 'MJ',
-    slaAtRisk: false,
-    hasAttachments: false,
-    hasUnreadMessages: false,
-    unreadCount: 0,
-  },
-]
+const LIMIT = 25
+const STATUSES = ['TRIAGE', 'INVESTIGATING', 'ACCEPTED', 'REJECTED', 'CLOSED']
+const LABELS = { TRIAGE: 'New', INVESTIGATING: 'Investigating', ACCEPTED: 'Accepted', REJECTED: 'Rejected', CLOSED: 'Closed' }
+const UNITS = [['LB', 'Pounds'], ['EA', 'Pieces'], ['FT', 'Feet']]
+const RETURN_DISPOSITIONS = [['INSPECT', 'Inspect when it arrives'], ['RESTOCK', 'Put back in stock'], ['SCRAP', 'Scrap']]
 
-const claimTypeLabels = {
-  WRONG_MATERIAL: 'Wrong Material',
-  WRONG_QUANTITY: 'Wrong Quantity',
-  DAMAGE_TRANSIT: 'Damage (Transit)',
-  DAMAGE_PROCESSING: 'Damage (Processing)',
-  QUALITY_DEFECT: 'Quality Defect',
-  LATE_DELIVERY: 'Late Delivery',
-  PAPERWORK_ERROR: 'Paperwork Error',
-  PRICING_DISPUTE: 'Pricing Dispute',
-  OTHER: 'Other',
-}
-
-const statusConfig = {
-  NEW: { label: 'New', color: 'default' },
-  ACKNOWLEDGED: { label: 'Acknowledged', color: 'info' },
-  UNDER_REVIEW: { label: 'Under Review', color: 'warning' },
-  PENDING_CUSTOMER: { label: 'Pending Customer', color: 'secondary' },
-  DISPOSITION_SET: { label: 'Disposition Set', color: 'primary' },
-  IN_PROGRESS: { label: 'In Progress', color: 'info' },
-  RESOLVED: { label: 'Resolved', color: 'success' },
-  CLOSED: { label: 'Closed', color: 'success' },
-  CANCELLED: { label: 'Cancelled', color: 'default' },
-}
-
-const severityConfig = {
-  CRITICAL: { label: 'Critical', color: 'error' },
-  MAJOR: { label: 'Major', color: 'warning' },
-  STANDARD: { label: 'Standard', color: 'info' },
-  MINOR: { label: 'Minor', color: 'default' },
-}
-
-function formatAge(dateString) {
-  const date = new Date(dateString)
-  const now = new Date()
-  const diffMs = now - date
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60))
-
-  if (diffDays > 0) return `${diffDays}d ago`
-  if (diffHours > 0) return `${diffHours}h ago`
-  return 'Just now'
-}
-
-export default function ClaimsInboxPage() {
-  const [tabValue, setTabValue] = useState(0)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [typeFilter, setTypeFilter] = useState('all')
-  const [selectedClaim, setSelectedClaim] = useState(null)
-  const [createDialogOpen, setCreateDialogOpen] = useState(false)
-
-  const filteredClaims = mockClaims.filter((claim) => {
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase()
-      if (
-        !claim.claimNumber.toLowerCase().includes(query) &&
-        !claim.customer.toLowerCase().includes(query) &&
-        !claim.description.toLowerCase().includes(query)
-      ) {
-        return false
-      }
-    }
-    if (statusFilter !== 'all' && claim.status !== statusFilter) return false
-    if (typeFilter !== 'all' && claim.claimType !== typeFilter) return false
-    
-    // Tab filtering
-    if (tabValue === 1) return ['NEW', 'ACKNOWLEDGED', 'UNDER_REVIEW'].includes(claim.status)
-    if (tabValue === 2) return claim.slaAtRisk
-    if (tabValue === 3) return ['RESOLVED', 'CLOSED'].includes(claim.status)
-    return true
-  })
-
-  const openCount = mockClaims.filter((c) => ['NEW', 'ACKNOWLEDGED', 'UNDER_REVIEW', 'PENDING_CUSTOMER', 'DISPOSITION_SET', 'IN_PROGRESS'].includes(c.status)).length
-  const awaitingCount = mockClaims.filter((c) => c.status === 'PENDING_CUSTOMER').length
-  const slaAtRiskCount = mockClaims.filter((c) => c.slaAtRisk).length
-  const resolvedWeekCount = mockClaims.filter((c) => 
-    ['RESOLVED', 'CLOSED'].includes(c.status) && 
-    new Date(c.resolvedAt || c.closedAt) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
-  ).length
-  const totalClaimed = mockClaims.reduce((sum, c) => sum + (c.claimedAmount || 0), 0)
-
-  if (selectedClaim) {
-    return <ClaimDetailView claim={selectedClaim} onBack={() => setSelectedClaim(null)} />
+function NewClaimDialog({ open, options, onClose, onSaved }) {
+  const blank = { customerId: '', defectType: 'DIMENSIONAL', description: '', qtyAffected: '', unit: 'LB', claimedAmount: '', priority: 'NORMAL', contactName: '', contactEmail: '', contactPhone: '', invoiceId: '', shipmentId: '', coilId: '', heatNumber: '' }
+  const [form, setForm] = useState(blank)
+  const [orderNumber, setOrderNumber] = useState('')
+  const [trace, setTrace] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) { setForm(blank); setOrderNumber(''); setTrace(null); setError('') } }, [open])
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const find = async () => {
+    setBusy(true); setError('')
+    try {
+      const t = await call(`${CQ}/trace${query({ orderNumber: orderNumber.trim() })}`)
+      setTrace(t)
+      setForm((f) => ({ ...f, customerId: t.customer?.id || '', invoiceId: t.invoices[0]?.id || '', shipmentId: t.shipments[0]?.id || '', coilId: t.items.length === 1 ? t.items[0].id : '' }))
+    } catch (e) { setTrace(null); setError(e.message) } finally { setBusy(false) }
   }
-
+  const clearOrder = () => { setTrace(null); setOrderNumber(''); setForm((f) => ({ ...f, invoiceId: '', shipmentId: '', coilId: '' })) }
+  const save = async () => {
+    setBusy(true); setError('')
+    try {
+      onSaved(await call(`${CQ}/claims`, 'POST', {
+        ...(trace ? { orderId: trace.order.id, invoiceId: form.invoiceId || null, shipmentId: form.shipmentId || null } : { customerId: form.customerId }),
+        ...(form.coilId ? { coilId: form.coilId } : form.heatNumber.trim() ? { heatNumber: form.heatNumber.trim() } : {}),
+        defectType: form.defectType, description: form.description.trim(), qtyAffected: Number(form.qtyAffected), unit: form.unit,
+        claimedAmount: form.claimedAmount === '' ? 0 : Number(form.claimedAmount), priority: form.priority,
+        contactName: form.contactName.trim() || undefined, contactEmail: form.contactEmail.trim() || undefined, contactPhone: form.contactPhone.trim() || undefined,
+      }))
+    } catch (e) { setError(e.message) } finally { setBusy(false) }
+  }
+  const ready = (trace || form.customerId) && form.description.trim().length >= 10 && Number(form.qtyAffected) > 0
   return (
-    <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-            Claims Inbox
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Customer quality claims and returns
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => setCreateDialogOpen(true)}
-        >
-          New Claim
-        </Button>
-      </Box>
-
-      {/* Stats Cards */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={2.4}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Open Claims
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'warning.main' }}>
-                {openCount}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                +3 today
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={2.4}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Awaiting Response
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'info.main' }}>
-                {awaitingCount}
-              </Typography>
-              <ScheduleIcon sx={{ color: 'info.main', fontSize: 20 }} />
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={2.4}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                SLA At Risk
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'error.main' }}>
-                {slaAtRiskCount}
-              </Typography>
-              <WarningIcon sx={{ color: 'error.main', fontSize: 20 }} />
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={2.4}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Resolved This Week
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'success.main' }}>
-                {resolvedWeekCount}
-              </Typography>
-              <ResolvedIcon sx={{ color: 'success.main', fontSize: 20 }} />
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={2.4}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Total Claimed
-              </Typography>
-              <Typography variant="h5" sx={{ fontWeight: 700, color: 'primary.main' }}>
-                ${totalClaimed.toLocaleString()}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                MTD
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-
-      {/* Table */}
-      <Paper sx={{ p: 2 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 2 }}>
-          <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)}>
-            <Tab label={`All (${mockClaims.length})`} />
-            <Tab label={`Open (${openCount})`} />
-            <Tab label={`SLA At Risk (${slaAtRiskCount})`} />
-            <Tab label={`Resolved`} />
-          </Tabs>
-        </Box>
-        
-        <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
-          <TextField inputProps={{ 'aria-label': "Search claims" }}
-            size="small"
-            placeholder="Search claims..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon fontSize="small" />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ minWidth: 250 }}
+    <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="md" fullWidth>
+      <DialogTitle>New customer claim</DialogTitle>
+      <DialogContent>
+        {error && <Alert severity="error" sx={{ mb: 2 }} data-alert="problem">{error}</Alert>}
+        <Typography variant="subtitle2" gutterBottom>What it is about</Typography>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 2 }}>
+          <TextField
+            label="Sales order number" value={orderNumber} onChange={(e) => setOrderNumber(e.target.value)} disabled={Boolean(trace)} sx={{ minWidth: 260 }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && orderNumber.trim()) find() }} inputProps={{ 'data-field': 'claim-order' }}
+            InputProps={{ endAdornment: <InputAdornment position="end"><IconButton onClick={find} disabled={busy || !orderNumber.trim() || Boolean(trace)} aria-label="Find the order" data-action="find-order"><SearchIcon /></IconButton></InputAdornment> }}
+            helperText={trace ? '' : 'Optional. Finds the customer, invoice, shipment and what shipped.'}
           />
-          <FormControl size="small" sx={{ minWidth: 150 }}>
-            <InputLabel>Status</InputLabel>
-            <Select value={statusFilter} label="Status" onChange={(e) => setStatusFilter(e.target.value)}>
-              <MenuItem value="all">All Statuses</MenuItem>
-              {Object.entries(statusConfig).map(([key, val]) => (
-                <MenuItem key={key} value={key}>{val.label}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-          <FormControl size="small" sx={{ minWidth: 150 }}>
-            <InputLabel>Type</InputLabel>
-            <Select value={typeFilter} label="Type" onChange={(e) => setTypeFilter(e.target.value)}>
-              <MenuItem value="all">All Types</MenuItem>
-              {Object.entries(claimTypeLabels).map(([key, val]) => (
-                <MenuItem key={key} value={key}>{val}</MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Box>
+          {trace ? <Button onClick={clearOrder}>Change order</Button> : (
+            <TextField select label="Customer" value={form.customerId} onChange={set('customerId')} fullWidth required SelectProps={{ SelectDisplayProps: { 'data-field': 'claim-customer' } }}>
+              {(options?.customers || []).map((c) => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
+            </TextField>
+          )}
+        </Stack>
+        {trace && (
+          <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }} data-panel="trace">
+            <Stack direction="row" spacing={3} flexWrap="wrap" useFlexGap sx={{ mb: 1.5 }}>
+              <Field label="Order">{trace.order.orderNumber}</Field>
+              <Field label="Customer">{trace.customer?.name}</Field>
+              <Field label="Ordered">{fmtDate(trace.order.orderDate)}</Field>
+              <Field label="Lines">{trace.lines.length}</Field>
+            </Stack>
+            <Grid container spacing={2}>
+              <Grid item xs={12} md={4}>
+                <TextField select size="small" label="Invoice" value={form.invoiceId} onChange={set('invoiceId')} fullWidth disabled={!trace.invoices.length} helperText={trace.invoices.length ? '' : 'Not invoiced yet'}>
+                  <MenuItem value="">Not named</MenuItem>
+                  {trace.invoices.map((i) => <MenuItem key={i.id} value={i.id}>{i.invoiceNumber}</MenuItem>)}
+                </TextField>
+              </Grid>
+              <Grid item xs={12} md={4}>
+                <TextField select size="small" label="Shipment" value={form.shipmentId} onChange={set('shipmentId')} fullWidth disabled={!trace.shipments.length} helperText={trace.shipments.length ? '' : 'No shipment on file'}>
+                  <MenuItem value="">Not named</MenuItem>
+                  {trace.shipments.map((s) => <MenuItem key={s.id} value={s.id}>{s.shipmentNumber}{s.shippedAt ? `, shipped ${fmtDate(s.shippedAt)}` : ''}</MenuItem>)}
+                </TextField>
+              </Grid>
+              <Grid item xs={12} md={4}>
+                {trace.items.length ? (
+                  <TextField select size="small" label="Stock item that shipped" value={form.coilId} onChange={set('coilId')} fullWidth>
+                    <MenuItem value="">Not known</MenuItem>
+                    {trace.items.map((i) => <MenuItem key={i.id} value={i.id}>{i.coilNumber}{i.heat ? `, heat ${i.heat.heatNumber}` : ''}</MenuItem>)}
+                  </TextField>
+                ) : <TextField size="small" label="Heat number" value={form.heatNumber} onChange={set('heatNumber')} fullWidth helperText="From the tag or the certificate, if the customer has it" inputProps={{ 'data-field': 'claim-heat' }} />}
+              </Grid>
+            </Grid>
+          </Paper>
+        )}
+        {!trace && <TextField label="Heat number" value={form.heatNumber} onChange={set('heatNumber')} sx={{ mb: 2, minWidth: 260 }} helperText="Optional. From the tag or the certificate." inputProps={{ 'data-field': 'claim-heat' }} />}
+        <Typography variant="subtitle2" gutterBottom>The claim</Typography>
+        <Grid container spacing={2}>
+          <Grid item xs={12} md={6}>
+            <TextField select label="What is wrong" value={form.defectType} onChange={set('defectType')} fullWidth>
+              {(options?.defectTypes || []).map((d) => <MenuItem key={d} value={d}>{words(d)}</MenuItem>)}
+            </TextField>
+          </Grid>
+          <Grid item xs={12} md={6}>
+            <TextField select label="Priority" value={form.priority} onChange={set('priority')} fullWidth>
+              {(options?.priorities || []).map((d) => <MenuItem key={d} value={d}>{words(d)}</MenuItem>)}
+            </TextField>
+          </Grid>
+          <Grid item xs={12}><TextField label="What the customer reported" value={form.description} onChange={set('description')} fullWidth required multiline minRows={3} helperText="At least 10 characters" inputProps={{ 'data-field': 'claim-description' }} /></Grid>
+          <Grid item xs={6} md={4}><TextField label="Quantity affected" type="number" value={form.qtyAffected} onChange={set('qtyAffected')} fullWidth required inputProps={{ min: 0, step: 'any', 'data-field': 'claim-qty' }} /></Grid>
+          <Grid item xs={6} md={3}>
+            <TextField select label="Unit" value={form.unit} onChange={set('unit')} fullWidth>
+              {UNITS.map(([k, label]) => <MenuItem key={k} value={k}>{label}</MenuItem>)}
+            </TextField>
+          </Grid>
+          <Grid item xs={12} md={5}><TextField label="Amount claimed (USD)" type="number" value={form.claimedAmount} onChange={set('claimedAmount')} fullWidth inputProps={{ min: 0, step: '0.01', 'data-field': 'claim-amount' }} /></Grid>
+          <Grid item xs={12} md={4}><TextField label="Customer's contact" value={form.contactName} onChange={set('contactName')} fullWidth inputProps={{ 'data-field': 'claim-contact' }} /></Grid>
+          <Grid item xs={12} md={4}><TextField label="Contact email" value={form.contactEmail} onChange={set('contactEmail')} fullWidth /></Grid>
+          <Grid item xs={12} md={4}><TextField label="Contact phone" value={form.contactPhone} onChange={set('contactPhone')} fullWidth /></Grid>
+        </Grid>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button variant="contained" onClick={save} disabled={busy || !ready} data-action="save-claim">Enter claim</Button>
+      </DialogActions>
+    </Dialog>
+  )
+}
 
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Claim #</TableCell>
-                <TableCell>Customer</TableCell>
-                <TableCell>Type</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell>Severity</TableCell>
-                <TableCell align="right">Amount</TableCell>
-                <TableCell>Age</TableCell>
-                <TableCell>Owner</TableCell>
-                <TableCell align="center">Actions</TableCell>
-              </TableRow>
-            </TableHead>
+function DecisionDialog({ open, claim, decision, onClose, onSaved }) {
+  const [approvedAmount, setApprovedAmount] = useState('')
+  const [notes, setNotes] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { if (open) { setApprovedAmount(claim?.claimedAmount != null ? String(claim.claimedAmount) : ''); setNotes(''); setError('') } }, [open, claim])
+  const save = async () => {
+    setBusy(true); setError('')
+    try { onSaved(await call(`${CQ}/claims/${claim.id}/decision`, 'POST', { decision, notes: notes.trim(), ...(decision === 'ACCEPTED' && { approvedAmount: Number(approvedAmount) }) })) } catch (e) { setError(e.message) } finally { setBusy(false) }
+  }
+  const accepting = decision === 'ACCEPTED'
+  return (
+    <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>{accepting ? 'Accept' : 'Reject'} {claim?.claimNumber}</DialogTitle>
+      <DialogContent>
+        {error && <Alert severity="error" sx={{ mb: 2 }} data-alert="problem">{error}</Alert>}
+        <Stack spacing={2} sx={{ mt: 1 }}>
+          {accepting && <TextField label="Amount approved (USD)" type="number" value={approvedAmount} onChange={(e) => setApprovedAmount(e.target.value)} fullWidth required helperText={`The customer claimed ${money(claim?.claimedAmount)}. No more than that can be approved.`} inputProps={{ min: 0, step: '0.01', 'data-field': 'approved-amount' }} />}
+          <TextField label={accepting ? 'What was found' : 'Why the claim is rejected'} value={notes} onChange={(e) => setNotes(e.target.value)} fullWidth required multiline minRows={3} helperText="At least 10 characters. The customer may be told this." inputProps={{ 'data-field': 'decision-notes' }} />
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button variant="contained" color={accepting ? 'success' : 'error'} onClick={save} disabled={busy || notes.trim().length < 10 || (accepting && (approvedAmount === '' || Number(approvedAmount) < 0))} data-action="save-decision">{accepting ? 'Accept claim' : 'Reject claim'}</Button>
+      </DialogActions>
+    </Dialog>
+  )
+}
+
+/** Opens a return for an accepted claim. The lines and the limits come from the Returns screen's own rules. */
+function ReturnDialog({ open, claim, onClose, onSaved }) {
+  const { data, loading, error: loadError } = useLoad(open && claim ? `${CQ}/claims/${claim.id}/returnable` : null, { skip: !open || !claim })
+  const [qty, setQty] = useState({})
+  const [disposition, setDisposition] = useState('INSPECT')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { if (open) { setQty({}); setDisposition('INSPECT'); setError('') } }, [open])
+  const lines = (data?.lines || []).filter((l) => l.returnable > 0)
+  const chosen = lines.filter((l) => Number(qty[l.orderLineId]) > 0)
+  const save = async () => {
+    setBusy(true); setError('')
+    try { onSaved(await call(`${CQ}/claims/${claim.id}/return`, 'POST', { lines: chosen.map((l) => ({ orderLineId: l.orderLineId, quantity: Number(qty[l.orderLineId]), disposition })) })) } catch (e) { setError(e.message) } finally { setBusy(false) }
+  }
+  return (
+    <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="md" fullWidth data-dialog="claim-return">
+      <DialogTitle>Open a return for {claim?.claimNumber}</DialogTitle>
+      <DialogContent>
+        {(error || loadError) && <Alert severity="error" sx={{ mb: 2 }} data-alert="problem">{error || loadError}</Alert>}
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>The return is created on the Returns screen for order {claim?.order?.orderNumber}, where it is received and credited. Enter how much of each line is coming back.</Typography>
+        <TableContainer component={Paper} variant="outlined" sx={{ mb: 2 }}>
+          <Table size="small">
+            <TableHead><TableRow><TableCell>Line</TableCell><TableCell>Material</TableCell><TableCell align="right">Shipped</TableCell><TableCell align="right">Already returned</TableCell><TableCell align="right">Can come back</TableCell><TableCell sx={{ width: 150 }}>Returning</TableCell></TableRow></TableHead>
             <TableBody>
-              {filteredClaims.map((claim) => {
-                const status = statusConfig[claim.status]
-                const severity = severityConfig[claim.severity]
-                return (
-                  <TableRow tabIndex={0} onKeyDown={activateOnKey}
-                    key={claim.id}
-                    hover
-                    sx={{
-                      cursor: 'pointer',
-                      bgcolor: claim.slaAtRisk ? 'error.50' : 'inherit',
-                    }}
-                    onClick={() => setSelectedClaim(claim)}
-                  >
-                    <TableCell>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                          {claim.claimNumber}
-                        </Typography>
-                        {claim.hasAttachments && <AttachIcon fontSize="small" color="action" />}
-                        {claim.hasUnreadMessages && (
-                          <Badge badgeContent={claim.unreadCount} color="primary" sx={{ ml: 1 }}>
-                            <MessageIcon fontSize="small" />
-                          </Badge>
-                        )}
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2">{claim.customer}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {claim.orderNumber}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Chip label={claimTypeLabels[claim.claimType]} size="small" variant="outlined" />
-                    </TableCell>
-                    <TableCell>
-                      <Chip label={status.label} color={status.color} size="small" />
-                    </TableCell>
-                    <TableCell>
-                      <Chip label={severity.label} color={severity.color} size="small" variant="outlined" />
-                    </TableCell>
-                    <TableCell align="right">
-                      {claim.claimedAmount > 0 ? `$${claim.claimedAmount.toLocaleString()}` : '-'}
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2">{formatAge(claim.createdAt)}</Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Tooltip title={claim.owner}>
-                        <Avatar sx={{ width: 28, height: 28, fontSize: 12 }}>
-                          {claim.ownerInitials}
-                        </Avatar>
-                      </Tooltip>
-                    </TableCell>
-                    <TableCell align="center">
-                      <IconButton aria-label="View" size="small" color="primary" onClick={(e) => { e.stopPropagation(); setSelectedClaim(claim); }}>
-                        <ViewIcon fontSize="small" />
-                      </IconButton>
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
+              {lines.length === 0 && <EmptyRow colSpan={6} loading={loading}>Nothing on this order can be returned: nothing has shipped, or all of it has already come back.</EmptyRow>}
+              {lines.map((l) => (
+                <TableRow key={l.orderLineId}>
+                  <TableCell>{l.lineNumber}</TableCell><TableCell>{l.description}</TableCell><TableCell align="right">{fmtQty(l.shipped, l.unit)}</TableCell><TableCell align="right">{fmtQty(l.alreadyReturned, l.unit)}</TableCell><TableCell align="right">{fmtQty(l.returnable, l.unit)}</TableCell>
+                  <TableCell><TextField size="small" type="number" value={qty[l.orderLineId] ?? ''} onChange={(e) => setQty((q) => ({ ...q, [l.orderLineId]: e.target.value }))} inputProps={{ min: 0, max: l.returnable, step: 'any', 'data-field': 'return-qty', 'aria-label': `Quantity returning on line ${l.lineNumber}` }} error={Number(qty[l.orderLineId]) > l.returnable} /></TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         </TableContainer>
-      </Paper>
+        <TextField select size="small" label="When it arrives" value={disposition} onChange={(e) => setDisposition(e.target.value)} sx={{ minWidth: 260 }}>
+          {RETURN_DISPOSITIONS.map(([k, label]) => <MenuItem key={k} value={k}>{label}</MenuItem>)}
+        </TextField>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button variant="contained" onClick={save} disabled={busy || chosen.length === 0 || chosen.some((l) => Number(qty[l.orderLineId]) > l.returnable)} data-action="save-return">Open return</Button>
+      </DialogActions>
+    </Dialog>
+  )
+}
 
-      {/* Create Claim Dialog */}
-      <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} maxWidth="md" fullWidth>
-        <DialogTitle>New Customer Claim</DialogTitle>
-        <DialogContent dividers>
-          <Grid container spacing={2} sx={{ mt: 1 }}>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Customer *</InputLabel>
-                <Select label="Customer" required defaultValue="">
-                  <MenuItem value="CUST-001">ABC Manufacturing</MenuItem>
-                  <MenuItem value="CUST-002">XYZ Industries</MenuItem>
-                  <MenuItem value="CUST-003">Premier Fabrication</MenuItem>
-                  <MenuItem value="CUST-004">Delta Steel Works</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="Customer PO / Order Reference" />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Claim Type *</InputLabel>
-                <Select label="Claim Type" required defaultValue="">
-                  {Object.entries(claimTypeLabels).map(([key, label]) => (
-                    <MenuItem key={key} value={key}>{label}</MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Severity *</InputLabel>
-                <Select label="Severity" required defaultValue="STANDARD">
-                  <MenuItem value="CRITICAL">Critical (Production Stopped)</MenuItem>
-                  <MenuItem value="MAJOR">Major (Significant Impact)</MenuItem>
-                  <MenuItem value="STANDARD">Standard</MenuItem>
-                  <MenuItem value="MINOR">Minor</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                label="Description" required
-                multiline
-                rows={4}
-                placeholder="Describe the customer's complaint in detail..."
-              />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="Claimed Amount ($)" type="number" />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="Claimed Quantity" type="number" />
-            </Grid>
-            <Grid item xs={12}>
-              <FileUploadZone
-                compact
-                entityType="CLAIM"
-                accept="application/pdf,image/*"
-                buttonLabel="Add Attachments"
-                multiple
-              />
-            </Grid>
-          </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setCreateDialogOpen(false)}>Cancel</Button>
-          <Button variant="contained" onClick={() => setCreateDialogOpen(false)}>
-            Create Claim
-          </Button>
-        </DialogActions>
-      </Dialog>
+function Photos({ claimId, locked, say }) {
+  const [docs, setDocs] = useState([])
+  const [busy, setBusy] = useState(false)
+  const input = useRef(null)
+  const load = useCallback(async () => {
+    try { const out = await getEntityDocuments('CUSTOMER_CLAIM', claimId); setDocs(Array.isArray(out) ? out : out?.data || []) } catch { setDocs([]) }
+  }, [claimId])
+  useEffect(() => { load() }, [load])
+  const upload = async (e) => {
+    const files = [...(e.target.files || [])]
+    e.target.value = ''
+    if (!files.length) return
+    setBusy(true)
+    try {
+      for (const f of files) await uploadDocument(f, { entityType: 'CUSTOMER_CLAIM', entityId: claimId, type: 'OTHER' })
+      say(files.length === 1 ? 'File attached' : `${files.length} files attached`); await load()
+    } catch (err) { say(err?.response?.data?.error || err.message || 'The file could not be attached', 'error') } finally { setBusy(false) }
+  }
+  const remove = async (d) => {
+    try { await deleteDocument(d.id); say('File removed'); await load() } catch (err) { say(err?.response?.data?.error || 'The file could not be removed', 'error') }
+  }
+  return (
+    <Box data-panel="photos">
+      <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 1 }}>
+        <Typography variant="subtitle2">Photos and documents ({docs.length})</Typography>
+        {!locked && <Button size="small" startIcon={<UploadIcon />} onClick={() => input.current?.click()} disabled={busy} data-action="attach">Attach</Button>}
+        <input ref={input} type="file" hidden multiple accept="image/*,application/pdf" onChange={upload} data-field="claim-file" />
+      </Stack>
+      {docs.length === 0 ? <Typography variant="body2" color="text.secondary">Nothing attached. Add the customer's photos or their rejection report.</Typography> : (
+        <Stack spacing={0.5}>
+          {docs.map((d) => (
+            <Stack key={d.id} direction="row" spacing={1} alignItems="center" data-document={d.fileName}>
+              <Link href={d.downloadUrl} target="_blank" rel="noopener" variant="body2">{d.fileName || d.title || 'Attachment'}</Link>
+              <Typography variant="caption" color="text.secondary">{fmtDate(d.createdAt)}</Typography>
+              {!locked && <IconButton size="small" onClick={() => remove(d)} aria-label={`Remove ${d.fileName || 'attachment'}`}><DeleteIcon fontSize="small" /></IconButton>}
+            </Stack>
+          ))}
+        </Stack>
+      )}
     </Box>
   )
 }
 
-function ClaimDetailView({ claim, onBack }) {
-  const status = statusConfig[claim.status]
-  const severity = severityConfig[claim.severity]
-
-  const workflowSteps = ['New', 'Acknowledged', 'Under Review', 'Disposition', 'Resolved', 'Closed']
-  const statusToStep = {
-    NEW: 0,
-    ACKNOWLEDGED: 1,
-    UNDER_REVIEW: 2,
-    PENDING_CUSTOMER: 2,
-    DISPOSITION_SET: 3,
-    IN_PROGRESS: 3,
-    RESOLVED: 4,
-    CLOSED: 5,
+function ClaimDialog({ id, options, onClose, onChanged, say }) {
+  const navigate = useNavigate()
+  const { data: row, loading, error, setData } = useLoad(id ? `${CQ}/claims/${id}` : null, { skip: !id })
+  const [problem, setProblem] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [dialog, setDialog] = useState(null) // 'ACCEPTED' | 'REJECTED' | 'return' | 'investigate' | 'close'
+  const [edit, setEdit] = useState(null)
+  useEffect(() => { setProblem(''); setDialog(null); setEdit(null) }, [id])
+  const took = (out, message) => { setData(out); onChanged(); if (message) say(message) }
+  const open = row && ['TRIAGE', 'INVESTIGATING'].includes(row.status)
+  const closed = row?.status === 'CLOSED'
+  const saveEdit = async () => {
+    setBusy(true); setProblem('')
+    try {
+      const body = open
+        ? { investigationNotes: edit.investigationNotes, assignedToId: edit.assignedToId || null, claimedAmount: Number(edit.claimedAmount) || 0, priority: edit.priority, description: edit.description, contactName: edit.contactName, contactPhone: edit.contactPhone, contactEmail: edit.contactEmail }
+        : { investigationNotes: edit.investigationNotes, assignedToId: edit.assignedToId || null, contactName: edit.contactName, contactPhone: edit.contactPhone, contactEmail: edit.contactEmail }
+      took(await call(`${CQ}/claims/${id}`, 'PUT', body), 'Claim saved'); setEdit(null)
+    } catch (e) { setProblem(e.message) } finally { setBusy(false) }
   }
-  const currentStep = statusToStep[claim.status] || 0
+  const openCar = async () => {
+    setBusy(true); setProblem('')
+    try {
+      const car = await call(`${CQ}/cars`, 'POST', { title: `${words(row.defectType)} claim from ${row.customer?.name}`.slice(0, 120), source: 'CUSTOMER_CLAIM', problemStatement: row.description, claimIds: [row.id] })
+      say(`${car.carNumber} opened`); navigate(`/customer-quality/car?open=${car.id}`)
+    } catch (e) { setProblem(e.message) } finally { setBusy(false) }
+  }
+  return (
+    <Dialog open={Boolean(id)} onClose={busy ? undefined : onClose} maxWidth="md" fullWidth data-dialog="claim">
+      <DialogTitle sx={{ pr: 6 }}>
+        <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
+          <span>{row?.claimNumber || 'Claim'}</span>
+          {row && <StatusChip value={row.status} label={LABELS[row.status]} />}
+          {row?.status === 'CLOSED' && row.decision && <StatusChip value={row.decision} />}
+          {row?.priority === 'HIGH' && <StatusChip value="HIGH" label="High priority" />}
+        </Stack>
+        <IconButton onClick={onClose} aria-label="Close" sx={{ position: 'absolute', right: 8, top: 8 }}><CloseIcon /></IconButton>
+      </DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error">{error}</Alert>}
+        {problem && <Alert severity="error" sx={{ mb: 2 }} data-alert="problem">{problem}</Alert>}
+        {!row && loading && <Typography color="text.secondary">Loading</Typography>}
+        {row && (
+          <>
+            <Stack direction="row" spacing={3} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
+              <Field label="Customer">{row.customer?.name}</Field>
+              <Field label="Sales order">{row.order?.orderNumber}</Field>
+              <Field label="Invoice">{row.invoice?.invoiceNumber}</Field>
+              <Field label="Shipment">{row.shipment?.shipmentNumber}</Field>
+              <Field label="Stock item">{row.item?.coilNumber}</Field>
+              <Field label="Heat">{row.heat?.heatNumber}</Field>
+              <Field label="Mill">{row.mill?.name}</Field>
+              <Field label="What is wrong">{words(row.defectType)}</Field>
+              <Field label="Quantity affected">{fmtQty(row.qtyAffected, row.unit)}</Field>
+              <Field label="Claimed">{money(row.claimedAmount)}</Field>
+              {row.approvedAmount != null && <Field label="Approved">{money(row.approvedAmount)}</Field>}
+              <Field label="Received">{fmtDate(row.receivedAt)}{row.ageDays != null && !closed ? ` (${row.ageDays} days ago)` : ''}</Field>
+              <Field label="Assigned to">{row.assignedTo}</Field>
+              <Field label="Contact">{[row.contactName, row.contactPhone, row.contactEmail].filter(Boolean).join(', ')}</Field>
+            </Stack>
+            {edit ? (
+              <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
+                <Grid container spacing={2}>
+                  {open && <Grid item xs={12}><TextField label="What the customer reported" value={edit.description} onChange={(e) => setEdit({ ...edit, description: e.target.value })} fullWidth multiline minRows={2} /></Grid>}
+                  <Grid item xs={12}><TextField label="Investigation notes" value={edit.investigationNotes} onChange={(e) => setEdit({ ...edit, investigationNotes: e.target.value })} fullWidth multiline minRows={3} inputProps={{ 'data-field': 'investigation-notes' }} /></Grid>
+                  <Grid item xs={12} md={4}>
+                    <TextField select label="Assigned to" value={edit.assignedToId} onChange={(e) => setEdit({ ...edit, assignedToId: e.target.value })} fullWidth SelectProps={{ SelectDisplayProps: { 'data-field': 'assigned-to' } }}>
+                      <MenuItem value="">Nobody</MenuItem>
+                      {(options?.staff || []).map((u) => <MenuItem key={u.id} value={u.id}>{u.name}</MenuItem>)}
+                    </TextField>
+                  </Grid>
+                  {open && <Grid item xs={6} md={4}><TextField label="Amount claimed (USD)" type="number" value={edit.claimedAmount} onChange={(e) => setEdit({ ...edit, claimedAmount: e.target.value })} fullWidth inputProps={{ min: 0, step: '0.01', 'data-field': 'edit-claimed' }} /></Grid>}
+                  {open && (
+                    <Grid item xs={6} md={4}>
+                      <TextField select label="Priority" value={edit.priority} onChange={(e) => setEdit({ ...edit, priority: e.target.value })} fullWidth>
+                        {(options?.priorities || [edit.priority]).map((d) => <MenuItem key={d} value={d}>{words(d)}</MenuItem>)}
+                      </TextField>
+                    </Grid>
+                  )}
+                  <Grid item xs={12} md={4}><TextField label="Customer's contact" value={edit.contactName} onChange={(e) => setEdit({ ...edit, contactName: e.target.value })} fullWidth /></Grid>
+                  <Grid item xs={12} md={4}><TextField label="Contact phone" value={edit.contactPhone} onChange={(e) => setEdit({ ...edit, contactPhone: e.target.value })} fullWidth /></Grid>
+                  <Grid item xs={12} md={4}><TextField label="Contact email" value={edit.contactEmail} onChange={(e) => setEdit({ ...edit, contactEmail: e.target.value })} fullWidth /></Grid>
+                </Grid>
+                <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
+                  <Button variant="contained" size="small" onClick={saveEdit} disabled={busy} data-action="save-claim-edit">Save</Button>
+                  <Button size="small" onClick={() => setEdit(null)}>Cancel</Button>
+                </Stack>
+              </Paper>
+            ) : (
+              <Box sx={{ mb: 2 }}>
+                <Typography variant="subtitle2">What the customer reported</Typography>
+                <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', mb: 1 }}>{row.description}</Typography>
+                <Typography variant="subtitle2">Investigation</Typography>
+                <Typography variant="body2" color={row.investigationNotes ? 'text.primary' : 'text.secondary'} sx={{ whiteSpace: 'pre-wrap' }}>{row.investigationNotes || 'Nothing recorded yet.'}</Typography>
+                {!closed && <Button size="small" sx={{ mt: 0.5 }} data-action="edit-claim" onClick={() => setEdit({ description: row.description, investigationNotes: row.investigationNotes || '', assignedToId: row.assignedToId || '', claimedAmount: row.claimedAmount ?? '', priority: row.priority, contactName: row.contactName || '', contactPhone: row.contactPhone || '', contactEmail: row.contactEmail || '' })}>{open ? 'Edit claim and investigation notes' : 'Edit notes, assignment or contact'}</Button>}
+              </Box>
+            )}
+            {row.decision && (
+              <Alert severity={row.decision === 'ACCEPTED' ? 'success' : 'warning'} sx={{ mb: 2 }} data-alert="decision">
+                {row.decision === 'ACCEPTED' ? `Accepted for ${money(row.approvedAmount)}` : 'Rejected'} on {fmtDateTime(row.decisionAt)}{row.decisionBy ? ` by ${row.decisionBy}` : ''}. {row.decisionNotes}
+              </Alert>
+            )}
+            <Divider sx={{ my: 2 }} />
+            <Photos claimId={row.id} locked={closed} say={say} />
+            <Divider sx={{ my: 2 }} />
+            <Typography variant="subtitle2" gutterBottom>Return</Typography>
+            {row.return ? (
+              <Alert severity="info" data-alert="return" action={<Button color="inherit" size="small" onClick={() => navigate('/returns')}>Returns screen</Button>}>Return {row.return.returnNumber} was opened for this claim ({words(row.return.status).toLowerCase()}).</Alert>
+            ) : row.status === 'ACCEPTED' && row.order ? (
+              <Button size="small" variant="outlined" onClick={() => setDialog('return')} data-action="open-return">Open a return (RMA)</Button>
+            ) : (
+              <Typography variant="body2" color="text.secondary">{!row.order ? 'This claim names no sales order, so there is nothing to return against.' : row.status === 'ACCEPTED' ? '' : 'A return can be opened once the claim is accepted.'}</Typography>
+            )}
+            <Divider sx={{ my: 2 }} />
+            <Typography variant="subtitle2" gutterBottom>Corrective action</Typography>
+            {row.cars?.length ? row.cars.map((c) => (
+              <Alert key={c.id} severity="info" sx={{ mb: 1 }} action={<Button color="inherit" size="small" onClick={() => navigate(`/customer-quality/car?open=${c.id}`)}>Open</Button>}>{c.carNumber}: {c.title} ({words(c.status).toLowerCase()})</Alert>
+            )) : !closed && <Button size="small" variant="outlined" onClick={openCar} disabled={busy} data-action="open-car">Open a corrective action request</Button>}
+            {closed && !row.cars?.length && <Typography variant="body2" color="text.secondary">None was opened for this claim.</Typography>}
+            {closed && <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Closed {fmtDateTime(row.closedAt)}{row.closedBy ? ` by ${row.closedBy}` : ''}.</Typography>}
+          </>
+        )}
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} disabled={busy}>Close window</Button>
+        {row?.status === 'TRIAGE' && <Button variant="outlined" disabled={busy} onClick={() => setDialog('investigate')} data-action="investigate">Start investigation</Button>}
+        {open && <Button color="error" variant="outlined" disabled={busy} onClick={() => setDialog('REJECTED')} data-action="reject">Reject</Button>}
+        {open && <Button color="success" variant="contained" disabled={busy} onClick={() => setDialog('ACCEPTED')} data-action="accept">Accept</Button>}
+        {row && ['ACCEPTED', 'REJECTED'].includes(row.status) && <Button variant="contained" disabled={busy} onClick={() => setDialog('close')} data-action="close-claim">Close claim</Button>}
+      </DialogActions>
+
+      <DecisionDialog open={dialog === 'ACCEPTED' || dialog === 'REJECTED'} claim={row} decision={dialog} onClose={() => setDialog(null)} onSaved={(out) => { setDialog(null); took(out, out.status === 'ACCEPTED' ? 'Claim accepted' : 'Claim rejected') }} />
+      <ReturnDialog open={dialog === 'return'} claim={row} onClose={() => setDialog(null)} onSaved={(out) => { setDialog(null); took(out.claim, `Return ${out.return?.returnNumber || ''} opened`) }} />
+      <ReasonDialog open={dialog === 'investigate'} title={`Investigate ${row?.claimNumber}`} label="First step taken" required={false} confirmLabel="Start investigation" onClose={() => setDialog(null)}
+        onConfirm={async (notes) => { took(await call(`${CQ}/claims/${id}/status`, 'POST', { status: 'INVESTIGATING', notes: notes || undefined }), 'Investigation started'); setDialog(null) }} />
+      <ReasonDialog open={dialog === 'close'} title={`Close ${row?.claimNumber}`} label="Closing note" required={false} confirmLabel="Close claim" onClose={() => setDialog(null)}
+        onConfirm={async (notes) => { took(await call(`${CQ}/claims/${id}/status`, 'POST', { status: 'CLOSED', notes: notes || undefined }), 'Claim closed'); setDialog(null) }} />
+    </Dialog>
+  )
+}
+
+export default function ClaimsInboxPage() {
+  const [params, setParams] = useSearchParams()
+  const openId = params.get('open')
+  const [status, setStatus] = useState('')
+  const [priority, setPriority] = useState('')
+  const [defectType, setDefectType] = useState('')
+  const [search, setSearch] = useState('')
+  const [offset, setOffset] = useState(0)
+  const [adding, setAdding] = useState(false)
+  const [toast, say] = useToast()
+  const term = useDebounced(search)
+  useEffect(() => { setOffset(0) }, [status, priority, defectType, term])
+  const list = useLoad(`${CQ}/claims${query({ status, priority, defectType, search: term, limit: LIMIT, offset })}`)
+  const summary = useLoad(`${CQ}/summary`)
+  const options = useLoad(`${CQ}/options`)
+  const rows = list.data?.data || []
+  const s = summary.data
+  const refresh = () => { list.reload(); summary.reload() }
+  const open = (id) => setParams(id ? { open: id } : {}, { replace: true })
+  const filtered = Boolean(status || priority || defectType || term)
 
   return (
     <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Button variant="text" onClick={onBack} sx={{ mb: 1 }}>
-            ← Back to Claims
-          </Button>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <Typography variant="h4" sx={{ fontWeight: 700 }}>
-              {claim.claimNumber}
-            </Typography>
-            <Chip label={status.label} color={status.color} />
-            <Chip label={severity.label} color={severity.color} variant="outlined" />
-            {claim.slaAtRisk && <Chip label="SLA At Risk" color="error" icon={<WarningIcon />} />}
-          </Box>
-          <Typography variant="body2" color="text.secondary">
-            {claim.customer} | {claim.orderNumber} | Created {new Date(claim.createdAt).toLocaleString()}
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button onClick={notBuilt} variant="outlined">Acknowledge</Button>
-          <Button onClick={notBuilt} variant="outlined" color="warning">Set Disposition</Button>
-          <Button onClick={notBuilt} variant="contained" color="success">Resolve</Button>
-        </Box>
-      </Box>
-
-      {/* Progress Stepper */}
-      <Paper sx={{ p: 3, mb: 3 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          {workflowSteps.map((step, index) => (
-            <Box key={step} sx={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-              <Box
-                sx={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: '50%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  bgcolor: index <= currentStep ? 'primary.main' : 'grey.300',
-                  color: index <= currentStep ? 'white' : 'text.secondary',
-                  fontWeight: 600,
-                  fontSize: 14,
-                }}
-              >
-                {index < currentStep ? '✓' : index + 1}
-              </Box>
-              <Typography variant="caption" sx={{ ml: 1, color: index <= currentStep ? 'primary.main' : 'text.secondary' }}>
-                {step}
-              </Typography>
-              {index < workflowSteps.length - 1 && (
-                <Box sx={{ flex: 1, height: 2, bgcolor: index < currentStep ? 'primary.main' : 'grey.300', mx: 2 }} />
-              )}
-            </Box>
-          ))}
-        </Box>
+      <PageHeader icon={ClaimsIcon} title="Claims Inbox" subtitle="Customer claims, from the first report to the decision">
+        <Button startIcon={<RefreshIcon />} onClick={refresh}>Refresh</Button>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setAdding(true)} data-action="new-claim">New claim</Button>
+      </PageHeader>
+      <Tiles items={[
+        { label: 'Open claims', value: s?.openClaims, color: s?.openClaims ? 'warning.main' : undefined },
+        { label: 'Claimed on open claims', value: s ? money(s.openClaimedAmount) : '' },
+        { label: 'Oldest open claim', value: s?.oldestOpenClaim ? fmtDate(s.oldestOpenClaim) : 'None' },
+        { label: 'Approved on accepted claims', value: s ? money(s.approvedAmount) : '' },
+      ]} />
+      <StatusTabs value={status} onChange={setStatus} statuses={STATUSES} counts={list.data?.meta?.counts} labels={LABELS} />
+      <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+          <TextField size="small" label="Search claim, customer or order" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ minWidth: 280 }} inputProps={{ 'data-field': 'search' }} />
+          <TextField size="small" select label="What is wrong" value={defectType} onChange={(e) => setDefectType(e.target.value)} sx={{ minWidth: 200 }}>
+            <MenuItem value="">Any</MenuItem>
+            {(options.data?.defectTypes || []).map((d) => <MenuItem key={d} value={d}>{words(d)}</MenuItem>)}
+          </TextField>
+          <TextField size="small" select label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)} sx={{ minWidth: 150 }} SelectProps={{ SelectDisplayProps: { 'data-field': 'priority-filter' } }}>
+            <MenuItem value="">Any</MenuItem>
+            {(options.data?.priorities || []).map((d) => <MenuItem key={d} value={d}>{words(d)}</MenuItem>)}
+          </TextField>
+          {filtered && <Button onClick={() => { setStatus(''); setPriority(''); setDefectType(''); setSearch('') }}>Clear filters</Button>}
+        </Stack>
       </Paper>
-
-      <Grid container spacing={3}>
-        {/* Main Content */}
-        <Grid item xs={12} md={8}>
-          <Paper sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" gutterBottom>
-              Claim Details
-            </Typography>
-            <Divider sx={{ mb: 2 }} />
-            <Grid container spacing={2}>
-              <Grid item xs={6}>
-                <Typography variant="caption" color="text.secondary">Claim Type</Typography>
-                <Typography variant="body1" sx={{ fontWeight: 500 }}>{claimTypeLabels[claim.claimType]}</Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography variant="caption" color="text.secondary">Claimed Amount</Typography>
-                <Typography variant="body1" sx={{ fontWeight: 500, color: 'error.main' }}>
-                  ${claim.claimedAmount?.toLocaleString() || '0'}
-                </Typography>
-              </Grid>
-              <Grid item xs={12}>
-                <Typography variant="caption" color="text.secondary">Description</Typography>
-                <Typography variant="body1">{claim.description}</Typography>
-              </Grid>
-            </Grid>
-          </Paper>
-
-          {/* Activity / Communications */}
-          <Paper sx={{ p: 3 }}>
-            <Typography variant="h6" gutterBottom>
-              Communications
-            </Typography>
-            <Divider sx={{ mb: 2 }} />
-            <Box sx={{ bgcolor: 'grey.50', p: 2, borderRadius: 1, mb: 2 }}>
-              <Typography variant="body2" sx={{ fontStyle: 'italic' }}>
-                Claim created by {claim.owner} on {new Date(claim.createdAt).toLocaleString()}
-              </Typography>
-            </Box>
-            <TextField inputProps={{ 'aria-label': "Add a note or message" }}
-              fullWidth
-              placeholder="Add a note or message..."
-              multiline
-              rows={2}
-            />
-            <Box sx={{ mt: 1, display: 'flex', gap: 1 }}>
-              <Button onClick={notBuilt} variant="contained" size="small">Send to Customer</Button>
-              <Button onClick={notBuilt} variant="outlined" size="small">Internal Note</Button>
-            </Box>
-          </Paper>
-        </Grid>
-
-        {/* Sidebar */}
-        <Grid item xs={12} md={4}>
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>Customer</Typography>
-            <Typography variant="body1" sx={{ fontWeight: 600 }}>{claim.customer}</Typography>
-            <Typography variant="caption" color="text.secondary">{claim.customerId}</Typography>
-          </Paper>
-
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>Order Reference</Typography>
-            <Typography variant="body1" sx={{ fontWeight: 600 }}>{claim.orderNumber}</Typography>
-          </Paper>
-
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>Owner</Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Avatar sx={{ width: 32, height: 32 }}>{claim.ownerInitials}</Avatar>
-              <Typography variant="body1">{claim.owner}</Typography>
-            </Box>
-          </Paper>
-
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>Quick Actions</Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-              <Button onClick={notBuilt} variant="outlined" size="small" fullWidth>Create RMA</Button>
-              <Button onClick={notBuilt} variant="outlined" size="small" fullWidth>Issue Credit</Button>
-              <Button onClick={notBuilt} variant="outlined" size="small" fullWidth>Create CAR</Button>
-            </Box>
-          </Paper>
-        </Grid>
-      </Grid>
+      <TableContainer component={Paper} variant="outlined">
+        <Table size="small" data-table="claims">
+          <TableHead>
+            <TableRow>
+              <TableCell>Claim</TableCell><TableCell>Received</TableCell><TableCell>Customer</TableCell><TableCell>Order</TableCell><TableCell>What is wrong</TableCell>
+              <TableCell align="right">Quantity</TableCell><TableCell align="right">Claimed</TableCell><TableCell align="right">Approved</TableCell><TableCell>Priority</TableCell><TableCell>Status</TableCell><TableCell>Assigned to</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {rows.length === 0 && (
+              <EmptyRow colSpan={11} loading={list.loading} error={list.error}>
+                {filtered ? 'No claim matches these filters.' : 'No customer claims. Enter one with New claim when a customer reports a problem.'}
+              </EmptyRow>
+            )}
+            {rows.map((r) => (
+              <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(r.id)} data-row={r.claimNumber}>
+                <TableCell><Typography variant="body2" fontWeight={600}>{r.claimNumber}</Typography>{r.cars?.[0] && <Typography variant="caption" color="text.secondary">{r.cars[0].carNumber}</Typography>}</TableCell>
+                <TableCell sx={{ whiteSpace: 'nowrap' }}>{fmtDate(r.receivedAt)}</TableCell>
+                <TableCell>{r.customer?.name}</TableCell>
+                <TableCell>{r.order?.orderNumber}{r.return && <Typography variant="caption" color="text.secondary" display="block">{r.return.returnNumber}</Typography>}</TableCell>
+                <TableCell>{words(r.defectType)}<Typography variant="caption" color="text.secondary" display="block" sx={{ maxWidth: 320, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.description}</Typography></TableCell>
+                <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>{fmtQty(r.qtyAffected, r.unit)}</TableCell>
+                <TableCell align="right">{money(r.claimedAmount)}</TableCell>
+                <TableCell align="right">{money(r.approvedAmount)}</TableCell>
+                <TableCell><StatusChip value={r.priority} /></TableCell>
+                <TableCell><StatusChip value={r.status} label={LABELS[r.status]} /></TableCell>
+                <TableCell>{r.assignedTo}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        <Pager total={list.data?.meta?.total} limit={LIMIT} offset={offset} onChange={setOffset} />
+      </TableContainer>
+      <NewClaimDialog open={adding} options={options.data} onClose={() => setAdding(false)} onSaved={(out) => { setAdding(false); refresh(); say(`${out.claimNumber} entered`); open(out.id) }} />
+      <ClaimDialog id={openId} options={options.data} onClose={() => open(null)} onChanged={refresh} say={say} />
+      {toast}
     </Box>
   )
 }

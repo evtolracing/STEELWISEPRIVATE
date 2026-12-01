@@ -1,764 +1,231 @@
-import React, { useState } from 'react';
+/**
+ * Spare parts: the maintenance storeroom. Stock on hand against each part's minimum (reorder point)
+ * and maximum, the reorder list, and every movement: issue to a work order, receive, and count.
+ */
+import { useEffect, useState } from 'react'
 import {
-  Box,
-  Typography,
-  Paper,
-  Grid,
-  Card,
-  CardContent,
-  Chip,
-  Button,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TextField,
-  InputAdornment,
-  IconButton,
-  Tabs,
-  Tab,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Alert,
-  Divider,
-  LinearProgress,
-  Avatar,
-  Tooltip,
-  List,
-  ListItem,
-  ListItemText,
-} from '@mui/material';
-import {
-  Add,
-  Search,
-  Inventory,
-  ShoppingCart,
-  Warning,
-  CheckCircle,
-  Visibility,
-  Edit,
-  LocalShipping,
-  TrendingDown,
-  TrendingUp,
-  Build,
-  LocationOn,
-  QrCode2,
-} from '@mui/icons-material';
-import { notBuilt } from '../../utils/notBuilt'
-import { activateOnKey } from '../../utils/activateOnKey'
-import { sayNotBuilt } from '../../utils/notBuilt'
+  Alert, Autocomplete, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton, MenuItem, Paper, Stack, Tab, Table, TableBody,
+  TableCell, TableContainer, TableHead, TableRow, Tabs, TextField, Tooltip, Typography,
+} from '@mui/material'
+import { Add, Edit, History, MoveToInbox, Outbox, Rule } from '@mui/icons-material'
+import { maintenance } from '../../api/peopleAssets'
+import { dateTime, EmptyRow, ErrorLine, errorText, Loading, PageHeader, Status, usd, useLoad, useNotice, words } from '../../components/peopleAssets/kit'
 
-// Mock Data
-const spareParts = [
-  {
-    id: 'SP-001',
-    partNumber: 'BLD-BAND-14',
-    name: 'Band Saw Blade 14"',
-    category: 'Consumables',
-    location: 'MAINT-A1-01',
-    currentStock: 8,
-    minStock: 5,
-    maxStock: 20,
-    reorderPoint: 8,
-    unitCost: 85.00,
-    lastReorder: '2026-01-15',
-    status: 'REORDER',
-    usedByAssets: ['SAW-01', 'SAW-02'],
-    avgMonthlyUsage: 4,
-  },
-  {
-    id: 'SP-002',
-    partNumber: 'MTR-5HP-230V',
-    name: '5HP Motor 230V 3-Phase',
-    category: 'Motors',
-    location: 'MAINT-B2-03',
-    currentStock: 2,
-    minStock: 1,
-    maxStock: 4,
-    reorderPoint: 2,
-    unitCost: 1250.00,
-    lastReorder: '2025-11-20',
-    status: 'OK',
-    usedByAssets: ['SAW-01', 'DRILL-01'],
-    avgMonthlyUsage: 0.5,
-  },
-  {
-    id: 'SP-003',
-    partNumber: 'FLT-HYD-10M',
-    name: 'Hydraulic Filter 10 Micron',
-    category: 'Filters',
-    location: 'MAINT-A2-05',
-    currentStock: 3,
-    minStock: 4,
-    maxStock: 12,
-    reorderPoint: 4,
-    unitCost: 45.00,
-    lastReorder: '2026-01-08',
-    status: 'LOW',
-    usedByAssets: ['FORKLIFT-01', 'FORKLIFT-02', 'FORKLIFT-03'],
-    avgMonthlyUsage: 3,
-  },
-  {
-    id: 'SP-004',
-    partNumber: 'BRG-6205-2RS',
-    name: 'Ball Bearing 6205-2RS',
-    category: 'Bearings',
-    location: 'MAINT-C1-02',
-    currentStock: 12,
-    minStock: 6,
-    maxStock: 24,
-    reorderPoint: 8,
-    unitCost: 18.50,
-    lastReorder: '2025-12-10',
-    status: 'OK',
-    usedByAssets: ['ROUTER-01', 'ROUTER-02', 'SAW-01'],
-    avgMonthlyUsage: 2,
-  },
-  {
-    id: 'SP-005',
-    partNumber: 'BLT-V-A68',
-    name: 'V-Belt A68',
-    category: 'Belts & Chains',
-    location: 'MAINT-A3-01',
-    currentStock: 0,
-    minStock: 4,
-    maxStock: 16,
-    reorderPoint: 4,
-    unitCost: 22.00,
-    lastReorder: '2026-02-01',
-    orderStatus: 'On Order (ETA: Feb 7)',
-    status: 'OUT_OF_STOCK',
-    usedByAssets: ['SHEAR-01', 'SAW-03'],
-    avgMonthlyUsage: 2,
-  },
-  {
-    id: 'SP-006',
-    partNumber: 'OIL-HYD-AW46',
-    name: 'Hydraulic Oil AW46 (5 Gal)',
-    category: 'Lubricants',
-    location: 'MAINT-D1-01',
-    currentStock: 6,
-    minStock: 4,
-    maxStock: 12,
-    reorderPoint: 5,
-    unitCost: 65.00,
-    lastReorder: '2026-01-20',
-    status: 'OK',
-    usedByAssets: ['All Forklifts', 'Hydraulic Press'],
-    avgMonthlyUsage: 2,
-  },
-  {
-    id: 'SP-007',
-    partNumber: 'SEN-PROX-NPN',
-    name: 'Proximity Sensor NPN NO',
-    category: 'Electrical',
-    location: 'MAINT-E1-03',
-    currentStock: 5,
-    minStock: 4,
-    maxStock: 10,
-    reorderPoint: 5,
-    unitCost: 42.00,
-    lastReorder: '2025-12-15',
-    status: 'REORDER',
-    usedByAssets: ['ROUTER-01', 'CNC-01'],
-    avgMonthlyUsage: 1.5,
-  },
-];
+const OPEN = ['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'WAITING_PARTS', 'IN_PROGRESS']
+const PART_BLANK = { partNumber: '', name: '', category: '', manufacturer: '', unitOfMeasure: 'EACH', reorderPoint: '', maxQuantity: '', unitCost: '', storageLocation: 'Maintenance storeroom', binNumber: '', quantityOnHand: '' }
 
-const pendingOrders = [
-  {
-    id: 'PO-2026-0089',
-    partNumber: 'BLT-V-A68',
-    name: 'V-Belt A68',
-    quantity: 10,
-    unitCost: 22.00,
-    supplier: 'Industrial Supply Co.',
-    orderDate: '2026-02-01',
-    expectedDate: '2026-02-07',
-    status: 'IN_TRANSIT',
-  },
-  {
-    id: 'PO-2026-0088',
-    partNumber: 'FLT-HYD-10M',
-    name: 'Hydraulic Filter 10 Micron',
-    quantity: 8,
-    unitCost: 45.00,
-    supplier: 'Filter Pro Inc.',
-    orderDate: '2026-02-03',
-    expectedDate: '2026-02-10',
-    status: 'CONFIRMED',
-  },
-];
+function PartDialog({ open, part, categories, onClose, onSaved }) {
+  const [form, setForm] = useState(PART_BLANK)
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { if (open) { setError(null); setForm(part ? { ...PART_BLANK, ...Object.fromEntries(Object.entries(part).map(([k, v]) => [k, v ?? ''])) } : PART_BLANK) } }, [open, part])
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const n = (v) => (v === '' || v == null ? null : Number(v))
+  const save = async () => {
+    setBusy(true); setError(null)
+    const body = { partNumber: form.partNumber, name: form.name, category: form.category, manufacturer: form.manufacturer, unitOfMeasure: form.unitOfMeasure || 'EACH', reorderPoint: n(form.reorderPoint), maxQuantity: n(form.maxQuantity), reorderQuantity: n(form.maxQuantity) != null && n(form.reorderPoint) != null ? Math.max(1, n(form.maxQuantity) - n(form.reorderPoint)) : null, unitCost: n(form.unitCost), storageLocation: form.storageLocation, binNumber: form.binNumber }
+    try {
+      if (part) await maintenance.updatePart(part.id, body)
+      else await maintenance.createPart({ ...body, quantityOnHand: n(form.quantityOnHand) ?? 0 })
+      onSaved(part ? 'Part saved' : 'Part added')
+    } catch (e) { setError(errorText(e, 'The part did not save')) } finally { setBusy(false) }
+  }
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>{part ? `Edit ${part.partNumber}` : 'New part'}</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Grid container spacing={2}>
+          <Grid item xs={5}><TextField fullWidth label="Part number" value={form.partNumber} onChange={set('partNumber')} required /></Grid>
+          <Grid item xs={7}><TextField fullWidth label="Name" value={form.name} onChange={set('name')} required /></Grid>
+          <Grid item xs={6}><Autocomplete freeSolo options={categories} value={form.category} onInputChange={(_, v) => setForm((f) => ({ ...f, category: v }))} renderInput={(p) => <TextField {...p} label="Category" />} /></Grid>
+          <Grid item xs={6}><TextField fullWidth label="Manufacturer" value={form.manufacturer} onChange={set('manufacturer')} /></Grid>
+          <Grid item xs={4}><TextField fullWidth type="number" label="Minimum (reorder at)" value={form.reorderPoint} onChange={set('reorderPoint')} /></Grid>
+          <Grid item xs={4}><TextField fullWidth type="number" label="Maximum" value={form.maxQuantity} onChange={set('maxQuantity')} /></Grid>
+          <Grid item xs={4}><TextField fullWidth label="Unit" value={form.unitOfMeasure} onChange={set('unitOfMeasure')} /></Grid>
+          <Grid item xs={4}><TextField fullWidth type="number" label="Unit cost" value={form.unitCost} onChange={set('unitCost')} /></Grid>
+          <Grid item xs={5}><TextField fullWidth label="Storeroom" value={form.storageLocation} onChange={set('storageLocation')} /></Grid>
+          <Grid item xs={3}><TextField fullWidth label="Bin" value={form.binNumber} onChange={set('binNumber')} /></Grid>
+          {!part && <Grid item xs={4}><TextField fullWidth type="number" label="On hand now" value={form.quantityOnHand} onChange={set('quantityOnHand')} /></Grid>}
+        </Grid>
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Cancel</Button><Button variant="contained" onClick={save} disabled={busy || !String(form.partNumber).trim() || !String(form.name).trim()}>Save</Button></DialogActions>
+    </Dialog>
+  )
+}
 
-const PartsInventory = () => {
-  const [tab, setTab] = useState(0);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedPart, setSelectedPart] = useState(null);
-  const [showOrderDialog, setShowOrderDialog] = useState(false);
-  const [showReceiveDialog, setShowReceiveDialog] = useState(false);
+function MoveDialog({ move, onClose, onSaved }) {
+  const [orders, setOrders] = useState([])
+  const [form, setForm] = useState({})
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const kind = move?.kind
+  const part = move?.part
+  useEffect(() => {
+    if (!move) return
+    setError(null)
+    setForm(kind === 'receive' ? { quantity: part.suggestedOrder || '', unitCost: part.unitCost ?? '', reference: '', notes: '' } : kind === 'count' ? { countedQuantity: part.quantityOnHand, reason: 'Cycle count' } : { order: null, quantity: 1, notes: '' })
+    if (kind === 'issue') maintenance.openOrders().then((o) => setOrders(o.filter((x) => OPEN.includes(x.status)))).catch((e) => setError(errorText(e, 'Could not load work orders')))
+  }, [move, kind, part])
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const save = async () => {
+    setBusy(true); setError(null)
+    try {
+      if (kind === 'issue') await maintenance.issuePart(part.id, { maintenanceOrderId: form.order?.id, quantity: Number(form.quantity), notes: form.notes })
+      if (kind === 'receive') await maintenance.receivePart(part.id, { quantity: Number(form.quantity), unitCost: form.unitCost === '' ? null : Number(form.unitCost), reference: form.reference, notes: form.notes })
+      if (kind === 'count') await maintenance.adjustPart(part.id, { countedQuantity: Number(form.countedQuantity), reason: form.reason })
+      onSaved(kind === 'issue' ? `Issued ${form.quantity} to ${form.order.woNumber}` : kind === 'receive' ? `Received ${form.quantity}` : 'Count saved')
+    } catch (e) { setError(errorText(e, 'That did not save')) } finally { setBusy(false) }
+  }
+  const title = { issue: 'Issue to a work order', receive: 'Receive', count: 'Count' }[kind]
+  return (
+    <Dialog open={Boolean(move)} onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogTitle>{title}</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Typography variant="body2" sx={{ mb: 2 }}>{part?.partNumber} · {part?.name}<br />On hand: {part?.quantityOnHand} {String(part?.unitOfMeasure || '').toLowerCase()}</Typography>
+        <Stack spacing={2}>
+          {kind === 'issue' && <>
+            <Autocomplete options={orders} value={form.order || null} onChange={(_, v) => setForm((f) => ({ ...f, order: v }))} getOptionLabel={(o) => `${o.woNumber} · ${o.asset?.name || ''} · ${o.title}`} isOptionEqualToValue={(a, b) => a.id === b.id} renderInput={(p) => <TextField {...p} label="Open work order" />} />
+            <TextField type="number" label="Quantity" value={form.quantity ?? ''} onChange={set('quantity')} />
+            <TextField label="Notes" value={form.notes || ''} onChange={set('notes')} />
+          </>}
+          {kind === 'receive' && <>
+            <TextField type="number" label="Quantity received" value={form.quantity ?? ''} onChange={set('quantity')} />
+            <TextField type="number" label="Unit cost" value={form.unitCost ?? ''} onChange={set('unitCost')} />
+            <TextField label="Purchase order or packing slip" value={form.reference || ''} onChange={set('reference')} />
+            <TextField label="Notes" value={form.notes || ''} onChange={set('notes')} />
+          </>}
+          {kind === 'count' && <>
+            <TextField type="number" label="Counted on the shelf" value={form.countedQuantity ?? ''} onChange={set('countedQuantity')} />
+            <TextField label="Reason" value={form.reason || ''} onChange={set('reason')} />
+          </>}
+        </Stack>
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Cancel</Button><Button variant="contained" onClick={save} disabled={busy || (kind === 'issue' && (!form.order || !(Number(form.quantity) > 0))) || (kind === 'receive' && !(Number(form.quantity) > 0)) || (kind === 'count' && (form.countedQuantity === '' || !String(form.reason || '').trim()))}>Save</Button></DialogActions>
+    </Dialog>
+  )
+}
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'OK': return 'success';
-      case 'REORDER': return 'warning';
-      case 'LOW': return 'error';
-      case 'OUT_OF_STOCK': return 'error';
-      default: return 'default';
-    }
-  };
+function HistoryDialog({ part, onClose }) {
+  const { data, error, loading } = useLoad(() => (part ? maintenance.partTransactions(part.id) : Promise.resolve([])), [part?.id])
+  return (
+    <Dialog open={Boolean(part)} onClose={onClose} maxWidth="md" fullWidth>
+      <DialogTitle>{part?.partNumber}: movements</DialogTitle>
+      <DialogContent dividers>
+        <Loading on={loading} /><ErrorLine error={error} />
+        <Table size="small">
+          <TableHead><TableRow><TableCell>When</TableCell><TableCell>Movement</TableCell><TableCell align="right">Quantity</TableCell><TableCell>Reference</TableCell><TableCell>By</TableCell><TableCell>Notes</TableCell></TableRow></TableHead>
+          <TableBody>
+            {data && data.length === 0 && <EmptyRow cols={6}>No movements yet.</EmptyRow>}
+            {(data || []).map((t) => (
+              <TableRow key={t.id}>
+                <TableCell>{dateTime(t.performedAt)}</TableCell><TableCell>{words(t.transactionType)}</TableCell>
+                <TableCell align="right">{t.transactionType === 'ISSUE' ? `-${t.quantity}` : t.quantity > 0 && t.transactionType === 'ADJUST' ? `+${t.quantity}` : t.quantity}</TableCell>
+                <TableCell>{t.woNumber || t.referenceId || '—'}</TableCell><TableCell>{t.performedByName}</TableCell><TableCell>{t.notes || ''}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Close</Button></DialogActions>
+    </Dialog>
+  )
+}
 
-  const getStatusLabel = (status) => {
-    switch (status) {
-      case 'OK': return 'In Stock';
-      case 'REORDER': return 'Reorder';
-      case 'LOW': return 'Low Stock';
-      case 'OUT_OF_STOCK': return 'Out of Stock';
-      default: return status;
-    }
-  };
+export default function PartsInventory() {
+  const [tab, setTab] = useState('parts')
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('')
+  const [stock, setStock] = useState('')
+  const parts = useLoad(() => maintenance.parts({ search: search || undefined, category: category || undefined, stock: stock || undefined }), [search, category, stock])
+  const reorder = useLoad(() => maintenance.reorder())
+  const { notice, say } = useNotice()
+  const [editing, setEditing] = useState(undefined)
+  const [move, setMove] = useState(null)
+  const [history, setHistory] = useState(null)
+  const list = parts.data?.parts || []
+  const saved = (m) => { setEditing(undefined); setMove(null); say(m); parts.reload(); reorder.reload() }
+  const total = list.reduce((t, p) => t + p.stockValue, 0)
+  const orderTotal = (reorder.data || []).reduce((t, p) => t + p.orderValue, 0)
 
-  const getOrderStatusColor = (status) => {
-    switch (status) {
-      case 'CONFIRMED': return 'info';
-      case 'IN_TRANSIT': return 'warning';
-      case 'DELIVERED': return 'success';
-      default: return 'default';
-    }
-  };
-
-  const filteredParts = spareParts.filter(part => {
-    if (tab === 1 && part.status !== 'LOW' && part.status !== 'OUT_OF_STOCK') return false;
-    if (tab === 2 && part.status !== 'REORDER') return false;
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      return part.name.toLowerCase().includes(query) || 
-             part.partNumber.toLowerCase().includes(query) ||
-             part.category.toLowerCase().includes(query);
-    }
-    return true;
-  });
-
-  const lowStockCount = spareParts.filter(p => p.status === 'LOW' || p.status === 'OUT_OF_STOCK').length;
-  const reorderCount = spareParts.filter(p => p.status === 'REORDER').length;
-  const totalValue = spareParts.reduce((acc, p) => acc + (p.currentStock * p.unitCost), 0);
-  const uniqueCategories = [...new Set(spareParts.map(p => p.category))].length;
-
-  const getStockLevel = (part) => {
-    const percentage = (part.currentStock / part.maxStock) * 100;
-    return Math.min(percentage, 100);
-  };
-
-  const getStockColor = (part) => {
-    if (part.currentStock <= part.minStock) return 'error';
-    if (part.currentStock <= part.reorderPoint) return 'warning';
-    return 'success';
-  };
+  const row = (p, reorderView) => (
+    <TableRow key={p.id} hover>
+      <TableCell><Typography fontWeight={600} variant="body2">{p.partNumber}</Typography><Typography variant="caption" color="text.secondary">{p.name}</Typography></TableCell>
+      <TableCell>{p.category}<Typography variant="caption" display="block" color="text.secondary">{p.manufacturer}</Typography></TableCell>
+      <TableCell>{p.binNumber || '—'}</TableCell>
+      <TableCell align="right"><Status value={p.stockState} label={`${p.quantityOnHand}`} /></TableCell>
+      <TableCell align="right">{p.reorderPoint ?? '—'}</TableCell>
+      <TableCell align="right">{p.maxQuantity ?? '—'}</TableCell>
+      <TableCell align="right">{p.quantityOnOrder || 0}</TableCell>
+      <TableCell align="right">{p.unitCost != null ? usd(p.unitCost) : '—'}</TableCell>
+      <TableCell align="right">{reorderView ? <strong>{p.suggestedOrder}</strong> : usd(p.stockValue)}</TableCell>
+      {reorderView && <TableCell align="right">{usd(p.orderValue)}</TableCell>}
+      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+        <Tooltip title="Issue to a work order"><span><IconButton aria-label={`Issue ${p.partNumber}`} disabled={p.quantityOnHand <= 0} onClick={() => setMove({ kind: 'issue', part: p })}><Outbox /></IconButton></span></Tooltip>
+        <Tooltip title="Receive"><IconButton aria-label={`Receive ${p.partNumber}`} onClick={() => setMove({ kind: 'receive', part: p })}><MoveToInbox /></IconButton></Tooltip>
+        <Tooltip title="Count"><IconButton aria-label={`Count ${p.partNumber}`} onClick={() => setMove({ kind: 'count', part: p })}><Rule /></IconButton></Tooltip>
+        <Tooltip title="Movements"><IconButton aria-label={`Movements ${p.partNumber}`} onClick={() => setHistory(p)}><History /></IconButton></Tooltip>
+        {!reorderView && <Tooltip title="Edit"><IconButton aria-label={`Edit ${p.partNumber}`} onClick={() => setEditing(p)}><Edit /></IconButton></Tooltip>}
+      </TableCell>
+    </TableRow>
+  )
 
   return (
-    <Box sx={{ p: 3, backgroundColor: '#f5f5f5', minHeight: '100vh' }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Typography component="h1" variant="h4" fontWeight={700}>
-            Parts Inventory
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Manage maintenance spare parts and reorder inventory
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 2 }}>
-          <Button variant="outlined" startIcon={<LocalShipping />} onClick={() => setShowReceiveDialog(true)}>
-            Receive Parts
-          </Button>
-          <Button variant="contained" startIcon={<Add />} onClick={() => setShowOrderDialog(true)}>
-            Create Order
-          </Button>
-        </Box>
-      </Box>
-
-      {/* Alerts */}
-      {lowStockCount > 0 && (
-        <Alert severity="warning" sx={{ mb: 3 }} icon={<Warning />}>
-          <strong>{lowStockCount} part(s)</strong> are low or out of stock
-        </Alert>
-      )}
-
-      {/* Stats Cards */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Avatar sx={{ bgcolor: 'primary.light' }}>
-                <Inventory sx={{ color: 'primary.main' }} />
-              </Avatar>
-              <Box>
-                <Typography variant="h5" fontWeight={700}>{spareParts.length}</Typography>
-                <Typography variant="body2" color="text.secondary">Total Parts</Typography>
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Avatar sx={{ bgcolor: 'error.light' }}>
-                <TrendingDown sx={{ color: 'error.main' }} />
-              </Avatar>
-              <Box>
-                <Typography variant="h5" fontWeight={700}>{lowStockCount}</Typography>
-                <Typography variant="body2" color="text.secondary">Low / Out of Stock</Typography>
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Avatar sx={{ bgcolor: 'warning.light' }}>
-                <ShoppingCart sx={{ color: 'warning.main' }} />
-              </Avatar>
-              <Box>
-                <Typography variant="h5" fontWeight={700}>{pendingOrders.length}</Typography>
-                <Typography variant="body2" color="text.secondary">Pending Orders</Typography>
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Avatar sx={{ bgcolor: 'success.light' }}>
-                <TrendingUp sx={{ color: 'success.main' }} />
-              </Avatar>
-              <Box>
-                <Typography variant="h5" fontWeight={700}>${totalValue.toLocaleString()}</Typography>
-                <Typography variant="body2" color="text.secondary">Inventory Value</Typography>
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-
-      {/* Tabs */}
-      <Paper sx={{ mb: 3 }}>
-        <Tabs value={tab} onChange={(e, v) => setTab(v)}>
-          <Tab label={`All Parts (${spareParts.length})`} />
-          <Tab label={`Low Stock (${lowStockCount})`} />
-          <Tab label={`Reorder Needed (${reorderCount})`} />
-          <Tab label={`Pending Orders (${pendingOrders.length})`} />
+    <Box sx={{ p: 3 }}>
+      <PageHeader title="Spare Parts" subtitle="Maintenance storeroom stock, minimums and maximums, and the reorder list"
+        actions={<Button variant="contained" startIcon={<Add />} onClick={() => setEditing(null)}>New part</Button>} />
+      <Paper variant="outlined">
+        <Tabs value={tab} onChange={(_, v) => setTab(v)}>
+          <Tab value="parts" label={`Parts (${list.length})`} />
+          <Tab value="reorder" label={`Reorder list (${reorder.data?.length ?? 0})`} />
         </Tabs>
-      </Paper>
-
-      {/* Search */}
-      {tab !== 3 && (
-        <Paper sx={{ p: 2, mb: 3 }}>
-          <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} md={4}>
-              <TextField inputProps={{ 'aria-label': "Search parts" }}
-                fullWidth
-                size="small"
-                placeholder="Search parts..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Search />
-                    </InputAdornment>
-                  ),
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={2}>
-              <FormControl fullWidth size="small">
-                <InputLabel>Category</InputLabel>
-                <Select label="Category" defaultValue="">
-                  <MenuItem value="">All</MenuItem>
-                  <MenuItem value="Consumables">Consumables</MenuItem>
-                  <MenuItem value="Motors">Motors</MenuItem>
-                  <MenuItem value="Filters">Filters</MenuItem>
-                  <MenuItem value="Bearings">Bearings</MenuItem>
-                  <MenuItem value="Belts & Chains">Belts & Chains</MenuItem>
-                  <MenuItem value="Lubricants">Lubricants</MenuItem>
-                  <MenuItem value="Electrical">Electrical</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} md={2}>
-              <FormControl fullWidth size="small">
-                <InputLabel>Location</InputLabel>
-                <Select label="Location" defaultValue="">
-                  <MenuItem value="">All</MenuItem>
-                  <MenuItem value="MAINT-A">Aisle A</MenuItem>
-                  <MenuItem value="MAINT-B">Aisle B</MenuItem>
-                  <MenuItem value="MAINT-C">Aisle C</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-          </Grid>
-        </Paper>
-      )}
-
-      {/* Parts Table */}
-      {tab !== 3 && (
-        <Paper>
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Part Number / Name</TableCell>
-                  <TableCell>Category</TableCell>
-                  <TableCell>Location</TableCell>
-                  <TableCell>Stock Level</TableCell>
-                  <TableCell>Unit Cost</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell align="right">Actions</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {filteredParts.map((part) => (
-                  <TableRow tabIndex={0} onKeyDown={activateOnKey} 
-                    key={part.id} 
-                    hover 
-                    sx={{ cursor: 'pointer' }}
-                    onClick={() => setSelectedPart(part)}
-                  >
-                    <TableCell>
-                      <Typography variant="body2" fontWeight={600}>{part.partNumber}</Typography>
-                      <Typography variant="caption" color="text.secondary">{part.name}</Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Chip label={part.category} size="small" variant="outlined" />
-                    </TableCell>
-                    <TableCell>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <LocationOn fontSize="small" color="action" />
-                        <Typography variant="body2">{part.location}</Typography>
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Box sx={{ width: 80 }}>
-                          <LinearProgress 
-                            variant="determinate" 
-                            value={getStockLevel(part)} 
-                            color={getStockColor(part)}
-                            sx={{ height: 8, borderRadius: 1 }}
-                          />
-                        </Box>
-                        <Typography variant="body2">
-                          {part.currentStock} / {part.maxStock}
-                        </Typography>
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2">${part.unitCost.toFixed(2)}</Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Chip 
-                        label={getStatusLabel(part.status)} 
-                        size="small" 
-                        color={getStatusColor(part.status)} 
-                      />
-                      {part.orderStatus && (
-                        <Typography variant="caption" color="info.main" display="block">
-                          {part.orderStatus}
-                        </Typography>
-                      )}
-                    </TableCell>
-                    <TableCell align="right" onClick={(e) => e.stopPropagation()}>
-                      <Tooltip title="View Details">
-                        <IconButton size="small" onClick={() => setSelectedPart(part)}>
-                          <Visibility />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title="Quick Reorder">
-                        <IconButton size="small" color="primary">
-                          <ShoppingCart />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title="Print Label">
-                        <IconButton size="small">
-                          <QrCode2 />
-                        </IconButton>
-                      </Tooltip>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Paper>
-      )}
-
-      {/* Pending Orders Tab */}
-      {tab === 3 && (
-        <Paper>
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>PO Number</TableCell>
-                  <TableCell>Part / Description</TableCell>
-                  <TableCell>Quantity</TableCell>
-                  <TableCell>Total</TableCell>
-                  <TableCell>Supplier</TableCell>
-                  <TableCell>Order Date</TableCell>
-                  <TableCell>Expected</TableCell>
-                  <TableCell>Status</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {pendingOrders.map((order) => (
-                  <TableRow key={order.id} hover>
-                    <TableCell>
-                      <Typography variant="body2" fontWeight={600} color="primary.main">
-                        {order.id}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2" fontWeight={500}>{order.partNumber}</Typography>
-                      <Typography variant="caption" color="text.secondary">{order.name}</Typography>
-                    </TableCell>
-                    <TableCell>{order.quantity}</TableCell>
-                    <TableCell>${(order.quantity * order.unitCost).toFixed(2)}</TableCell>
-                    <TableCell>{order.supplier}</TableCell>
-                    <TableCell>{order.orderDate}</TableCell>
-                    <TableCell>{order.expectedDate}</TableCell>
-                    <TableCell>
-                      <Chip 
-                        label={order.status.replace('_', ' ')} 
-                        size="small" 
-                        color={getOrderStatusColor(order.status)} 
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Paper>
-      )}
-
-      {/* Part Detail Dialog */}
-      <Dialog open={!!selectedPart} onClose={() => setSelectedPart(null)} maxWidth="md" fullWidth>
-        <DialogTitle>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Box>
-              <Typography variant="h6">{selectedPart?.partNumber}</Typography>
-              <Typography variant="body2" color="text.secondary">{selectedPart?.name}</Typography>
+        {tab === 'parts' && (
+          <>
+            <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ p: 2 }} alignItems={{ md: 'center' }}>
+              <TextField size="small" label="Search part number, name or maker" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ minWidth: 280 }} />
+              <TextField select size="small" label="Category" value={category} onChange={(e) => setCategory(e.target.value)} sx={{ minWidth: 220 }}>
+                <MenuItem value="">All categories</MenuItem>{(parts.data?.categories || []).map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+              </TextField>
+              <TextField select size="small" label="Stock" value={stock} onChange={(e) => setStock(e.target.value)} sx={{ minWidth: 180 }}>
+                <MenuItem value="">All</MenuItem><MenuItem value="low">At or under minimum</MenuItem><MenuItem value="out">Out of stock</MenuItem>
+              </TextField>
+              <Typography variant="body2" color="text.secondary">Value on the shelf: {usd(total)}</Typography>
+            </Stack>
+            <Box sx={{ px: 2 }}><Loading on={parts.loading} /><ErrorLine error={parts.error} /></Box>
+            <TableContainer>
+              <Table size="small">
+                <TableHead><TableRow><TableCell>Part</TableCell><TableCell>Category</TableCell><TableCell>Bin</TableCell><TableCell align="right">On hand</TableCell><TableCell align="right">Min</TableCell><TableCell align="right">Max</TableCell><TableCell align="right">On order</TableCell><TableCell align="right">Unit cost</TableCell><TableCell align="right">Value</TableCell><TableCell align="right" /></TableRow></TableHead>
+                <TableBody>
+                  {parts.data && list.length === 0 && <EmptyRow cols={10}>No parts match.</EmptyRow>}
+                  {list.map((p) => row(p, false))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </>
+        )}
+        {tab === 'reorder' && (
+          <>
+            <Box sx={{ p: 2 }}>
+              <Loading on={reorder.loading} /><ErrorLine error={reorder.error} />
+              <Typography variant="body2" color="text.secondary">Parts at or under their minimum, ordered up to their maximum (less what is already on order). Order value: {usd(orderTotal)}.</Typography>
             </Box>
-            <Chip 
-              label={getStatusLabel(selectedPart?.status)} 
-              color={getStatusColor(selectedPart?.status)} 
-            />
-          </Box>
-        </DialogTitle>
-        <DialogContent dividers>
-          {selectedPart && (
-            <Grid container spacing={3}>
-              <Grid item xs={12} md={6}>
-                <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                  Stock Information
-                </Typography>
-                <List dense>
-                  <ListItem>
-                    <ListItemText primary="Current Stock" secondary={selectedPart.currentStock} />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemText primary="Min / Max" secondary={`${selectedPart.minStock} / ${selectedPart.maxStock}`} />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemText primary="Reorder Point" secondary={selectedPart.reorderPoint} />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemText primary="Avg Monthly Usage" secondary={`${selectedPart.avgMonthlyUsage} units`} />
-                  </ListItem>
-                </List>
-              </Grid>
-
-              <Grid item xs={12} md={6}>
-                <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                  Details
-                </Typography>
-                <List dense>
-                  <ListItem>
-                    <ListItemText primary="Category" secondary={selectedPart.category} />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemText primary="Location" secondary={selectedPart.location} />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemText primary="Unit Cost" secondary={`$${selectedPart.unitCost.toFixed(2)}`} />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemText primary="Last Reorder" secondary={selectedPart.lastReorder} />
-                  </ListItem>
-                </List>
-              </Grid>
-
-              <Grid item xs={12}>
-                <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                  Used By Assets
-                </Typography>
-                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                  {selectedPart.usedByAssets.map((asset, index) => (
-                    <Chip 
-                      key={index} 
-                      label={asset} 
-                      size="small" 
-                      icon={<Build />} 
-                      variant="outlined" 
-                    />
-                  ))}
-                </Box>
-              </Grid>
-
-              <Grid item xs={12}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                  <Typography variant="subtitle2" color="text.secondary">Stock Level:</Typography>
-                  <Box sx={{ flex: 1 }}>
-                    <LinearProgress 
-                      variant="determinate" 
-                      value={getStockLevel(selectedPart)} 
-                      color={getStockColor(selectedPart)}
-                      sx={{ height: 12, borderRadius: 1 }}
-                    />
-                  </Box>
-                  <Typography variant="body2">
-                    {selectedPart.currentStock} of {selectedPart.maxStock}
-                  </Typography>
-                </Box>
-              </Grid>
-            </Grid>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setSelectedPart(null)}>Close</Button>
-          <Button onClick={notBuilt} variant="outlined" startIcon={<Edit />}>Edit Part</Button>
-          <Button onClick={notBuilt} variant="contained" startIcon={<ShoppingCart />}>Create Order</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Create Order Dialog */}
-      <Dialog open={showOrderDialog} onClose={() => setShowOrderDialog(false)} maxWidth="md" fullWidth>
-        <DialogTitle>Create Purchase Order</DialogTitle>
-        <DialogContent>
-          <Grid container spacing={3} sx={{ mt: 1 }}>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Select Part</InputLabel>
-                <Select label="Select Part" defaultValue="">
-                  {spareParts.map(part => (
-                    <MenuItem key={part.id} value={part.id}>
-                      {part.partNumber} - {part.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth type="number" label="Quantity" defaultValue={10} />
-            </Grid>
-            <Grid item xs={12}>
-              <FormControl fullWidth>
-                <InputLabel>Supplier</InputLabel>
-                <Select label="Supplier" defaultValue="">
-                  <MenuItem value="supplier1">Industrial Supply Co.</MenuItem>
-                  <MenuItem value="supplier2">Filter Pro Inc.</MenuItem>
-                  <MenuItem value="supplier3">Parts Direct LLC</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth type="date" label="Expected Delivery" InputLabelProps={{ shrink: true }} />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="PO Reference" placeholder="Auto-generated" disabled />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField fullWidth multiline rows={2} label="Notes" placeholder="Special instructions..." />
-            </Grid>
-          </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setShowOrderDialog(false)}>Cancel</Button>
-          <Button 
-            variant="contained" 
-            onClick={() => { setShowOrderDialog(false); sayNotBuilt('Create purchase order'); }}
-          >
-            Create Order
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Receive Parts Dialog */}
-      <Dialog open={showReceiveDialog} onClose={() => setShowReceiveDialog(false)} maxWidth="md" fullWidth>
-        <DialogTitle>Receive Parts</DialogTitle>
-        <DialogContent>
-          <Alert severity="info" sx={{ mt: 1, mb: 3 }}>
-            Select a pending order to receive or manually enter parts
-          </Alert>
-          <Grid container spacing={3}>
-            <Grid item xs={12}>
-              <FormControl fullWidth>
-                <InputLabel>Pending Order</InputLabel>
-                <Select label="Pending Order" defaultValue="">
-                  {pendingOrders.map(order => (
-                    <MenuItem key={order.id} value={order.id}>
-                      {order.id} - {order.partNumber} ({order.quantity} units)
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12}>
-              <Divider>OR Manual Entry</Divider>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Part</InputLabel>
-                <Select label="Part" defaultValue="">
-                  {spareParts.map(part => (
-                    <MenuItem key={part.id} value={part.id}>
-                      {part.partNumber}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth type="number" label="Quantity Received" />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="Supplier Invoice #" />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="Bin Location" placeholder="MAINT-A1-01" />
-            </Grid>
-          </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setShowReceiveDialog(false)}>Cancel</Button>
-          <Button 
-            variant="contained" 
-            startIcon={<CheckCircle />}
-            onClick={() => { setShowReceiveDialog(false); sayNotBuilt('Receive parts'); }}
-          >
-            Receive Parts
-          </Button>
-        </DialogActions>
-      </Dialog>
+            <TableContainer>
+              <Table size="small">
+                <TableHead><TableRow><TableCell>Part</TableCell><TableCell>Category</TableCell><TableCell>Bin</TableCell><TableCell align="right">On hand</TableCell><TableCell align="right">Min</TableCell><TableCell align="right">Max</TableCell><TableCell align="right">On order</TableCell><TableCell align="right">Unit cost</TableCell><TableCell align="right">Order</TableCell><TableCell align="right">Order value</TableCell><TableCell align="right" /></TableRow></TableHead>
+                <TableBody>
+                  {reorder.data && reorder.data.length === 0 && <EmptyRow cols={11}>Nothing needs ordering.</EmptyRow>}
+                  {(reorder.data || []).map((p) => row(p, true))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </>
+        )}
+      </Paper>
+      <PartDialog open={editing !== undefined} part={editing || null} categories={parts.data?.categories || []} onClose={() => setEditing(undefined)} onSaved={saved} />
+      <MoveDialog move={move} onClose={() => setMove(null)} onSaved={saved} />
+      <HistoryDialog part={history} onClose={() => setHistory(null)} />
+      {notice}
     </Box>
-  );
-};
-
-export default PartsInventory;
+  )
+}

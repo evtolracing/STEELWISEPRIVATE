@@ -19,6 +19,9 @@ import { getRfqFunnelStats } from '../services/rfqApi';
 import { getMarginInsights } from '../services/marginApi';
 import { getExceptionsFeed } from '../services/exceptionsApi';
 import { getOpsForecast } from '../services/forecastApi';
+import { listRecipes } from '../services/processingRecipesApi';
+import { bomHealthRows, shippingPanel } from './widgetData';
+
 
 // Size mapping for Grid items
 const SIZE_MAP = {
@@ -57,6 +60,7 @@ function useDashboardData(role, locationId, division, workCenterId) {
     marginInsights: null,
     exceptionsFeed: null,
     forecast: null,
+    bomQuality: null,
   });
 
   const [loading, setLoading] = useState({
@@ -71,6 +75,7 @@ function useDashboardData(role, locationId, division, workCenterId) {
     marginInsights: true,
     exceptionsFeed: true,
     forecast: true,
+    bomQuality: true,
   });
 
   const [errors, setErrors] = useState({});
@@ -92,6 +97,7 @@ function useDashboardData(role, locationId, division, workCenterId) {
       marginInsights: true,
       exceptionsFeed: true,
       forecast: true,
+      bomQuality: true,
     });
     setErrors({});
 
@@ -165,7 +171,8 @@ function useDashboardData(role, locationId, division, workCenterId) {
           getShippingSummary(params),
           getShipments(params),
         ]);
-        setData(prev => ({ ...prev, shippingSummary: summary, shipments }));
+        const panel = shippingPanel(summary, shipments);
+        setData(prev => ({ ...prev, shippingSummary: panel, shipments: panel.shipments }));
       } catch (err) {
         setErrors(prev => ({ ...prev, shippingSummary: err.message }));
       } finally {
@@ -219,6 +226,18 @@ function useDashboardData(role, locationId, division, workCenterId) {
       }
     };
 
+    const loadBomQuality = async () => {
+      try {
+        const res = await listRecipes(params.division ? { division: params.division } : {});
+        const bomQuality = bomHealthRows(res);
+        setData(prev => ({ ...prev, bomQuality }));
+      } catch (err) {
+        setErrors(prev => ({ ...prev, bomQuality: err.message }));
+      } finally {
+        setLoading(prev => ({ ...prev, bomQuality: false }));
+      }
+    };
+
     // Execute all loads in parallel
     await Promise.all([
       loadJobs(),
@@ -231,6 +250,7 @@ function useDashboardData(role, locationId, division, workCenterId) {
       loadMarginInsights(),
       loadExceptions(),
       loadForecast(),
+      loadBomQuality(),
     ]);
   }, [role, locationId, division, workCenterId]);
 

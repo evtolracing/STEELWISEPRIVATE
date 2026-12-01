@@ -24,9 +24,10 @@ const OUT = arg('out', 'qa/results/ui-experience.json');
   const body = (page) => page.locator('body').innerText({ timeout: 5000 }).catch(() => '');
   const has = (page, pattern, timeout = 8000) => page.getByText(pattern).first().waitFor({ timeout }).then(() => true).catch(() => false);
 
-  // Screens that still show example figures say so, in the same words everywhere.
-  const SAMPLES = ['/safety', '/safety/incidents', '/safety/stop-work', '/maintenance/dashboard', '/maintenance/parts', '/provenance', '/executive/cockpit', '/executive/forecast',
-    '/training/dashboard', '/contractors/active', '/customer-quality/claims', '/customer-quality/rma', '/qaqc'];
+  // Screens that still show example figures say so, in the same words everywhere. None is left: the last five
+  // (maintenance dashboard and parts, training dashboard, contractors on site, customer claims) read the server
+  // since 2026-12-01 and are checked below with the real screens.
+  const SAMPLES = [];
   for (const url of SAMPLES) {
     const page = await open(url);
     check(`${url}: says it is a sample screen`, await has(page, /Sample screen: these are example figures, not your records/), (await body(page)).slice(0, 160));
@@ -34,7 +35,7 @@ const OUT = arg('out', 'qa/results/ui-experience.json');
   }
 
   // Real screens do not carry the notice.
-  for (const url of ['/shipping', '/orders/invoices', '/schedule', '/admin/users']) {
+  for (const url of ['/shipping', '/orders/invoices', '/schedule', '/admin/users', '/provenance', '/account/dashboard', '/safety', '/safety/incidents', '/safety/stop-work', '/executive/cockpit', '/executive/forecast', '/executive/decisions', '/executive/simulation', '/executive/digital-twin', '/customer-quality/rma', '/customer-quality/credits', '/maintenance/dashboard', '/maintenance/parts', '/training/dashboard', '/contractors/active', '/customer-quality/claims']) {
     const page = await open(url);
     await page.waitForTimeout(1500);
     check(`${url}: a real screen carries no sample notice`, !/Sample screen:/.test(await body(page)), 'notice shown');

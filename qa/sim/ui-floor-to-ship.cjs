@@ -27,8 +27,11 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
   // ── Set up through the API: an order of 4 pieces at a branch with a machine, its job planned and placed ──
   const branches = (await api('/api/orders/intake/branches')).body?.data || [];
   const types = ((await api('/api/v1/dispatch/work-center-types')).body?.data || []).filter((t) => t.isActive !== false);
-  const machines = ((await api('/api/v1/dispatch/work-centers')).body?.data || []).filter((m) => m.isOnline !== false);
-  const branch = branches.find((b) => machines.some((m) => m.locationId === b.id && types.some((t) => t.id === m.workCenterType)));
+  // A machine kept for another division (a PLASTICS router) cannot take this METALS order's step.
+  const machines = ((await api('/api/v1/dispatch/work-centers')).body?.data || []).filter((m) => m.isOnline !== false && (!m.division || m.division === 'METALS'));
+  // The QA fixture branches carry the operators and stock these steps need; the demo branches (JKS and the rest,
+  // which sort first) do not, so a run on them stopped at set-up.
+  const branch = branches.filter((b) => /^QA-/.test(b.code)).find((b) => machines.some((m) => m.locationId === b.id && types.some((t) => t.id === m.workCenterType)));
   if (!branch) throw new Error('No order branch with a machine of a known type in the QA data.');
   const type = types.find((t) => machines.some((m) => m.locationId === branch.id && m.workCenterType === t.id));
   const customers = (await api('/api/customers?search=QA%20Customer&limit=5')).body;

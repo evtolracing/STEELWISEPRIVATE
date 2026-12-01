@@ -2,21 +2,77 @@
  * Shipment Planner: confirmed orders with finished work and nothing on the dock yet, soonest promise first.
  * "Plan shipment" opens the Shipping screen with the order found. (Before 2026-11-22 this screen showed
  * made-up orders and a list of branches that did not exist.)
+ * Below them: the shipments already planned and still on the dock, each with its carrier and freight cost, and
+ * a way into Freight Comparison and the route (2026-12-01).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Alert, Box, Button, Chip, CircularProgress, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
-import { Refresh as RefreshIcon, LocalShipping as ShipIcon } from '@mui/icons-material'
+import { Refresh as RefreshIcon, LocalShipping as ShipIcon, CompareArrows as CompareIcon, Route as RouteIcon } from '@mui/icons-material'
 import client from '../../api/client'
 import { daysToPromise } from './freightView'
 
 const day = (d) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Not set')
+const usd = (n) => `$${(Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
+/** Shipments planned and still on the dock: the carrier chosen for each, or a way to choose one. */
+function PlannedShipments({ reloadKey }) {
+  const navigate = useNavigate()
+  const [state, setState] = useState({ rows: [], loading: true, error: null })
+  useEffect(() => {
+    let live = true
+    client.get('/shipments/freight/shipments', { params: { view: 'open' } })
+      .then((res) => { if (live) setState({ rows: Array.isArray(res.data) ? res.data : [], loading: false, error: null }) })
+      .catch((e) => { if (live) setState({ rows: [], loading: false, error: e.response?.data?.error || 'The planned shipments could not be loaded.' }) })
+    return () => { live = false }
+  }, [reloadKey])
+  const { rows, loading, error } = state
+  return (
+    <Box sx={{ mt: 4 }} data-testid="freight-planned">
+      <Typography component="h2" variant="h6" fontWeight={700}>Planned shipments on the dock</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>Compare what each carrier would charge and choose one before the truck is loaded.</Typography>
+      {error && <Alert severity="error">{error}</Alert>}
+      {!error && !loading && rows.length === 0 && <Alert severity="info" data-testid="freight-planned-none">No shipment is on the dock.</Alert>}
+      {rows.length > 0 && (
+        <TableContainer component={Paper} variant="outlined">
+          <Table size="small" data-testid="freight-planned-table">
+            <TableHead>
+              <TableRow>
+                <TableCell>Shipment</TableCell><TableCell>Customer</TableCell><TableCell>From</TableCell><TableCell>Deliver to</TableCell>
+                <TableCell align="right">Weight</TableCell><TableCell>Carrier</TableCell><TableCell align="right">Freight</TableCell><TableCell align="right" />
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {rows.map((s) => (
+                <TableRow key={s.id} hover data-testid="freight-planned-row" data-number={s.shipmentNumber}>
+                  <TableCell><Typography variant="body2" fontWeight={700}>{s.shipmentNumber}</Typography><Typography variant="caption" color="text.secondary">{s.order?.orderNumber}</Typography></TableCell>
+                  <TableCell>{s.order?.customer || 'No customer on file'}</TableCell>
+                  <TableCell>{s.fromLocation ? `${s.fromLocation.code} ${s.fromLocation.name}` : 'None on file'}</TableCell>
+                  <TableCell>{s.deliverTo || 'Not on file'}</TableCell>
+                  <TableCell align="right">{s.weightLb === null ? 'Not on file' : `${Number(s.weightLb).toLocaleString('en-US', { maximumFractionDigits: 0 })} lb`}</TableCell>
+                  <TableCell>{s.freightCarrier ? s.freightCarrier.name : <Chip size="small" color="warning" label="Not chosen" />}</TableCell>
+                  <TableCell align="right">{s.freightCarrier ? `${usd(s.freightCost)} · ${s.freightTransitDays} d` : ''}</TableCell>
+                  <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                    <Button size="small" variant={s.freightCarrier ? 'outlined' : 'contained'} startIcon={<CompareIcon />} onClick={() => navigate(`/freight/comparison/${s.id}`)} data-testid="freight-planned-compare">Compare freight</Button>
+                    <Button size="small" sx={{ ml: 1 }} startIcon={<RouteIcon />} onClick={() => navigate(`/freight/route/${s.id}`)} data-testid="freight-planned-route">Route</Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
+    </Box>
+  )
+}
 
 export default function ShipmentPlanner() {
   const navigate = useNavigate()
   const [state, setState] = useState({ orders: [], loading: true, error: null })
   const [branch, setBranch] = useState('ALL')
+  const [reloadKey, setReloadKey] = useState(0)
   const load = useCallback(async () => {
+    setReloadKey((k) => k + 1)
     setState((s) => ({ ...s, loading: true, error: null }))
     try {
       const res = await client.get('/shipments/ready-orders')
@@ -92,6 +148,7 @@ export default function ShipmentPlanner() {
           </Table>
         </TableContainer>
       )}
+      <PlannedShipments reloadKey={reloadKey} />
     </Box>
   )
 }

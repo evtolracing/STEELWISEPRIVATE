@@ -1268,10 +1268,13 @@ if (want(4)) {
     ok('the clock is still running: the list changes nothing', (await logsOf(j.ops[0].id)).filter((l) => l.status === 'RUNNING').length === 1);
     await doneOp(j.ops[0]);
   });
-  await scenario(G4, 'machine time, downtime and telemetry: no machine is connected, and the downtime table is not written by any screen', async (ok) => {
+  // 2026-12-01: the maintenance screens (people and assets module, routes/maintenance.js) record machine downtime by hand.
+  await scenario(G4, 'machine time, downtime and telemetry: no machine is connected; downtime is entered by hand on the maintenance screens only', async (ok) => {
     ok('the downtime table exists', (await tables('^DowntimeRecord$')).length === 1);
-    const routes = fs.readdirSync('src/backend/src/routes').filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(`src/backend/src/routes/${f}`, 'utf8')).join('\n');
-    ok('no address creates a downtime record', !/downtimeRecord\.(create|upsert)/.test(routes));
+    const files = fs.readdirSync('src/backend/src/routes').filter((f) => f.endsWith('.js'));
+    const routes = files.map((f) => fs.readFileSync(`src/backend/src/routes/${f}`, 'utf8')).join('\n');
+    const writers = files.filter((f) => /downtimeRecord\.(create|upsert)/.test(fs.readFileSync(`src/backend/src/routes/${f}`, 'utf8')));
+    ok('only the maintenance routes create a downtime record', writers.join() === 'maintenance.js', writers.join());
     ok('the only downtime on record is the reason an operator gives when pausing a step', /downtimeReason/.test(routes));
     const cols = (await prisma.$queryRawUnsafe(`select column_name from information_schema.columns where table_name = 'DispatchTimeLog'`)).map((r) => r.column_name);
     ok('a time entry records one span for operator and work center together: machine time is not recorded apart from labor time', cols.includes('operatorId') && cols.includes('workCenterId') && !cols.some((c) => /machine|setup|runMinutes/i.test(c)), cols.join());
@@ -1555,9 +1558,11 @@ if (want(5)) {
     ok('the queue says how many are waiting in all, and never sends more than it was asked for', q4.total === (await prisma.job.count({ where: { status: 'WAITING_QC', OR: [{ order: { locationId: L1.id } }, { workCenter: { locationId: L1.id } }, { dispatchJob: { locationId: L1.id } }, { orderId: null, workCenterId: null, createdBy: { homeLocationId: L1.id } }, { coilWorkOrders: { some: { sourceCoil: { locationId: L1.id } } } }] } })) && q4.data.length <= 500 && (await qc1.call('GET', '/api/qc/queue?limit=2')).body.data.length <= 2, `${q4.total} ${q4.data.length}`);
     ok('every job in the queue is waiting for inspection', (await prisma.job.count({ where: { id: { in: q3.body.data.map((x) => x.id) }, status: { not: 'WAITING_QC' } } })) === 0);
   });
-  await scenario(G5, 'nonconformance reports and corrective actions are not part of this product: a failed inspection is the only nonconformance record', async (ok) => {
-    const found = await tables('nonconform|ncr|capa|correctiveaction|rootcause');
-    ok('there is no nonconformance or root-cause table; the one corrective-action table belongs to safety incidents, not to quality', found.join() === 'SafetyCorrectiveAction', found.join());
+  // 2026-12-01: production quality (Nonconformance), supplier quality (SupplierNonconformance) and customer quality
+  // (CorrectiveActionRequest) are their own modules, checked by ui-production-quality and ui-supplier-quality.
+  await scenario(G5, 'nonconformance reports and corrective actions are the quality modules\' records; the job inspection keeps its own failure fields', async (ok) => {
+    const found = (await tables('nonconform|ncr|capa|correctiveaction|rootcause')).sort();
+    ok('the nonconformance and corrective-action tables are those of the production, supplier and customer quality modules and of safety', found.join() === ['CorrectiveActionRequest', 'Nonconformance', 'SafetyCorrectiveAction', 'SupplierNonconformance'].join(), found.join());
     const cols = (await prisma.$queryRawUnsafe(`select column_name from information_schema.columns where table_name = 'JobInspection'`)).map((r) => r.column_name);
     ok('what is recorded for a failure is the defects, a disposition and rework instructions on the inspection itself', ['defects', 'disposition', 'reworkInstructions'].every((c) => cols.includes(c)) && !cols.some((c) => /rootCause|correctiveAction|ncr|containment|verifiedBy/i.test(c)), cols.join());
   }, NA);
@@ -1624,8 +1629,10 @@ if (want(5)) {
     ok('emptied, the standard list is used again', clear.status === 200 && back.checklist.length === first.checklist.length && back.checklist[0].item === first.checklist[0].item, `${clear.status} ${back.checklist.length}`);
     ok('the wording of the checks is the owner\'s to supply; none was written for him here (L-028)', true);
   });
-  await scenario(G5, 'inspection standards, sampling plans and gauge calibration are not on file; the built-in checklist is a fixed list', async (ok) => {
-    ok('there is no inspection plan, sampling or gauge table', (await tables('inspectionplan|samplingplan|gauge|calibration|inspectionstandard')).length === 0, (await tables('inspectionplan|samplingplan|gauge|calibration|inspectionstandard')).join());
+  // 2026-12-01: production quality keeps inspection plans (InspectionPlan); there is still no gauge or calibration record.
+  await scenario(G5, 'inspection plans are production quality\'s; gauge calibration is not on file; the job checklist is a fixed list', async (ok) => {
+    const plans = await tables('inspectionplan|samplingplan|gauge|calibration|inspectionstandard');
+    ok('the only inspection-plan table is production quality\'s, and there is no sampling, gauge or calibration table', plans.join() === 'InspectionPlan', plans.join());
     ok('the checklist comes from a list written in the program, by kind of work, not from a standard the owner entered', /function getDefaultChecklist/.test(fs.readFileSync('src/backend/src/routes/qcRoutes.js', 'utf8')));
     ok('this run verified that the product enforces the checklist it has; it did not and cannot verify the checklist against a customer or industry standard', true);
   }, NA);

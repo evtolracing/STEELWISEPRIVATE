@@ -7,7 +7,7 @@ export const executiveDecisions = [
       timestamp: '2026-02-04T11:30:00Z',
       type: 'RFQ_ACCEPT',
       title: 'Accepted RFQ-2026-089 with Conditions',
-      description: 'Accepted 15,000 lbs 4140 Round Bar order from Acme Manufacturing',
+      description: 'Accepted 15,000 lbs 4140 Round Bar order from Maumee Valley Manufacturing',
       decisionMaker: 'Sarah Chen',
       role: 'VP Sales',
       status: 'EXECUTED',

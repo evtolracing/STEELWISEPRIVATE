@@ -557,11 +557,11 @@ export default function RfqCreatePage() {
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                   Paste email content below and let AI extract RFQ details automatically.
                 </Typography>
-                <TextField inputProps={{ 'aria-label': "Paste email content here... Example: Hi, I need a quote for 10 pcs of 1/4\" x 48\" x 96\" A36 plate. Thanks, John Smith Acme Corp john@acme.com" }}
+                <TextField inputProps={{ 'aria-label': "Customer email to read" }}
                   multiline
                   rows={8}
                   fullWidth
-                  placeholder="Paste email content here...&#10;&#10;Example:&#10;Hi, I need a quote for 10 pcs of 1/4&quot; x 48&quot; x 96&quot; A36 plate.&#10;&#10;Thanks,&#10;John Smith&#10;Acme Corp&#10;john@acme.com"
+                  placeholder="Paste the customer's email here, for instance:&#10;&#10;Please quote 10 pcs 1/4&quot; x 48&quot; x 96&quot; A36 plate, delivered to our Toledo plant.&#10;&#10;Thanks,&#10;Dave Kowalczyk&#10;Purchasing, Maumee Valley Manufacturing"
                   value={emailContent}
                   onChange={(e) => setEmailContent(e.target.value)}
                   sx={{ mb: 2 }}

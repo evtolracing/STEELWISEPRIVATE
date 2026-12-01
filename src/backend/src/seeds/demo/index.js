@@ -30,8 +30,8 @@ import { demoOwner, demoLocation, demoWorkCenters, demoOrders, demoJobs } from '
 
 const customers = [
   {
-    code: 'ACME',
-    name: 'Acme Manufacturing',
+    code: 'MVM',
+    name: 'Maumee Valley Manufacturing',
     type: 'OEM',
     city: 'Cleveland',
     state: 'OH',
@@ -40,30 +40,30 @@ const customers = [
     paymentTerms: 'NET30',
     divisions: [
       {
-        code: 'ACME-AUTO',
-        name: 'Acme Manufacturing – Automotive',
+        code: 'MVM-AUTO',
+        name: 'Maumee Valley Manufacturing – Automotive',
         city: 'Toledo',
         state: 'OH',
         postalCode: '43604',
         addresses: [
-          { key: 'ACME-AUTO-DOCK', addressName: 'Toledo Plant Dock 3', addressLine1: '1200 Industrial Pkwy', city: 'Toledo', state: 'OH', postalCode: '43604', isPrimary: true },
+          { key: 'MVM-AUTO-DOCK', addressName: 'Toledo Plant Dock 3', addressLine1: '1200 Industrial Pkwy', city: 'Toledo', state: 'OH', postalCode: '43604', isPrimary: true },
         ],
       },
       {
-        code: 'ACME-AERO',
-        name: 'Acme Manufacturing – Aerospace',
+        code: 'MVM-AERO',
+        name: 'Maumee Valley Manufacturing – Aerospace',
         city: 'Wichita',
         state: 'KS',
         postalCode: '67202',
         taxExempt: true,
         addresses: [
-          { key: 'ACME-AERO-RCV', addressName: 'Wichita Receiving', addressLine1: '88 Airport Rd', city: 'Wichita', state: 'KS', postalCode: '67202', isPrimary: true },
+          { key: 'MVM-AERO-RCV', addressName: 'Wichita Receiving', addressLine1: '88 Airport Rd', city: 'Wichita', state: 'KS', postalCode: '67202', isPrimary: true },
         ],
       },
     ],
     addresses: [
-      { key: 'ACME-HQ-BILL', addressType: 'BILLING', addressName: 'Accounts Payable', addressLine1: '500 Lakeside Ave', city: 'Cleveland', state: 'OH', postalCode: '44114', isPrimary: true },
-      { key: 'ACME-HQ-SHARED', addressName: 'Central Warehouse (all divisions)', addressLine1: '4100 E 49th St', city: 'Cleveland', state: 'OH', postalCode: '44125', shared: true, allDivisions: true },
+      { key: 'MVM-HQ-BILL', addressType: 'BILLING', addressName: 'Accounts Payable', addressLine1: '500 Lakeside Ave', city: 'Cleveland', state: 'OH', postalCode: '44114', isPrimary: true },
+      { key: 'MVM-HQ-SHARED', addressName: 'Central Warehouse (all divisions)', addressLine1: '4100 E 49th St', city: 'Cleveland', state: 'OH', postalCode: '44125', shared: true, allDivisions: true },
     ],
   },
 ];
@@ -169,7 +169,7 @@ async function seedExceptions() {
       ...fields,
       occurredAt: new Date(now - minutesAgo * 60 * 1000),
       acknowledgedAt: fields.acknowledged ? new Date(now - (minutesAgo - 5) * 60 * 1000) : null,
-      acknowledgedBy: fields.acknowledged ? 'demo' : null,
+      acknowledgedBy: fields.acknowledged ? 'Shift supervisor' : null,
     };
     await prisma.exceptionEvent.upsert({ where: { id }, update: data, create: { id, ...data } });
   }
@@ -256,7 +256,7 @@ async function seedCatalog() {
   if (creator && location && owner) {
     for (const s of demoStock) {
       const product = products[s.sku];
-      const heatNumber = `DEMO-H-${s.coilNumber.slice(-4)}`;
+      const heatNumber = `H24-${s.coilNumber.slice(-4)}`;
       const heatData = { millId: owner.id, gradeId: product.gradeId, castDate: new Date('2026-06-01'), createdById: creator.id };
       const heat = await prisma.heat.upsert({ where: { heatNumber }, update: heatData, create: { heatNumber, ...heatData } });
       const coilData = {
@@ -332,19 +332,19 @@ async function seedStoreListings() {
   return n;
 }
 
-/** Customer-portal history for ACME (run customers and catalog first). Re-running resets it. */
+/** Customer-portal history for MVM (run customers and catalog first). Re-running resets it. */
 async function seedPortal() {
   const days = (d) => new Date(Date.now() + d * 86400000);
-  const orgs = await prisma.organization.findMany({ where: { code: { in: ['ACME', 'ACME-AUTO', 'ACME-AERO'] } } });
+  const orgs = await prisma.organization.findMany({ where: { code: { in: ['MVM', 'MVM-AUTO', 'MVM-AERO'] } } });
   const org = Object.fromEntries(orgs.map((o) => [o.code, o]));
-  if (!org.ACME) throw new Error('Run the customers part first (ACME account missing)');
+  if (!org.MVM) throw new Error('Run the customers part first (MVM account missing)');
   const creator = await prisma.user.findFirst({ orderBy: { createdAt: 'asc' }, select: { id: true } });
   if (!creator) throw new Error('No user to own the demo orders');
   const location = await prisma.location.findFirst({ orderBy: { createdAt: 'asc' }, select: { id: true } });
   const products = await prisma.product.findMany({ select: { id: true, sku: true, gradeId: true } });
   const bySku = new Map(products.map((p) => [p.sku, p]));
 
-  await prisma.customerPricingTier.upsert({ where: { customerId: org.ACME.id }, update: portalTier, create: { customerId: org.ACME.id, ...portalTier } });
+  await prisma.customerPricingTier.upsert({ where: { customerId: org.MVM.id }, update: portalTier, create: { customerId: org.MVM.id, ...portalTier } });
 
   const ids = portalOrders.map((o) => o.id);
   await prisma.onlineOrder.deleteMany({ where: { id: { in: portalWebOrders.map((w) => w.id) } } });
@@ -355,7 +355,7 @@ async function seedPortal() {
 
   let shipments = 0;
   for (const o of portalOrders) {
-    const buyer = org[o.buyer] || org.ACME;
+    const buyer = org[o.buyer] || org.MVM;
     const subtotal = o.lines.reduce((s, l) => s + l.qty * l.price, 0);
     const tax = buyer.taxExempt ? 0 : Math.round(subtotal * 0.06 * 100) / 100;
     const data = {
@@ -409,7 +409,7 @@ async function seedPortal() {
     const subtotal = w.items.reduce((s, i) => s + i.extended, 0);
     await prisma.onlineOrder.create({
       data: {
-        id, ...w, source: source || 'ONLINE', customerName: org.ACME.name, customerEmail: 'purchasing@acme.example', customerId: org.ACME.id,
+        id, ...w, source: source || 'ONLINE', customerName: org.MVM.name, customerEmail: 'purchasing@maumeevalleymfg.com', customerId: org.MVM.id,
         subtotal, receivedAt: days(receivedDays), internalOrderId: orderId || null, decidedAt: orderId ? days(receivedDays) : null,
       },
     });
@@ -447,7 +447,7 @@ async function seedAnalytics() {
     const data = { ...u, role: 'CSR', title: 'Customer Service Rep', organizationId: owner.id, homeLocationId: loc[branch].id };
     await prisma.user.upsert({ where: { id: u.id }, update: data, create: { ...data, passwordHash: '!' } });
   }
-  const buyers = await prisma.organization.findMany({ where: { code: { in: ['ACME', 'ACME-AUTO', 'ACME-AERO'] } }, select: { id: true } });
+  const buyers = await prisma.organization.findMany({ where: { code: { in: ['MVM', 'MVM-AUTO', 'MVM-AERO'] } }, select: { id: true } });
   const buyerIds = buyers.length ? buyers.map((b) => b.id) : [owner.id];
   const products = await prisma.product.findMany({ select: { id: true, sku: true, gradeId: true } });
   const bySku = new Map(products.map((p) => [p.sku, p]));
@@ -493,7 +493,7 @@ async function seedAnalytics() {
   const web = orders.filter((o) => o.webReceivedAgo != null);
   await prisma.onlineOrder.createMany({
     data: web.map((o) => ({
-      id: `cmp-web-${o.n}`, externalOrderId: `WEB-C60${o.n}`, source: 'ONLINE', status: 'ACCEPTED', customerName: 'Acme Manufacturing',
+      id: `cmp-web-${o.n}`, externalOrderId: `WEB-C60${o.n}`, source: 'ONLINE', status: 'ACCEPTED', customerName: 'Maumee Valley Manufacturing',
       items: [{ lineNumber: 1, sku: o.sku, description: o.description, qty: o.qty, unitPrice: o.price, extended: total(o) }],
       subtotal: total(o), receivedAt: ago(o.webReceivedAgo), decidedAt: ago(o.orderAgo), internalOrderId: `cmp-so-${o.n}`,
     })),

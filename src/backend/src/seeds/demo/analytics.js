@@ -6,18 +6,18 @@
  * relative to when the seed runs.
  */
 export const analyticsBranches = [
-  { code: 'DEMO-JAX', name: 'Jackson Service Center', city: 'Jackson', key: 'JACKSON', speed: 1.0 },
-  { code: 'DEMO-DET', name: 'Detroit Service Center', city: 'Detroit', key: 'DETROIT', speed: 1.5 },
-  { code: 'DEMO-KZO', name: 'Kalamazoo Service Center', city: 'Kalamazoo', key: 'KALAMAZOO', speed: 0.7 },
-  { code: 'DEMO-GR', name: 'Grand Rapids Service Center', city: 'Grand Rapids', key: 'GRAND_RAPIDS', speed: 0.9 },
+  { code: 'JKS', name: 'Jackson Service Center', city: 'Jackson', key: 'JACKSON', speed: 1.0 },
+  { code: 'DTW', name: 'Detroit Service Center', city: 'Detroit', key: 'DETROIT', speed: 1.5 },
+  { code: 'KZO', name: 'Kalamazoo Service Center', city: 'Kalamazoo', key: 'KALAMAZOO', speed: 0.7 },
+  { code: 'GRR', name: 'Grand Rapids Service Center', city: 'Grand Rapids', key: 'GRAND_RAPIDS', speed: 0.9 },
 ];
 
 // passwordHash '!' never matches a bcrypt hash, so these demo users cannot sign in.
 export const analyticsCsrs = [
-  { id: 'demo-csr-1', email: 'sarah.wilson@csr.steelwise.demo', firstName: 'Sarah', lastName: 'Wilson', branch: 'DEMO-JAX', pace: 0.8 },
-  { id: 'demo-csr-2', email: 'john.davis@csr.steelwise.demo', firstName: 'John', lastName: 'Davis', branch: 'DEMO-DET', pace: 1.3 },
-  { id: 'demo-csr-3', email: 'lisa.chen@csr.steelwise.demo', firstName: 'Lisa', lastName: 'Chen', branch: 'DEMO-KZO', pace: 0.7 },
-  { id: 'demo-csr-4', email: 'tom.bradley@csr.steelwise.demo', firstName: 'Tom', lastName: 'Bradley', branch: 'DEMO-GR', pace: 1.0 },
+  { id: 'demo-csr-1', email: 'sarah.wilson@greatlakessteel.com', firstName: 'Sarah', lastName: 'Wilson', branch: 'JKS', pace: 0.8 },
+  { id: 'demo-csr-2', email: 'john.davis@greatlakessteel.com', firstName: 'John', lastName: 'Davis', branch: 'DTW', pace: 1.3 },
+  { id: 'demo-csr-3', email: 'lisa.chen@greatlakessteel.com', firstName: 'Lisa', lastName: 'Chen', branch: 'KZO', pace: 0.7 },
+  { id: 'demo-csr-4', email: 'tom.bradley@greatlakessteel.com', firstName: 'Tom', lastName: 'Bradley', branch: 'GRR', pace: 1.0 },
 ];
 
 const SKUS = [

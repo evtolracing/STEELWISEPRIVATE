@@ -10,7 +10,7 @@ export const demoRemnants = [
     location: 'JACKSON', locationName: 'Jackson',
     heatNumber: 'HT-2026-4401', parentJobId: 'JOB-2026-0188',
     ageDays: 5,
-    qtyAvailable: 1, notes: 'Clean cut, prime edges. From Acme Manufacturing job.',
+    qtyAvailable: 1, notes: 'Clean cut, prime edges. From Maumee Valley Manufacturing job.',
   },
   {
     id: 'rem-002', sku: 'REM-A36-PL-002',

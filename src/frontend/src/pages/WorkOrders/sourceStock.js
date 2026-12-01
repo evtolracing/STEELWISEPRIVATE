@@ -22,7 +22,7 @@ export function stockNumber(item) {
   return item?.coilNumber || item?.unitNumber || item?.id || ''
 }
 
-/** The first line of a row: "DEMO-R-0046 · A36 Plate". */
+/** The first line of a row: "JKS-R0046 · A36 Plate". */
 export function stockTitle(item) {
   const what = [item?.grade?.code, FORM_WORDS[item?.form] || null].filter(Boolean).join(' ')
   return [stockNumber(item), what].filter(Boolean).join(' · ')

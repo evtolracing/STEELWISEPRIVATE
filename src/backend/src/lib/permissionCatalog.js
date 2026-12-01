@@ -53,7 +53,7 @@ export const AREAS = [
     ['plan', 'Plan an order and mark it for packaging'],
     ['releaseCreditHold', 'Release an order from credit hold', true],
   ]),
-  area('returns', 'Returns', 'Sales', null, CRUD, [['receive', 'Receive a return']]),
+  area('returns', 'Returns', 'Sales', null, CRUD, [['receive', 'Receive a return and record its inspection']]),
   area('billing', 'Invoices and payments', 'Sales', 'billing', ['view', ...CRUD], [
     ['credit', 'Issue credits and refunds, cancel an invoice', true],
   ]),
@@ -94,10 +94,14 @@ export const AREAS = [
   area('printQueue', 'Print queue', 'Production', null, CRUD),
 
   area('quality', 'Inspections', 'Quality and safety', 'quality', ['view', ...CRUD]),
-  area('supplierQuality', 'Supplier quality', 'Quality and safety', 'supplierQuality', ['view']),
-  area('customerQuality', 'Customer quality', 'Quality and safety', 'customerQuality', ['view']),
-  area('safety', 'Stop-work records', 'Quality and safety', null, CRUD, [
-    ['clear', 'Move a stop-work on and clear it'],
+  area('supplierQuality', 'Supplier quality', 'Quality and safety', 'supplierQuality', ['view', ...CRUD], [
+    ['approve', 'Approve, restrict or disqualify a supplier', true],
+  ]),
+  area('customerQuality', 'Customer quality', 'Quality and safety', 'customerQuality', ['view', ...CRUD], [
+    ['decide', 'Accept or reject a customer claim', true],
+  ]),
+  area('safety', 'Safety records: incidents, inspections, permits, observations, corrective actions, training and stop-work', 'Quality and safety', null, CRUD, [
+    ['clear', 'Clear a stop-work; close or reopen an incident; approve and close a permit; verify and close a corrective action'],
   ]),
   area('events', 'Exception events', 'Quality and safety', null, CRUD),
   area('documents', 'Documents', 'Quality and safety', null, CRUD),
@@ -150,13 +154,16 @@ export const PERMISSION_SET = new Set(PERMISSIONS);
  *
  * Version 2 (phase 5): the rights the routes used to decide by fixed lists of role names.
  * Version 3 (2026-11-22): managing locations. Adding and removing is for the two top roles; the admin may change details.
+ * Version 4 (2026-12-01): supplier quality and customer quality records (routes/supplierQuality.js, routes/customerQuality.js).
  */
-export const CATALOG_VERSION = 3;
+export const CATALOG_VERSION = 4;
 export const ADDED_IN = {
   'sales:editProducts': 2, 'sales:editGrades': 2, 'sales:setListPrice': 2, 'sales:approveOverride': 2,
   'customers:setCredit': 2, 'orders:releaseCreditHold': 2, 'inventory:adjust': 2, 'jobs:releaseQualityHold': 2,
   'staff:viewPay': 2, 'dropTags:override': 2,
   'locations:add': 3, 'locations:edit': 3, 'locations:remove': 3,
+  'supplierQuality:create': 4, 'supplierQuality:edit': 4, 'supplierQuality:delete': 4, 'supplierQuality:approve': 4,
+  'customerQuality:create': 4, 'customerQuality:edit': 4, 'customerQuality:delete': 4, 'customerQuality:decide': 4,
 };
 /** The permissions a role saved under `version` has not been asked about. */
 export const addedSince = (version) => Object.keys(ADDED_IN).filter((p) => ADDED_IN[p] > version);
@@ -169,6 +176,8 @@ export const OPEN_PAGES_PERMISSION = 'general:view';
 
 // Questions that change nothing and sit under no area: any staff login may send them.
 const ASK_FREELY = ['/api/auth', '/api/ai', '/api/v1/ai', '/api/pricing'];
+// The supervisor's steps of the safety module (2026-12-01): the same right as clearing a stop-work.
+export const SAFETY_SIGN_OFF = /^\/api\/safety\/(incidents\/[^/]+\/(close|reopen)|permits\/[^/]+\/(approve|close)|corrective-actions\/[^/]+\/(verify|close))$/;
 const LEDGER_SWITCHES = /^\/api\/ledger\/(activate|deactivate|resume|settings|sandbox\/start)$/;
 const LEDGER_COMPANY_READS = /^\/api\/ledger\/(chart|periods|reconciliations|external-accounts|exports)(\/|$)/;
 
@@ -179,7 +188,7 @@ const CHANGES = [
   [(p) => any(p, ['/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest']), 'recipes', 'ask'],
   [(p) => under(p, '/api/v1/pipeline/simulate'), 'sales', 'ask'],
 
-  [(p) => /^\/api\/invoices\/[^/]+\/(credit|refund|cancel)$/.test(p) || /^\/api\/returns\/[^/]+\/credit$/.test(p), 'billing', 'credit'],
+  [(p) => /^\/api\/invoices\/[^/]+\/(credit|refund|cancel)$/.test(p) || /^\/api\/returns\/[^/]+\/credit$/.test(p) || /^\/api\/returns\/credit-requests\/[^/]+\/(approve|reject)$/.test(p), 'billing', 'credit'],
   [(p) => /^\/api\/shipments\/[^/]+\/lost$/.test(p), 'logistics', 'markLost'],
   [(p) => /^\/api\/pos\/quick-sale\/[^/]+\/void$/.test(p), 'counterSales', 'void'],
   [(p) => under(p, '/api/tax-rates'), 'taxRates'],
@@ -188,7 +197,7 @@ const CHANGES = [
   [(p) => under(p, '/api/ledger'), 'finance'],
 
   [(p) => /^\/api\/orders\/[^/]+\/allocate$/.test(p), 'orders', 'allocate'],
-  [(p) => /^\/api\/returns\/[^/]+\/receive$/.test(p), 'returns', 'receive'],
+  [(p) => /^\/api\/returns\/[^/]+\/(receive|inspect)$/.test(p), 'returns', 'receive'],
   [(p) => under(p, '/api/pos'), 'counterSales'],
   [(p) => under(p, '/api/purchase-orders'), 'purchasing'],
   [(p) => under(p, '/api/orders'), 'orders'],
@@ -207,12 +216,18 @@ const CHANGES = [
   [(p) => under(p, '/api/staff'), 'staff'],
   [(p) => under(p, '/api/assets'), 'assets'],
   [(p) => under(p, '/api/maintenance-orders'), 'maintenance'],
+  // People and assets (2026-12-01): preventive maintenance and spare parts belong with maintenance orders;
+  // training records with the operator records. Contractor and visitor changes fall to general
+  // (routes/contractors.js asks for contractors:view itself before a registry change).
+  [(p) => under(p, '/api/maintenance'), 'maintenance'],
+  [(p) => under(p, '/api/training'), 'staff'],
   [(p) => under(p, '/api/drop-tags/templates'), 'tagTemplates'],
   [(p) => /^\/api\/drop-tags\/packages\/[^/]+\/qc-(release|hold)$/.test(p), 'dropTags', 'qcRelease'],
   [(p) => under(p, '/api/drop-tags'), 'dropTags'],
   [(p) => under(p, '/api/print-queue'), 'printQueue'],
   [(p) => /^\/api\/safety\/stop-work\/[^/]+\/(status|clearance|steps\/[^/]+\/complete)$/.test(p), 'safety', 'clear'],
-  [(p) => under(p, '/api/safety/stop-work'), 'safety'],
+  [(p) => SAFETY_SIGN_OFF.test(p), 'safety', 'clear'],
+  [(p) => under(p, '/api/safety'), 'safety'],
   [(p) => /^\/api\/v1\/orders\/[^/]+\/(plan|mark-packaging)$/.test(p), 'orders', 'plan'],
   [(p) => under(p, '/api/v1/contacts'), 'customers'],
   [(p) => any(p, ['/api/v1/rfq', '/api/v1/quotes']), 'quotes'],
@@ -222,7 +237,11 @@ const CHANGES = [
   [(p) => under(p, '/api/v1/events'), 'events'],
   [(p) => under(p, '/api/material-tracking'), 'materialTracking'],
   [(p) => under(p, '/api/v1/operations'), 'shopFloor'],
-  [(p) => under(p, '/api/qc'), 'quality'],
+  [(p) => any(p, ['/api/qc', '/api/production-quality']), 'quality'],
+  [(p) => /^\/api\/supplier-quality\/suppliers\/[^/]+\/approval$/.test(p), 'supplierQuality', 'approve'],
+  [(p) => under(p, '/api/supplier-quality'), 'supplierQuality'],
+  [(p) => /^\/api\/customer-quality\/claims\/[^/]+\/decision$/.test(p), 'customerQuality', 'decide'],
+  [(p) => under(p, '/api/customer-quality'), 'customerQuality'],
   [(p) => under(p, '/api/ops-cockpit'), 'opsCockpit'],
 
   [(p, m) => under(p, '/api/admin/locations') && (m === 'DELETE' || /\/(deactivate|reactivate)$/.test(p)), 'locations', 'remove'],
@@ -240,7 +259,7 @@ const CHANGES = [
 
 // Reading requests the server limits. Every other read is open to any signed-in staff login.
 const READS = [
-  [(p) => under(p, '/api/invoices'), 'billing:view'],
+  [(p) => any(p, ['/api/invoices', '/api/returns/credit-requests']), 'billing:view'],
   [(p) => any(p, ['/api/executive', '/api/metrics/compression']), 'executive:view'],
   [(p) => LEDGER_COMPANY_READS.test(p), 'finance:company'],
   [(p) => under(p, '/api/ledger'), 'finance:view'],

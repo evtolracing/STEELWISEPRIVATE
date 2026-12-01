@@ -7,7 +7,7 @@ import {
 } from '@mui/icons-material'
 
 function formatDateTime(dateString) {
-  if (!dateString) return 'TBD'
+  if (!dateString) return 'Not scheduled'
   const date = new Date(dateString)
   return date.toLocaleString('en-US', {
     month: 'short',

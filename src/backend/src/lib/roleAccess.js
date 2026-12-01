@@ -56,7 +56,8 @@ export const COST_VIEWERS = new Set([...MONEY_MANAGERS, 'INVENTORY_MANAGER', 'BU
 export const INVOICE_READERS = new Set([...STAFF_GROUPS.admin, ...STAFF_GROUPS.leadership, ...STAFF_GROUPS.sales, ...STAFF_GROUPS.readOnly]);
 /** null when allowed, otherwise the reason for a 403. Only staff roles are judged; customers have their own rules. */
 export function invoiceReadDenial(role, rawPath, method) {
-  if (!READ_METHODS.has(method) || !under(ruledPath(rawPath), '/api/invoices')) return null;
+  // Credit memo requests carry invoice amounts: the same people read them (customer quality, 2026-12-01).
+  if (!READ_METHODS.has(method) || !['/api/invoices', '/api/returns/credit-requests'].some((x) => under(ruledPath(rawPath), x))) return null;
   if (!staffGroupOf(role) || INVOICE_READERS.has(role)) return null;
   return 'Invoices and payments can be read by sales, accounting and managers.';
 }
@@ -71,6 +72,9 @@ const MANAGER_ONLY = [
   /^\/api\/invoices\/[^/]+\/(credit|refund|cancel)$/,
   // Issuing or settling the credit of a return that was received without one (Phase 8, N-016).
   /^\/api\/returns\/[^/]+\/credit$/,
+  // Approving or rejecting a credit memo request (customer quality, 2026-12-01). The amount then decides
+  // which managers may approve it (lib/creditApproval.js).
+  /^\/api\/returns\/credit-requests\/[^/]+\/(approve|reject)$/,
   // Ending a shipment as lost credits its invoice (N-027, owner decision 10).
   /^\/api\/shipments\/[^/]+\/lost$/,
   /^\/api\/pos\/quick-sale\/[^/]+\/void$/,
@@ -81,7 +85,7 @@ const WRITE_RULES = [
   // Phase 9.5: the financial ledger. No department may change it; managers and leadership pass here and the route then narrows them to the CFO, the owner and administrators.
   [(p) => under(p, '/api/ledger'), [], 'The financial ledger', 'the CFO'],
   [(p) => /^\/api\/orders\/[^/]+\/allocate$/.test(p), ['sales', 'warehouse', 'production'], 'Reserving stock for an order'],
-  [(p) => /^\/api\/returns\/[^/]+\/receive$/.test(p), ['sales', 'warehouse', 'production'], 'Receiving a return'],
+  [(p) => /^\/api\/returns\/[^/]+\/(receive|inspect)$/.test(p), ['sales', 'warehouse', 'production'], 'Receiving and inspecting a return'],
   [(p) => under(p, '/api/pos'), ['sales', 'warehouse'], 'Counter sales'],
   // Phase 6 (K-002): purchase orders belong to purchasing. Managers and leadership may always change them.
   [(p) => under(p, '/api/purchase-orders'), ['BUYER', 'INVENTORY_MANAGER'], 'Purchase orders', 'a buyer or the inventory manager'],
@@ -100,6 +104,8 @@ const WRITE_RULES = [
   [(p) => under(p, '/api/assets'), ['maintenance', 'PRODUCTION_MANAGER'], 'Equipment records', 'maintenance or the production manager'],
   [(p, m) => under(p, '/api/maintenance-orders') && m === 'DELETE', ['MAINTENANCE_MANAGER', 'PRODUCTION_MANAGER'], 'Deleting a maintenance order', 'the maintenance or production manager'],
   [(p) => under(p, '/api/maintenance-orders'), ['maintenance', 'production'], 'Maintenance orders', 'maintenance or production staff'],
+  [(p) => under(p, '/api/maintenance'), ['maintenance', 'production'], 'Preventive maintenance and spare parts', 'maintenance or production staff'],
+  [(p) => under(p, '/api/training'), ['PRODUCTION_MANAGER', 'SCHEDULER', 'WORKCENTER_LEAD'], 'Training records', 'the production manager, a scheduler or a work center lead'],
   [(p) => under(p, '/api/drop-tags/templates'), ['PRODUCTION_MANAGER', 'INVENTORY_MANAGER', 'PACKAGING_LEAD'], 'Tag templates', 'the production manager, the inventory manager or the packaging lead'],
   // Releasing or holding a package is an inspection decision: the same people as inspections (Phase 8, N-008).
   [(p) => /^\/api\/drop-tags\/packages\/[^/]+\/qc-(release|hold)$/.test(p), ['quality', 'PRODUCTION_MANAGER'], 'Releasing or holding a package', 'quality staff or the production manager'],
@@ -107,7 +113,10 @@ const WRITE_RULES = [
   [(p) => under(p, '/api/print-queue'), ['production', 'warehouse', 'sales', 'quality'], 'The print queue', 'production, warehouse, sales or quality staff'],
   // Anyone may stop work for safety. Moving it on and clearing it is for a supervisor.
   [(p) => /^\/api\/safety\/stop-work\/[^/]+\/(status|clearance|steps\/[^/]+\/complete)$/.test(p), ['PRODUCTION_MANAGER', 'MAINTENANCE_MANAGER', 'QC_MANAGER', 'WORKCENTER_LEAD'], 'Clearing a stop-work', 'a production, maintenance or quality manager, or a work center lead'],
-  [(p) => under(p, '/api/safety/stop-work'), EVERY_DEPARTMENT, 'Stop-work records', 'staff'],
+  // Closing an incident, approving or closing a permit and verifying a corrective action are the same supervisor's step (2026-12-01).
+  [(p) => /^\/api\/safety\/(incidents\/[^/]+\/(close|reopen)|permits\/[^/]+\/(approve|close)|corrective-actions\/[^/]+\/(verify|close))$/.test(p), ['PRODUCTION_MANAGER', 'MAINTENANCE_MANAGER', 'QC_MANAGER', 'WORKCENTER_LEAD'], 'Closing incidents, approving permits and verifying corrective actions', 'a production, maintenance or quality manager, or a work center lead'],
+  // Anyone may report an incident or an observation, run an inspection or request a permit.
+  [(p) => under(p, '/api/safety'), EVERY_DEPARTMENT, 'Safety records', 'staff'],
   [(p) => under(p, '/api/v1/inventory'), ['warehouse', 'production', 'quality'], 'Stock records', 'warehouse, production or quality staff'],
   [(p) => /^\/api\/v1\/orders\/[^/]+\/(plan|mark-packaging)$/.test(p), ['production', 'sales', 'warehouse'], 'Planning and packaging an order', 'production, sales or warehouse staff'],
   [(p) => ['/api/v1/contacts', '/api/v1/rfq', '/api/v1/quotes', '/api/v1/orders'].some((x) => under(p, x)), ['sales'], 'Order hub contacts, requests, quotes and orders', 'sales staff'],
@@ -117,6 +126,15 @@ const WRITE_RULES = [
   [(p) => under(p, '/api/material-tracking'), ['warehouse', 'production', 'quality'], 'Material tracking', 'warehouse, production or quality staff'],
   [(p) => under(p, '/api/v1/operations'), ['production'], 'Shop-floor operations', 'production staff'],
   [(p) => under(p, '/api/qc'), ['quality', 'PRODUCTION_MANAGER'], 'Inspections', 'quality staff or the production manager'],
+  // Supplier quality and customer quality (2026-12-01). Approving or disqualifying a supplier, and accepting or
+  // rejecting a customer's claim, are decisions for the quality manager (a claim also for the sales director and
+  // the credit manager, since it gives money back). The records themselves belong to the departments whose
+  // screens they are: quality and the warehouse for suppliers, quality and sales for customers.
+  [(p) => /^\/api\/supplier-quality\/suppliers\/[^/]+\/approval$/.test(p), ['QC_MANAGER'], 'Approving or disqualifying a supplier', 'the quality manager'],
+  [(p) => under(p, '/api/supplier-quality'), ['quality', 'warehouse'], 'Supplier quality records', 'quality or warehouse staff'],
+  [(p) => /^\/api\/customer-quality\/claims\/[^/]+\/decision$/.test(p), ['QC_MANAGER', 'SALES_DIRECTOR', 'CREDIT_MANAGER'], 'Accepting or rejecting a customer claim', 'the quality manager, the sales director or the credit manager'],
+  [(p) => under(p, '/api/customer-quality'), ['quality', 'sales'], 'Customer claims and corrective actions', 'quality or sales staff'],
+  [(p) => under(p, '/api/production-quality'), ['quality', 'PRODUCTION_MANAGER'], 'Production quality records', 'quality staff or the production manager'],
   [(p) => ['/api/v1/pipeline', '/api/v1/ingest'].some((x) => under(p, x)), ['sales'], 'The order pipeline', 'sales staff'],
   [(p) => under(p, '/api/ops-cockpit') && !p.endsWith('/explain'), ['PRODUCTION_MANAGER', 'SCHEDULER', 'INVENTORY_MANAGER'], 'Operations recommendations', 'the production manager, a scheduler or the inventory manager'],
 ];

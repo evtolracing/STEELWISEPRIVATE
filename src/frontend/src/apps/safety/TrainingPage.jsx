@@ -1,611 +1,239 @@
 /**
- * Training Page
- * Manage safety training assignments, compliance, and records
+ * Safety training: the courses (lockout, forklift, crane and rigging, hot work, confined space...), who is
+ * assigned what, and completions. A completion with a test needs the pass mark; a course with a validity
+ * period expires and shows up again for retraining.
  */
-
-import { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
-  Box,
-  Paper,
-  Typography,
-  Button,
-  IconButton,
-  Stack,
-  Chip,
-  TextField,
-  InputAdornment,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TablePagination,
-  TableSortLabel,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Grid,
-  Card,
-  CardContent,
-  Tabs,
-  Tab,
-  Divider,
-  Avatar,
-  LinearProgress,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  ListItemSecondaryAction,
-  Alert,
-} from '@mui/material';
+  Alert, Button, Checkbox, DialogActions, DialogContent, DialogTitle, Grid, ListItemText, MenuItem, Paper, Stack, Tab, Table,
+  TableBody, TableCell, TableHead, TableRow, Tabs, TextField, Typography,
+} from '@mui/material'
 import {
-  Add as AddIcon,
-  Search as SearchIcon,
-  Refresh as RefreshIcon,
-  School as TrainingIcon,
-  Person as PersonIcon,
-  CheckCircle as CompletedIcon,
-  Warning as OverdueIcon,
-  Schedule as ScheduledIcon,
-  MoreVert as MoreIcon,
-  Edit as EditIcon,
-  Visibility as ViewIcon,
-  Download as DownloadIcon,
-  Close as CloseIcon,
-  ArrowBack as BackIcon,
-  Assignment as CourseIcon,
-  Group as GroupIcon,
-  TrendingUp as TrendingUpIcon,
-  PlayCircle as StartIcon,
-  WorkspacePremium as CertificateIcon,
-} from '@mui/icons-material';
-import { notBuilt } from '../../utils/notBuilt'
+  safetyApi, useLookups, forgetLookups, useRequestKey, errorText, label, day, dateInput, inDays, SafetyPage, Empty, StatusChip, EnumField,
+  PersonField, Figure, NoteDialog,
+  FormDialog,
+} from './safetyCommon'
 
-// Mock data
-const mockTrainingRecords = [
-  { id: 'TR-001', employeeId: 'EMP-001', employeeName: 'Mike Johnson', department: 'Warehouse', course: 'Forklift Operator Certification', courseType: 'CERTIFICATION', status: 'CURRENT', completedDate: '2025-08-15', expirationDate: '2026-08-15', score: 95, provider: 'Internal' },
-  { id: 'TR-002', employeeId: 'EMP-001', employeeName: 'Mike Johnson', department: 'Warehouse', course: 'LOTO Authorized Person', courseType: 'CERTIFICATION', status: 'CURRENT', completedDate: '2025-06-10', expirationDate: '2026-06-10', score: 100, provider: 'Internal' },
-  { id: 'TR-003', employeeId: 'EMP-002', employeeName: 'Sarah Williams', department: 'Safety', course: 'OSHA 30-Hour General Industry', courseType: 'REGULATORY', status: 'CURRENT', completedDate: '2024-03-20', expirationDate: '2029-03-20', score: null, provider: 'OSHA' },
-  { id: 'TR-004', employeeId: 'EMP-003', employeeName: 'Tom Brown', department: 'Maintenance', course: 'Crane Operator Certification', courseType: 'CERTIFICATION', status: 'CURRENT', completedDate: '2025-11-05', expirationDate: '2026-11-05', score: 92, provider: 'External - ABC Training' },
-  { id: 'TR-005', employeeId: 'EMP-004', employeeName: 'Lisa Davis', department: 'Production', course: 'Hazard Communication (HazCom)', courseType: 'REGULATORY', status: 'DUE_SOON', completedDate: '2025-02-28', expirationDate: '2026-02-28', score: 88, provider: 'Internal' },
-  { id: 'TR-006', employeeId: 'EMP-005', employeeName: 'Chris Wilson', department: 'Maintenance', course: 'LOTO Authorized Person', courseType: 'CERTIFICATION', status: 'OVERDUE', completedDate: '2025-01-15', expirationDate: '2026-01-15', score: 85, provider: 'Internal' },
-  { id: 'TR-007', employeeId: 'EMP-006', employeeName: 'Amy Chen', department: 'Production', course: 'Fire Extinguisher Use', courseType: 'GENERAL', status: 'CURRENT', completedDate: '2025-12-01', expirationDate: '2026-12-01', score: 100, provider: 'Internal' },
-  { id: 'TR-008', employeeId: 'EMP-007', employeeName: 'David Lee', department: 'Warehouse', course: 'Forklift Operator Certification', courseType: 'CERTIFICATION', status: 'OVERDUE', completedDate: '2025-01-10', expirationDate: '2026-01-10', score: 90, provider: 'Internal' },
-  { id: 'TR-009', employeeId: 'EMP-008', employeeName: 'Mark Taylor', department: 'Maintenance', course: 'Confined Space Entry', courseType: 'CERTIFICATION', status: 'ASSIGNED', completedDate: null, expirationDate: null, score: null, provider: 'Internal', dueDate: '2026-02-15' },
-  { id: 'TR-010', employeeId: 'EMP-009', employeeName: 'Jennifer White', department: 'Quality', course: 'PPE Selection & Use', courseType: 'GENERAL', status: 'IN_PROGRESS', completedDate: null, expirationDate: null, score: null, provider: 'Internal', progress: 60 },
-];
+const CATEGORIES = ['ONBOARDING', 'LOTO', 'FORKLIFT', 'CRANE_RIGGING', 'HOT_WORK', 'ELECTRICAL', 'CONFINED_SPACE', 'CHEMICAL_HAZMAT', 'PPE', 'ERGONOMICS', 'FALL_PROTECTION', 'MACHINE_GUARDING', 'EMERGENCY_RESPONSE', 'FIRST_AID', 'SUPERVISOR', 'ANNUAL_REFRESHER', 'OTHER']
+const DELIVERY = ['IN_PERSON', 'VIRTUAL_LIVE', 'E_LEARNING', 'ON_THE_JOB', 'BLENDED', 'SELF_STUDY', 'EXTERNAL']
 
-const mockCourses = [
-  { id: 'CRS-001', name: 'Forklift Operator Certification', type: 'CERTIFICATION', duration: '8 hours', validityPeriod: '1 year', requiredFor: ['Warehouse', 'Shipping'], assignedCount: 25, completedCount: 23 },
-  { id: 'CRS-002', name: 'LOTO Authorized Person', type: 'CERTIFICATION', duration: '4 hours', validityPeriod: '1 year', requiredFor: ['Maintenance', 'Production'], assignedCount: 45, completedCount: 42 },
-  { id: 'CRS-003', name: 'Crane Operator Certification', type: 'CERTIFICATION', duration: '16 hours', validityPeriod: '1 year', requiredFor: ['Production'], assignedCount: 12, completedCount: 12 },
-  { id: 'CRS-004', name: 'Hazard Communication (HazCom)', type: 'REGULATORY', duration: '2 hours', validityPeriod: '1 year', requiredFor: ['All'], assignedCount: 165, completedCount: 158 },
-  { id: 'CRS-005', name: 'Fire Extinguisher Use', type: 'GENERAL', duration: '1 hour', validityPeriod: '1 year', requiredFor: ['All'], assignedCount: 165, completedCount: 162 },
-  { id: 'CRS-006', name: 'Confined Space Entry', type: 'CERTIFICATION', duration: '8 hours', validityPeriod: '1 year', requiredFor: ['Maintenance'], assignedCount: 15, completedCount: 12 },
-];
-
-const courseTypes = [
-  { value: 'CERTIFICATION', label: 'Certification', color: 'primary' },
-  { value: 'REGULATORY', label: 'Regulatory', color: 'error' },
-  { value: 'GENERAL', label: 'General Safety', color: 'info' },
-  { value: 'ONBOARDING', label: 'New Hire', color: 'secondary' },
-];
-
-const statusOptions = [
-  { value: 'CURRENT', label: 'Current', color: 'success' },
-  { value: 'DUE_SOON', label: 'Due Soon', color: 'warning' },
-  { value: 'OVERDUE', label: 'Overdue', color: 'error' },
-  { value: 'ASSIGNED', label: 'Assigned', color: 'info' },
-  { value: 'IN_PROGRESS', label: 'In Progress', color: 'primary' },
-];
-
-function getStatusColor(status) {
-  const statusObj = statusOptions.find(s => s.value === status);
-  return statusObj?.color || 'default';
+function AssignDialog({ open, lookups, courses, onClose, onSaved }) {
+  const [f, setF] = useState({})
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [key, renewKey] = useRequestKey()
+  useEffect(() => { if (open) { setF({ courseId: courses[0]?.id || '', userIds: [], dueDate: dateInput(inDays(30)), notes: '' }); setError(null); renewKey() } }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  const people = lookups?.people || []
+  const save = async () => {
+    setBusy(true); setError(null)
+    try {
+      const r = await safetyApi.post('/training/assignments', { ...f, dueDate: new Date(`${f.dueDate}T17:00:00`).toISOString() }, key)
+      onSaved(r); onClose()
+    } catch (e) { setError(errorText(e, 'The training did not save')) } finally { setBusy(false) }
+  }
+  return (
+    <FormDialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>Assign training</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Stack spacing={2}>
+          <EnumField label="Course" options={courses.filter((c) => c.isActive).map((c) => [c.id, `${c.title} (${c.code})`])} value={f.courseId} onChange={(v) => setF({ ...f, courseId: v })} />
+          <TextField select size="small" label="People" SelectProps={{ multiple: true, renderValue: (ids) => ids.map((id) => people.find((p) => p.id === id)?.name).join(', ') }} value={f.userIds || []} onChange={(e) => setF({ ...f, userIds: e.target.value })}>
+            {people.map((p) => (
+              <MenuItem key={p.id} value={p.id}><Checkbox size="small" checked={(f.userIds || []).includes(p.id)} /><ListItemText primary={p.name} secondary={p.title || label(p.role)} /></MenuItem>
+            ))}
+          </TextField>
+          <TextField size="small" type="date" label="Due" InputLabelProps={{ shrink: true }} value={f.dueDate || ''} onChange={(e) => setF({ ...f, dueDate: e.target.value })} />
+          <TextField size="small" label="Notes" value={f.notes || ''} onChange={(e) => setF({ ...f, notes: e.target.value })} />
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Close</Button>
+        <Button variant="contained" disabled={busy || !f.courseId || !(f.userIds || []).length || !f.dueDate} onClick={save}>Assign</Button>
+      </DialogActions>
+    </FormDialog>
+  )
 }
 
-function getCourseTypeColor(type) {
-  const typeObj = courseTypes.find(t => t.value === type);
-  return typeObj?.color || 'default';
+function CompleteDialog({ open, assignment, onClose, onSaved }) {
+  const [f, setF] = useState({})
+  const [error, setError] = useState(null)
+  useEffect(() => { if (open) { setF({ completedAt: dateInput(new Date()), score: '', instructorName: '', certificateNumber: '', notes: '' }); setError(null) } }, [open])
+  if (!assignment) return null
+  const needsScore = assignment.course.passingScore != null
+  const save = async () => {
+    try {
+      // Midday on the chosen day, or now when that is still ahead (a completion recorded this morning).
+      const at = new Date(`${f.completedAt}T12:00:00`)
+      const r = await safetyApi.post(`/training/assignments/${assignment.id}/complete`, { ...f, completedAt: (at > new Date() ? new Date() : at).toISOString(), score: f.score === '' ? null : Number(f.score) })
+      onSaved(r); onClose()
+    } catch (e) { setError(errorText(e, 'The completion did not save')) }
+  }
+  return (
+    <FormDialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>Record completion</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Typography variant="body2" sx={{ mb: 2 }}>{assignment.userName}: {assignment.course.title}{needsScore ? ` (pass mark ${assignment.course.passingScore})` : ''}</Typography>
+        <Stack spacing={2}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <TextField size="small" type="date" label="Completed on" InputLabelProps={{ shrink: true }} value={f.completedAt || ''} onChange={(e) => setF({ ...f, completedAt: e.target.value })} />
+            {needsScore && <TextField size="small" type="number" label="Test score" value={f.score} onChange={(e) => setF({ ...f, score: e.target.value })} required />}
+          </Stack>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <TextField size="small" label="Instructor or evaluator" value={f.instructorName} onChange={(e) => setF({ ...f, instructorName: e.target.value })} sx={{ flex: 1 }} />
+            <TextField size="small" label="Certificate number" value={f.certificateNumber} onChange={(e) => setF({ ...f, certificateNumber: e.target.value })} />
+          </Stack>
+          <TextField size="small" label="Notes" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Close</Button>
+        <Button variant="contained" disabled={!f.completedAt || (needsScore && f.score === '')} onClick={save}>Save completion</Button>
+      </DialogActions>
+    </FormDialog>
+  )
+}
+
+function CourseDialog({ open, onClose, onSaved }) {
+  const [f, setF] = useState({})
+  const [error, setError] = useState(null)
+  const [key, renewKey] = useRequestKey()
+  useEffect(() => { if (open) { setF({ code: '', title: '', category: 'OTHER', deliveryMethod: 'IN_PERSON', durationMinutes: 60, validityMonths: 12, passingScore: '', description: '' }); setError(null); renewKey() } }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  const save = async () => { try { const c = await safetyApi.post('/training/courses', f, key); onSaved(c); onClose() } catch (e) { setError(errorText(e, 'The course did not save')) } }
+  return (
+    <FormDialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>New course</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Stack spacing={2}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <TextField size="small" label="Code" value={f.code || ''} onChange={(e) => setF({ ...f, code: e.target.value })} required />
+            <TextField size="small" label="Title" value={f.title || ''} onChange={(e) => setF({ ...f, title: e.target.value })} sx={{ flex: 1 }} required />
+          </Stack>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <EnumField label="Category" options={CATEGORIES} value={f.category} onChange={(v) => setF({ ...f, category: v })} sx={{ minWidth: 180 }} />
+            <EnumField label="Delivery" options={DELIVERY} value={f.deliveryMethod} onChange={(v) => setF({ ...f, deliveryMethod: v })} sx={{ minWidth: 160 }} />
+          </Stack>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+            <TextField size="small" type="number" label="Minutes" value={f.durationMinutes} onChange={(e) => setF({ ...f, durationMinutes: e.target.value })} />
+            <TextField size="small" type="number" label="Valid for (months, empty = never expires)" value={f.validityMonths ?? ''} onChange={(e) => setF({ ...f, validityMonths: e.target.value })} />
+            <TextField size="small" type="number" label="Pass mark (empty = no test)" value={f.passingScore} onChange={(e) => setF({ ...f, passingScore: e.target.value })} />
+          </Stack>
+          <TextField size="small" label="Description" multiline value={f.description || ''} onChange={(e) => setF({ ...f, description: e.target.value })} />
+        </Stack>
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Close</Button><Button variant="contained" disabled={!f.code?.trim() || !f.title?.trim()} onClick={save}>Save course</Button></DialogActions>
+    </FormDialog>
+  )
 }
 
 export default function TrainingPage() {
-  const navigate = useNavigate();
-  
-  const [records, setRecords] = useState(mockTrainingRecords);
-  const [courses, setCourses] = useState(mockCourses);
-  const [loading, setLoading] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filters, setFilters] = useState({
-    status: 'all',
-    courseType: 'all',
-    department: 'all',
-  });
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [tabValue, setTabValue] = useState(0);
-  const [viewMode, setViewMode] = useState('records'); // 'records' or 'courses'
-  const [assignDialogOpen, setAssignDialogOpen] = useState(false);
-
-  // Filter and sort records
-  const filteredRecords = useMemo(() => {
-    let result = [...records];
-
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      result = result.filter(
-        (r) =>
-          r.employeeName.toLowerCase().includes(query) ||
-          r.course.toLowerCase().includes(query) ||
-          r.department.toLowerCase().includes(query)
-      );
-    }
-
-    if (filters.status !== 'all') {
-      result = result.filter((r) => r.status === filters.status);
-    }
-    if (filters.courseType !== 'all') {
-      result = result.filter((r) => r.courseType === filters.courseType);
-    }
-    if (filters.department !== 'all') {
-      result = result.filter((r) => r.department === filters.department);
-    }
-
-    // Apply tab filter
-    if (tabValue === 1) { // Overdue
-      result = result.filter((r) => r.status === 'OVERDUE');
-    } else if (tabValue === 2) { // Due Soon
-      result = result.filter((r) => r.status === 'DUE_SOON');
-    } else if (tabValue === 3) { // In Progress
-      result = result.filter((r) => ['ASSIGNED', 'IN_PROGRESS'].includes(r.status));
-    }
-
-    return result;
-  }, [records, searchQuery, filters, tabValue]);
-
-  // Stats
-  const stats = useMemo(() => ({
-    total: records.length,
-    current: records.filter(r => r.status === 'CURRENT').length,
-    dueSoon: records.filter(r => r.status === 'DUE_SOON').length,
-    overdue: records.filter(r => r.status === 'OVERDUE').length,
-    inProgress: records.filter(r => ['ASSIGNED', 'IN_PROGRESS'].includes(r.status)).length,
-    complianceRate: Math.round((records.filter(r => r.status === 'CURRENT').length / records.length) * 100),
-  }), [records]);
-
-  const departments = useMemo(() => 
-    [...new Set(records.map(r => r.department))],
-  [records]);
-
-  const handleRefresh = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setRecords(mockTrainingRecords);
-      setLoading(false);
-    }, 500);
-  };
+  const [params, setParams] = useSearchParams()
+  const { lookups, reloadLookups } = useLookups()
+  const [rows, setRows] = useState(null)
+  const [courses, setCourses] = useState([])
+  const [summary, setSummary] = useState(null)
+  const [error, setError] = useState(null)
+  const [notice, setNotice] = useState(null)
+  const [assigning, setAssigning] = useState(false)
+  const [completing, setCompleting] = useState(null)
+  const [cancelling, setCancelling] = useState(null)
+  const [newCourse, setNewCourse] = useState(false)
+  const tab = params.get('tab') || 'records'
+  const filters = { status: params.get('status') || '', courseId: params.get('courseId') || '', userId: params.get('userId') || '' }
+  const setFilter = (k) => (v) => { const p = new URLSearchParams(params); if (v) p.set(k, v); else p.delete(k); setParams(p, { replace: true }) }
+  const load = useCallback(() => {
+    const q = Object.fromEntries(Object.entries(filters).filter(([, v]) => v))
+    safetyApi.get('/training/assignments', q).then((r) => { setRows(r.data); setError(null) }).catch((e) => setError(errorText(e, 'Could not load training records')))
+    safetyApi.get('/training/courses').then((r) => setCourses(r.data)).catch(() => {})
+    safetyApi.get('/training/summary').then(setSummary).catch(() => {})
+  }, [params.toString()]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(load, [load])
 
   return (
-    <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>
-        <Box>
-          <Stack direction="row" alignItems="center" spacing={1}>
-            <IconButton aria-label="Back" onClick={() => navigate('/safety')} size="small">
-              <BackIcon />
-            </IconButton>
-            <Typography component="h1" variant="h4" fontWeight={700}>
-              Safety Training
-            </Typography>
-          </Stack>
-          <Typography variant="body2" color="text.secondary" sx={{ ml: 5 }}>
-            Manage training assignments and compliance
-          </Typography>
-        </Box>
-        <Stack direction="row" spacing={1}>
-          <Button onClick={notBuilt}
-            variant="outlined"
-            startIcon={<DownloadIcon />}
-          >
-            Export Report
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<RefreshIcon />}
-            onClick={handleRefresh}
-            disabled={loading}
-          >
-            Refresh
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setAssignDialogOpen(true)}
-          >
-            Assign Training
-          </Button>
-        </Stack>
-      </Stack>
-
-      {/* Stats Cards */}
-      <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={6} sm={4} md={2}>
-          <Paper sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="h4" color="primary.main">{stats.complianceRate}%</Typography>
-            <Typography variant="body2" color="text.secondary">Compliance</Typography>
-          </Paper>
+    <SafetyPage
+      title="Safety training"
+      subtitle="Who must take which course, who is overdue, and whose qualification runs out soon."
+      actions={<>
+        <Button variant="outlined" onClick={() => setNewCourse(true)}>New course</Button>
+        <Button variant="contained" onClick={() => setAssigning(true)} disabled={!courses.length}>Assign training</Button>
+      </>}
+    >
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
+      {summary && (
+        <Grid container spacing={2} sx={{ mb: 2 }}>
+          <Grid item xs={6} md={3}><Figure label="Current (completed, not expired)" value={summary.complianceRate == null ? '—' : `${summary.complianceRate}%`} note={`${summary.current} of ${summary.assignments} assignments`} /></Grid>
+          <Grid item xs={6} md={3}><Figure label="Overdue" value={summary.overdue} color={summary.overdue ? 'error.main' : undefined} onClick={() => setFilter('status')('OVERDUE')} /></Grid>
+          <Grid item xs={6} md={3}><Figure label="Expiring in 30 days" value={summary.expiringIn30} color={summary.expiringIn30 ? 'warning.main' : undefined} /></Grid>
+          <Grid item xs={6} md={3}><Figure label="Expired" value={summary.expired} /></Grid>
         </Grid>
-        <Grid item xs={6} sm={4} md={2}>
-          <Paper sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="h4" color="success.main">{stats.current}</Typography>
-            <Typography variant="body2" color="text.secondary">Current</Typography>
-          </Paper>
-        </Grid>
-        <Grid item xs={6} sm={4} md={2}>
-          <Paper sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="h4" color="warning.main">{stats.dueSoon}</Typography>
-            <Typography variant="body2" color="text.secondary">Due Soon</Typography>
-          </Paper>
-        </Grid>
-        <Grid item xs={6} sm={4} md={2}>
-          <Paper sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="h4" color="error.main">{stats.overdue}</Typography>
-            <Typography variant="body2" color="text.secondary">Overdue</Typography>
-          </Paper>
-        </Grid>
-        <Grid item xs={6} sm={4} md={2}>
-          <Paper sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="h4" color="info.main">{stats.inProgress}</Typography>
-            <Typography variant="body2" color="text.secondary">In Progress</Typography>
-          </Paper>
-        </Grid>
-        <Grid item xs={6} sm={4} md={2}>
-          <Paper sx={{ p: 2, textAlign: 'center' }}>
-            <Typography variant="h4" color="text.primary">{courses.length}</Typography>
-            <Typography variant="body2" color="text.secondary">Courses</Typography>
-          </Paper>
-        </Grid>
-      </Grid>
-
-      {/* Overdue Alert */}
-      {stats.overdue > 0 && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          <strong>{stats.overdue} training record(s) are overdue!</strong> Employees with overdue training may not be authorized to perform certain tasks.
-        </Alert>
       )}
-
-      {/* View Toggle */}
-      <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
-        <Button
-          variant={viewMode === 'records' ? 'contained' : 'outlined'}
-          startIcon={<PersonIcon />}
-          onClick={() => setViewMode('records')}
-        >
-          Employee Records
-        </Button>
-        <Button
-          variant={viewMode === 'courses' ? 'contained' : 'outlined'}
-          startIcon={<CourseIcon />}
-          onClick={() => setViewMode('courses')}
-        >
-          Courses
-        </Button>
-      </Stack>
-
-      {viewMode === 'records' ? (
-        /* Employee Records View */
-        <Paper>
-          {/* Tabs */}
-          <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)} sx={{ borderBottom: 1, borderColor: 'divider', px: 2 }}>
-            <Tab label={`All (${records.length})`} />
-            <Tab label={`Overdue (${stats.overdue})`} />
-            <Tab label={`Due Soon (${stats.dueSoon})`} />
-            <Tab label={`In Progress (${stats.inProgress})`} />
-          </Tabs>
-
-          {/* Search & Filters */}
-          <Box sx={{ p: 2 }}>
-            <Grid container spacing={2} alignItems="center">
-              <Grid item xs={12} md={4}>
-                <TextField inputProps={{ 'aria-label': "Search by employee, course" }}
-                  fullWidth
-                  size="small"
-                  placeholder="Search by employee, course..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <SearchIcon />
-                      </InputAdornment>
-                    ),
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} md={8}>
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                  <FormControl size="small" sx={{ minWidth: 130 }}>
-                    <InputLabel>Status</InputLabel>
-                    <Select
-                      value={filters.status}
-                      label="Status"
-                      onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-                    >
-                      <MenuItem value="all">All Statuses</MenuItem>
-                      {statusOptions.map(s => (
-                        <MenuItem key={s.value} value={s.value}>{s.label}</MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                  <FormControl size="small" sx={{ minWidth: 130 }}>
-                    <InputLabel>Type</InputLabel>
-                    <Select
-                      value={filters.courseType}
-                      label="Type"
-                      onChange={(e) => setFilters({ ...filters, courseType: e.target.value })}
-                    >
-                      <MenuItem value="all">All Types</MenuItem>
-                      {courseTypes.map(t => (
-                        <MenuItem key={t.value} value={t.value}>{t.label}</MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                  <FormControl size="small" sx={{ minWidth: 130 }}>
-                    <InputLabel>Department</InputLabel>
-                    <Select
-                      value={filters.department}
-                      label="Department"
-                      onChange={(e) => setFilters({ ...filters, department: e.target.value })}
-                    >
-                      <MenuItem value="all">All Departments</MenuItem>
-                      {departments.map(d => (
-                        <MenuItem key={d} value={d}>{d}</MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Stack>
-              </Grid>
-            </Grid>
-          </Box>
-
-          <Divider />
-
-          {/* Table */}
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Employee</TableCell>
-                  <TableCell>Department</TableCell>
-                  <TableCell>Course</TableCell>
-                  <TableCell>Type</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>Completed</TableCell>
-                  <TableCell>Expires</TableCell>
-                  <TableCell>Score</TableCell>
-                </TableRow>
-              </TableHead>
+      <Tabs value={tab} onChange={(_, v) => setFilter('tab')(v === 'records' ? '' : v)} sx={{ mb: 2 }}>
+        <Tab value="records" label="Assignments" />
+        <Tab value="courses" label={`Courses (${courses.length})`} />
+      </Tabs>
+      {tab === 'records' ? (
+        <>
+          <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
+            <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+              <EnumField label="Status" options={[['OPEN', 'Not done yet'], ['OVERDUE', 'Overdue'], ['COMPLETED', 'Completed'], ['CANCELLED', 'Cancelled'], ['WAIVED', 'Waived']]} value={filters.status} onChange={setFilter('status')} allowAll sx={{ minWidth: 160 }} />
+              <EnumField label="Course" options={courses.map((c) => [c.id, c.title])} value={filters.courseId} onChange={setFilter('courseId')} allowAll sx={{ minWidth: 240 }} />
+              <PersonField lookups={lookups} label="Person" value={filters.userId} onChange={setFilter('userId')} allowNone sx={{ minWidth: 200 }} />
+            </Stack>
+          </Paper>
+          <Paper variant="outlined">
+            <Table size="small">
+              <TableHead><TableRow><TableCell>Person</TableCell><TableCell>Course</TableCell><TableCell>Due</TableCell><TableCell>Completed</TableCell><TableCell>Expires</TableCell><TableCell>Score</TableCell><TableCell>Status</TableCell><TableCell align="right">Actions</TableCell></TableRow></TableHead>
               <TableBody>
-                {filteredRecords
-                  .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                  .map((record) => (
-                    <TableRow key={record.id} hover>
-                      <TableCell>
-                        <Stack direction="row" alignItems="center" spacing={1}>
-                          <Avatar sx={{ width: 32, height: 32, fontSize: '0.875rem' }}>
-                            {record.employeeName.charAt(0)}
-                          </Avatar>
-                          <Typography variant="body2">{record.employeeName}</Typography>
+                {(rows || []).map((a) => (
+                  <TableRow key={a.id}>
+                    <TableCell>{a.userName}</TableCell>
+                    <TableCell>{a.course.title}</TableCell>
+                    <TableCell sx={{ color: a.overdue ? 'error.main' : undefined }}>{day(a.dueDate)}</TableCell>
+                    <TableCell>{day(a.completion?.completedAt)}</TableCell>
+                    <TableCell sx={{ color: a.expired ? 'error.main' : a.expiringSoon ? 'warning.main' : undefined }}>{a.completion?.expiresAt ? day(a.completion.expiresAt) : a.completion ? 'Does not expire' : ''}</TableCell>
+                    <TableCell>{a.completion?.score ?? ''}</TableCell>
+                    <TableCell><Stack direction="row" spacing={0.5}><StatusChip value={a.status} />{a.overdue && <StatusChip value="OVERDUE" />}</Stack></TableCell>
+                    <TableCell align="right">
+                      {['ASSIGNED', 'IN_PROGRESS', 'OVERDUE', 'ESCALATED'].includes(a.status) && (
+                        <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                          <Button size="small" onClick={() => setCompleting(a)}>Record completion</Button>
+                          <Button size="small" color="inherit" onClick={() => setCancelling(a)}>Cancel</Button>
                         </Stack>
-                      </TableCell>
-                      <TableCell>{record.department}</TableCell>
-                      <TableCell>
-                        <Typography variant="body2" noWrap sx={{ maxWidth: 200 }}>
-                          {record.course}
-                        </Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Chip
-                          label={record.courseType}
-                          size="small"
-                          color={getCourseTypeColor(record.courseType)}
-                          variant="outlined"
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <Chip
-                          label={record.status.replace('_', ' ')}
-                          size="small"
-                          color={getStatusColor(record.status)}
-                        />
-                      </TableCell>
-                      <TableCell>{record.completedDate || '-'}</TableCell>
-                      <TableCell>
-                        {record.expirationDate ? (
-                          <Typography 
-                            variant="body2" 
-                            color={record.status === 'OVERDUE' ? 'error' : record.status === 'DUE_SOON' ? 'warning.main' : 'text.primary'}
-                          >
-                            {record.expirationDate}
-                          </Typography>
-                        ) : record.dueDate ? (
-                          <Typography variant="body2" color="info.main">
-                            Due: {record.dueDate}
-                          </Typography>
-                        ) : (
-                          '-'
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {record.score !== null ? (
-                          <Typography 
-                            variant="body2" 
-                            fontWeight={600}
-                            color={record.score >= 90 ? 'success.main' : record.score >= 70 ? 'warning.main' : 'error.main'}
-                          >
-                            {record.score}%
-                          </Typography>
-                        ) : record.progress !== undefined ? (
-                          <Stack direction="row" alignItems="center" spacing={1}>
-                            <LinearProgress 
-                              variant="determinate" 
-                              value={record.progress} 
-                              sx={{ width: 50, height: 6, borderRadius: 3 }}
-                            />
-                            <Typography variant="caption">{record.progress}%</Typography>
-                          </Stack>
-                        ) : (
-                          '-'
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                {filteredRecords.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
-                      <Typography color="text.secondary">No training records found</Typography>
+                      )}
                     </TableCell>
                   </TableRow>
-                )}
+                ))}
               </TableBody>
             </Table>
-          </TableContainer>
-
-          <TablePagination
-            component="div"
-            count={filteredRecords.length}
-            page={page}
-            onPageChange={(e, newPage) => setPage(newPage)}
-            rowsPerPage={rowsPerPage}
-            onRowsPerPageChange={(e) => {
-              setRowsPerPage(parseInt(e.target.value, 10));
-              setPage(0);
-            }}
-            rowsPerPageOptions={[5, 10, 25, 50]}
-          />
-        </Paper>
+            {rows && !rows.length && <Empty>No training records match these filters.</Empty>}
+          </Paper>
+        </>
       ) : (
-        /* Courses View */
-        <Grid container spacing={2}>
-          {courses.map((course) => {
-            const completionRate = Math.round((course.completedCount / course.assignedCount) * 100);
-            return (
-              <Grid item xs={12} sm={6} md={4} key={course.id}>
-                <Card variant="outlined">
-                  <CardContent>
-                    <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
-                      <Box>
-                        <Typography variant="subtitle1" fontWeight={600}>
-                          {course.name}
-                        </Typography>
-                        <Chip
-                          label={course.type}
-                          size="small"
-                          color={getCourseTypeColor(course.type)}
-                          variant="outlined"
-                          sx={{ mt: 0.5 }}
-                        />
-                      </Box>
-                      <Avatar sx={{ bgcolor: 'primary.light' }}>
-                        <TrainingIcon />
-                      </Avatar>
-                    </Stack>
-
-                    <Grid container spacing={1} sx={{ mt: 2 }}>
-                      <Grid item xs={6}>
-                        <Typography variant="caption" color="text.secondary">Duration</Typography>
-                        <Typography variant="body2">{course.duration}</Typography>
-                      </Grid>
-                      <Grid item xs={6}>
-                        <Typography variant="caption" color="text.secondary">Valid For</Typography>
-                        <Typography variant="body2">{course.validityPeriod}</Typography>
-                      </Grid>
-                    </Grid>
-
-                    <Box sx={{ mt: 2 }}>
-                      <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.5 }}>
-                        <Typography variant="body2">Completion Rate</Typography>
-                        <Typography variant="body2" fontWeight={600}>
-                          {course.completedCount}/{course.assignedCount}
-                        </Typography>
-                      </Stack>
-                      <LinearProgress
-                        variant="determinate"
-                        value={completionRate}
-                        sx={{ height: 8, borderRadius: 4 }}
-                        color={completionRate === 100 ? 'success' : completionRate >= 80 ? 'primary' : 'warning'}
-                      />
-                    </Box>
-
-                    <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
-                      Required for: {course.requiredFor.join(', ')}
-                    </Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-            );
-          })}
-        </Grid>
+        <Paper variant="outlined">
+          <Table size="small">
+            <TableHead><TableRow><TableCell>Code</TableCell><TableCell>Course</TableCell><TableCell>Category</TableCell><TableCell>Delivery</TableCell><TableCell>Length</TableCell><TableCell>Valid for</TableCell><TableCell>Pass mark</TableCell><TableCell>Assigned / completed</TableCell></TableRow></TableHead>
+            <TableBody>
+              {courses.map((c) => (
+                <TableRow key={c.id} hover sx={{ cursor: 'pointer' }} onClick={() => { const p = new URLSearchParams(); p.set('courseId', c.id); setParams(p) }}>
+                  <TableCell>{c.code}</TableCell><TableCell>{c.title}</TableCell><TableCell>{label(c.category)}</TableCell><TableCell>{label(c.deliveryMethod)}</TableCell>
+                  <TableCell>{c.durationMinutes} min</TableCell><TableCell>{c.validityMonths ? `${c.validityMonths} months` : 'Does not expire'}</TableCell><TableCell>{c.passingScore ?? 'No test'}</TableCell>
+                  <TableCell>{c._count?.assignments || 0} / {c._count?.completions || 0}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {!courses.length && <Empty>No courses yet. Add one with New course.</Empty>}
+        </Paper>
       )}
-
-      {/* Assign Training Dialog */}
-      <Dialog open={assignDialogOpen} onClose={() => setAssignDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Typography variant="h6">Assign Training</Typography>
-            <IconButton aria-label="Close" onClick={() => setAssignDialogOpen(false)} size="small">
-              <CloseIcon />
-            </IconButton>
-          </Stack>
-        </DialogTitle>
-        <DialogContent dividers>
-          <Stack spacing={2}>
-            <FormControl fullWidth>
-              <InputLabel>Select Course</InputLabel>
-              <Select label="Select Course" defaultValue="">
-                {courses.map(course => (
-                  <MenuItem key={course.id} value={course.id}>{course.name}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <FormControl fullWidth>
-              <InputLabel>Assign To</InputLabel>
-              <Select label="Assign To" defaultValue="">
-                <MenuItem value="individual">Individual Employee</MenuItem>
-                <MenuItem value="department">Department</MenuItem>
-                <MenuItem value="role">Job Role</MenuItem>
-              </Select>
-            </FormControl>
-            <TextField
-              fullWidth
-              label="Due Date"
-              type="date"
-              InputLabelProps={{ shrink: true }}
-            />
-            <TextField
-              fullWidth
-              multiline
-              rows={2}
-              label="Notes"
-              placeholder="Optional notes for assignees..."
-            />
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setAssignDialogOpen(false)}>Cancel</Button>
-          <Button variant="contained" onClick={() => setAssignDialogOpen(false)}>
-            Assign Training
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
-  );
+      <AssignDialog open={assigning} lookups={lookups} courses={courses} onClose={() => setAssigning(false)} onSaved={(r) => { setNotice(`${r.created} assigned${r.skipped ? `, ${r.skipped} already had it open` : ''}.`); load() }} />
+      <CompleteDialog open={Boolean(completing)} assignment={completing} onClose={() => setCompleting(null)} onSaved={(r) => { setNotice(r.passed === false ? 'Score below the pass mark: the training stays open.' : 'Completion recorded.'); load() }} />
+      <NoteDialog open={Boolean(cancelling)} title="Cancel this training" confirm="Cancel training" fieldLabel="Reason" required onClose={() => setCancelling(null)}
+        onConfirm={async (reason) => { await safetyApi.post(`/training/assignments/${cancelling.id}/cancel`, { reason }); setNotice('Training cancelled.'); load() }} />
+      <CourseDialog open={newCourse} onClose={() => setNewCourse(false)} onSaved={(c) => { setNotice(`Course ${c.title} added.`); forgetLookups(); reloadLookups(); load() }} />
+    </SafetyPage>
+  )
 }

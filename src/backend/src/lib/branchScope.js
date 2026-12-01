@@ -92,6 +92,11 @@ export const BRANCH_OWNED = {
   Operator: through((ids) => ({ OR: [{ homeLocationId: { in: ids } }, { homeLocationId: null }] })),
   DispatchTimeLog: through((ids) => ({ dispatchOperation: { dispatchJob: { locationId: { in: ids } } } })),
   WorkOrder: through((ids) => ({ sourceCoil: { locationId: { in: ids } } })),
+  // Production quality: an inspection or an NCR belongs to the branch of its machine, job or material;
+  // one with no branch on file is seen by every branch.
+  InspectionRecord: { field: 'locationId', moves: false, where: ownOrUnassigned },
+  InspectionMeasurement: through((ids) => ({ record: ownOrUnassigned(ids) })),
+  Nonconformance: { field: 'locationId', moves: false, where: ownOrUnassigned },
   WorkCenter: direct('locationId'),
   DispatchJob: direct('locationId'),
   DispatchOperation: through((ids) => ({ dispatchJob: { locationId: { in: ids } } })),
@@ -109,6 +114,14 @@ export const BRANCH_OWNED = {
   // A transfer is seen by both branches. Only the sending branch may create one (Phase 6, G-007).
   StockTransfer: { field: 'fromLocationId', moves: false, where: (ids) => ({ OR: [{ fromLocationId: { in: ids } }, { toLocationId: { in: ids } }] }) },
   StockTransferLine: through((ids) => ({ transfer: { OR: [{ fromLocationId: { in: ids } }, { toLocationId: { in: ids } }] } })),
+  // Safety records belong to the branch where they happened (safety module, 2026-12-01). A corrective
+  // action with no branch (a company-wide management review action) is seen by every branch.
+  SafetyIncident: direct('locationId'),
+  SafetyInspection: direct('locationId'),
+  SafetyPermit: direct('locationId'),
+  SafetyObservation: direct('locationId'),
+  SafetyWorkHours: direct('locationId'),
+  SafetyCorrectiveAction: { field: 'locationId', moves: false, where: ownOrUnassigned },
 };
 
 const HOME_BRANCH_ON_CREATE = new Set(['Order', 'Quote', 'RFQ']);

@@ -60,6 +60,8 @@ export const toStore = (grants) => [...grants.filter((p) => !MARK.test(p)), cata
  * became boxes in the grid, so the role keeps them until someone saves it and decides otherwise.
  * Pure.
  */
+const CATALOG_INDEX = new Map(PERMISSIONS.map((p, i) => [p, i]));
+const catalogIndex = (p) => CATALOG_INDEX.get(p) ?? PERMISSIONS.length;
 export function storedRole(row) {
   if (!row || !Array.isArray(row.grants)) return row;
   const mark = row.grants.map((p) => MARK.exec(String(p))).find(Boolean);
@@ -68,7 +70,11 @@ export function storedRole(row) {
   if (version < CATALOG_VERSION && !grants.includes(ALL)) {
     const standsOn = BUILTIN_DEFAULTS[row.isSystem ? row.name : row.baseRole || 'VIEWER'];
     const theirs = new Set(standsOn?.grants || []);
-    for (const p of addedSince(version)) if (theirs.has(p) && !grants.includes(p)) grants.push(p);
+    let added = false;
+    for (const p of addedSince(version)) if (theirs.has(p) && !grants.includes(p)) { grants.push(p); added = true; }
+    // In the catalog's order, as a saved or reset role lists them: appended at the end, a role reset to a default
+    // holding the same rights read as changed (ui-roles, "the clerk role is reset", catalog 4).
+    if (added) grants.sort((a, b) => catalogIndex(a) - catalogIndex(b));
   }
   return { ...row, grants, catalogVersion: version };
 }

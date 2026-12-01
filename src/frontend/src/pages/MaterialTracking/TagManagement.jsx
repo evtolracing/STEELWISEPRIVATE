@@ -43,7 +43,8 @@ const TagManagement = () => {
         getDropTags({ limit: 100 }).catch(() => ({ tags: [], total: 0 })),
         getTagsReadyToPrint().catch(() => []),
       ]);
-      setTags(allTags.tags || allTags || []);
+      // The tag list comes back as { dropTags: [...] }.
+      setTags(allTags.dropTags || allTags.tags || (Array.isArray(allTags) ? allTags : []));
       setReadyToPrint(Array.isArray(printReady) ? printReady : []);
     } catch (err) {
       console.error('Failed to load tags:', err);

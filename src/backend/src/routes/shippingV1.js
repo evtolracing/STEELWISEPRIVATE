@@ -100,8 +100,8 @@ router.get('/', async (req, res) => {
       customerName: s.order?.buyer?.name || 'Unknown',
       orderNumber: s.order?.orderNumber || 'N/A',
       status: s.status,
-      carrier: s.carrier || 'TBD',
-      scheduledTime: s.scheduledShipDate ? new Date(s.scheduledShipDate).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : 'TBD',
+      carrier: s.carrier || null,
+      scheduledTime: s.scheduledShipDate ? new Date(s.scheduledShipDate).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : null,
       weight: s.actualWeight || s.estimatedWeight || 0,
       pieces: s.items?.length || 0,
     }));

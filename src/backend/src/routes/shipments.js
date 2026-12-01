@@ -19,6 +19,7 @@
  * that made it, stands at its dock. Stock standing at another branch cannot leave on this shipment.
  */
 import { Router } from 'express';
+import { atLeastQty } from '../lib/reservationRules.js';
 import prisma from '../lib/db.js';
 import { createNumbered, padded, retryOverlap } from '../lib/numbering.js';
 import {
@@ -392,7 +393,7 @@ async function consumeReserved(tx, shipment, item, userId) {
       refuse(409, `Stock item ${held.coilNumber} reserved for this shipment is on hold. Release the hold, or reserve other stock, before shipping.`);
     }
     const moved = await tx.inventory.updateMany({
-      where: { coilId: a.coilId, qtyOnHand: { gte: take }, qtyAllocated: { gte: take } },
+      where: { coilId: a.coilId, qtyOnHand: atLeastQty(take), qtyAllocated: atLeastQty(take) },
       data: { qtyOnHand: { decrement: take }, qtyAllocated: { decrement: take }, lastMovement: new Date() },
     });
     if (!moved.count) refuse(409, 'The stock reserved for this shipment is no longer on hand. Check the inventory record before shipping.');

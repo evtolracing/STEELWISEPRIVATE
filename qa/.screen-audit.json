@@ -1,15 +1,11 @@
 {
- "screens": 146,
+ "screens": 139,
  "tally": {
-  "STATIC": 6,
-  "REAL": 85,
-  "SAMPLE, LABELLED": 54,
-  "MIXED": 1
+  "STATIC": 5,
+  "REAL": 134
  },
  "unlabelled": [],
- "mixed": [
-  "pos"
- ],
+ "mixed": [],
  "rows": [
   {
    "route": "login",
@@ -114,123 +110,111 @@
    "file": "pages/Commercial/DemandShapingDashboard.jsx"
   },
   {
-   "route": "qaqc",
-   "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
-   "file": "pages/QAQC/QualityDashboardPage.jsx"
-  },
-  {
-   "route": "qaqc/test-entry",
-   "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
-   "file": "pages/QAQC/TestEntryPage.jsx"
-  },
-  {
    "route": "sqm/receiving",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/SQM/InboundReceivingPage.jsx"
   },
   {
    "route": "sqm/inspections",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/SQM/IQCInspectionsPage.jsx"
   },
   {
    "route": "sqm/snc",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/SQM/SupplierNonconformancePage.jsx"
   },
   {
    "route": "sqm/scar",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/SQM/SCARManagementPage.jsx"
   },
   {
    "route": "sqm/scorecards",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/SQM/SupplierScorecardsPage.jsx"
   },
   {
    "route": "sqm/suppliers",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/SQM/SupplierListPage.jsx"
   },
   {
    "route": "customer-quality/claims",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/CustomerQuality/ClaimsInboxPage.jsx"
   },
   {
    "route": "customer-quality/rma",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/CustomerQuality/RMAManagementPage.jsx"
   },
   {
    "route": "customer-quality/car",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/CustomerQuality/CARManagementPage.jsx"
   },
   {
    "route": "customer-quality/credits",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/CustomerQuality/CreditsApprovalsPage.jsx"
   },
   {
    "route": "contractors/active",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ContractorPortal/ActiveVisitorsDashboard.jsx"
   },
   {
    "route": "contractors/registry",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ContractorPortal/ContractorRegistryPage.jsx"
   },
   {
    "route": "contractors/invitations",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ContractorPortal/PreRegistrationPage.jsx"
   },
   {
    "route": "contractors/kiosk",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ContractorPortal/CheckInKiosk.jsx"
   },
   {
    "route": "training/dashboard",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Training/TrainingDashboard.jsx"
   },
   {
    "route": "training/courses",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Training/CourseCatalogPage.jsx"
   },
   {
    "route": "training/my-certs",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Training/MyCertificationsPage.jsx"
   },
   {
    "route": "training/matrix",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Training/CompetencyMatrixPage.jsx"
   },
   {
@@ -248,37 +232,37 @@
   {
    "route": "production-quality/dashboard",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ProductionQuality/QualityDashboard.jsx"
   },
   {
    "route": "production-quality/inspections",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ProductionQuality/InspectionExecution.jsx"
   },
   {
    "route": "production-quality/ncr",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ProductionQuality/NCRManagement.jsx"
   },
   {
    "route": "production-quality/spc",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/ProductionQuality/SPCChartsPage.jsx"
   },
   {
    "route": "production-quality/trace",
-   "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "onMenu": true,
+   "verdict": "REAL",
    "file": "pages/ProductionQuality/TraceabilitySearch.jsx"
   },
   {
    "route": "maintenance/dashboard",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Maintenance/MaintenanceDashboard.jsx"
   },
   {
@@ -296,97 +280,97 @@
   {
    "route": "maintenance/pm-schedules",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Maintenance/PMSchedules.jsx"
   },
   {
    "route": "maintenance/parts",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Maintenance/PartsInventory.jsx"
   },
   {
    "route": "provenance",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Provenance/ProvenanceLookupPage.jsx"
   },
   {
    "route": "safety",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/SafetyDashboard.jsx"
   },
   {
    "route": "safety/incidents",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/IncidentsPage.jsx"
   },
   {
    "route": "safety/incidents/:incidentId",
    "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/IncidentDetailPage.jsx"
   },
   {
    "route": "safety/inspections",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/InspectionsPage.jsx"
   },
   {
    "route": "safety/inspections/:inspectionId",
    "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/InspectionDetailPage.jsx"
   },
   {
    "route": "safety/permits",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/PermitsPage.jsx"
   },
   {
    "route": "safety/permits/:permitId",
    "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/PermitDetailPage.jsx"
   },
   {
    "route": "safety/training",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/TrainingPage.jsx"
   },
   {
    "route": "safety/observations",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/ObservationsPage.jsx"
   },
   {
    "route": "safety/capa",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/CorrectiveActionsPage.jsx"
   },
   {
    "route": "safety/assistant",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/SafetyAssistantPage.jsx"
   },
   {
    "route": "safety/stop-work",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/StopWorkDashboard.jsx"
   },
   {
    "route": "safety/stop-work/:id",
    "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/StopWorkClearance.jsx"
   },
   {
@@ -488,19 +472,19 @@
   {
    "route": "freight/comparison",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Freight/FreightComparison.jsx"
   },
   {
    "route": "freight/comparison/:shipmentId",
    "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Freight/FreightComparison.jsx"
   },
   {
    "route": "freight/route/:shipmentId",
    "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Freight/RouteView.jsx"
   },
   {
@@ -536,31 +520,31 @@
   {
    "route": "executive/cockpit",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/ExecutiveCockpit.jsx"
   },
   {
    "route": "executive/simulation",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/SimulationWorkspace.jsx"
   },
   {
    "route": "executive/forecast",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/ForecastExplorer.jsx"
   },
   {
    "route": "executive/decisions",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/DecisionLog.jsx"
   },
   {
    "route": "executive/digital-twin",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/DigitalTwinViewer.jsx"
   },
   {
@@ -600,24 +584,6 @@
    "file": "apps/shopfloor/WorkCenterQueuePage.jsx"
   },
   {
-   "route": "logistics/route-optimization",
-   "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
-   "file": "screens/RouteOptimizationScreen.jsx"
-  },
-  {
-   "route": "logistics/tracking",
-   "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
-   "file": "screens/ShipmentTrackingScreen.jsx"
-  },
-  {
-   "route": "logistics/dispatch",
-   "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
-   "file": "screens/DispatchPlanningScreen.jsx"
-  },
-  {
    "route": "orders/invoices",
    "onMenu": true,
    "verdict": "REAL",
@@ -640,12 +606,6 @@
    "onMenu": true,
    "verdict": "REAL",
    "file": "apps/orders/OrdersPage.jsx"
-  },
-  {
-   "route": "boms",
-   "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
-   "file": "apps/boms/BOMsPage.jsx"
   },
   {
    "route": "inventory/*",
@@ -712,12 +672,6 @@
    "onMenu": false,
    "verdict": "REAL",
    "file": "pages/Orders/OrderDetailPage.jsx"
-  },
-  {
-   "route": "pos",
-   "onMenu": false,
-   "verdict": "MIXED",
-   "file": "pages/POSPage.jsx"
   },
   {
    "route": "pos/retail",
@@ -842,7 +796,7 @@
   {
    "route": "account/dashboard",
    "onMenu": true,
-   "verdict": "STATIC",
+   "verdict": "REAL",
    "file": "pages/Ecommerce/AccountDashboardPage.jsx"
   },
   {

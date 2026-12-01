@@ -53,21 +53,18 @@ import {
   ArrowForward as ArrowIcon,
   Refresh as RefreshIcon,
 } from '@mui/icons-material';
-import {
-  getMockJobs,
-  getMockWorkCenters,
-  getMockInventory,
-  getMockTransfers,
-  getMockExceptions,
-  getMockShipments,
-  getMockBomQuality,
-  getMockForecast,
-  getMockRfqFunnel,
-  getMockMarginInsights,
-  getMockSlaRiskJobs,
-} from '../../services/mockDashboardData';
 import { askOpsAssistant } from '../../services/aiConsoleApi';
 import { activateOnKey } from '../../utils/activateOnKey'
+import { slaRiskRows, transferRows } from '../widgetData';
+
+// What a widget shows when the server answered with nothing to list.
+function EmptyNote({ children }) {
+  return (
+    <Box sx={{ textAlign: 'center', py: 2 }} data-testid="widget-empty">
+      <Typography variant="body2" color="text.secondary">{children}</Typography>
+    </Box>
+  );
+}
 
 // ============================================
 // Loading & Error Wrapper Component
@@ -118,7 +115,7 @@ function WidgetWrapper({ title, loading, error, onRetry, children, minHeight = 1
 // W1: FlowBoardWidget
 // ============================================
 export function FlowBoardWidget({ title = 'Job Flow', data, loading, error, onRetry, onJobClick }) {
-  const jobs = Array.isArray(data) ? data : (data?.jobs || getMockJobs());
+  const jobs = Array.isArray(data) ? data : (data?.jobs || []);
   
   const statusGroups = {
     ORDERED: { label: 'Ordered', color: 'info' },
@@ -139,6 +136,7 @@ export function FlowBoardWidget({ title = 'Job Flow', data, loading, error, onRe
       <Card sx={{ height: '100%' }}>
         <CardHeader title={title} titleTypographyProps={{ variant: 'h6' }} />
         <CardContent sx={{ pt: 0 }}>
+          {jobs.length === 0 ? <EmptyNote>No jobs to show.</EmptyNote> : (
           <Box sx={{ display: 'flex', gap: 1, overflowX: 'auto', pb: 1 }}>
             {Object.entries(statusGroups).map(([status, config]) => (
               <Paper
@@ -190,6 +188,7 @@ export function FlowBoardWidget({ title = 'Job Flow', data, loading, error, onRe
               </Paper>
             ))}
           </Box>
+          )}
         </CardContent>
       </Card>
     </WidgetWrapper>
@@ -200,8 +199,8 @@ export function FlowBoardWidget({ title = 'Job Flow', data, loading, error, onRe
 // W2: SlaRiskWidget
 // ============================================
 export function SlaRiskWidget({ title = 'SLA Risk', data, loading, error, onRetry }) {
-  const riskData = data || { jobs: getMockSlaRiskJobs() };
-  const jobs = riskData.jobs || riskData;
+  const riskData = data || {};
+  const jobs = slaRiskRows(riskData);
 
   const hotJobs = Array.isArray(jobs) ? jobs.filter((j) => j.risk === 'HOT') : [];
   const atRiskJobs = Array.isArray(jobs) ? jobs.filter((j) => j.risk === 'AT_RISK') : [];
@@ -232,6 +231,7 @@ export function SlaRiskWidget({ title = 'SLA Risk', data, loading, error, onRetr
             <Chip icon={<WarningIcon />} label={`${summary.atRisk} At Risk`} color="warning" size="small" />
             <Chip icon={<CheckIcon />} label={`${summary.safe} Safe`} color="success" size="small" />
           </Stack>
+          {hotJobs.length + atRiskJobs.length === 0 && <EmptyNote>No jobs are at risk of missing their due date.</EmptyNote>}
           <List dense sx={{ maxHeight: 200, overflow: 'auto' }}>
             {[...hotJobs, ...atRiskJobs].slice(0, 6).map((job) => (
               <ListItem key={job.id} sx={{ px: 0 }}>
@@ -239,7 +239,7 @@ export function SlaRiskWidget({ title = 'SLA Risk', data, loading, error, onRetr
                   {getRiskIcon(job.risk)}
                 </ListItemIcon>
                 <ListItemText
-                  primary={`${job.jobNumber} - ${job.customerName}`}
+                  primary={[job.jobNumber, job.customerName].filter(Boolean).join(' - ')}
                   secondary={`Due in ${job.hoursUntilDue}h • ${job.priority}`}
                   primaryTypographyProps={{ variant: 'body2', fontWeight: 500 }}
                   secondaryTypographyProps={{ variant: 'caption' }}
@@ -257,7 +257,9 @@ export function SlaRiskWidget({ title = 'SLA Risk', data, loading, error, onRetr
 // W3: WorkCenterUtilizationWidget
 // ============================================
 export function WorkCenterUtilizationWidget({ title = 'Work Center Utilization', data, loading, error, onRetry }) {
-  const workCenters = Array.isArray(data) ? data : (data?.workCenters || getMockWorkCenters());
+  const allCenters = Array.isArray(data) ? data : (data?.workCenters || []);
+  // The busiest machines first; the full list is on the work center screens.
+  const workCenters = [...allCenters].sort((a, b) => (b.utilizationPercent || 0) - (a.utilizationPercent || 0)).slice(0, 8);
 
   const getColor = (percent) => {
     if (percent >= 90) return 'error';
@@ -270,6 +272,7 @@ export function WorkCenterUtilizationWidget({ title = 'Work Center Utilization',
       <Card sx={{ height: '100%' }}>
         <CardHeader title={title} titleTypographyProps={{ variant: 'h6' }} />
         <CardContent sx={{ pt: 0 }}>
+          {workCenters.length === 0 && <EmptyNote>No work centers are set up here yet.</EmptyNote>}
           <Stack spacing={1.5}>
             {workCenters.map((wc) => (
               <Box key={wc.id}>
@@ -300,7 +303,7 @@ export function WorkCenterUtilizationWidget({ title = 'Work Center Utilization',
 // W4: BottleneckStripWidget
 // ============================================
 export function BottleneckStripWidget({ title = 'Bottlenecks', data, loading, error, onRetry }) {
-  const allWorkCenters = Array.isArray(data) ? data : (data?.workCenters || getMockWorkCenters());
+  const allWorkCenters = Array.isArray(data) ? data : (data?.workCenters || []);
   const workCenters = allWorkCenters.filter((wc) => wc.status !== 'NORMAL');
 
   const getStatusColor = (status) => {
@@ -346,7 +349,7 @@ export function BottleneckStripWidget({ title = 'Bottlenecks', data, loading, er
 // W5: InventoryHeatmapWidget
 // ============================================
 export function InventoryHeatmapWidget({ title = 'Inventory Status', data, loading, error, onRetry }) {
-  const inventory = Array.isArray(data) ? data : (data?.items || getMockInventory());
+  const inventory = Array.isArray(data) ? data : (data?.items || []);
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -361,6 +364,7 @@ export function InventoryHeatmapWidget({ title = 'Inventory Status', data, loadi
       <Card sx={{ height: '100%' }}>
         <CardHeader title={title} titleTypographyProps={{ variant: 'h6' }} />
         <CardContent sx={{ pt: 0 }}>
+          {inventory.length === 0 ? <EmptyNote>No stock is below its reorder point.</EmptyNote> : (
           <TableContainer sx={{ maxHeight: 200 }}>
             <Table size="small" stickyHeader>
               <TableHead>
@@ -398,6 +402,7 @@ export function InventoryHeatmapWidget({ title = 'Inventory Status', data, loadi
               </TableBody>
             </Table>
           </TableContainer>
+          )}
         </CardContent>
       </Card>
     </WidgetWrapper>
@@ -408,11 +413,12 @@ export function InventoryHeatmapWidget({ title = 'Inventory Status', data, loadi
 // W6: TransfersWidget
 // ============================================
 export function TransfersWidget({ title = 'Transfers', data, loading, error, onRetry }) {
-  const transfers = Array.isArray(data) ? data : (data?.transfers || getMockTransfers());
+  const transfers = transferRows(data);
 
   const getStatusIcon = (status) => {
     switch (status) {
-      case 'DELIVERED': return <DoneIcon color="success" fontSize="small" />;
+      case 'DELIVERED':
+      case 'COMPLETED': return <DoneIcon color="success" fontSize="small" />;
       case 'IN_TRANSIT': return <ShippingIcon color="primary" fontSize="small" />;
       default: return <PendingIcon color="warning" fontSize="small" />;
     }
@@ -423,6 +429,7 @@ export function TransfersWidget({ title = 'Transfers', data, loading, error, onR
       <Card sx={{ height: '100%' }}>
         <CardHeader title={title} titleTypographyProps={{ variant: 'h6' }} />
         <CardContent sx={{ pt: 0 }}>
+          {transfers.length === 0 && <EmptyNote>No transfers between branches.</EmptyNote>}
           <List dense>
             {transfers.map((transfer) => (
               <ListItem key={transfer.id} sx={{ px: 0 }}>
@@ -432,12 +439,12 @@ export function TransfersWidget({ title = 'Transfers', data, loading, error, onR
                 <ListItemText
                   primary={
                     <Stack direction="row" alignItems="center" spacing={0.5}>
-                      <Typography variant="caption">{transfer.fromLocationId}</Typography>
+                      <Typography variant="caption">{transfer.from}</Typography>
                       <ArrowIcon fontSize="small" color="action" />
-                      <Typography variant="caption">{transfer.toLocationId}</Typography>
+                      <Typography variant="caption">{transfer.to}</Typography>
                     </Stack>
                   }
-                  secondary={`${transfer.items} items • ${transfer.status}${transfer.eta ? ` • ETA: ${new Date(transfer.eta).toLocaleDateString()}` : ''}`}
+                  secondary={`${transfer.amount} • ${transfer.status}${transfer.eta ? ` • ETA: ${new Date(transfer.eta).toLocaleDateString()}` : ''}`}
                   secondaryTypographyProps={{ variant: 'caption' }}
                 />
               </ListItem>
@@ -453,7 +460,7 @@ export function TransfersWidget({ title = 'Transfers', data, loading, error, onR
 // W7: RfqQuoteFunnelWidget
 // ============================================
 export function RfqQuoteFunnelWidget({ title = 'RFQ Funnel', data, loading, error, onRetry }) {
-  const funnel = data || getMockRfqFunnel();
+  const funnel = data || {};
 
   return (
     <WidgetWrapper title={title} loading={loading} error={error} onRetry={onRetry}>
@@ -463,9 +470,9 @@ export function RfqQuoteFunnelWidget({ title = 'RFQ Funnel', data, loading, erro
           <Stack spacing={2}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
               {[
-                { label: 'RFQs', value: funnel.rfqCount, color: 'info.main' },
-                { label: 'Quoted', value: funnel.quotedCount, color: 'warning.main' },
-                { label: 'Ordered', value: funnel.orderedCount, color: 'success.main' },
+                { label: 'RFQs', value: funnel.rfqCount ?? 0, color: 'info.main' },
+                { label: 'Quoted', value: funnel.quotedCount ?? 0, color: 'warning.main' },
+                { label: 'Ordered', value: funnel.orderedCount ?? 0, color: 'success.main' },
               ].map((stage) => (
                 <Box key={stage.label} sx={{ textAlign: 'center' }}>
                   <Typography variant="h4" sx={{ color: stage.color, fontWeight: 600 }}>
@@ -480,10 +487,10 @@ export function RfqQuoteFunnelWidget({ title = 'RFQ Funnel', data, loading, erro
             <Divider />
             <Stack direction="row" justifyContent="space-between">
               <Typography variant="caption" color="text.secondary">
-                RFQ→Quote: <strong>{funnel.rfqToQuoteRate}%</strong>
+                RFQ→Quote: <strong>{funnel.rfqToQuoteRate ?? 0}%</strong>
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Quote→Order: <strong>{funnel.quoteToOrderRate}%</strong>
+                Quote→Order: <strong>{funnel.quoteToOrderRate ?? 0}%</strong>
               </Typography>
             </Stack>
             <Typography variant="body2" color="text.secondary">
@@ -500,7 +507,7 @@ export function RfqQuoteFunnelWidget({ title = 'RFQ Funnel', data, loading, erro
 // W8: MarginInsightsWidget
 // ============================================
 export function MarginInsightsWidget({ title = 'Margin Insights', data, loading, error, onRetry }) {
-  const insights = data || getMockMarginInsights();
+  const insights = data || { marginAvailable: false, revenueToday: 0 };
 
   return (
     <WidgetWrapper title={title} loading={loading} error={error} onRetry={onRetry}>
@@ -541,7 +548,7 @@ export function MarginInsightsWidget({ title = 'Margin Insights', data, loading,
             </Grid>
             <Grid item xs={12}>
               <Typography variant="caption" color="text.secondary">Top Margin Customer</Typography>
-              <Typography variant="body2" fontWeight={500}>{insights.topMarginCustomer}</Typography>
+              <Typography variant="body2" fontWeight={500}>{insights.topMarginCustomer || 'None yet'}</Typography>
             </Grid>
           </Grid>
           {insights.lowMarginAlert > 0 && (
@@ -564,13 +571,14 @@ export function MarginInsightsWidget({ title = 'Margin Insights', data, loading,
 // W9: BomQualityWidget
 // ============================================
 export function BomQualityWidget({ title = 'BOM Quality', data, loading, error, onRetry }) {
-  const boms = Array.isArray(data) ? data : (data?.boms || getMockBomQuality());
+  const boms = (Array.isArray(data) ? data : (data?.boms || [])).slice(0, 6);
 
   return (
     <WidgetWrapper title={title} loading={loading} error={error} onRetry={onRetry}>
       <Card sx={{ height: '100%' }}>
         <CardHeader title={title} titleTypographyProps={{ variant: 'h6' }} />
         <CardContent sx={{ pt: 0 }}>
+          {boms.length === 0 && <EmptyNote>No processing recipes yet.</EmptyNote>}
           <List dense>
             {boms.map((bom) => (
               <ListItem key={bom.id} sx={{ px: 0 }}>
@@ -581,17 +589,18 @@ export function BomQualityWidget({ title = 'BOM Quality', data, loading, error, 
                       {bom.warningsCount > 0 && (
                         <Chip
                           icon={<WarningIcon />}
-                          label={`${bom.warningsCount} warnings`}
+                          label={`${bom.warningsCount} missing`}
+                          title={(bom.warnings || []).join(', ')}
                           color="warning"
                           size="small"
                           sx={{ fontSize: '0.65rem', height: 20 }}
                         />
                       )}
-                      {bom.overridesCount > 0 && (
+                      {bom.version != null && (
                         <Chip
-                          label={`${bom.overridesCount} overrides`}
-                          color="info"
+                          label={`v${bom.version}`}
                           size="small"
+                          variant="outlined"
                           sx={{ fontSize: '0.65rem', height: 20 }}
                         />
                       )}
@@ -619,7 +628,7 @@ export function BomQualityWidget({ title = 'BOM Quality', data, loading, error, 
 // W10: ExceptionsFeedWidget
 // ============================================
 export function ExceptionsFeedWidget({ title = 'Exceptions', data, loading, error, onRetry }) {
-  const exceptions = Array.isArray(data) ? data : (data?.exceptions || getMockExceptions());
+  const exceptions = Array.isArray(data) ? data : (data?.exceptions || []);
 
   const getSeverityColor = (severity) => {
     switch (severity) {
@@ -644,6 +653,7 @@ export function ExceptionsFeedWidget({ title = 'Exceptions', data, loading, erro
       <Card sx={{ height: '100%' }}>
         <CardHeader title={title} titleTypographyProps={{ variant: 'h6' }} />
         <CardContent sx={{ pt: 0 }}>
+          {exceptions.length === 0 && <EmptyNote>No open exceptions.</EmptyNote>}
           <List dense sx={{ maxHeight: 200, overflow: 'auto' }}>
             {exceptions.map((exc) => (
               <ListItem key={exc.id} sx={{ px: 0, alignItems: 'flex-start' }}>
@@ -678,7 +688,7 @@ export function ExceptionsFeedWidget({ title = 'Exceptions', data, loading, erro
 // W11: ShippingPanelWidget
 // ============================================
 export function ShippingPanelWidget({ title = 'Shipping Today', data, loading, error, onRetry }) {
-  const shipping = data || getMockShipments();
+  const shipping = data || {};
 
   return (
     <WidgetWrapper title={title} loading={loading} error={error} onRetry={onRetry}>
@@ -706,6 +716,7 @@ export function ShippingPanelWidget({ title = 'Shipping Today', data, loading, e
             </Box>
           </Stack>
           <Divider sx={{ mb: 1 }} />
+          {(shipping.shipments || []).length === 0 && <EmptyNote>No shipments to show.</EmptyNote>}
           <List dense>
             {(shipping.shipments || []).slice(0, 4).map((s) => (
               <ListItem key={s.id} sx={{ px: 0 }}>
@@ -714,7 +725,7 @@ export function ShippingPanelWidget({ title = 'Shipping Today', data, loading, e
                 </ListItemIcon>
               <ListItemText
                 primary={s.customerName}
-                secondary={`${s.carrier} • ${s.scheduledTime}`}
+                secondary={[s.shipmentNumber || s.orderNumber, s.carrier && s.carrier !== 'TBD' ? s.carrier : null, s.scheduledTime && s.scheduledTime !== 'TBD' ? s.scheduledTime : null].filter(Boolean).join(' • ')}
                 primaryTypographyProps={{ variant: 'body2', fontWeight: 500 }}
                 secondaryTypographyProps={{ variant: 'caption' }}
               />
@@ -737,7 +748,7 @@ export function ShippingPanelWidget({ title = 'Shipping Today', data, loading, e
 // W12: ForecastWidget
 // ============================================
 export function ForecastWidget({ title = 'Today vs Tomorrow', data, loading, error, onRetry }) {
-  const forecast = data || getMockForecast();
+  const forecast = data || {};
   const today = forecast.today || { utilizationPercent: 0, jobsPlanned: 0, load: 0, capacity: 480 };
   const tomorrow = forecast.tomorrow || { utilizationPercent: 0, jobsPlanned: 0, load: 0, capacity: 480 };
 
@@ -756,10 +767,10 @@ export function ForecastWidget({ title = 'Today vs Tomorrow', data, loading, err
                 <Typography variant="caption" color="text.secondary">
                   {today.jobsPlanned} jobs • {today.load}/{today.capacity} min
                 </Typography>
-                {(forecast.hotJobsToday || 0) > 0 && (
+                {(forecast.hotJobsToday ?? today.hotJobs ?? 0) > 0 && (
                   <Chip
                     icon={<ErrorIcon />}
-                    label={`${forecast.hotJobsToday} HOT`}
+                    label={`${forecast.hotJobsToday ?? today.hotJobs} HOT`}
                     color="error"
                     size="small"
                     sx={{ mt: 1, fontSize: '0.65rem', height: 20 }}
@@ -776,10 +787,10 @@ export function ForecastWidget({ title = 'Today vs Tomorrow', data, loading, err
                 <Typography variant="caption" color="text.secondary">
                   {tomorrow.jobsPlanned} jobs • {tomorrow.load}/{tomorrow.capacity} min
                 </Typography>
-                {(forecast.hotJobsTomorrow || 0) > 0 && (
+                {(forecast.hotJobsTomorrow ?? tomorrow.hotJobs ?? 0) > 0 && (
                   <Chip
                     icon={<WarningIcon />}
-                    label={`${forecast.hotJobsTomorrow} HOT`}
+                    label={`${forecast.hotJobsTomorrow ?? tomorrow.hotJobs} HOT`}
                     color="warning"
                     size="small"
                     sx={{ mt: 1, fontSize: '0.65rem', height: 20 }}
@@ -793,9 +804,11 @@ export function ForecastWidget({ title = 'Today vs Tomorrow', data, loading, err
               <Typography variant="body2" color="text.secondary">Trend:</Typography>
               {forecast.trend === 'DECREASING' ? (
                 <Chip icon={<TrendingDownIcon />} label="Decreasing" color="success" size="small" />
-            ) : (
-              <Chip icon={<TrendingUpIcon />} label="Increasing" color="warning" size="small" />
-            )}
+              ) : forecast.trend === 'INCREASING' ? (
+                <Chip icon={<TrendingUpIcon />} label="Increasing" color="warning" size="small" />
+              ) : (
+                <Chip label="Steady" size="small" />
+              )}
           </Stack>
         </Box>
       </CardContent>

@@ -1,0 +1,183 @@
+{
+ "app": "http://localhost:5341",
+ "at": "2026-11-30T23:43:20.954Z",
+ "checks": 35,
+ "failed": 0,
+ "results": [
+  {
+   "name": "my dashboard: opens with its widgets",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "my dashboard: none of the old invented rows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "my dashboard: no sample, demo, mock or Acme wording",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "my dashboard: no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "my dashboard with no data: widgets show empty states",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "my dashboard with no data: no invented rows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "my dashboard with no data: no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "provenance (empty): no sample, demo, mock or Acme wording",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "provenance (empty): no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "provenance: a stock item shows its heat, mill, tests and receipt",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "provenance: the search is kept in the address",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "provenance: the lookup survives a reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "provenance: a heat number finds the heat and its stock",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "provenance: \"Open heat\" opens the heat record",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "provenance: an unknown number says so",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "provenance: no sample, demo, mock or Acme wording",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "provenance: no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account (staff): opens on the real customer the server names",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account (staff): recent orders are listed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account (staff): shipments and documents sections load",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account (staff): the balance is shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account (staff): the location filter narrows the orders",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account (staff): export orders downloads a CSV",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account (staff): no sample, demo, mock or Acme wording",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account (staff): no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account (customer login): shows the login's own account, not an old saved one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account (customer login): no sample, demo, mock or Acme wording",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "account (customer login): no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/pos opens /pos/retail",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/qaqc opens /qc",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/qaqc/test-entry opens /qc",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/boms opens /bom",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/logistics/tracking opens /freight/tracking",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/logistics/dispatch opens /freight/planner",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/logistics/route-optimization opens /freight/planner",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

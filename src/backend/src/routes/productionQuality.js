@@ -101,6 +101,7 @@ router.get('/options', handle('load quality options', async (req, res) => {
     workCenters: workCenters.map((w) => ({ id: w.id, code: w.code, name: w.name, type: w.type, locationId: w.locationId, branch: w.location?.name || null })),
     operationTypes: types.map((t) => ({ value: t.id, label: t.label })),
     plans,
+    canChange: can(req, 'quality:create') && can(req, 'quality:edit'),
     canSignMrb: can(req, 'jobs:releaseQualityHold'),
   });
 }));

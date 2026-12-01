@@ -1,577 +1,222 @@
-import React, { useState } from 'react';
+/**
+ * Traceability search: start from a heat, a stock item, a job, an order or a customer and see
+ * everything connected to it: material, operations, inspections, NCRs and shipments, in time order.
+ * Read from /api/production-quality/trace.
+ */
+import { useCallback, useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  Box,
-  Typography,
-  Paper,
-  Grid,
-  Card,
-  CardContent,
-  Chip,
-  Button,
-  TextField,
-  InputAdornment,
-  Tabs,
-  Tab,
-  Alert,
-  Divider,
-  Avatar,
-  Stepper,
-  Step,
-  StepLabel,
-  StepContent,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemIcon,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-} from '@mui/material';
-import { LoadingButton } from '@mui/lab';
-import {
-  Search,
-  ArrowForward,
-  ArrowBack,
-  Download,
-  LocalShipping,
-  Build,
-  Inventory,
-  CheckCircle,
-  Print,
-  Timeline,
-  QrCode,
-  Assignment,
-  Thermostat,
-  FactCheck,
-} from '@mui/icons-material';
-import { notBuilt } from '../../utils/notBuilt'
+  Alert, Box, Button, Chip, LinearProgress, List, ListItemButton, ListItemText, MenuItem, Paper, Stack, Tab, Table, TableBody, TableCell, TableContainer,
+  TableHead, TableRow, Tabs, TextField, Typography,
+} from '@mui/material'
+import { NcrStatusChip, ResultChip, dateTime, day, errorText, fmt, pq } from './shared'
 
-// Mock trace result
-const mockTraceResult = {
-  searchValue: 'HT-2026-1234',
-  searchType: 'forward',
-  material: {
-    heatNumber: 'HT-2026-1234',
-    lotNumber: 'LOT-2026-0456',
-    supplier: 'Premier Steel Suppliers Inc.',
-    receivedDate: '2026-01-15',
-    materialType: '4140 Alloy Steel',
-    quantity: '500 lbs',
-    mtcNumber: 'MTC-2026-0892',
-    incomingInspection: 'PASS',
-    inspectedBy: 'QC-Williams',
-  },
-  operations: [
-    { 
-      sequence: 10, 
-      name: 'Saw Cut', 
-      operator: 'J. Smith', 
-      workCenter: 'SAW-01', 
-      startedAt: '2026-01-20 08:00', 
-      completedAt: '2026-01-20 09:30',
-      inspection: 'PASS',
-      inspector: 'QC-Smith',
-    },
-    { 
-      sequence: 20, 
-      name: 'CNC Lathe', 
-      operator: 'M. Johnson', 
-      workCenter: 'LATHE-02', 
-      startedAt: '2026-01-20 10:00', 
-      completedAt: '2026-01-20 14:00',
-      inspection: 'PASS',
-      inspector: 'QC-Smith',
-    },
-    { 
-      sequence: 30, 
-      name: 'Heat Treatment', 
-      operator: 'R. Williams', 
-      workCenter: 'HT-01', 
-      startedAt: '2026-01-21 07:00', 
-      completedAt: '2026-01-21 15:00',
-      inspection: 'PASS',
-      inspector: 'QC-Johnson',
-      parameters: 'Hardening: 1550°F, Tempering: 900°F',
-    },
-    { 
-      sequence: 40, 
-      name: 'Grinding', 
-      operator: 'T. Davis', 
-      workCenter: 'GRIND-01', 
-      startedAt: '2026-01-22 08:00', 
-      completedAt: '2026-01-22 12:00',
-      inspection: 'PASS',
-      inspector: 'QC-Smith',
-    },
-  ],
-  finalInspection: {
-    result: 'PASS',
-    inspector: 'QC-Smith',
-    date: '2026-01-22 14:00',
-    characteristics: 12,
-    passedCount: 12,
-    failedCount: 0,
-    cocNumber: 'COC-2026-0345',
-  },
-  shipment: {
-    customer: 'ABC Manufacturing Co.',
-    shipDate: '2026-01-23',
-    bolNumber: 'BOL-2026-0567',
-    packageId: 'PKG-2026-0234',
-    carrier: 'XYZ Trucking',
-    trackingNumber: 'TRK123456789',
-    quantity: '25 pcs',
-    weight: '125 lbs',
-  },
-  affectedShipments: [
-    { customer: 'ABC Manufacturing Co.', bolNumber: 'BOL-2026-0567', quantity: '25 pcs', shipDate: '2026-01-23' },
-    { customer: 'XYZ Industries', bolNumber: 'BOL-2026-0589', quantity: '15 pcs', shipDate: '2026-01-24' },
-    { customer: 'DEF Corporation', bolNumber: 'BOL-2026-0601', quantity: '10 pcs', shipDate: '2026-01-25' },
-  ],
-};
+const TYPES = [['all', 'Anything'], ['heat', 'Heat'], ['coil', 'Stock item'], ['job', 'Job'], ['order', 'Order'], ['customer', 'Customer']]
+const TYPE_LABEL = { heat: 'Heat', coil: 'Stock item', job: 'Job', order: 'Order', customer: 'Customer' }
+const KIND = {
+  HEAT: ['Heat', 'default'], TEST: ['Test', 'info'], MOVEMENT: ['Stock', 'default'], ORDER: ['Order', 'primary'], JOB: ['Job', 'primary'], OPERATION: ['Operation', 'primary'],
+  INSPECTION: ['Inspection', 'success'], HOLD: ['Hold', 'warning'], NCR: ['NCR', 'error'], SHIPMENT: ['Shipment', 'secondary'], TAG: ['Tag', 'default'],
+}
+const words = (s) => String(s || '').toLowerCase().replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
 
-const recentSearches = [
-  { type: 'Heat Number', value: 'HT-2026-1234', timestamp: '10:30 AM' },
-  { type: 'Package ID', value: 'PKG-2026-0234', timestamp: 'Yesterday' },
-  { type: 'BOL', value: 'BOL-2026-0456', timestamp: '2 days ago' },
-];
+function Rows({ label, head, rows, render, empty }) {
+  if (!rows.length) return <Typography color="text.secondary" sx={{ p: 3 }}>{empty}</Typography>
+  return (
+    <TableContainer>
+      <Table size="small" aria-label={label}>
+        <TableHead><TableRow>{head.map((h) => <TableCell key={h}>{h}</TableCell>)}</TableRow></TableHead>
+        <TableBody>{rows.map(render)}</TableBody>
+      </Table>
+    </TableContainer>
+  )
+}
 
-const TraceabilitySearch = () => {
-  const [searchType, setSearchType] = useState('forward');
-  const [searchValue, setSearchValue] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [activeStep, setActiveStep] = useState(-1);
+export default function TraceabilitySearch() {
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const type = params.get('type'); const id = params.get('id')
+  const [query, setQuery] = useState('')
+  const [kind, setKind] = useState('all')
+  const [results, setResults] = useState(null)
+  const [searching, setSearching] = useState(false)
+  const [trace, setTrace] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
+  const [tab, setTab] = useState('timeline')
+  const [filter, setFilter] = useState('')
 
-  const handleSearch = async () => {
-    if (!searchValue.trim()) return;
-    
-    setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setResult({ ...mockTraceResult, searchValue, searchType });
-      setLoading(false);
-      setActiveStep(0);
-    }, 1500);
-  };
+  const search = async (e) => {
+    e?.preventDefault()
+    if (query.trim().length < 2) return
+    setSearching(true); setError(null)
+    try { setResults((await pq.get('/trace/search', { q: query.trim(), type: kind })).data || []) } catch (err) { setError(errorText(err, 'The search did not run')) } finally { setSearching(false) }
+  }
+  const pick = useCallback((t, i) => { setParams({ type: t, id: i }); setTab('timeline'); setFilter('') }, [setParams])
 
-  const handleQuickSearch = (value) => {
-    setSearchValue(value);
-    setSearchType('forward');
-    handleSearch();
-  };
+  useEffect(() => {
+    if (!type || !id) { setTrace(null); return undefined }
+    let live = true
+    setLoading(true); setError(null)
+    pq.get('/trace', { type, id }).then((t) => { if (live) setTrace(t) }).catch((e) => { if (live) { setTrace(null); setError(errorText(e, 'Could not trace that')) } }).finally(() => { if (live) setLoading(false) })
+    return () => { live = false }
+  }, [type, id])
 
-  const clearResults = () => {
-    setResult(null);
-    setSearchValue('');
-    setActiveStep(-1);
-  };
+  const follow = (ref) => { if (!ref) return; if (ref.type === 'ncr') navigate(`/production-quality/ncr?status=&ncr=${ref.id}`); else pick(ref.type, ref.id) }
+  const c = trace?.counts
+  const timeline = (trace?.timeline || []).filter((t) => !filter || t.kind === filter)
+  const kindsPresent = [...new Set((trace?.timeline || []).map((t) => t.kind))]
+  const link = (t, i, text) => <Button size="small" sx={{ textTransform: 'none', p: 0, minWidth: 0, fontWeight: 600 }} onClick={() => pick(t, i)}>{text}</Button>
 
   return (
-    <Box sx={{ p: 3, backgroundColor: '#f5f5f5', minHeight: '100vh' }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Typography component="h1" variant="h4" fontWeight={700}>
-            Traceability Search
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Track materials from receipt through shipment
-          </Typography>
-        </Box>
-        {result && (
-          <Button variant="outlined" onClick={clearResults}>
-            New Search
-          </Button>
-        )}
-      </Box>
-
-      {/* Search Panel */}
-      <Paper sx={{ p: 3, mb: 3 }}>
-        <Tabs 
-          value={searchType} 
-          onChange={(e, v) => setSearchType(v)} 
-          sx={{ mb: 3 }}
-        >
-          <Tab 
-            value="forward" 
-            label="Forward Trace" 
-            icon={<ArrowForward />}
-            iconPosition="start"
-          />
-          <Tab 
-            value="backward" 
-            label="Backward Trace" 
-            icon={<ArrowBack />}
-            iconPosition="start"
-          />
-        </Tabs>
-        
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          {searchType === 'forward' 
-            ? 'Start from raw material (Heat/Lot number) and trace forward to shipments'
-            : 'Start from shipment (Package/BOL) and trace backward to raw material'
-          }
-        </Typography>
-
-        <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} md={6}>
-            <TextField
-              fullWidth
-              label={searchType === 'forward' ? 'Heat Number / Lot Number' : 'Package ID / BOL Number'}
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              placeholder={searchType === 'forward' ? 'HT-2026-1234 or LOT-2026-0456' : 'PKG-2026-0001 or BOL-2026-0123'}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <QrCode />
-                  </InputAdornment>
-                ),
-              }}
-              onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-            />
-          </Grid>
-          <Grid item xs={12} md={2}>
-            <LoadingButton
-              variant="contained"
-              loading={loading}
-              startIcon={<Search />}
-              onClick={handleSearch}
-              fullWidth
-              size="large"
-            >
-              Search
-            </LoadingButton>
-          </Grid>
-        </Grid>
-
-        {/* Recent Searches */}
-        {!result && (
-          <Box sx={{ mt: 3 }}>
-            <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
-              Recent Searches
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-              {recentSearches.map((search, index) => (
-                <Chip
-                  key={index}
-                  label={`${search.value} (${search.type})`}
-                  onClick={() => handleQuickSearch(search.value)}
-                  variant="outlined"
-                  size="small"
-                />
+    <Box sx={{ p: 3 }}>
+      <Typography component="h1" variant="h5" fontWeight={700} sx={{ mb: 1 }}>Traceability search</Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        Find a heat, a stock tag, a job, an order or a customer and follow the material forward to the customer or back to the mill.
+      </Typography>
+      <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
+        <Stack component="form" direction={{ xs: 'column', sm: 'row' }} spacing={1.5} onSubmit={search}>
+          <TextField select size="small" label="Look for" value={kind} onChange={(e) => setKind(e.target.value)} sx={{ width: 170 }}>
+            {TYPES.map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
+          </TextField>
+          <TextField size="small" autoFocus label="Number or name" placeholder="Heat, tag, job, order or customer" value={query} onChange={(e) => setQuery(e.target.value)} sx={{ flexGrow: 1 }} />
+          <Button type="submit" variant="contained" disabled={searching || query.trim().length < 2}>Search</Button>
+        </Stack>
+        {searching && <LinearProgress sx={{ mt: 1.5 }} />}
+        {results && (
+          results.length === 0 ? <Typography color="text.secondary" sx={{ mt: 2 }}>Nothing found for &quot;{query.trim()}&quot;.</Typography> : (
+            <List dense sx={{ mt: 1, maxHeight: 280, overflow: 'auto' }} aria-label="Search results">
+              {results.map((r) => (
+                <ListItemButton key={`${r.type}-${r.id}`} selected={r.type === type && r.id === id} onClick={() => pick(r.type, r.id)}>
+                  <Chip size="small" label={TYPE_LABEL[r.type]} variant="outlined" sx={{ mr: 1.5, width: 92 }} />
+                  <ListItemText primary={r.label} secondary={r.detail} />
+                  {r.status && <Typography variant="caption" color="text.secondary">{words(r.status)}</Typography>}
+                </ListItemButton>
               ))}
-            </Box>
-          </Box>
+            </List>
+          )
         )}
       </Paper>
-
-      {/* Results */}
-      {result && (
-        <Box>
-          {/* Summary Alert */}
-          <Alert severity="success" sx={{ mb: 3 }}>
-            <strong>Trace Complete:</strong> Found complete traceability chain for {result.searchValue}
-            <br />
-            <Typography variant="caption">
-              Material received {result.material.receivedDate} → 
-              {result.operations.length} operations → 
-              Final inspection {result.finalInspection.date} → 
-              Shipped to {result.affectedShipments.length} customer(s)
-            </Typography>
-          </Alert>
-
-          <Grid container spacing={3}>
-            {/* Left Column - Timeline */}
-            <Grid item xs={12} md={8}>
-              <Paper sx={{ p: 3 }}>
-                <Typography variant="h6" fontWeight={600} sx={{ mb: 3 }}>
-                  <Timeline sx={{ mr: 1, verticalAlign: 'middle' }} />
-                  Traceability Chain
-                </Typography>
-
-                <Stepper activeStep={activeStep} orientation="vertical">
-                  {/* Material Receipt */}
-                  <Step>
-                    <StepLabel 
-                      StepIconComponent={() => (
-                        <Avatar sx={{ bgcolor: 'primary.main', width: 32, height: 32 }}>
-                          <Inventory sx={{ fontSize: 18 }} />
-                        </Avatar>
-                      )}
-                      onClick={() => setActiveStep(0)}
-                      sx={{ cursor: 'pointer' }}
-                    >
-                      <Typography variant="subtitle1" fontWeight={600}>Material Received</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {result.material.receivedDate}
-                      </Typography>
-                    </StepLabel>
-                    <StepContent>
-                      <Card variant="outlined" sx={{ p: 2, mb: 2 }}>
-                        <Grid container spacing={2}>
-                          <Grid item xs={6} md={3}>
-                            <Typography variant="caption" color="text.secondary">Heat Number</Typography>
-                            <Typography variant="body2" fontWeight={500}>{result.material.heatNumber}</Typography>
-                          </Grid>
-                          <Grid item xs={6} md={3}>
-                            <Typography variant="caption" color="text.secondary">Material</Typography>
-                            <Typography variant="body2">{result.material.materialType}</Typography>
-                          </Grid>
-                          <Grid item xs={6} md={3}>
-                            <Typography variant="caption" color="text.secondary">Supplier</Typography>
-                            <Typography variant="body2">{result.material.supplier}</Typography>
-                          </Grid>
-                          <Grid item xs={6} md={3}>
-                            <Typography variant="caption" color="text.secondary">Quantity</Typography>
-                            <Typography variant="body2">{result.material.quantity}</Typography>
-                          </Grid>
-                          <Grid item xs={12}>
-                            <Chip 
-                              label={`Incoming Inspection: ${result.material.incomingInspection}`} 
-                              color="success" 
-                              size="small"
-                              icon={<CheckCircle />}
-                            />
-                          </Grid>
-                        </Grid>
-                      </Card>
-                      <Button size="small" onClick={() => setActiveStep(1)}>Continue</Button>
-                    </StepContent>
-                  </Step>
-
-                  {/* Operations */}
-                  {result.operations.map((op, index) => (
-                    <Step key={op.sequence}>
-                      <StepLabel 
-                        StepIconComponent={() => (
-                          <Avatar sx={{ bgcolor: 'info.main', width: 32, height: 32 }}>
-                            {op.name.includes('Heat') ? (
-                              <Thermostat sx={{ fontSize: 18 }} />
-                            ) : (
-                              <Build sx={{ fontSize: 18 }} />
-                            )}
-                          </Avatar>
-                        )}
-                        onClick={() => setActiveStep(index + 1)}
-                        sx={{ cursor: 'pointer' }}
-                      >
-                        <Typography variant="subtitle1" fontWeight={600}>
-                          OP{op.sequence}: {op.name}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {op.completedAt}
-                        </Typography>
-                      </StepLabel>
-                      <StepContent>
-                        <Card variant="outlined" sx={{ p: 2, mb: 2 }}>
-                          <Grid container spacing={2}>
-                            <Grid item xs={6} md={3}>
-                              <Typography variant="caption" color="text.secondary">Operator</Typography>
-                              <Typography variant="body2">{op.operator}</Typography>
-                            </Grid>
-                            <Grid item xs={6} md={3}>
-                              <Typography variant="caption" color="text.secondary">Work Center</Typography>
-                              <Typography variant="body2">{op.workCenter}</Typography>
-                            </Grid>
-                            <Grid item xs={6} md={3}>
-                              <Typography variant="caption" color="text.secondary">Start Time</Typography>
-                              <Typography variant="body2">{op.startedAt}</Typography>
-                            </Grid>
-                            <Grid item xs={6} md={3}>
-                              <Typography variant="caption" color="text.secondary">End Time</Typography>
-                              <Typography variant="body2">{op.completedAt}</Typography>
-                            </Grid>
-                            {op.parameters && (
-                              <Grid item xs={12}>
-                                <Typography variant="caption" color="text.secondary">Parameters</Typography>
-                                <Typography variant="body2">{op.parameters}</Typography>
-                              </Grid>
-                            )}
-                            <Grid item xs={12}>
-                              <Chip 
-                                label={`Inspection: ${op.inspection} by ${op.inspector}`} 
-                                color="success" 
-                                size="small"
-                                icon={<FactCheck />}
-                              />
-                            </Grid>
-                          </Grid>
-                        </Card>
-                        <Button size="small" onClick={() => setActiveStep(index + 2)}>Continue</Button>
-                      </StepContent>
-                    </Step>
-                  ))}
-
-                  {/* Final Inspection */}
-                  <Step>
-                    <StepLabel 
-                      StepIconComponent={() => (
-                        <Avatar sx={{ bgcolor: 'success.main', width: 32, height: 32 }}>
-                          <CheckCircle sx={{ fontSize: 18 }} />
-                        </Avatar>
-                      )}
-                      onClick={() => setActiveStep(result.operations.length + 1)}
-                      sx={{ cursor: 'pointer' }}
-                    >
-                      <Typography variant="subtitle1" fontWeight={600}>Final Inspection</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {result.finalInspection.date}
-                      </Typography>
-                    </StepLabel>
-                    <StepContent>
-                      <Card variant="outlined" sx={{ p: 2, mb: 2 }}>
-                        <Grid container spacing={2}>
-                          <Grid item xs={6} md={3}>
-                            <Typography variant="caption" color="text.secondary">Result</Typography>
-                            <Chip label={result.finalInspection.result} color="success" size="small" />
-                          </Grid>
-                          <Grid item xs={6} md={3}>
-                            <Typography variant="caption" color="text.secondary">Inspector</Typography>
-                            <Typography variant="body2">{result.finalInspection.inspector}</Typography>
-                          </Grid>
-                          <Grid item xs={6} md={3}>
-                            <Typography variant="caption" color="text.secondary">Characteristics</Typography>
-                            <Typography variant="body2">{result.finalInspection.passedCount} / {result.finalInspection.characteristics} passed</Typography>
-                          </Grid>
-                          <Grid item xs={6} md={3}>
-                            <Typography variant="caption" color="text.secondary">CoC Number</Typography>
-                            <Typography variant="body2" color="primary.main">{result.finalInspection.cocNumber}</Typography>
-                          </Grid>
-                        </Grid>
-                      </Card>
-                      <Button size="small" onClick={() => setActiveStep(result.operations.length + 2)}>Continue</Button>
-                    </StepContent>
-                  </Step>
-
-                  {/* Shipment */}
-                  <Step>
-                    <StepLabel 
-                      StepIconComponent={() => (
-                        <Avatar sx={{ bgcolor: 'secondary.main', width: 32, height: 32 }}>
-                          <LocalShipping sx={{ fontSize: 18 }} />
-                        </Avatar>
-                      )}
-                      onClick={() => setActiveStep(result.operations.length + 2)}
-                      sx={{ cursor: 'pointer' }}
-                    >
-                      <Typography variant="subtitle1" fontWeight={600}>Shipped</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {result.shipment.shipDate}
-                      </Typography>
-                    </StepLabel>
-                    <StepContent>
-                      <Card variant="outlined" sx={{ p: 2 }}>
-                        <Grid container spacing={2}>
-                          <Grid item xs={6} md={3}>
-                            <Typography variant="caption" color="text.secondary">Customer</Typography>
-                            <Typography variant="body2">{result.shipment.customer}</Typography>
-                          </Grid>
-                          <Grid item xs={6} md={3}>
-                            <Typography variant="caption" color="text.secondary">BOL Number</Typography>
-                            <Typography variant="body2" color="primary.main">{result.shipment.bolNumber}</Typography>
-                          </Grid>
-                          <Grid item xs={6} md={3}>
-                            <Typography variant="caption" color="text.secondary">Package ID</Typography>
-                            <Typography variant="body2">{result.shipment.packageId}</Typography>
-                          </Grid>
-                          <Grid item xs={6} md={3}>
-                            <Typography variant="caption" color="text.secondary">Quantity</Typography>
-                            <Typography variant="body2">{result.shipment.quantity}</Typography>
-                          </Grid>
-                          <Grid item xs={6} md={3}>
-                            <Typography variant="caption" color="text.secondary">Carrier</Typography>
-                            <Typography variant="body2">{result.shipment.carrier}</Typography>
-                          </Grid>
-                          <Grid item xs={6} md={3}>
-                            <Typography variant="caption" color="text.secondary">Tracking</Typography>
-                            <Typography variant="body2">{result.shipment.trackingNumber}</Typography>
-                          </Grid>
-                        </Grid>
-                      </Card>
-                    </StepContent>
-                  </Step>
-                </Stepper>
-              </Paper>
-            </Grid>
-
-            {/* Right Column - Actions & Summary */}
-            <Grid item xs={12} md={4}>
-              {/* Export Actions */}
-              <Paper sx={{ p: 3, mb: 3 }}>
-                <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>
-                  Export & Reports
-                </Typography>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                  <Button onClick={notBuilt} variant="outlined" startIcon={<Download />} fullWidth>
-                    Export Trace Report
-                  </Button>
-                  <Button onClick={notBuilt} variant="outlined" startIcon={<Assignment />} fullWidth>
-                    Generate CoC
-                  </Button>
-                  <Button onClick={notBuilt} variant="outlined" startIcon={<Print />} fullWidth>
-                    Print Audit Package
-                  </Button>
-                </Box>
-              </Paper>
-
-              {/* Affected Shipments */}
-              <Paper sx={{ p: 3 }}>
-                <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>
-                  Affected Shipments
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                  {result.affectedShipments.length} shipments contain material from this heat
-                </Typography>
-                <TableContainer>
-                  <Table size="small">
-                    <TableHead>
-                      <TableRow>
-                        <TableCell>Customer</TableCell>
-                        <TableCell>BOL</TableCell>
-                        <TableCell>Qty</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {result.affectedShipments.map((shipment, index) => (
-                        <TableRow key={index}>
-                          <TableCell>
-                            <Typography variant="body2">{shipment.customer}</Typography>
-                            <Typography variant="caption" color="text.secondary">{shipment.shipDate}</Typography>
-                          </TableCell>
-                          <TableCell>
-                            <Typography variant="body2" color="primary.main">{shipment.bolNumber}</Typography>
-                          </TableCell>
-                          <TableCell>{shipment.quantity}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-              </Paper>
-            </Grid>
-          </Grid>
-        </Box>
+      {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
+      {loading && <LinearProgress sx={{ mb: 2 }} />}
+      {!trace && !loading && !error && !results && (
+        <Paper variant="outlined" sx={{ p: 5, textAlign: 'center' }}>
+          <Typography color="text.secondary">Search above to start a trace.</Typography>
+        </Paper>
       )}
 
-      {/* No Results State */}
-      {!result && !loading && (
-        <Paper sx={{ p: 6, textAlign: 'center' }}>
-          <Search sx={{ fontSize: 64, color: 'text.secondary', mb: 2 }} />
-          <Typography variant="h6" color="text.secondary">
-            Enter a search value to trace materials
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Search by heat number, lot number, package ID, or BOL number
-          </Typography>
+      {trace && c && (
+        <Paper variant="outlined">
+          <Box sx={{ p: 2 }}>
+            <Typography variant="h6">{trace.subject.label}</Typography>
+            {trace.subject.detail && <Typography variant="body2" color="text.secondary">{trace.subject.detail}</Typography>}
+            {trace.limited && <Alert severity="info" sx={{ mt: 1 }}>This trace is large. The first 200 of each kind are shown.</Alert>}
+          </Box>
+          <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="scrollable" scrollButtons="auto" sx={{ borderBottom: 1, borderColor: 'divider', px: 1 }}>
+            <Tab value="timeline" label={`Timeline (${trace.timeline.length})`} />
+            <Tab value="material" label={`Material (${c.stockItems})`} />
+            <Tab value="orders" label={`Orders (${c.orders})`} />
+            <Tab value="jobs" label={`Jobs (${c.jobs})`} />
+            <Tab value="inspections" label={`Inspections (${c.inspections})`} />
+            <Tab value="ncrs" label={`NCRs (${c.ncrs})`} />
+            <Tab value="shipments" label={`Shipments (${c.shipments})`} />
+          </Tabs>
+
+          {tab === 'timeline' && (
+            <Box>
+              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ p: 1.5 }}>
+                <Chip size="small" label="Everything" color={!filter ? 'primary' : 'default'} onClick={() => setFilter('')} />
+                {kindsPresent.map((k) => <Chip key={k} size="small" label={KIND[k]?.[0] || k} color={filter === k ? 'primary' : 'default'} variant={filter === k ? 'filled' : 'outlined'} onClick={() => setFilter(k)} />)}
+              </Stack>
+              <Rows
+                label="Timeline" head={['When', 'What', 'Event', 'Details', '']} rows={timeline} empty="Nothing is recorded against this yet."
+                render={(t, i) => (
+                  <TableRow key={i} hover>
+                    <TableCell sx={{ whiteSpace: 'nowrap' }}>{dateTime(t.at)}</TableCell>
+                    <TableCell><Chip size="small" label={KIND[t.kind]?.[0] || t.kind} color={KIND[t.kind]?.[1] || 'default'} variant="outlined" /></TableCell>
+                    <TableCell>{t.title}</TableCell>
+                    <TableCell>{t.detail}</TableCell>
+                    <TableCell align="right">{t.ref && !(t.ref.type === type && t.ref.id === id) && <Button size="small" onClick={() => follow(t.ref)}>{t.ref.type === 'ncr' ? 'Open' : 'Trace'}</Button>}</TableCell>
+                  </TableRow>
+                )}
+              />
+            </Box>
+          )}
+          {tab === 'material' && (
+            <Box>
+              <Typography variant="subtitle2" sx={{ px: 2, pt: 2 }}>Heats ({c.heats})</Typography>
+              <Rows
+                label="Heats" head={['Heat', 'Grade', 'Mill', 'Cast', 'Mill certificate', 'Status']} rows={trace.heats} empty="No heat is connected."
+                render={(h) => (
+                  <TableRow key={h.id} hover>
+                    <TableCell>{link('heat', h.id, h.heatNumber)}</TableCell><TableCell>{h.grade}</TableCell><TableCell>{h.mill}</TableCell><TableCell>{day(h.castDate)}</TableCell>
+                    <TableCell>{h.hasMtr ? 'On file' : 'Not on file'}</TableCell><TableCell>{words(h.status)}</TableCell>
+                  </TableRow>
+                )}
+              />
+              <Typography variant="subtitle2" sx={{ px: 2, pt: 2 }}>Stock items ({c.stockItems})</Typography>
+              <Rows
+                label="Stock items" head={['Tag', 'Product', 'Grade', 'Heat', 'Branch', 'Weight', 'Status', 'Quality']} rows={trace.stockItems} empty="No stock item is connected."
+                render={(s) => (
+                  <TableRow key={s.id} hover>
+                    <TableCell>{link('coil', s.id, s.coilNumber)}</TableCell><TableCell>{s.product}</TableCell><TableCell>{s.grade}</TableCell><TableCell>{s.heatNumber}</TableCell><TableCell>{s.branch}</TableCell>
+                    <TableCell>{s.weightLb !== null ? `${fmt(s.weightLb, 0)} lb` : ''}</TableCell><TableCell>{words(s.status)}</TableCell><TableCell>{words(s.qcStatus)}</TableCell>
+                  </TableRow>
+                )}
+              />
+            </Box>
+          )}
+          {tab === 'orders' && (
+            <Rows
+              label="Orders" head={['Order', 'Customer', 'Customer PO', 'Entered', 'Status']} rows={trace.orders} empty="No order is connected."
+              render={(o) => (
+                <TableRow key={o.id} hover>
+                  <TableCell>{link('order', o.id, o.orderNumber)}</TableCell><TableCell>{o.customer}</TableCell><TableCell>{o.poReference}</TableCell><TableCell>{day(o.orderDate)}</TableCell><TableCell>{words(o.status)}</TableCell>
+                </TableRow>
+              )}
+            />
+          )}
+          {tab === 'jobs' && (
+            <Rows
+              label="Jobs" head={['Job', 'Work', 'Work center', 'Order', 'Steps', 'Status']} rows={trace.jobs} empty="No job is connected."
+              render={(j) => (
+                <TableRow key={j.id} hover>
+                  <TableCell>{link('job', j.id, j.jobNumber)}</TableCell><TableCell>{words(j.operationType)}</TableCell><TableCell>{j.workCenter}</TableCell><TableCell>{j.order}</TableCell><TableCell>{j.steps || ''}</TableCell><TableCell>{words(j.status)}</TableCell>
+                </TableRow>
+              )}
+            />
+          )}
+          {tab === 'inspections' && (
+            <Rows
+              label="Inspections" head={['Inspection', 'Kind', 'Plan', 'Job', 'When', 'Result']} rows={trace.inspections} empty="No inspection is recorded."
+              render={(r) => (
+                <TableRow key={r.id} hover>
+                  <TableCell>{r.number}</TableCell><TableCell>{r.kind}</TableCell><TableCell>{r.plan}</TableCell><TableCell>{r.job}</TableCell><TableCell>{dateTime(r.at)}</TableCell><TableCell><ResultChip result={r.result} /></TableCell>
+                </TableRow>
+              )}
+            />
+          )}
+          {tab === 'ncrs' && (
+            <Rows
+              label="NCRs" head={['NCR', 'Raised', 'What is wrong', 'Defect', 'Disposition', 'Status']} rows={trace.ncrs} empty="No NCR is recorded."
+              render={(n) => (
+                <TableRow key={n.id} hover sx={{ cursor: 'pointer' }} onClick={() => follow({ type: 'ncr', id: n.id })}>
+                  <TableCell sx={{ fontWeight: 600 }}>{n.ncrNumber}</TableCell><TableCell>{day(n.raisedAt)}</TableCell><TableCell>{n.title}</TableCell><TableCell>{n.defect}</TableCell><TableCell>{words(n.disposition)}</TableCell><TableCell><NcrStatusChip status={n.status} /></TableCell>
+                </TableRow>
+              )}
+            />
+          )}
+          {tab === 'shipments' && (
+            <Rows
+              label="Shipments" head={['Shipment', 'Order', 'Carrier', 'Bill of lading', 'Left', 'Delivered', 'Status']} rows={trace.shipments} empty="Nothing has shipped."
+              render={(s) => (
+                <TableRow key={s.id} hover>
+                  <TableCell>{s.shipmentNumber}</TableCell><TableCell>{s.order}</TableCell><TableCell>{s.carrier}</TableCell><TableCell>{s.bolNumber}</TableCell><TableCell>{dateTime(s.shippedAt)}</TableCell><TableCell>{dateTime(s.deliveredAt)}</TableCell><TableCell>{words(s.status)}</TableCell>
+                </TableRow>
+              )}
+            />
+          )}
         </Paper>
       )}
     </Box>
-  );
-};
-
-export default TraceabilitySearch;
+  )
+}

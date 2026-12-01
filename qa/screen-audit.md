@@ -7,8 +7,8 @@ How to read the verdict. REAL: the screen or a component it uses calls the serve
 | Verdict | Screens |
 |---|---:|
 | MIXED | 1 |
-| REAL | 85 |
-| SAMPLE, LABELLED | 54 |
+| REAL | 90 |
+| SAMPLE, LABELLED | 49 |
 | STATIC | 6 |
 
 ## Screens that show made-up data with no notice
@@ -64,11 +64,11 @@ None.
 | /training/matrix | Yes | SAMPLE, LABELLED | pages/Training/CompetencyMatrixPage.jsx |
 | /qc | Yes | REAL | pages/QC/QCDashboardPage.jsx |
 | /qc/inspect/:id | No | REAL | pages/QC/QCInspectionPage.jsx |
-| /production-quality/dashboard | Yes | SAMPLE, LABELLED | pages/ProductionQuality/QualityDashboard.jsx |
-| /production-quality/inspections | Yes | SAMPLE, LABELLED | pages/ProductionQuality/InspectionExecution.jsx |
-| /production-quality/ncr | Yes | SAMPLE, LABELLED | pages/ProductionQuality/NCRManagement.jsx |
-| /production-quality/spc | Yes | SAMPLE, LABELLED | pages/ProductionQuality/SPCChartsPage.jsx |
-| /production-quality/trace | No | SAMPLE, LABELLED | pages/ProductionQuality/TraceabilitySearch.jsx |
+| /production-quality/dashboard | Yes | REAL | pages/ProductionQuality/QualityDashboard.jsx |
+| /production-quality/inspections | Yes | REAL | pages/ProductionQuality/InspectionExecution.jsx |
+| /production-quality/ncr | Yes | REAL | pages/ProductionQuality/NCRManagement.jsx |
+| /production-quality/spc | Yes | REAL | pages/ProductionQuality/SPCChartsPage.jsx |
+| /production-quality/trace | Yes | REAL | pages/ProductionQuality/TraceabilitySearch.jsx |
 | /maintenance/dashboard | Yes | SAMPLE, LABELLED | pages/Maintenance/MaintenanceDashboard.jsx |
 | /maintenance/work-orders | Yes | REAL | pages/Maintenance/WorkOrderCenter.jsx |
 | /maintenance/assets | Yes | REAL | pages/Maintenance/AssetRegistry.jsx |

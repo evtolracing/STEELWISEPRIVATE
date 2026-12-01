@@ -1,51 +1,26 @@
 // src/services/aiConsoleApi.js
 /**
- * AI Operations Assistant API Service
+ * The dashboard's Ops Assistant panel. It asks the same assistant as the robot in the top bar
+ * (POST /api/ai/assistant), which looks records up as the signed-in person and can only read.
  */
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 export async function askOpsAssistant({ role, query, context = {} }) {
+  const where = [context.locationId && `branch ${context.locationId}`, context.division && context.division !== 'ALL' && `division ${context.division}`].filter(Boolean).join(', ');
+  const question = where ? `${query}\n\n(I am looking at the operations dashboard${role ? ` as ${role}` : ''}, for ${where}.)` : query;
   try {
-    const response = await fetch(`${API_BASE}/v1/ai/ops-assistant`, {
+    const response = await fetch(`${API_BASE}/ai/assistant`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ role, query, context }),
+      body: JSON.stringify({ messages: [{ role: 'user', content: question }], config: { temperature: 0.3, maxTokens: 700 } }),
     });
-    
-    if (!response.ok) {
-      // Fallback to chat endpoint if ops-assistant not available
-      return askChatFallback({ role, query, context });
-    }
-    
-    return response.json();
-  } catch (error) {
-    console.warn('AI ops-assistant API unavailable, using fallback');
-    return askChatFallback({ role, query, context });
-  }
-}
-
-async function askChatFallback({ role, query, context }) {
-  try {
-    const response = await fetch(`${API_BASE}/ai/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message: query,
-        systemPrompt: `You are an industrial operations AI assistant helping a ${role} at an Alro-style metals/plastics service center. Location: ${context.locationId || 'FWA'}. Division: ${context.division || 'ALL'}. Be concise, action-oriented, and focus on operational insights.`,
-      }),
-    });
-    
-    if (!response.ok) {
-      return notConnected();
-    }
-    
-    const data = await response.json();
-    return {
-      answer: data.response || data.answer || data.message,
-      suggestedActions: [],
-    };
-  } catch (error) {
+    const data = await response.json().catch(() => ({}));
+    // A refusal is shown as the server words it; any other failure means the assistant cannot answer now.
+    if (response.status === 403 && data.error) return { answer: data.error, suggestedActions: [], unavailable: true };
+    if (!response.ok) return notConnected();
+    return { answer: data.content || 'No answer came back. Please ask again.', suggestedActions: [] };
+  } catch {
     return notConnected();
   }
 }

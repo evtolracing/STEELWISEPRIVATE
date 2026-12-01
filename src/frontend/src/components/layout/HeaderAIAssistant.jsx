@@ -43,6 +43,8 @@ export default function HeaderAIAssistant() {
   const [query, setQuery] = useState('');
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
+  // What the assistant is looking up right now ("Checking orders…"), from the stream's status events.
+  const [statusText, setStatusText] = useState('');
   const [speaking, setSpeaking] = useState(false);
   const [voiceOn, setVoiceOn] = useState(isVoiceEnabled());
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -338,9 +340,12 @@ export default function HeaderAIAssistant() {
 
               if (eventType === 'meta') {
                 meta = data;
+              } else if (eventType === 'status') {
+                setStatusText(data.text || '');
               } else if (eventType === 'delta') {
                 const chunk = data.text || '';
                 fullContent += chunk;
+                setStatusText('');
 
                 // Update the live assistant message
                 setMessages((prev) => {
@@ -433,6 +438,7 @@ export default function HeaderAIAssistant() {
       });
     } finally {
       setLoading(false);
+      setStatusText('');
     }
   };
 
@@ -686,7 +692,7 @@ export default function HeaderAIAssistant() {
                       </Box>
                     )}
 
-                    {messages.map((msg, idx) => (
+                    {messages.map((msg, idx) => (msg.role === 'assistant' && !msg.content ? null : (
                       <Box
                         key={idx}
                         sx={{
@@ -757,13 +763,13 @@ export default function HeaderAIAssistant() {
                           )}
                         </Box>
                       </Box>
-                    ))}
+                    )))}
 
-                    {loading && messages[messages.length - 1]?.role !== 'assistant' && (
+                    {loading && (messages[messages.length - 1]?.role !== 'assistant' || !messages[messages.length - 1]?.content) && (
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                         <CircularProgress size={16} />
                         <Typography variant="caption" color="text.secondary">
-                          Querying database & thinking...
+                          {statusText || 'Thinking...'}
                         </Typography>
                       </Box>
                     )}
@@ -846,7 +852,7 @@ export default function HeaderAIAssistant() {
                   {/* Footer */}
                   <Box sx={{ px: 2, py: 0.5, bgcolor: '#F5F7FA', borderTop: '1px solid', borderColor: 'divider' }}>
                     <Typography variant="caption" color="text.disabled" sx={{ fontSize: '0.6rem' }}>
-                      DeepSeek AI • ElevenLabs Voice • Supabase Database • Ctrl+J
+                      Qwen AI • Live records, read-only • ElevenLabs Voice • Ctrl+J
                     </Typography>
                   </Box>
 

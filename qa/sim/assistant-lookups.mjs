@@ -204,6 +204,14 @@ try {
   const openBoard = await ask('branchA', 'OPEN {"screen":"order_board"}');
   ok('a module screen opens by name', openBoard.body?.action?.path === '/order-board', JSON.stringify(openBoard.body).slice(0, 300));
 
+  // 10e. A job found by its number, even the oldest one, past the first page of a list with no search filter.
+  // The jobs list has no search filter; its oldest job sits past the 20 records a plain lookup shows.
+  const jobsScreen = await direct('admin', '/api/jobs?limit=100');
+  const jobTotal = Number(jobsScreen.total);
+  const oldest = (jobsScreen.body || []).at(-1)?.jobNumber;
+  const found = resultOf((await ask('admin', `ARGS ${JSON.stringify({ path: '/api/jobs', params: { search: oldest } })}`)).body.content);
+  ok('the oldest job is found by its number, past the records a plain lookup shows', Boolean(oldest) && jobTotal > 20 && found.records?.some((j) => j.jobNumber === oldest), `${oldest} of ${jobTotal}: ${JSON.stringify(found).slice(0, 300)}`);
+
   // 11. A provider failure is a plain error, not the provider's words.
   stub.removeAllListeners('request');
   stub.on('request', (req, res) => { res.writeHead(500, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: { message: 'internal detail sk-SECRET' } })); });

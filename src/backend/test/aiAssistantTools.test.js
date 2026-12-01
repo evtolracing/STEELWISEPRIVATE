@@ -328,3 +328,18 @@ test('the guide says how to count open orders and what a "(none)" group is', () 
   assert.match(p, /status=PENDING,CONFIRMED,PARTIAL,HOLD/);
   assert.match(p, /leave it out of a top-N ranking/);
 });
+
+test('a record number is found on any page, even when the list ignores its search filter', async () => {
+  const { app, seen } = standIn();
+  // /api/many has no search filter and SO-245 is on its third page.
+  const r = JSON.parse((await runTool(call('look_up', { path: '/api/many', params: { search: 'SO-245' } }), { app, req: fakeReq('boss') })).text);
+  assert.equal(r.counted, 1);
+  assert.equal(r.records[0].orderNumber, 'SO-245');
+  assert.ok(seen.some((x) => x.url.includes('offset=200')), 'read past the first page');
+  // Whole numbers only: SO-24 is not SO-240 to SO-249.
+  const exact = JSON.parse((await runTool(call('look_up', { path: '/api/many', match: 'SO-24' }), { app, req: fakeReq('boss') })).text);
+  assert.deepEqual(exact.records.map((x) => x.orderNumber), ['SO-24']);
+  // Free text still matches anywhere.
+  const text = JSON.parse((await runTool(call('look_up', { path: '/api/many', match: 'Big Co' }), { app, req: fakeReq('boss') })).text);
+  assert.equal(text.counted, 50);
+});

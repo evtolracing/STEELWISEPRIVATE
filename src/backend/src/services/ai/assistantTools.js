@@ -12,6 +12,7 @@
  */
 import http from 'node:http';
 import { OPEN_SCREEN_TOOL, openScreen } from './assistantScreens.js';
+import { PROPOSE_CHANGE_TOOL, proposeChange } from './assistantActions.js';
 
 /** At most this many records of one list go to the model, and at most this many characters per lookup. */
 export const MAX_ROWS = 40;
@@ -195,6 +196,7 @@ export const TOOLS = [
     },
   },
   OPEN_SCREEN_TOOL,
+  PROPOSE_CHANGE_TOOL,
 ];
 
 /** The headers that carry who is asking, copied from the person's own request. */
@@ -223,12 +225,22 @@ function listenerFor(app) {
 }
 
 /** GET through the app's own routes and guards. Resolves { statusCode, headers, text }. */
-export async function loopbackGet(app, url, headers, timeoutMs = 15_000) {
+export function loopbackGet(app, url, headers, timeoutMs = 15_000) {
+  return loopbackRequest(app, 'GET', url, headers, undefined, timeoutMs);
+}
+
+/**
+ * Any request through the app's own routes and guards, as the person whose headers are given.
+ * Used for lookups (GET) and, after the person presses Confirm, for a change (assistantActions.js).
+ */
+export async function loopbackRequest(app, method, url, headers, body, timeoutMs = 15_000) {
   const port = await listenerFor(app);
+  const payload = body === undefined ? null : JSON.stringify(body);
   return new Promise((resolve, reject) => {
     // The person's address travels as X-Forwarded-For, so the app (trust proxy 1) counts the lookup
     // against their own request limit, not against one shared local address.
-    const r = http.request({ host: '127.0.0.1', port, path: url, method: 'GET', headers, timeout: timeoutMs }, (res) => {
+    const h = payload === null ? headers : { ...headers, 'content-type': 'application/json', 'content-length': Buffer.byteLength(payload) };
+    const r = http.request({ host: '127.0.0.1', port, path: url, method, headers: h, timeout: timeoutMs }, (res) => {
       let text = '';
       res.setEncoding('utf8');
       res.on('data', (c) => { text += c; if (text.length > 5_000_000) r.destroy(new Error('The lookup answer is too large.')); });
@@ -236,6 +248,7 @@ export async function loopbackGet(app, url, headers, timeoutMs = 15_000) {
     });
     r.on('timeout', () => r.destroy(new Error('The lookup took too long.')));
     r.on('error', reject);
+    if (payload !== null) r.write(payload);
     r.end();
   });
 }
@@ -337,6 +350,14 @@ export async function runTool(call, { app, req }, { part = false } = {}) {
     // Opening a record page needs the same read the page itself makes, as the person.
     const headers = { ...callerHeaders(req), ...(req.ip ? { 'x-forwarded-for': req.ip } : {}) };
     const r = await openScreen(args, { canRead: async (apiPath) => (await loopbackGet(app, apiPath, headers)).statusCode });
+    return { ...r, area: null };
+  }
+
+  if (call.name === 'propose_change') {
+    // Proposing only reads, as the person. The change itself runs when they press Confirm (routes/aiAssistant.js).
+    const headers = { ...callerHeaders(req), ...(req.ip ? { 'x-forwarded-for': req.ip } : {}) };
+    const read = async (apiPath) => { const r = await loopbackGet(app, apiPath, headers); let body = null; try { body = JSON.parse(r.text); } catch { /* not JSON */ } return { statusCode: r.statusCode, body }; };
+    const r = await proposeChange(args, { read, userId: req.user?.id || null });
     return { ...r, area: null };
   }
 

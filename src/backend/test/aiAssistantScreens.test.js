@@ -20,8 +20,8 @@ test('every screen the assistant can open is a route the app has', () => {
   assert.deepEqual(missing, []);
 });
 
-test('the robot is offered open_screen next to its read-only tools', () => {
-  assert.deepEqual(TOOLS.map((t) => t.function.name), ['look_up', 'list_addresses', 'open_screen']);
+test('the robot is offered open_screen and propose_change next to its read-only tools', () => {
+  assert.deepEqual(TOOLS.map((t) => t.function.name), ['look_up', 'list_addresses', 'open_screen', 'propose_change']);
   assert.match(agentSystemPrompt('x'), /open_screen/);
   assert.equal(statusLine({ name: 'open_screen', arguments: '{}' }), 'Opening the screen…');
 });

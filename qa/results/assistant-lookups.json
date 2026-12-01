@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-01T08:04:11.514Z",
-  "passed": 29,
+  "ranAt": "2026-12-01T20:55:11.599Z",
+  "passed": 35,
   "failed": 0,
   "results": [
     {
@@ -9,7 +9,7 @@
       "detail": ""
     },
     {
-      "name": "it offers its two read-only tools and open_screen",
+      "name": "it offers its two read-only tools, open_screen and propose_change",
       "pass": true,
       "detail": ""
     },
@@ -140,6 +140,36 @@
     },
     {
       "name": "the oldest job is found by its number, past the records a plain lookup shows",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "proposing a change changes nothing and gives a Confirm card",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "someone else cannot press Confirm on it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Confirm puts the order on hold through the orders route, with both audit rows",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pressing Confirm again changes nothing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a role the orders screen refuses cannot change the order through the assistant",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the order goes back to confirmed the same way",
       "pass": true,
       "detail": ""
     },

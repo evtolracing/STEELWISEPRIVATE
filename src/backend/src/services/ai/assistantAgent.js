@@ -16,7 +16,9 @@ export const BUDGET_MS = Number(process.env.AI_ASSISTANT_BUDGET_MS) || 30_000;
 
 /** The main addresses, so most questions need no searching. {id} is a record id from an earlier lookup. */
 export const ADDRESS_GUIDE = `
-Company overview: /api/dashboard (stock totals, orders by status, recent orders) · /api/dashboard/kpis
+Company overview: /api/dashboard (stock totals, the count of orders in each status, recent orders) · /api/dashboard/kpis
+Status values. Orders: DRAFT, PENDING, CONFIRMED, PARTIAL, COMPLETE, CANCELLED, HOLD ("open" orders are PENDING, CONFIRMED, PARTIAL and HOLD). Quotes: DRAFT, PENDING_APPROVAL, SENT, COUNTERED, ACCEPTED, REJECTED, EXPIRED. RFQs: DRAFT, SUBMITTED, IN_REVIEW, QUOTED, ACCEPTED, REJECTED, EXPIRED, WITHDRAWN. Jobs: ORDERED, SCHEDULED, IN_PROCESS, WAITING_QC, PACKAGING, READY_TO_SHIP, SHIPPED, COMPLETED, CANCELLED, ON_HOLD. Shipments: PENDING, LOADING, IN_TRANSIT, DELIVERED, EXCEPTION, CANCELLED, LOST. Invoices: DRAFT, SENT, PARTIAL, PAID, OVERDUE, CANCELLED.
+Counting: totalRecords in a lookup is the true count. For "how many by status", use /api/dashboard or a list with its status param. Never count rows of one page, and never judge an order's status from its lines.
 Sales: /api/sales-dashboard (params range=week|month|quarter) · /api/orders (params view=summary, search=order number or PO or customer name, status, limit up to 100, offset) · /api/orders/{id} · /api/orders/{id}/cost · /api/orders/credit-holds
 Quotes and RFQs: /api/quotes (params status, customerId, limit) · /api/quotes/{id} · /api/rfqs (params status, customerId, limit) · /api/rfqs/{id}
 Customers: /api/customers (params search=name or code, limit) · /api/customers/{id}
@@ -25,16 +27,16 @@ Stock: /api/inventory/summary (totals) · /api/inventory/search (params search=g
 Products: /api/products/search (params search, division, category) · /api/products/{id} · /api/grades
 Mill certs and heats: /api/heats · /api/heats/{heatNumber}/trace · /api/documents
 Production: /api/jobs/overview (jobs by stage) · /api/jobs (params status, locationId, workCenterId, limit) · /api/jobs/{id} · /api/jobs/sla-risk (jobs at risk of missing their date) · /api/jobs/stats/summary · /api/work-centers (params locationId) · /api/work-centers/{id}/schedule · /api/work-orders
-Shipping: /api/shipments (params status, search, limit) · /api/shipments/{id} · /api/shipments/ready-orders · /api/shipments/freight
-Branches and people: /api/admin/locations (branches) · /api/staff
+Shipping: /api/shipments (params status, search, limit) · /api/shipments/{id} · /api/shipments/ready-orders · /api/shipments/freight/carriers
+Branches and people: /api/admin/locations (branches) · /api/staff/operators · /api/staff/shifts · /api/staff/stats
 Quality, safety, maintenance, executive: use list_addresses with /api/production-quality, /api/supplier-quality, /api/customer-quality, /api/safety, /api/maintenance-orders, /api/maintenance, /api/assets, /api/executive, /api/ops-cockpit
 `.trim();
 
 /** The instructions the model gets. `who` describes the person asking, from the server's own record of them. */
-export function agentSystemPrompt(who, now = new Date()) {
+export function agentSystemPrompt(who, now = new Date(), branchPicked = false) {
   return `You are SteelWise AI, the assistant inside SteelWise, the system a steel and metals service center runs on: sales, quotes, orders, stock, production, shipping, invoicing, quality and safety.
 
-You are speaking with ${who}. Today is ${now.toISOString().slice(0, 10)}.
+You are speaking with ${who}. Today is ${now.toISOString().slice(0, 10)}.${branchPicked ? ' They have picked one branch in the top bar, so every lookup shows that branch only: say so when you give totals.' : ''}
 
 HOW TO ANSWER
 - For anything about this company's records (orders, customers, stock, jobs, shipments, invoices, quotes and so on), look it up with the look_up tool before answering. Never answer those from memory.
@@ -77,7 +79,7 @@ export async function runAgent({ messages, user, app, req, config = {}, onStatus
   const provider = await ai.toolProvider();
   if (!provider) throw Object.assign(new Error('No provider that can look records up'), { kind: 'NoToolProvider' });
   const started = now();
-  const convo = [{ role: 'system', content: agentSystemPrompt(describeUser(user)) }, ...messages];
+  const convo = [{ role: 'system', content: agentSystemPrompt(describeUser(user), new Date(), Boolean(req?.view?.branchId)) }, ...messages];
   const areas = new Set();
   let lookups = 0;
   let refused = 0;

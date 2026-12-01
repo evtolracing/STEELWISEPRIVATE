@@ -88,7 +88,10 @@ function listOf(body) {
  * `match` keeps only the records whose text contains it (any letter case); `limit` caps the records shown.
  * `total` is the count the server reported (X-Total-Count), when it gave one.
  */
-export function compactResult(body, { match, limit, total } = {}) {
+export function compactResult(body, { match, limit, total: headerTotal } = {}) {
+  // The full count: the X-Total-Count header, or the count a list carries in its body (meta.total).
+  const inBody = body && typeof body === 'object' && !Array.isArray(body) ? [body.meta?.total, body.pagination?.total, body.total].find((t) => Number.isFinite(Number(t)) && t !== null && t !== '') : undefined;
+  const total = headerTotal ?? inBody;
   const max = Math.min(MAX_ROWS, Math.max(1, Number.parseInt(limit, 10) || DEFAULT_ROWS));
   const list = listOf(body);
   let out;
@@ -100,6 +103,7 @@ export function compactResult(body, { match, limit, total } = {}) {
       ...(total !== undefined && total !== null && !needle ? { totalRecords: Number(total) } : {}),
       recordsReturnedByServer: list.rows.length,
       ...(needle ? { matching: kept.length, match } : {}),
+      ...(total === undefined || total === null ? { note: 'The server gave no total; this may be one page of a longer list. Use a status or search filter, or a summary address, before saying how many there are.' } : {}),
       shown: Math.min(kept.length, max),
       records: kept.slice(0, max).map((r) => shrink(r)),
       ...(rest && Object.keys(rest).length ? { other: rest } : {}),
@@ -245,11 +249,16 @@ export async function runTool(call, { app, req }) {
   const path = typeof args.path === 'string' ? args.path.trim().replace(/\/+$/, '') : '';
   const problem = checkLookupPath(path);
   if (problem) return { text: JSON.stringify({ error: problem }), area: null };
-  const query = new URLSearchParams(cleanParams(args.params)).toString();
-  const url = query ? `${path}?${query}` : path;
+  const params = cleanParams(args.params);
   const area = areaOf(path);
-
-  const res = await loopbackGet(app, url, { ...callerHeaders(req), ...(req.ip ? { 'x-forwarded-for': req.ip } : {}) });
+  const headers = { ...callerHeaders(req), ...(req.ip ? { 'x-forwarded-for': req.ip } : {}) };
+  // A list asked for without a limit gets limit=100: list routes then report the full count
+  // (X-Total-Count), so "how many" is answered from the count, not from one page of rows.
+  // An address that refuses the added limit is asked again without it.
+  const addedLimit = !('limit' in params);
+  const urlOf = (p) => { const q = new URLSearchParams(p).toString(); return q ? `${path}?${q}` : path; };
+  let res = await loopbackGet(app, urlOf(addedLimit ? { ...params, limit: '100' } : params), headers);
+  if (addedLimit && res.statusCode === 400) res = await loopbackGet(app, urlOf(params), headers);
   let body;
   try { body = JSON.parse(res.text); } catch { body = null; }
   if (res.statusCode === 403) return { text: JSON.stringify({ notAllowed: true, reason: body?.error || 'This person is not allowed to see this.' }), area, refused: true };

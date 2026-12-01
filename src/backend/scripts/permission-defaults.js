@@ -145,6 +145,7 @@ const SAMPLE = {
   staff: '/api/staff/x', dropTags: '/api/drop-tags/x', tagTemplates: '/api/drop-tags/templates/x', printQueue: '/api/print-queue/x',
   quality: '/api/qc/x', safety: '/api/safety/stop-work/x', events: '/api/v1/events/x', documents: '/api/documents/x',
   maintenance: '/api/maintenance-orders/x', assets: '/api/assets/x', taxRates: '/api/tax-rates/x', general: '/api/grades/x',
+  supplierQuality: '/api/supplier-quality/x', customerQuality: '/api/customer-quality/x',
 };
 const METHOD = { create: 'POST', edit: 'PUT', delete: 'DELETE' };
 const sampleFor = (key) => {

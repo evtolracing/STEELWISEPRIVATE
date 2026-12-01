@@ -77,6 +77,8 @@ import adminRoutes from './routes/admin.js';
 import dropTagRoutes from './routes/dropTagRoutes.js';
 import staffRoutes from './routes/staff.js';
 import qcRoutes from './routes/qcRoutes.js';
+import supplierQualityRoutes from './routes/supplierQuality.js';
+import customerQualityRoutes from './routes/customerQuality.js';
 import materialTrackingRoutes from './routes/materialTrackingRoutes.js';
 import partnerAuthRoutes from './routes/partner/partnerAuthRoutes.js';
 import partnerCustomerRoutes from './routes/partner/customerRoutes.js';
@@ -314,6 +316,9 @@ app.use('/api/staff', staffRoutes);
 
 // QC Inspection
 app.use('/api/qc', qcRoutes);
+// Supplier quality (suppliers, incoming inspections, nonconformances, SCARs, scorecards) and customer quality (claims, CARs).
+app.use('/api/supplier-quality', supplierQualityRoutes);
+app.use('/api/customer-quality', customerQualityRoutes);
 
 // Material Tracking
 app.use('/api/material-tracking', materialTrackingRoutes);

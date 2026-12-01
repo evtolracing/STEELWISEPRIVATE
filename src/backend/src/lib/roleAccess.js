@@ -117,6 +117,14 @@ const WRITE_RULES = [
   [(p) => under(p, '/api/material-tracking'), ['warehouse', 'production', 'quality'], 'Material tracking', 'warehouse, production or quality staff'],
   [(p) => under(p, '/api/v1/operations'), ['production'], 'Shop-floor operations', 'production staff'],
   [(p) => under(p, '/api/qc'), ['quality', 'PRODUCTION_MANAGER'], 'Inspections', 'quality staff or the production manager'],
+  // Supplier quality and customer quality (2026-12-01). Approving or disqualifying a supplier, and accepting or
+  // rejecting a customer's claim, are decisions for the quality manager (a claim also for the sales director and
+  // the credit manager, since it gives money back). The records themselves belong to the departments whose
+  // screens they are: quality and the warehouse for suppliers, quality and sales for customers.
+  [(p) => /^\/api\/supplier-quality\/suppliers\/[^/]+\/approval$/.test(p), ['QC_MANAGER'], 'Approving or disqualifying a supplier', 'the quality manager'],
+  [(p) => under(p, '/api/supplier-quality'), ['quality', 'warehouse'], 'Supplier quality records', 'quality or warehouse staff'],
+  [(p) => /^\/api\/customer-quality\/claims\/[^/]+\/decision$/.test(p), ['QC_MANAGER', 'SALES_DIRECTOR', 'CREDIT_MANAGER'], 'Accepting or rejecting a customer claim', 'the quality manager, the sales director or the credit manager'],
+  [(p) => under(p, '/api/customer-quality'), ['quality', 'sales'], 'Customer claims and corrective actions', 'quality or sales staff'],
   [(p) => ['/api/v1/pipeline', '/api/v1/ingest'].some((x) => under(p, x)), ['sales'], 'The order pipeline', 'sales staff'],
   [(p) => under(p, '/api/ops-cockpit') && !p.endsWith('/explain'), ['PRODUCTION_MANAGER', 'SCHEDULER', 'INVENTORY_MANAGER'], 'Operations recommendations', 'the production manager, a scheduler or the inventory manager'],
 ];

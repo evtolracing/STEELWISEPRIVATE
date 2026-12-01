@@ -1,762 +1,279 @@
-import { useState } from 'react'
-import { FileUploadZone } from '../../components/common'
+/**
+ * Supplier nonconformances: material from a supplier that is not what was ordered. One is raised
+ * by a failed incoming inspection, or by hand for something found later. The stock item is put on
+ * a quality hold (the same hold the Inventory screens show) until the disposition says otherwise.
+ * Data: /api/supplier-quality/nonconformances.
+ */
+import { useState, useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  Box,
-  Paper,
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  Button,
-  Chip,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  IconButton,
-  TextField,
-  InputAdornment,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Tabs,
-  Tab,
-  Stepper,
-  Step,
-  StepLabel,
-  Divider,
-  Alert,
-  Avatar,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemAvatar,
+  Box, Paper, Typography, Table, TableHead, TableRow, TableCell, TableBody, TableContainer, Button, Dialog, DialogTitle, DialogContent,
+  DialogActions, TextField, MenuItem, Alert, Stack, IconButton, FormControlLabel, Checkbox, Divider, Grid,
 } from '@mui/material'
-import {
-  Add as AddIcon,
-  Search as SearchIcon,
-  Visibility as ViewIcon,
-  Warning as WarningIcon,
-  Error as CriticalIcon,
-  Info as MinorIcon,
-  Send as SendIcon,
-  AttachFile as AttachIcon,
-  Comment as CommentIcon,
-  CheckCircle as ResolvedIcon,
-  Schedule as PendingIcon,
-  Email as EmailIcon,
-  Gavel as SCARIcon,
-} from '@mui/icons-material'
-import { notBuilt } from '../../utils/notBuilt'
+import { ReportProblem as SNCIcon, Refresh as RefreshIcon, Add as AddIcon, Close as CloseIcon } from '@mui/icons-material'
+import { SQ, call, query, fmtDate, fmtDateTime, fmtQty, money, words, StatusChip, useLoad, useDebounced, useToast, PageHeader, StatusTabs, EmptyRow, Pager, Field } from './qualityKit'
 
-// Mock SNC data
-const mockSNCs = [
-  {
-    id: '1',
-    sncNumber: 'SNC-26-0042',
-    supplier: 'Steel Dynamics',
-    supplierId: 'SUP-003',
-    issueType: 'DIMENSION_OUT_OF_SPEC',
-    severity: 'MAJOR',
-    status: 'AWAITING_RESPONSE',
-    description: 'Coil thickness exceeded maximum tolerance. Measured 0.268" in multiple locations vs. nominal 0.250" +0.010.',
-    heatNumber: 'H-2026-5523',
-    quantityAffected: 45000,
-    uom: 'lbs',
-    createdAt: '2026-02-03T11:30:00',
-    responseDueDate: '2026-02-08T11:30:00',
-    owner: 'Mike Johnson',
-    estimatedCost: 2500,
-  },
-  {
-    id: '2',
-    sncNumber: 'SNC-26-0041',
-    supplier: 'Nucor Corporation',
-    supplierId: 'SUP-001',
-    issueType: 'MTR_INCORRECT',
-    severity: 'MINOR',
-    status: 'RESPONSE_RECEIVED',
-    description: 'MTR shows incorrect heat number. Document correction needed.',
-    heatNumber: 'H-2026-5501',
-    quantityAffected: 38000,
-    uom: 'lbs',
-    createdAt: '2026-02-02T14:15:00',
-    responseDueDate: '2026-02-12T14:15:00',
-    owner: 'Sarah Chen',
-    estimatedCost: 150,
-  },
-  {
-    id: '3',
-    sncNumber: 'SNC-26-0040',
-    supplier: 'ArcelorMittal',
-    supplierId: 'SUP-002',
-    issueType: 'SURFACE_DEFECT',
-    severity: 'MAJOR',
-    status: 'SCAR_ISSUED',
-    description: 'Excessive pitting on coil surface. Not suitable for exposed applications.',
-    heatNumber: 'H-2026-5489',
-    quantityAffected: 62000,
-    uom: 'lbs',
-    createdAt: '2026-01-28T09:45:00',
-    owner: 'Mike Johnson',
-    estimatedCost: 4200,
-    scarNumber: 'SCAR-26-0015',
-  },
-  {
-    id: '4',
-    sncNumber: 'SNC-26-0039',
-    supplier: 'SSAB',
-    supplierId: 'SUP-005',
-    issueType: 'LATE_DELIVERY',
-    severity: 'MINOR',
-    status: 'CLOSED',
-    description: 'Delivery 3 days late, causing production delay.',
-    heatNumber: null,
-    quantityAffected: null,
-    uom: null,
-    createdAt: '2026-01-25T16:00:00',
-    closedAt: '2026-01-30T10:00:00',
-    owner: 'Sarah Chen',
-    estimatedCost: 800,
-  },
-  {
-    id: '5',
-    sncNumber: 'SNC-26-0038',
-    supplier: 'Steel Dynamics',
-    supplierId: 'SUP-003',
-    issueType: 'CHEMISTRY_OUT_OF_SPEC',
-    severity: 'CRITICAL',
-    status: 'OPEN',
-    description: 'Carbon content 0.32% exceeds max spec of 0.26% per ASTM A36.',
-    heatNumber: 'H-2026-5510',
-    quantityAffected: 52000,
-    uom: 'lbs',
-    createdAt: '2026-02-04T08:00:00',
-    responseDueDate: '2026-02-05T08:00:00',
-    owner: 'Mike Johnson',
-    estimatedCost: 8500,
-  },
-]
-
-const issueTypeLabels = {
-  DIMENSION_OUT_OF_SPEC: 'Dimension Out of Spec',
-  SURFACE_DEFECT: 'Surface Defect',
-  CHEMISTRY_OUT_OF_SPEC: 'Chemistry Out of Spec',
-  MECHANICAL_OUT_OF_SPEC: 'Mechanical Out of Spec',
-  WRONG_MATERIAL: 'Wrong Material',
-  WRONG_QUANTITY: 'Wrong Quantity',
-  SHIPPING_DAMAGE: 'Shipping Damage',
-  PACKAGING_DAMAGE: 'Packaging Damage',
-  DOCUMENTATION_ERROR: 'Documentation Error',
-  MTR_MISSING: 'MTR Missing',
-  MTR_INCORRECT: 'MTR Incorrect',
-  CONTAMINATION: 'Contamination',
-  MIXED_HEATS: 'Mixed Heats',
-  LATE_DELIVERY: 'Late Delivery',
-  OTHER: 'Other',
+const LIMIT = 25
+const STATUSES = ['OPEN', 'DISPOSITIONED', 'CLOSED']
+const LABELS = { OPEN: 'Open', DISPOSITIONED: 'Disposition decided', CLOSED: 'Closed' }
+const DISPOSITION_HELP = {
+  USE_AS_IS: 'The material is used as it is. The hold is released now.',
+  REWORK: 'The material is reworked in house. It stays on hold until this nonconformance is closed.',
+  RETURN_TO_VENDOR: 'The material goes back to the supplier. It stays on hold so it cannot be sold.',
+  SCRAP: 'The material is scrapped. It stays on hold so it cannot be sold.',
 }
 
-const severityConfig = {
-  CRITICAL: { label: 'Critical', color: 'error', icon: CriticalIcon },
-  MAJOR: { label: 'Major', color: 'warning', icon: WarningIcon },
-  MINOR: { label: 'Minor', color: 'info', icon: MinorIcon },
-}
-
-const statusConfig = {
-  OPEN: { label: 'Open', color: 'default' },
-  SUPPLIER_NOTIFIED: { label: 'Supplier Notified', color: 'info' },
-  AWAITING_RESPONSE: { label: 'Awaiting Response', color: 'warning' },
-  RESPONSE_RECEIVED: { label: 'Response Received', color: 'secondary' },
-  UNDER_REVIEW: { label: 'Under Review', color: 'info' },
-  SCAR_ISSUED: { label: 'SCAR Issued', color: 'error' },
-  RESOLVED: { label: 'Resolved', color: 'success' },
-  CLOSED: { label: 'Closed', color: 'success' },
-  CANCELLED: { label: 'Cancelled', color: 'default' },
-}
-
-export default function SupplierNonconformancePage() {
-  const [tabValue, setTabValue] = useState(0)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [createDialogOpen, setCreateDialogOpen] = useState(false)
-  const [selectedSNC, setSelectedSNC] = useState(null)
-
-  const filteredSNCs = mockSNCs.filter((snc) => {
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase()
-      return (
-        snc.sncNumber.toLowerCase().includes(query) ||
-        snc.supplier.toLowerCase().includes(query) ||
-        snc.description.toLowerCase().includes(query)
-      )
-    }
-    if (tabValue === 1) return ['OPEN', 'SUPPLIER_NOTIFIED', 'AWAITING_RESPONSE'].includes(snc.status)
-    if (tabValue === 2) return ['RESPONSE_RECEIVED', 'UNDER_REVIEW'].includes(snc.status)
-    if (tabValue === 3) return snc.status === 'SCAR_ISSUED'
-    if (tabValue === 4) return ['RESOLVED', 'CLOSED'].includes(snc.status)
-    return true
-  })
-
-  const openCount = mockSNCs.filter((s) => ['OPEN', 'SUPPLIER_NOTIFIED', 'AWAITING_RESPONSE'].includes(s.status)).length
-  const pendingReviewCount = mockSNCs.filter((s) => ['RESPONSE_RECEIVED', 'UNDER_REVIEW'].includes(s.status)).length
-  const scarCount = mockSNCs.filter((s) => s.status === 'SCAR_ISSUED').length
-  const closedCount = mockSNCs.filter((s) => ['RESOLVED', 'CLOSED'].includes(s.status)).length
-
-  const totalCost = mockSNCs.reduce((sum, s) => sum + (s.estimatedCost || 0), 0)
-
-  if (selectedSNC) {
-    return <SNCDetailView snc={selectedSNC} onBack={() => setSelectedSNC(null)} />
+function NewDialog({ open, options, onClose, onSaved }) {
+  const blank = { coilNumber: '', supplierId: '', defectType: 'SURFACE', severity: 'MAJOR', description: '', qtyAffected: '', unit: 'LB', costImpact: '', placeHold: true }
+  const [form, setForm] = useState(blank)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) { setForm(blank); setError('') } }, [open])
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const save = async () => {
+    setBusy(true); setError('')
+    try {
+      onSaved(await call(`${SQ}/nonconformances`, 'POST', {
+        coilNumber: form.coilNumber.trim(), supplierId: form.supplierId || undefined, defectType: form.defectType, severity: form.severity, description: form.description.trim(),
+        qtyAffected: Number(form.qtyAffected), unit: form.unit, costImpact: form.costImpact === '' ? null : Number(form.costImpact), placeHold: form.placeHold,
+      }))
+    } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
-
+  const ready = form.coilNumber.trim() && form.description.trim().length >= 10 && Number(form.qtyAffected) > 0
   return (
-    <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-            Supplier Nonconformances
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Track and manage supplier quality issues
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => setCreateDialogOpen(true)}
-        >
-          New SNC
-        </Button>
-      </Box>
-
-      {/* Stats Cards */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">
-                Open Issues
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'warning.main' }}>
-                {openCount}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {mockSNCs.filter((s) => s.severity === 'CRITICAL' && s.status !== 'CLOSED').length} critical
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">
-                Pending Review
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'info.main' }}>
-                {pendingReviewCount}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Response received
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">
-                SCARs Issued
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'error.main' }}>
-                {scarCount}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Active corrective actions
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent>
-              <Typography variant="overline" color="text.secondary">
-                Total Cost Impact
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'primary.main' }}>
-                ${totalCost.toLocaleString()}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Estimated MTD
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-
-      {/* Critical Alert */}
-      {mockSNCs.some((s) => s.severity === 'CRITICAL' && s.status === 'OPEN') && (
-        <Alert severity="error" sx={{ mb: 3 }} icon={<CriticalIcon />}>
-          <strong>Critical issue requires immediate attention!</strong> — SNC-26-0038: Chemistry out of spec on Heat H-2026-5510
-        </Alert>
-      )}
-
-      {/* Table */}
-      <Paper sx={{ p: 2 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-          <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)}>
-            <Tab label={`All (${mockSNCs.length})`} />
-            <Tab label={`Open (${openCount})`} />
-            <Tab label={`Pending Review (${pendingReviewCount})`} />
-            <Tab label={`SCAR Issued (${scarCount})`} />
-            <Tab label={`Closed (${closedCount})`} />
-          </Tabs>
-          <TextField inputProps={{ 'aria-label': "Search SNCs" }}
-            size="small"
-            placeholder="Search SNCs..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon fontSize="small" />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ width: 250 }}
-          />
-        </Box>
-
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>SNC #</TableCell>
-                <TableCell>Supplier</TableCell>
-                <TableCell>Issue Type</TableCell>
-                <TableCell>Severity</TableCell>
-                <TableCell>Heat/Lot</TableCell>
-                <TableCell align="right">Cost Impact</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell>Owner</TableCell>
-                <TableCell align="center">Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {filteredSNCs.map((snc) => {
-                const severity = severityConfig[snc.severity]
-                const SeverityIcon = severity.icon
-                const status = statusConfig[snc.status]
-                return (
-                  <TableRow key={snc.id} hover>
-                    <TableCell>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        {snc.sncNumber}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {new Date(snc.createdAt).toLocaleDateString()}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2">{snc.supplier}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {snc.supplierId}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2">{issueTypeLabels[snc.issueType]}</Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        icon={<SeverityIcon fontSize="small" />}
-                        label={severity.label}
-                        color={severity.color}
-                        size="small"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      {snc.heatNumber || '-'}
-                      {snc.quantityAffected && (
-                        <Typography variant="caption" display="block" color="text.secondary">
-                          {snc.quantityAffected.toLocaleString()} {snc.uom}
-                        </Typography>
-                      )}
-                    </TableCell>
-                    <TableCell align="right">
-                      ${snc.estimatedCost?.toLocaleString() || '0'}
-                    </TableCell>
-                    <TableCell>
-                      <Chip label={status.label} color={status.color} size="small" />
-                      {snc.scarNumber && (
-                        <Typography variant="caption" display="block" color="error">
-                          {snc.scarNumber}
-                        </Typography>
-                      )}
-                    </TableCell>
-                    <TableCell>{snc.owner}</TableCell>
-                    <TableCell align="center">
-                      <IconButton aria-label="View"
-                        size="small"
-                        color="primary"
-                        onClick={() => setSelectedSNC(snc)}
-                      >
-                        <ViewIcon fontSize="small" />
-                      </IconButton>
-                      {snc.status === 'OPEN' && (
-                        <IconButton onClick={notBuilt} aria-label="Send" size="small" color="info">
-                          <SendIcon fontSize="small" />
-                        </IconButton>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Paper>
-
-      {/* Create SNC Dialog */}
-      <Dialog
-        open={createDialogOpen}
-        onClose={() => setCreateDialogOpen(false)}
-        maxWidth="md"
-        fullWidth
-      >
-        <DialogTitle>Create Supplier Nonconformance</DialogTitle>
-        <DialogContent dividers>
-          <Grid container spacing={2} sx={{ mt: 1 }}>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Supplier *</InputLabel>
-                <Select label="Supplier" required defaultValue="">
-                  <MenuItem value="SUP-001">Nucor Corporation</MenuItem>
-                  <MenuItem value="SUP-002">ArcelorMittal</MenuItem>
-                  <MenuItem value="SUP-003">Steel Dynamics</MenuItem>
-                  <MenuItem value="SUP-005">SSAB</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Issue Type *</InputLabel>
-                <Select label="Issue Type" required defaultValue="">
-                  {Object.entries(issueTypeLabels).map(([key, label]) => (
-                    <MenuItem key={key} value={key}>
-                      {label}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Severity *</InputLabel>
-                <Select label="Severity" required defaultValue="">
-                  <MenuItem value="CRITICAL">Critical (Safety/Major Impact)</MenuItem>
-                  <MenuItem value="MAJOR">Major (Significant Impact)</MenuItem>
-                  <MenuItem value="MINOR">Minor (Limited Impact)</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Linked Receipt (Optional)</InputLabel>
-                <Select label="Linked Receipt (Optional)" defaultValue="">
-                  <MenuItem value="RCV-26-0142">RCV-26-0142</MenuItem>
-                  <MenuItem value="RCV-26-0141">RCV-26-0141</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="Heat/Lot Number" />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="PO Reference" />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                label="Description of Issue" required
-                multiline
-                rows={4}
-                placeholder="Describe the nonconformance in detail..."
-              />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="Quantity Affected" type="number" />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="Estimated Cost Impact ($)" type="number" />
-            </Grid>
-            <Grid item xs={12}>
-              <FileUploadZone
-                compact
-                entityType="SNC"
-                accept="application/pdf,image/*"
-                buttonLabel="Add Attachments"
-                multiple
-              />
-            </Grid>
+    <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="md" fullWidth>
+      <DialogTitle>New supplier nonconformance</DialogTitle>
+      <DialogContent>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Grid container spacing={2} sx={{ mt: 0 }}>
+          <Grid item xs={12} md={5}><TextField label="Stock item (tag number)" value={form.coilNumber} onChange={set('coilNumber')} fullWidth required inputProps={{ 'data-field': 'snc-item' }} /></Grid>
+          <Grid item xs={12} md={7}>
+            <TextField select label="Supplier" value={form.supplierId} onChange={set('supplierId')} fullWidth helperText="Leave empty to use the mill of the item's heat">
+              <MenuItem value="">From the heat</MenuItem>
+              {(options?.suppliers || []).map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
+            </TextField>
           </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setCreateDialogOpen(false)}>Cancel</Button>
-          <Button variant="outlined" onClick={() => setCreateDialogOpen(false)}>
-            Save Draft
-          </Button>
-          <Button variant="contained" onClick={() => setCreateDialogOpen(false)}>
-            Create & Notify Supplier
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
+          <Grid item xs={12} md={6}>
+            <TextField select label="What is wrong" value={form.defectType} onChange={set('defectType')} fullWidth>
+              {(options?.defectTypes || []).map((d) => <MenuItem key={d} value={d}>{words(d)}</MenuItem>)}
+            </TextField>
+          </Grid>
+          <Grid item xs={12} md={6}>
+            <TextField select label="Severity" value={form.severity} onChange={set('severity')} fullWidth>
+              {(options?.severities || []).map((d) => <MenuItem key={d} value={d}>{words(d)}</MenuItem>)}
+            </TextField>
+          </Grid>
+          <Grid item xs={12}><TextField label="Description" value={form.description} onChange={set('description')} fullWidth required multiline minRows={3} helperText="What was found, where and how much (at least 10 characters)" inputProps={{ 'data-field': 'snc-description' }} /></Grid>
+          <Grid item xs={6} md={4}><TextField label="Quantity affected" type="number" value={form.qtyAffected} onChange={set('qtyAffected')} fullWidth required inputProps={{ min: 0, step: 'any', 'data-field': 'snc-qty' }} /></Grid>
+          <Grid item xs={6} md={3}>
+            <TextField select label="Unit" value={form.unit} onChange={set('unit')} fullWidth>
+              <MenuItem value="LB">Pounds</MenuItem><MenuItem value="EA">Pieces</MenuItem><MenuItem value="FT">Feet</MenuItem>
+            </TextField>
+          </Grid>
+          <Grid item xs={12} md={5}><TextField label="Cost (USD)" type="number" value={form.costImpact} onChange={set('costImpact')} fullWidth inputProps={{ min: 0, step: '0.01', 'data-field': 'snc-cost' }} /></Grid>
+          <Grid item xs={12}><FormControlLabel control={<Checkbox checked={form.placeHold} onChange={(e) => setForm((f) => ({ ...f, placeHold: e.target.checked }))} />} label="Put the stock item on a quality hold" /></Grid>
+        </Grid>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button variant="contained" onClick={save} disabled={busy || !ready} data-action="save-snc">Raise nonconformance</Button>
+      </DialogActions>
+    </Dialog>
   )
 }
 
-function SNCDetailView({ snc, onBack }) {
-  const severity = severityConfig[snc.severity]
-  const status = statusConfig[snc.status]
-  const SeverityIcon = severity.icon
+function RecordDialog({ id, options, onClose, onChanged, say }) {
+  const navigate = useNavigate()
+  const { data: row, loading, error, reload, setData } = useLoad(id ? `${SQ}/nonconformances/${id}` : null, { skip: !id })
+  const [disposition, setDisposition] = useState('')
+  const [notes, setNotes] = useState('')
+  const [edit, setEdit] = useState(null)
+  const [problem, setProblem] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { if (row) { setDisposition(row.disposition === 'PENDING' ? '' : row.disposition); setNotes(''); setProblem(''); setEdit(null) } }, [row])
+  const act = async (fn, message) => {
+    setBusy(true); setProblem('')
+    try { const out = await fn(); if (out?.id === id) setData(out); else await reload(); onChanged(); if (message) say(message) } catch (e) { setProblem(e.message) } finally { setBusy(false) }
+  }
+  const closed = row?.status === 'CLOSED'
+  const scar = row?.scars?.[0]
+  return (
+    <Dialog open={Boolean(id)} onClose={busy ? undefined : onClose} maxWidth="md" fullWidth data-dialog="snc">
+      <DialogTitle sx={{ pr: 6 }}>
+        <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
+          <span>{row?.sncNumber || 'Nonconformance'}</span>
+          {row && <StatusChip value={row.status} label={LABELS[row.status]} />}
+          {row && <StatusChip value={row.severity} />}
+        </Stack>
+        <IconButton onClick={onClose} aria-label="Close" sx={{ position: 'absolute', right: 8, top: 8 }}><CloseIcon /></IconButton>
+      </DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error">{error}</Alert>}
+        {problem && <Alert severity="error" sx={{ mb: 2 }} data-alert="problem">{problem}</Alert>}
+        {!row && loading && <Typography color="text.secondary">Loading</Typography>}
+        {row && (
+          <>
+            <Stack direction="row" spacing={3} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
+              <Field label="Supplier">{row.supplier?.name}</Field>
+              <Field label="Stock item">{row.item?.coilNumber}</Field>
+              <Field label="Heat">{row.heat?.heatNumber}</Field>
+              <Field label="Purchase order">{row.purchaseOrder?.orderNumber}</Field>
+              <Field label="What is wrong">{words(row.defectType)}</Field>
+              <Field label="Quantity affected">{fmtQty(row.qtyAffected, row.unit)}</Field>
+              <Field label="Cost">{money(row.costImpact)}</Field>
+              <Field label="Raised">{fmtDate(row.createdAt)}{row.createdBy ? ` by ${row.createdBy}` : ''}</Field>
+              <Field label="Branch">{row.location?.name}</Field>
+            </Stack>
+            {edit ? (
+              <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
+                <Stack spacing={2}>
+                  <TextField label="Description" value={edit.description} onChange={(e) => setEdit({ ...edit, description: e.target.value })} fullWidth multiline minRows={3} inputProps={{ 'data-field': 'edit-description' }} />
+                  <Stack direction="row" spacing={2}>
+                    <TextField select label="Severity" value={edit.severity} onChange={(e) => setEdit({ ...edit, severity: e.target.value })} sx={{ minWidth: 160 }}>
+                      {(options?.severities || [edit.severity]).map((d) => <MenuItem key={d} value={d}>{words(d)}</MenuItem>)}
+                    </TextField>
+                    <TextField label="Cost (USD)" type="number" value={edit.costImpact} onChange={(e) => setEdit({ ...edit, costImpact: e.target.value })} inputProps={{ min: 0, step: '0.01', 'data-field': 'edit-cost' }} />
+                  </Stack>
+                  <Stack direction="row" spacing={1}>
+                    <Button variant="contained" size="small" disabled={busy} onClick={() => act(() => call(`${SQ}/nonconformances/${id}`, 'PUT', { description: edit.description, severity: edit.severity, costImpact: edit.costImpact === '' ? null : Number(edit.costImpact) }), 'Nonconformance saved')} data-action="save-edit">Save</Button>
+                    <Button size="small" onClick={() => setEdit(null)}>Cancel</Button>
+                  </Stack>
+                </Stack>
+              </Paper>
+            ) : (
+              <Box sx={{ mb: 2 }}>
+                <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>{row.description}</Typography>
+                {!closed && <Button size="small" sx={{ mt: 0.5 }} onClick={() => setEdit({ description: row.description, severity: row.severity, costImpact: row.costImpact ?? '' })} data-action="edit-snc">Edit description, severity or cost</Button>}
+              </Box>
+            )}
+            {row.inspection && (
+              <Alert severity="info" sx={{ mb: 2 }} action={<Button color="inherit" size="small" onClick={() => navigate(`/sqm/inspections?open=${row.inspection.id}`)}>Open</Button>}>
+                Raised by incoming inspection {row.inspection.inspectionNumber}.
+              </Alert>
+            )}
+            <Typography variant="subtitle2" gutterBottom>Hold</Typography>
+            <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }} data-panel="hold">
+              {row.hold ? (
+                <>
+                  <StatusChip value={row.hold.status} label={row.hold.status === 'ACTIVE' ? 'On quality hold' : 'Hold released'} />
+                  <Typography variant="body2" color="text.secondary">
+                    {row.hold.status === 'ACTIVE' ? `since ${fmtDate(row.hold.holdDate)}` : `released ${fmtDate(row.hold.resolvedDate)}`}. The stock item is {words(row.item?.status).toLowerCase()}.
+                  </Typography>
+                </>
+              ) : <Typography variant="body2" color="text.secondary">No hold was placed for this nonconformance.</Typography>}
+            </Stack>
+            <Divider sx={{ mb: 2 }} />
+            <Typography variant="subtitle2" gutterBottom>Disposition</Typography>
+            {row.disposition !== 'PENDING' && (
+              <Box sx={{ mb: 1.5 }}>
+                <Typography variant="body2"><strong>{words(row.disposition)}</strong>{row.dispositionAt ? `, decided ${fmtDateTime(row.dispositionAt)}` : ''}{row.dispositionBy ? ` by ${row.dispositionBy}` : ''}</Typography>
+                {row.dispositionNotes && <Typography variant="body2" color="text.secondary">{row.dispositionNotes}</Typography>}
+              </Box>
+            )}
+            {!closed && (
+              <Stack spacing={1.5} sx={{ mb: 2 }}>
+                <TextField select size="small" label={row.disposition === 'PENDING' ? 'What happens to the material' : 'Change the disposition'} value={disposition} onChange={(e) => setDisposition(e.target.value)} sx={{ maxWidth: 320 }} SelectProps={{ SelectDisplayProps: { 'data-field': 'disposition' } }}>
+                  {(options?.dispositions || []).map((d) => <MenuItem key={d} value={d}>{words(d)}</MenuItem>)}
+                </TextField>
+                {disposition && <Typography variant="caption" color="text.secondary">{DISPOSITION_HELP[disposition]}</Typography>}
+                <TextField size="small" label="Why, and what was agreed with the supplier" value={notes} onChange={(e) => setNotes(e.target.value)} fullWidth multiline minRows={2} inputProps={{ 'data-field': 'disposition-notes' }} />
+                <Box>
+                  <Button variant="contained" size="small" disabled={busy || !disposition || notes.trim().length < 5 || (disposition === row.disposition && !notes.trim())}
+                    onClick={() => act(() => call(`${SQ}/nonconformances/${id}/disposition`, 'POST', { disposition, notes: notes.trim() }), 'Disposition recorded')} data-action="save-disposition">
+                    Record disposition
+                  </Button>
+                </Box>
+              </Stack>
+            )}
+            {closed && <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Closed {fmtDateTime(row.closedAt)}{row.closedBy ? ` by ${row.closedBy}` : ''}.</Typography>}
+            <Divider sx={{ mb: 2 }} />
+            <Typography variant="subtitle2" gutterBottom>Corrective action from the supplier</Typography>
+            {scar
+              ? <Alert severity="info" action={<Button color="inherit" size="small" onClick={() => navigate(`/sqm/scar?open=${scar.id}`)}>Open</Button>}>{scar.scarNumber} ({words(scar.status).toLowerCase()})</Alert>
+              : <Button size="small" variant="outlined" disabled={busy} data-action="raise-scar"
+                  onClick={async () => { setBusy(true); setProblem(''); try { const s = await call(`${SQ}/scars`, 'POST', { nonconformanceId: id }); say(`${s.scarNumber} drafted`); navigate(`/sqm/scar?open=${s.id}`) } catch (e) { setProblem(e.message) } finally { setBusy(false) } }}>
+                  Raise a SCAR for this nonconformance
+                </Button>}
+          </>
+        )}
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} disabled={busy}>Close window</Button>
+        {row && row.status === 'DISPOSITIONED' && <Button variant="contained" color="success" disabled={busy} onClick={() => act(() => call(`${SQ}/nonconformances/${id}/close`, 'POST', {}), 'Nonconformance closed')} data-action="close-snc">Close nonconformance</Button>}
+      </DialogActions>
+    </Dialog>
+  )
+}
 
-  const workflowSteps = ['Open', 'Supplier Notified', 'Response Received', 'Under Review', 'Resolved']
-  const currentStep = snc.status === 'CLOSED' ? 4 :
-    snc.status === 'SCAR_ISSUED' ? 3 :
-    ['RESPONSE_RECEIVED', 'UNDER_REVIEW'].includes(snc.status) ? 2 :
-    ['SUPPLIER_NOTIFIED', 'AWAITING_RESPONSE'].includes(snc.status) ? 1 : 0
+export default function SupplierNonconformancePage() {
+  const [params, setParams] = useSearchParams()
+  const openId = params.get('open')
+  const [status, setStatus] = useState('')
+  const [supplierId, setSupplierId] = useState('')
+  const [search, setSearch] = useState('')
+  const [offset, setOffset] = useState(0)
+  const [adding, setAdding] = useState(false)
+  const [toast, say] = useToast()
+  const term = useDebounced(search)
+  useEffect(() => { setOffset(0) }, [status, supplierId, term])
+  const list = useLoad(`${SQ}/nonconformances${query({ status, supplierId, search: term, limit: LIMIT, offset })}`)
+  const options = useLoad(`${SQ}/options`)
+  const rows = list.data?.data || []
+  const open = (id) => setParams(id ? { open: id } : {}, { replace: true })
 
   return (
     <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Button variant="text" onClick={onBack} sx={{ mb: 1 }}>
-            ← Back to SNCs
-          </Button>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <Typography variant="h4" sx={{ fontWeight: 700 }}>
-              {snc.sncNumber}
-            </Typography>
-            <Chip
-              icon={<SeverityIcon fontSize="small" />}
-              label={severity.label}
-              color={severity.color}
-            />
-            <Chip label={status.label} color={status.color} />
-          </Box>
-          <Typography variant="body2" color="text.secondary">
-            {snc.supplier} | Created {new Date(snc.createdAt).toLocaleString()}
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button onClick={notBuilt} variant="outlined" startIcon={<EmailIcon />}>
-            Notify Supplier
-          </Button>
-          <Button onClick={notBuilt} variant="contained" color="error" startIcon={<SCARIcon />}>
-            Issue SCAR
-          </Button>
-        </Box>
-      </Box>
-
-      {/* Workflow Progress */}
-      <Paper sx={{ p: 3, mb: 3 }}>
-        <Stepper activeStep={currentStep} alternativeLabel>
-          {workflowSteps.map((label) => (
-            <Step key={label}>
-              <StepLabel>{label}</StepLabel>
-            </Step>
-          ))}
-        </Stepper>
+      <PageHeader icon={SNCIcon} title="Supplier Nonconformances" subtitle="Material from suppliers that is not what was ordered, and what was done with it">
+        <Button startIcon={<RefreshIcon />} onClick={list.reload}>Refresh</Button>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setAdding(true)} data-action="new-snc">New nonconformance</Button>
+      </PageHeader>
+      <StatusTabs value={status} onChange={setStatus} statuses={STATUSES} counts={list.data?.meta?.counts} labels={LABELS} />
+      <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+          <TextField size="small" label="Search number, tag or description" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ minWidth: 280 }} inputProps={{ 'data-field': 'search' }} />
+          <TextField size="small" select label="Supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} sx={{ minWidth: 260 }}>
+            <MenuItem value="">Any</MenuItem>
+            {(options.data?.suppliers || []).map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
+          </TextField>
+        </Stack>
       </Paper>
-
-      <Grid container spacing={3}>
-        {/* Main Info */}
-        <Grid item xs={12} md={8}>
-          <Paper sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" gutterBottom>
-              Issue Details
-            </Typography>
-            <Divider sx={{ mb: 2 }} />
-            
-            <Grid container spacing={2}>
-              <Grid item xs={6}>
-                <Typography variant="caption" color="text.secondary">
-                  Issue Type
-                </Typography>
-                <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                  {issueTypeLabels[snc.issueType]}
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography variant="caption" color="text.secondary">
-                  Heat/Lot Number
-                </Typography>
-                <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                  {snc.heatNumber || 'N/A'}
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography variant="caption" color="text.secondary">
-                  Quantity Affected
-                </Typography>
-                <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                  {snc.quantityAffected?.toLocaleString() || 'N/A'} {snc.uom}
-                </Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography variant="caption" color="text.secondary">
-                  Estimated Cost Impact
-                </Typography>
-                <Typography variant="body1" sx={{ fontWeight: 500, color: 'error.main' }}>
-                  ${snc.estimatedCost?.toLocaleString() || '0'}
-                </Typography>
-              </Grid>
-              <Grid item xs={12}>
-                <Typography variant="caption" color="text.secondary">
-                  Description
-                </Typography>
-                <Typography variant="body1">
-                  {snc.description}
-                </Typography>
-              </Grid>
-            </Grid>
-          </Paper>
-
-          {/* Activity Timeline */}
-          <Paper sx={{ p: 3 }}>
-            <Typography variant="h6" gutterBottom>
-              Activity
-            </Typography>
-            <Divider sx={{ mb: 2 }} />
-            
-            <List>
-              <ListItem>
-                <ListItemAvatar>
-                  <Avatar sx={{ bgcolor: 'warning.main' }}>
-                    <WarningIcon />
-                  </Avatar>
-                </ListItemAvatar>
-                <ListItemText
-                  primary="SNC Created"
-                  secondary={`${snc.owner} created this nonconformance - ${new Date(snc.createdAt).toLocaleString()}`}
-                />
-              </ListItem>
-              {snc.status !== 'OPEN' && (
-                <ListItem>
-                  <ListItemAvatar>
-                    <Avatar sx={{ bgcolor: 'info.main' }}>
-                      <EmailIcon />
-                    </Avatar>
-                  </ListItemAvatar>
-                  <ListItemText
-                    primary="Supplier Notified"
-                    secondary="Email sent to quality@supplier.com - Feb 3, 2026 11:35 AM"
-                  />
-                </ListItem>
-              )}
-              {['RESPONSE_RECEIVED', 'UNDER_REVIEW', 'SCAR_ISSUED', 'CLOSED'].includes(snc.status) && (
-                <ListItem>
-                  <ListItemAvatar>
-                    <Avatar sx={{ bgcolor: 'secondary.main' }}>
-                      <CommentIcon />
-                    </Avatar>
-                  </ListItemAvatar>
-                  <ListItemText
-                    primary="Supplier Response Received"
-                    secondary="Supplier acknowledged the issue and is investigating - Feb 4, 2026 9:00 AM"
-                  />
-                </ListItem>
-              )}
-            </List>
-
-            <Divider sx={{ my: 2 }} />
-            <TextField inputProps={{ 'aria-label': "Add a comment" }}
-              fullWidth
-              placeholder="Add a comment..."
-              multiline
-              rows={2}
-            />
-            <Box sx={{ mt: 1, display: 'flex', gap: 1 }}>
-              <Button onClick={notBuilt} variant="contained" size="small">
-                Add Comment
-              </Button>
-              <FileUploadZone
-                compact
-                entityType="SNC"
-                accept="application/pdf,image/*"
-                buttonLabel="Attach File"
-              />
-            </Box>
-          </Paper>
-        </Grid>
-
-        {/* Sidebar */}
-        <Grid item xs={12} md={4}>
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Supplier
-            </Typography>
-            <Typography variant="body1" sx={{ fontWeight: 600 }}>
-              {snc.supplier}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {snc.supplierId}
-            </Typography>
-          </Paper>
-
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Owner
-            </Typography>
-            <Typography variant="body1" sx={{ fontWeight: 600 }}>
-              {snc.owner}
-            </Typography>
-          </Paper>
-
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Response Due
-            </Typography>
-            <Typography variant="body1" sx={{ fontWeight: 600, color: 'warning.main' }}>
-              {snc.responseDueDate
-                ? new Date(snc.responseDueDate).toLocaleDateString()
-                : 'Not set'}
-            </Typography>
-          </Paper>
-
-          {snc.scarNumber && (
-            <Paper sx={{ p: 2, mb: 2, bgcolor: 'error.lighter' }}>
-              <Typography variant="subtitle2" color="error" gutterBottom>
-                Linked SCAR
-              </Typography>
-              <Typography variant="body1" sx={{ fontWeight: 600, color: 'error.main' }}>
-                {snc.scarNumber}
-              </Typography>
-            </Paper>
-          )}
-
-          <Paper sx={{ p: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Attachments
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              No attachments yet
-            </Typography>
-            <FileUploadZone
-              compact
-              entityType="SNC"
-              accept="application/pdf,image/*"
-              buttonLabel="Add Attachment"
-              sx={{ mt: 1 }}
-            />
-          </Paper>
-        </Grid>
-      </Grid>
+      <TableContainer component={Paper} variant="outlined">
+        <Table size="small" data-table="nonconformances">
+          <TableHead>
+            <TableRow>
+              <TableCell>Number</TableCell><TableCell>Raised</TableCell><TableCell>Supplier</TableCell><TableCell>Stock item</TableCell><TableCell>What is wrong</TableCell><TableCell>Severity</TableCell>
+              <TableCell align="right">Quantity</TableCell><TableCell align="right">Cost</TableCell><TableCell>Disposition</TableCell><TableCell>Hold</TableCell><TableCell>Status</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {rows.length === 0 && (
+              <EmptyRow colSpan={11} loading={list.loading} error={list.error}>
+                {status || term || supplierId ? 'No nonconformance matches these filters.' : 'No supplier nonconformance has been raised. A failed incoming inspection raises one.'}
+              </EmptyRow>
+            )}
+            {rows.map((r) => (
+              <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(r.id)} data-row={r.sncNumber}>
+                <TableCell><Typography variant="body2" fontWeight={600}>{r.sncNumber}</Typography>{r.scars?.[0] && <Typography variant="caption" color="text.secondary">{r.scars[0].scarNumber}</Typography>}</TableCell>
+                <TableCell sx={{ whiteSpace: 'nowrap' }}>{fmtDate(r.createdAt)}</TableCell>
+                <TableCell>{r.supplier?.name}</TableCell>
+                <TableCell>{r.item?.coilNumber}</TableCell>
+                <TableCell>{words(r.defectType)}</TableCell>
+                <TableCell><StatusChip value={r.severity} /></TableCell>
+                <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>{fmtQty(r.qtyAffected, r.unit)}</TableCell>
+                <TableCell align="right">{money(r.costImpact)}</TableCell>
+                <TableCell>{r.disposition === 'PENDING' ? 'Not decided' : words(r.disposition)}</TableCell>
+                <TableCell>{r.hold ? <StatusChip value={r.hold.status} label={r.hold.status === 'ACTIVE' ? 'On hold' : 'Released'} /> : ''}</TableCell>
+                <TableCell><StatusChip value={r.status} label={LABELS[r.status]} /></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        <Pager total={list.data?.meta?.total} limit={LIMIT} offset={offset} onChange={setOffset} />
+      </TableContainer>
+      <NewDialog open={adding} options={options.data} onClose={() => setAdding(false)} onSaved={(out) => { setAdding(false); list.reload(); say(`${out.sncNumber} raised`); open(out.id) }} />
+      <RecordDialog id={openId} options={options.data} onClose={() => open(null)} onChanged={list.reload} say={say} />
+      {toast}
     </Box>
   )
 }

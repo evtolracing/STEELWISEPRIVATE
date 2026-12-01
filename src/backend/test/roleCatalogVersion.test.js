@@ -161,3 +161,13 @@ test('the user list shows a login\'s private fields to whoever may edit logins, 
   assert.ok(Object.keys(full).length >= Object.keys(less).length);
   assert.deepEqual(forViewer(person, { id: 'p', role: 'CSR' }, false), forViewer(person, { id: 'x', role: 'CSR' }, true));
 });
+
+test('a role saved under an older catalog lists its rights in the order of its default, so a reset to that default reads as no change', () => {
+  // CSR holds customer-quality rights added in catalog 4. Saved under catalog 1 it lacks them; read back it must
+  // equal its default in order too (ui-roles: "the clerk role is reset" compared the lists in order and failed).
+  const csr = BUILTIN_DEFAULTS.CSR.grants;
+  assert.ok(QUALITY_4.some((p) => csr.includes(p)), 'CSR holds a catalog 4 right');
+  const saved = csr.filter((p) => !(ADDED_IN[p] > 1));
+  assert.deepEqual(storedRole(row('CSR', saved)).grants, csr);
+  assert.deepEqual(storedRole(row('CSR', [...saved, catalogMark(3)])).grants, csr);
+});

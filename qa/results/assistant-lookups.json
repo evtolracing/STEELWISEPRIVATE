@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-01T07:10:50.604Z",
-  "passed": 20,
+  "ranAt": "2026-12-01T07:25:32.803Z",
+  "passed": 24,
   "failed": 0,
   "results": [
     {
@@ -95,6 +95,26 @@
     },
     {
       "name": "a status filter gives the full count of that status, not one page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "top customers by orders group on the real customer field, with every order counted",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "sales in a period sum the real invoice amount by invoice date",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a field the records lack is refused with the real fields instead of \"(none)\"",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the aging buckets the guide calls past due exist on the aging screen",
       "pass": true,
       "detail": ""
     },

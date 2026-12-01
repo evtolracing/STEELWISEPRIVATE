@@ -19,10 +19,10 @@ export const ADDRESS_GUIDE = `
 Company overview: /api/dashboard (stock totals, the count of orders in each status, recent orders) · /api/dashboard/kpis
 Status values. Orders: DRAFT, PENDING, CONFIRMED, PARTIAL, COMPLETE, CANCELLED, HOLD ("open" orders are PENDING, CONFIRMED, PARTIAL and HOLD). Quotes: DRAFT, PENDING_APPROVAL, SENT, COUNTERED, ACCEPTED, REJECTED, EXPIRED. RFQs: DRAFT, SUBMITTED, IN_REVIEW, QUOTED, ACCEPTED, REJECTED, EXPIRED, WITHDRAWN. Jobs: ORDERED, SCHEDULED, IN_PROCESS, WAITING_QC, PACKAGING, READY_TO_SHIP, SHIPPED, COMPLETED, CANCELLED, ON_HOLD. Shipments: PENDING, LOADING, IN_TRANSIT, DELIVERED, EXCEPTION, CANCELLED, LOST. Invoices: DRAFT, SENT, PARTIAL, PAID, OVERDUE, CANCELLED.
 Counting: totalRecords in a lookup is the true count. For "how many by status", use /api/dashboard or a list with its status param. Never count rows of one page, and never judge an order's status from its lines.
-Sales: /api/sales-dashboard (params range=week|month|quarter) · /api/orders (params view=summary, search=order number or PO or customer name, status, limit up to 100, offset) · /api/orders/{id} · /api/orders/{id}/cost · /api/orders/credit-holds
+Sales: /api/sales-dashboard (params range=week|month|quarter) · /api/orders (params view=summary, search=order number or PO or customer name, status, limit up to 100, offset; fields orderNumber, orderDate, status, totalAmount, buyer.name = the customer) · /api/orders/{id} · /api/orders/{id}/cost · /api/orders/credit-holds
 Quotes and RFQs: /api/quotes (params status, customerId, limit) · /api/quotes/{id} · /api/rfqs (params status, customerId, limit) · /api/rfqs/{id}
 Customers: /api/customers (params search=name or code, limit) · /api/customers/{id}
-Money: /api/invoices (params customerId, status; fields invoiceNumber, invoiceDate, totalAmount, paidAmount, status) · /api/invoices/{id} · /api/invoices/aging (who owes what, by age) · /api/returns (params search, status) · /api/returns/summary · /api/ledger/status
+Money: /api/invoices (params customerId, status; fields invoiceNumber, invoiceDate, totalAmount, paidAmount, status) · /api/invoices/{id} · /api/invoices/aging (who owes what, per customer: notDue is not yet due; days1to30, days31to60, days61to90 and over90 are all PAST DUE, so anyone with an amount in those owes money past due) · /api/returns (params search, status) · /api/returns/summary · /api/ledger/status
 Stock: /api/inventory/summary (totals) · /api/inventory/search (params search=grade, form, size or text; locationId; division) · /api/coils (stock pieces; params grade, form, status, locationId, limit) · /api/coils/number/{pieceNumber} · /api/purchase-orders/supply-position (on hand, on order and demand by branch and grade) · /api/purchase-orders/suppliers · /api/inventory/transfers
 Products: /api/products/search (params search, division, category) · /api/products/{id} · /api/grades
 Mill certs and heats: /api/heats · /api/heats/{heatNumber}/trace · /api/documents
@@ -32,17 +32,32 @@ Branches and people: /api/admin/locations (branches) · /api/staff/operators · 
 Quality, safety, maintenance, executive: use list_addresses with /api/production-quality, /api/supplier-quality, /api/customer-quality, /api/safety, /api/maintenance-orders, /api/maintenance, /api/assets, /api/executive, /api/ops-cockpit
 `.trim();
 
+/** The company's own time zone, used when the screen does not send the asker's. */
+export const DEFAULT_TIME_ZONE = process.env.BUSINESS_TIME_ZONE || 'America/Detroit';
+
+/** A time zone name the runtime knows ("America/Los_Angeles"), or the default. */
+export function zoneOrDefault(tz) {
+  if (typeof tz !== 'string' || !tz.trim() || tz.length > 64) return DEFAULT_TIME_ZONE;
+  try { new Intl.DateTimeFormat('en-US', { timeZone: tz.trim() }); return tz.trim(); } catch { return DEFAULT_TIME_ZONE; }
+}
+
+/** The calendar day it is for the person asking: "2026-11-30" at 11 PM in Los Angeles, even when UTC is already December 1. */
+export function localDay(now = new Date(), tz = DEFAULT_TIME_ZONE) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: zoneOrDefault(tz), year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+
 /** The instructions the model gets. `who` describes the person asking, from the server's own record of them. */
-export function agentSystemPrompt(who, now = new Date(), branchPicked = false) {
+export function agentSystemPrompt(who, now = new Date(), branchPicked = false, timeZone = DEFAULT_TIME_ZONE) {
   return `You are SteelWise AI, the assistant inside SteelWise, the system a steel and metals service center runs on: sales, quotes, orders, stock, production, shipping, invoicing, quality and safety.
 
-You are speaking with ${who}. Today is ${now.toISOString().slice(0, 10)}.${branchPicked ? ' They have picked one branch in the top bar, so every lookup shows that branch only: say so when you give totals.' : ''}
+You are speaking with ${who}. Today is ${localDay(now, timeZone)} where they are. Use this day for "today", "this week" and "this month".${branchPicked ? ' They have picked one branch in the top bar, so every lookup shows that branch only: say so when you give totals.' : ''}
 
 HOW TO ANSWER
 - For anything about this company's records (orders, customers, stock, jobs, shipments, invoices, quotes and so on), look it up with the look_up tool before answering. Never answer those from memory.
 - To find one record by its number (SO-..., Q-..., INV-...), look up the list with params search=<number> (or match=<number>), then open it by its id.
 - For "top", "most", "by customer", "by branch", "by grade", totals of money or weight: use look_up with group_by and/or sum on the list. It reads every page for you. Never add up or rank rows yourself.
 - For a period ("this month", "last week", "since Monday"), add from/to (YYYY-MM-DD) and date_field. Sales in a period = invoices with date_field invoiceDate and sum totalAmount (or orders with date_field orderDate). Quotes are not sales.
+- When a lookup answers with fieldsAvailable, you named a field the records do not have: ask again with the right one. Never report a total of 0 or a group of "(none)" that came from a wrong field.
 - Plan the fewest lookups that answer the question. Lists come newest first. Use params to filter, and match to find one record in a list. To see one record in full, look it up by its id.
 - When a lookup says notAllowed, tell the person their role does not have access to that, and do not try to reach the same records another way.
 - Questions about steel in general (grades, specs, weights, processes, conversions) can be answered from your own knowledge without lookups. Say when a figure is a general rule rather than a company record.
@@ -79,11 +94,11 @@ export function statusLine(call) {
  * Runs the conversation. `onStatus(text)` is called before each lookup. Returns { content, areas, lookups, refused }.
  * `ai` is the provider service (a stand-in in tests).
  */
-export async function runAgent({ messages, user, app, req, config = {}, onStatus = () => {}, ai = aiProvider, now = Date.now }) {
+export async function runAgent({ messages, user, app, req, config = {}, onStatus = () => {}, ai = aiProvider, now = Date.now, timeZone }) {
   const provider = await ai.toolProvider();
   if (!provider) throw Object.assign(new Error('No provider that can look records up'), { kind: 'NoToolProvider' });
   const started = now();
-  const convo = [{ role: 'system', content: agentSystemPrompt(describeUser(user), new Date(), Boolean(req?.view?.branchId)) }, ...messages];
+  const convo = [{ role: 'system', content: agentSystemPrompt(describeUser(user), new Date(), Boolean(req?.view?.branchId), zoneOrDefault(timeZone)) }, ...messages];
   const areas = new Set();
   let lookups = 0;
   let refused = 0;

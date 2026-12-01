@@ -32,8 +32,10 @@ const stub = http.createServer((req, res) => {
     let message;
     if (!toolResults.length && body.tools?.length) {
       // The question is the lookup to make: "LOOKUP <path> <json params>".
-      const [, p, params] = question.match(/^LOOKUP (\S+)\s*(\{.*\})?$/) || [];
-      const args = p ? { path: p, ...(params ? { params: JSON.parse(params) } : {}) } : { path: '/api/dashboard/kpis' };
+      // "ARGS <json>" passes the tool arguments as they are (group_by, sum, from, to, date_field).
+      const full = question.match(/^ARGS (\{.*\})$/);
+      const [, p, params] = full ? [null, 'ARGS', null] : (question.match(/^LOOKUP (\S+)\s*(\{.*\})?$/) || []);
+      const args = full ? JSON.parse(full[1]) : p ? { path: p, ...(params ? { params: JSON.parse(params) } : {}) } : { path: '/api/dashboard/kpis' };
       message = { role: 'assistant', content: null, tool_calls: [{ id: 'call_1', type: 'function', function: { name: p === 'LIST' ? 'list_addresses' : 'look_up', arguments: JSON.stringify(p === 'LIST' ? { prefix: JSON.parse(params).prefix } : args) } }] };
     } else {
       message = { role: 'assistant', content: `RESULT ${toolResults.map((t) => t.content).join(' | ')}` };
@@ -165,6 +167,18 @@ try {
   const confirmed = resultOf((await ask('admin', 'LOOKUP /api/orders {"status":"CONFIRMED"}')).body.content);
   const confirmedScreen = await direct('admin', '/api/orders?status=CONFIRMED&limit=100');
   ok('a status filter gives the full count of that status, not one page', String(confirmed.totalRecords) === confirmedScreen.total, `${confirmed.totalRecords} vs ${confirmedScreen.total}`);
+
+  // 10b. The field names the guide gives are the real ones: customers on orders, money and dates on invoices, aging buckets.
+  const byCustomer = resultOf((await ask('admin', 'ARGS {"path":"/api/orders","group_by":"buyer.name"}')).body.content);
+  const ordersScreen = await direct('admin', '/api/orders?limit=100');
+  ok('top customers by orders group on the real customer field, with every order counted', !byCustomer.error && byCustomer.groups?.length > 1 && byCustomer.groups[0].value !== '(none)' && String(byCustomer.counted) === ordersScreen.total, JSON.stringify(byCustomer).slice(0, 300));
+  const sales = resultOf((await ask('admin', 'ARGS {"path":"/api/invoices","sum":"totalAmount","from":"2000-01-01","to":"2999-12-31","date_field":"invoiceDate"}')).body.content);
+  ok('sales in a period sum the real invoice amount by invoice date', !sales.error && sales.dateField === 'invoiceDate' && sales.counted > 0 && sales.sum > 0, JSON.stringify(sales).slice(0, 300));
+  const wrong = resultOf((await ask('admin', 'ARGS {"path":"/api/orders","group_by":"customerName"}')).body.content);
+  ok('a field the records lack is refused with the real fields instead of "(none)"', /customerName/.test(wrong.error || '') && (wrong.fieldsAvailable || []).includes('buyer.name'), JSON.stringify(wrong).slice(0, 300));
+  const aging = await direct('admin', '/api/invoices/aging');
+  const agingRow = (aging.body?.customers || [])[0] || {};
+  ok('the aging buckets the guide calls past due exist on the aging screen', ['notDue', 'days1to30', 'days31to60', 'days61to90', 'over90'].every((k) => k in agingRow), Object.keys(agingRow).join(','));
 
   // 11. A provider failure is a plain error, not the provider's words.
   stub.removeAllListeners('request');

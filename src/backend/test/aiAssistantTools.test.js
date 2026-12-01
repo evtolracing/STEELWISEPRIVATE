@@ -205,7 +205,7 @@ test('without a provider that can look up, the agent refuses to start', async ()
 });
 
 test('the instructions name the person and keep the ground rules', () => {
-  const p = agentSystemPrompt(describeUser({ firstName: 'A', lastName: 'B', role: 'SALES_REP' }), new Date('2026-12-01T00:00:00Z'));
+  const p = agentSystemPrompt(describeUser({ firstName: 'A', lastName: 'B', role: 'SALES_REP' }), new Date('2026-12-01T17:00:00Z'));
   assert.match(p, /A B \(role SALES_REP\)/);
   assert.match(p, /2026-12-01/);
   assert.match(p, /You can read; you cannot change anything/);
@@ -253,4 +253,38 @@ test('from/to keep only the records of a period, over every page', async () => {
   const list = JSON.parse((await runTool(call('look_up', { path: '/api/many', from: '2026-11-01', limit: 5 }), { app, req: fakeReq('boss') })).text);
   assert.equal(list.counted, 30);
   assert.equal(list.records.length, 5);
+});
+
+test('a group_by, sum or date_field no record has is refused with the real fields, never counted as "(none)" or $0', async () => {
+  const { app } = standIn();
+  const g = JSON.parse((await runTool(call('look_up', { path: '/api/many', group_by: 'customerName' }), { app, req: fakeReq('boss') })).text);
+  assert.match(g.error, /"customerName"/);
+  assert.ok(g.fieldsAvailable.includes('buyer.name'));
+  assert.equal(g.groups, undefined);
+  const s = JSON.parse((await runTool(call('look_up', { path: '/api/many', sum: 'amount' }), { app, req: fakeReq('boss') })).text);
+  assert.match(s.error, /"amount"/);
+  assert.equal(s.sum, undefined);
+  const d = JSON.parse((await runTool(call('look_up', { path: '/api/many', from: '2026-11-01', date_field: 'date', sum: 'totalAmount' }), { app, req: fakeReq('boss') })).text);
+  assert.match(d.error, /"date"/);
+});
+
+test('fieldsOf lists top-level fields and one level into nested records', async () => {
+  const { fieldsOf } = await import('../src/services/ai/assistantTools.js');
+  assert.deepEqual(fieldsOf({ a: 1, b: { c: 2, d: { e: 3 } }, lines: [1] }), ['a', 'b.c']);
+});
+
+test('"today" is the asker\'s own day: 11 PM in Los Angeles is still November 30', async () => {
+  const m = await import('../src/services/ai/assistantAgent.js');
+  const late = new Date('2026-12-01T07:13:00Z');
+  assert.equal(m.localDay?.(late, 'America/Los_Angeles'), '2026-11-30');
+  assert.equal(m.localDay?.(late, 'America/Detroit'), '2026-12-01');
+  assert.equal(m.zoneOrDefault?.('Not/AZone'), 'America/Detroit');
+  assert.match(agentSystemPrompt('x', late, false, 'America/Los_Angeles'), /Today is 2026-11-30 where they are/);
+});
+
+test('the guide names the field for the customer on orders and treats every aged bucket as past due', () => {
+  const p = agentSystemPrompt('x');
+  assert.match(p, /buyer\.name = the customer/);
+  assert.match(p, /days1to30, days31to60, days61to90 and over90 are all PAST DUE/);
+  assert.match(p, /fieldsAvailable/);
 });

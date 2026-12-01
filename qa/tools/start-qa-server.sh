@@ -14,7 +14,7 @@ export LOG_REQUESTS="${LOG_REQUESTS:-off}" RATE_LIMIT_MAX="${QA_RATE_LIMIT_MAX:-
 # with keys that are not real. Short time limits keep the failure scenarios quick.
 STUB="${QA_STUB_URL:-http://127.0.0.1:3056}"
 export ELEVENLABS_API_KEY=qa-not-a-real-speech-key ELEVENLABS_BASE_URL="$STUB/speech" SPEECH_TIMEOUT_MS=1500
-export DEEPSEEK_API_KEY=qa-not-a-real-ai-key DEEPSEEK_BASE_URL="$STUB/ai" OPENAI_API_KEY= ANTHROPIC_API_KEY= AI_TIMEOUT_MS=1500
+export DEEPSEEK_API_KEY=qa-not-a-real-ai-key DEEPSEEK_BASE_URL="$STUB/ai" OPENAI_API_KEY= ANTHROPIC_API_KEY= QWEN_API_KEY= DASHSCOPE_API_KEY= AI_TIMEOUT_MS=1500
 # Phase 10: a fixed QA signing secret, so the scenarios can forge tokens (expired, other algorithms, changed
 # claims) and prove the server refuses them; and the alert channel points at the stand-in (Y-010).
 export JWT_SECRET="${QA_JWT_SECRET:-qa-jwt-secret-not-real-0123456789abcdef}" ALERT_WEBHOOK_URL="${QA_ALERT_URL:-$STUB/alerts}"

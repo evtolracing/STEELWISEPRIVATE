@@ -1,0 +1,92 @@
+{
+  "ranAt": "2026-12-01T06:34:25.435Z",
+  "passed": 17,
+  "failed": 0,
+  "results": [
+    {
+      "name": "the assistant answers through the Qwen address with the configured model",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "it offers exactly the two read-only tools",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the instructions name the person asking and their role",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the admin's lookup of orders gives the same total as the orders screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the answer says it used live records, and which kind",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a branch-limited seller's lookup matches their own orders screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "and it is fewer than the whole company sees",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "operator asking about /api/invoices/aging: refused, as on the screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "shipping asking about /api/ledger/status: refused, as on the screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "branchWh asking about /api/invoices: refused, as on the screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "stock cost fields a clerk's screen does not get, the assistant does not get either",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the assistant cannot read sign-in addresses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "list_addresses gives the real safety addresses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a customer login cannot use the staff assistant",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the robot's stream shows a status line, the answer and done",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the audit line names the areas read and how many lookups, without the question",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "when Qwen fails the person gets a plain 502 with nothing from the provider",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

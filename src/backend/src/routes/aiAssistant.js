@@ -1,11 +1,14 @@
 /**
- * AI Assistant Route — Database-Aware + General Knowledge
- * 
- * This route:
+ * AI Assistant Route (the robot in the top bar) — Database-Aware + General Knowledge
+ *
+ * With a provider that can call tools (Qwen, QWEN_API_KEY), the model looks records up itself through
+ * the app's own API as the signed-in person (services/ai/assistantAgent.js): every role, branch and
+ * money rule of the screens applies to it, and it can only read.
+ *
+ * Without one (only DeepSeek, OpenAI or Anthropic configured), the older way below is used:
  * 1. Detects if user is asking about system data (jobs, orders, inventory, etc.)
- * 2. Queries the Supabase/Prisma database for real data
- * 3. Feeds that data to DeepSeek AI for a natural language response
- * 4. Also handles general knowledge questions (steel grades, metallurgy, etc.)
+ * 2. Queries the database for a fixed set of recent records
+ * 3. Feeds that data to the model for a natural language response
  */
 
 import { outsideFailure } from '../lib/outbound.js';
@@ -14,6 +17,7 @@ import prisma from '../lib/db.js';
 import { aiProvider } from '../services/ai/AIProviderService.js';
 import { ledgerForAssistant, LEDGER_QUESTION } from '../services/ledgerAssistant.js';
 import { cleanMessages, cleanConfig, GROUND_RULES, askedAuditRow } from '../lib/assistantInput.js';
+import { runAgent } from '../services/ai/assistantAgent.js';
 
 /** One line in the audit trail per question: who, which kinds of record, never the question (Phase 12, AA-004). */
 const recordAsked = (user, queryTypes, outcome, extra) => prisma.auditLog.create({ data: askedAuditRow(user, queryTypes, outcome, extra) })
@@ -321,6 +325,12 @@ router.post('/', async (req, res) => {
     const userMessages = cleaned.messages;
     const config = cleanConfig(req.body?.config);
 
+    if (await aiProvider.toolProvider()) {
+      const answer = await runAgent({ messages: userMessages, user: req.user, app: req.app, req, config });
+      await recordAsked(req.user, answer.areas, 'ANSWERED', { lookups: answer.lookups, refusedLookups: answer.refused, mode: 'lookups' });
+      return res.json({ content: answer.content || 'I could not put an answer together. Please ask again.', queryTypes: answer.areas, hasDbData: answer.lookups > 0 });
+    }
+
     const lastUserMsg = userMessages.filter(m => m.role === 'user').pop()?.content || '';
     const queryTypes = detectQueryType(lastUserMsg);
     let dbContext = '';
@@ -394,6 +404,18 @@ router.post('/stream', async (req, res) => {
   try {
     const userMessages = cleaned.messages;
     const config = cleanConfig(req.body?.config);
+
+    if (await aiProvider.toolProvider()) {
+      sendSSE('meta', { queryTypes: [], hasDbData: false, mode: 'lookups' });
+      const answer = await runAgent({ messages: userMessages, user: req.user, app: req.app, req, config, onStatus: (text) => sendSSE('status', { text }) });
+      const content = answer.content || 'I could not put an answer together. Please ask again.';
+      sendSSE('meta', { queryTypes: answer.areas, hasDbData: answer.lookups > 0, mode: 'lookups' });
+      // Sent a sentence at a time, so the voice can start on the first sentence.
+      for (const part of content.match(/[^.!?\n]+[.!?]*\s*|\n+/g) || [content]) sendSSE('delta', { text: part });
+      await recordAsked(req.user, answer.areas, 'ANSWERED', { lookups: answer.lookups, refusedLookups: answer.refused, mode: 'lookups' });
+      sendSSE('done', { content });
+      return res.end();
+    }
 
     const lastUserMsg = userMessages.filter(m => m.role === 'user').pop()?.content || '';
     const queryTypes = detectQueryType(lastUserMsg);

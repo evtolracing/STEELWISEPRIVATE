@@ -1,0 +1,166 @@
+// The assistant on Qwen looks records up as the person who asked (owner, 2026-12-01).
+//
+// Starts its own backend on the QA database with QWEN_BASE_URL pointing at a local stand-in for Qwen.
+// The stand-in asks for one lookup, then answers with exactly what the lookup returned, so the test
+// sees what the assistant was given for each login: the same records, limits and refusals as the
+// screens. No outside service is called.
+//
+//   DATABASE_URL=postgresql://postgres:password@localhost:5432/steelwise_qa node qa/sim/assistant-lookups.mjs
+import http from 'node:http';
+import { spawn } from 'node:child_process';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { assertSafeDatabase, backendDir, QA_USERS, QA_PASSWORD, prismaClient } from './lib.mjs';
+
+assertSafeDatabase();
+const STUB_PORT = 3057;
+const PORT = 3013;
+const BASE = `http://127.0.0.1:${PORT}`;
+
+// --- Qwen stand-in: OpenAI chat format with tool calls ---------------------------------------------
+const hits = [];
+const stub = http.createServer((req, res) => {
+  let raw = '';
+  req.on('data', (c) => { raw += c; });
+  req.on('end', () => {
+    let body = {};
+    try { body = JSON.parse(raw || '{}'); } catch { /* not JSON */ }
+    body.messages = Array.isArray(body.messages) ? body.messages : [];
+    hits.push({ url: req.url, auth: req.headers.authorization, model: body.model, tools: (body.tools || []).map((t) => t.function.name), messages: body.messages });
+    const toolResults = body.messages.filter((m) => m.role === 'tool');
+    const question = body.messages.filter((m) => m.role === 'user').at(-1)?.content || '';
+    let message;
+    if (!toolResults.length && body.tools?.length) {
+      // The question is the lookup to make: "LOOKUP <path> <json params>".
+      const [, p, params] = question.match(/^LOOKUP (\S+)\s*(\{.*\})?$/) || [];
+      const args = p ? { path: p, ...(params ? { params: JSON.parse(params) } : {}) } : { path: '/api/dashboard/kpis' };
+      message = { role: 'assistant', content: null, tool_calls: [{ id: 'call_1', type: 'function', function: { name: p === 'LIST' ? 'list_addresses' : 'look_up', arguments: JSON.stringify(p === 'LIST' ? { prefix: JSON.parse(params).prefix } : args) } }] };
+    } else {
+      message = { role: 'assistant', content: `RESULT ${toolResults.map((t) => t.content).join(' | ')}` };
+    }
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ id: 'x', object: 'chat.completion', created: 0, model: body.model, choices: [{ index: 0, message, finish_reason: message.tool_calls ? 'tool_calls' : 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } }));
+  });
+});
+await new Promise((r) => stub.listen(STUB_PORT, '127.0.0.1', r));
+
+// --- Backend with Qwen configured ------------------------------------------------------------------
+const server = spawn('node', ['src/server.js'], {
+  cwd: backendDir,
+  env: {
+    ...process.env, DIRECT_URL: process.env.DATABASE_URL, PORT: String(PORT), LOG_REQUESTS: 'off', RATE_LIMIT_MAX: '1000000', LOGIN_RATE_LIMIT_MAX: '100000',
+    JWT_SECRET: process.env.QA_JWT_SECRET || 'qa-jwt-secret-not-real-0123456789abcdef',
+    QWEN_API_KEY: 'qa-not-a-real-qwen-key', QWEN_BASE_URL: `http://127.0.0.1:${STUB_PORT}/v1`, QWEN_MODEL: 'qwen-plus',
+    DEEPSEEK_API_KEY: '', OPENAI_API_KEY: '', ANTHROPIC_API_KEY: '', ELEVENLABS_API_KEY: '', AI_TIMEOUT_MS: '5000',
+  },
+  stdio: ['ignore', 'pipe', 'pipe'],
+});
+let serverLog = '';
+server.stdout.on('data', (d) => { serverLog += d; });
+server.stderr.on('data', (d) => { serverLog += d; });
+let up = false;
+for (let i = 0; i < 60 && !up; i += 1) {
+  try { up = (await fetch(`${BASE}/api/health`)).ok; } catch { /* starting */ }
+  if (!up) await new Promise((r) => setTimeout(r, 500));
+}
+if (!up) { console.error(`The backend did not start:\n${serverLog.slice(-3000)}`); server.kill(); stub.close(); process.exit(1); }
+
+const tokens = {};
+async function login(who) {
+  if (tokens[who]) return tokens[who];
+  const r = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: QA_USERS[who], password: QA_PASSWORD }) });
+  const b = await r.json();
+  if (!b.token) throw new Error(`login ${who} failed: ${r.status}`);
+  return (tokens[who] = b.token);
+}
+async function ask(who, question, { stream = false } = {}) {
+  const r = await fetch(`${BASE}/api/ai/assistant${stream ? '/stream' : ''}`, {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${await login(who)}` },
+    body: JSON.stringify({ messages: [{ role: 'user', content: question }] }),
+  });
+  if (stream) return { status: r.status, text: await r.text() };
+  return { status: r.status, body: await r.json().catch(() => null) };
+}
+async function direct(who, url) {
+  const r = await fetch(`${BASE}${url}`, { headers: { authorization: `Bearer ${await login(who)}` } });
+  return { status: r.status, body: await r.json().catch(() => null), total: r.headers.get('x-total-count') };
+}
+const resultOf = (content) => JSON.parse(String(content).replace(/^RESULT /, '').split(' | ')[0]);
+
+const results = [];
+function ok(name, pass, detail = '') {
+  results.push({ name, pass: Boolean(pass), detail: pass ? '' : String(detail).slice(0, 400) });
+  console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${String(detail).slice(0, 400)}`}`);
+}
+
+try {
+  // 1. The assistant is on Qwen and offers its two read-only tools.
+  const first = await ask('admin', 'LOOKUP /api/orders {"view":"summary"}');
+  ok('the assistant answers through the Qwen address with the configured model', first.status === 200 && hits[0]?.model === 'qwen-plus' && hits[0]?.auth === 'Bearer qa-not-a-real-qwen-key', `${first.status} ${JSON.stringify(hits[0]?.model)}`);
+  ok('it offers exactly the two read-only tools', JSON.stringify(hits[0]?.tools) === '["look_up","list_addresses"]', JSON.stringify(hits[0]?.tools));
+  ok('the instructions name the person asking and their role', /QA admin \(role [A-Z_]+\)/.test(hits[0]?.messages?.[0]?.content || ''), hits[0]?.messages?.[0]?.content?.slice(0, 200));
+
+  // 2. What it reads is what the person's own screen reads: same total for the admin.
+  const adminOrders = resultOf(first.body.content);
+  const adminDirect = await direct('admin', '/api/orders?view=summary');
+  ok('the admin\'s lookup of orders gives the same total as the orders screen', String(adminOrders.totalRecords) === adminDirect.total, `${adminOrders.totalRecords} vs ${adminDirect.total}`);
+  ok('the answer says it used live records, and which kind', first.body.hasDbData === true && JSON.stringify(first.body.queryTypes) === '["orders"]', JSON.stringify(first.body));
+
+  // 3. Branch limits hold: a branch-only seller sees their branch's total, not the company's.
+  const branchAsk = resultOf((await ask('branchA', 'LOOKUP /api/orders {"view":"summary"}')).body.content);
+  const branchDirect = await direct('branchA', '/api/orders?view=summary');
+  ok('a branch-limited seller\'s lookup matches their own orders screen', String(branchAsk.totalRecords) === branchDirect.total, `${branchAsk.totalRecords} vs ${branchDirect.total}`);
+  ok('and it is fewer than the whole company sees', Number(branchAsk.totalRecords) < Number(adminOrders.totalRecords), `${branchAsk.totalRecords} vs ${adminOrders.totalRecords}`);
+
+  // 4. Role refusals reach the model as refusals, for every area the role is refused on its screens.
+  for (const [who, url] of [['operator', '/api/invoices/aging'], ['shipping', '/api/ledger/status'], ['branchWh', '/api/invoices']]) {
+    const screen = await direct(who, url);
+    const viaAi = resultOf((await ask(who, `LOOKUP ${url}`)).body.content);
+    if (screen.status === 403) ok(`${who} asking about ${url}: refused, as on the screen`, viaAi.notAllowed === true && viaAi.reason === screen.body.error, JSON.stringify(viaAi));
+    else ok(`${who} asking about ${url}: gets what the screen gets (${screen.status})`, !viaAi.notAllowed, JSON.stringify(viaAi).slice(0, 200));
+  }
+
+  // 5. Stock cost stays with the roles that manage it (stockCostGuard): nothing the screen hides leaks.
+  const pieceScreen = await direct('csr', '/api/coils?limit=3');
+  const pieceAi = resultOf((await ask('csr', 'LOOKUP /api/coils {"limit":"3"}')).body.content);
+  const costKeys = (o) => Object.keys(o || {}).filter((k) => /cost/i.test(k));
+  ok('stock cost fields a clerk\'s screen does not get, the assistant does not get either', costKeys(pieceAi.records?.[0]).every((k) => k in (pieceScreen.body?.[0] || {})), `${costKeys(pieceAi.records?.[0])}`);
+
+  // 6. Blocked addresses never run; the address list comes from the real routes.
+  const blocked = resultOf((await ask('admin', 'LOOKUP /api/auth/me')).body.content);
+  ok('the assistant cannot read sign-in addresses', /does not look up/.test(blocked.error || ''), JSON.stringify(blocked));
+  const listed = resultOf((await ask('admin', 'LOOKUP LIST {"prefix":"/api/safety"}')).body.content);
+  ok('list_addresses gives the real safety addresses', Array.isArray(listed.addresses) && listed.addresses.includes('/api/safety/incidents'), JSON.stringify(listed).slice(0, 300));
+
+  // 7. Customer logins cannot use the staff assistant at all.
+  const cust = await ask('custA', 'LOOKUP /api/orders');
+  ok('a customer login cannot use the staff assistant', cust.status === 403, `${cust.status} ${JSON.stringify(cust.body)}`);
+
+  // 8. The streaming version (what the robot uses): status lines, then the answer, then done.
+  const s = await ask('admin', 'LOOKUP /api/jobs/overview', { stream: true });
+  ok('the robot\'s stream shows a status line, the answer and done', s.status === 200 && /event: status\ndata: \{"text":"Checking jobs…"\}/.test(s.text) && /event: delta/.test(s.text) && /event: done/.test(s.text), s.text.slice(0, 400));
+
+  // 9. Every question leaves one audit line naming the areas read, not the question.
+  const prisma = prismaClient();
+  const audit = await prisma.auditLog.findMany({ where: { eventType: 'AI_ASSISTANT_ASKED' }, orderBy: { timestamp: 'desc' }, take: 1 });
+  await prisma.$disconnect();
+  ok('the audit line names the areas read and how many lookups, without the question', audit[0]?.details?.mode === 'lookups' && JSON.stringify(audit[0]?.details?.recordKinds) === '["jobs"]' && !JSON.stringify(audit[0]).includes('LOOKUP'), JSON.stringify(audit[0]?.details));
+
+  // 10. A provider failure is a plain error, not the provider's words.
+  stub.removeAllListeners('request');
+  stub.on('request', (req, res) => { res.writeHead(500, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: { message: 'internal detail sk-SECRET' } })); });
+  const down = await ask('admin', 'hello');
+  ok('when Qwen fails the person gets a plain 502 with nothing from the provider', down.status === 502 && !/SECRET|internal detail/.test(JSON.stringify(down.body)), `${down.status} ${JSON.stringify(down.body)}`);
+} catch (e) {
+  ok('the scenario ran to the end', false, `${e.stack}\n${serverLog.slice(-6000)}`);
+} finally {
+  server.kill();
+  stub.close();
+}
+
+const passed = results.filter((r) => r.pass).length;
+const out = path.resolve(backendDir, '../../qa/results/assistant-lookups.json');
+mkdirSync(path.dirname(out), { recursive: true });
+writeFileSync(out, `${JSON.stringify({ ranAt: new Date().toISOString(), passed, failed: results.length - passed, results }, null, 2)}\n`);
+console.log(`\n${passed}/${results.length} passed`);
+process.exit(passed === results.length ? 0 : 1);

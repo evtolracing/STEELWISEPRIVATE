@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
 import { qwenSettings, QWEN_ADDRESSES } from '../src/services/ai/qwenSettings.js';
-import { checkLookupPath, cleanParams, compactResult, routeList, runTool, MAX_CHARS, MAX_ROWS } from '../src/services/ai/assistantTools.js';
+import { checkLookupPath, cleanParams, compactResult, routeList, runTool, aggregate, valueAt, MAX_CHARS, MAX_ROWS } from '../src/services/ai/assistantTools.js';
 import { runAgent, agentSystemPrompt, describeUser, statusLine } from '../src/services/ai/assistantAgent.js';
 
 test('qwen settings: no key, no provider', () => {
@@ -86,6 +86,9 @@ function standIn() {
   orders.post('/', (req, res) => res.status(201).json({ created: true }));
   app.use('/api/orders', orders);
   app.get('/api/ledger/status', (req, res) => res.json({ active: true }));
+  // 250 orders over 3 pages, like the real list: X-Total-Count and limit/offset.
+  const many = Array.from({ length: 250 }, (_, i) => ({ id: `m${i}`, orderNumber: `SO-${i}`, orderDate: i < 30 ? '2026-11-15T10:00:00Z' : '2026-10-01T10:00:00Z', totalAmount: String(i % 5 === 0 ? 100 : 10), buyer: { name: i % 5 === 0 ? 'Big Co' : `Small ${i % 3}` } }));
+  app.get('/api/many', (req, res) => { const lim = Number(req.query.limit || 100); const off = Number(req.query.offset || 0); res.set('X-Total-Count', String(many.length)); res.json(many.slice(off, off + lim)); });
   app.get('/api/picky', (req, res) => (req.query.limit ? res.status(400).json({ error: 'no limit here' }) : res.json([{ id: 1 }])));
   app.get('/api/documents/:id/download', (req, res) => res.send('file'));
   app.get('/api/ai/assistant/x', (req, res) => res.json({}));
@@ -144,7 +147,7 @@ test('blocked addresses are never sent to the app', async () => {
 
 test('the address list holds the GET routes only, without blocked ones', () => {
   const { app } = standIn();
-  assert.deepEqual(routeList(app), ['/api/ledger/status', '/api/orders', '/api/orders/:id', '/api/picky']);
+  assert.deepEqual(routeList(app), ['/api/ledger/status', '/api/many', '/api/orders', '/api/orders/:id', '/api/picky']);
 });
 
 // A provider stand-in that asks for a lookup first and then answers from what it was given.
@@ -212,4 +215,42 @@ test('the instructions name the person and keep the ground rules', () => {
   assert.match(agentSystemPrompt('x', new Date(), true), /picked one branch in the top bar/);
   assert.equal(describeUser(null), 'a signed-in user');
   assert.equal(statusLine({ name: 'look_up', arguments: '{"path":"/api/work-centers/1"}' }), 'Checking work centers…');
+});
+
+test('aggregating: counts and sums by a field, biggest first', () => {
+  assert.equal(valueAt({ buyer: { name: 'A' } }, 'buyer.name'), 'A');
+  const rows = [{ c: 'A', t: '5' }, { c: 'B', t: 1 }, { c: 'A', t: 2.5 }, { t: 'x' }];
+  assert.deepEqual(aggregate(rows, { groupBy: 'c' }), { counted: 4, groupedBy: 'c', distinctValues: 3, groups: [{ value: 'A', count: 2 }, { value: '(none)', count: 1 }, { value: 'B', count: 1 }] });
+  assert.deepEqual(aggregate(rows, { groupBy: 'c', sum: 't' }).groups[0], { value: 'A', count: 2, sum: 7.5 });
+  assert.deepEqual(aggregate(rows, { sum: 't' }), { counted: 4, sum: 8.5, sumOf: 't' });
+});
+
+test('group_by reads every page, so a top-N covers all records, not the first page', async () => {
+  const { app, seen } = standIn();
+  const r = JSON.parse((await runTool(call('look_up', { path: '/api/many', group_by: 'buyer.name', sum: 'totalAmount' }), { app, req: fakeReq('boss') })).text);
+  assert.equal(r.totalRecords, 250);
+  assert.equal(r.counted, 250);
+  assert.deepEqual(r.groups[0], { value: 'Big Co', count: 50, sum: 5000 });
+  assert.equal(r.groups.reduce((a, g) => a + g.count, 0), 250);
+  assert.deepEqual(seen.map((x) => x.url).sort(), ['/api/many?limit=100', '/api/many?limit=100&offset=100', '/api/many?limit=100&offset=200']);
+  const only = JSON.parse((await runTool(call('look_up', { path: '/api/many', sum: 'totalAmount', match: 'Big Co' }), { app, req: fakeReq('boss') })).text);
+  assert.deepEqual([only.counted, only.sum], [50, 5000]);
+});
+
+test('a record looked up by its number instead of its id gets a hint to search the list', async () => {
+  const { app } = standIn();
+  const r = JSON.parse((await runTool(call('look_up', { path: '/api/orders/SO-1' }), { app, req: fakeReq('boss') })).text);
+  assert.equal(r.notFound, true);
+  assert.match(r.hint, /search=<number>/);
+});
+
+test('from/to keep only the records of a period, over every page', async () => {
+  const { app } = standIn();
+  const r = JSON.parse((await runTool(call('look_up', { path: '/api/many', from: '2026-11-01', to: '2026-11-30', sum: 'totalAmount' }), { app, req: fakeReq('boss') })).text);
+  assert.equal(r.dateField, 'orderDate');
+  assert.equal(r.counted, 30);
+  assert.equal(r.sum, 6 * 100 + 24 * 10);
+  const list = JSON.parse((await runTool(call('look_up', { path: '/api/many', from: '2026-11-01', limit: 5 }), { app, req: fakeReq('boss') })).text);
+  assert.equal(list.counted, 30);
+  assert.equal(list.records.length, 5);
 });

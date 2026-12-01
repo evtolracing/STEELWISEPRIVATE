@@ -34,7 +34,8 @@ address saved as the environment secret `HANDOFF_READ_ONLY_URL`). Until then the
 The scripts do the checking; models only read what failed.
 
 1. The run session starts the script and waits. It does not read the logs itself.
-2. For each failed step, a **Haiku** subagent reads that step's log and returns each problem as one line: screen or
+2. The Vercel runtime errors come back long (one entry per failed request); a **Haiku** subagent groups them by
+   route and cause. For each failed step, a **Haiku** subagent reads that step's log and returns each problem as one line: screen or
    module, what was pressed or checked, what happened, and how to repeat it.
 3. Flags from the controls sweep and anything that looks like a real defect go to one **Sonnet** subagent, which reads
    the screen's code and sorts each into real defect (with file and line) or false alarm (with the reason).
@@ -46,6 +47,8 @@ The scripts do the checking; models only read what failed.
 ```bash
 PGPASSWORD=password qa/tools/daily-diagnostics.sh /mnt/project-files/daily-diagnostics/$(date -u +%F)
 ```
+
+The whole run takes about 45 minutes: start it in the background with a 2-hour time limit.
 
 Then the Vercel runtime errors of the `steelwise` project (team `team_H45U1NxgE2Ani8UBNyOTJXQI`, project
 `prj_XjH0OxWU3k4xyknnbUVa2kPwhkSD`) for the last 24 hours, then the triage above, then the report: what is new, what

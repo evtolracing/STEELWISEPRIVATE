@@ -58,6 +58,8 @@ step build bash -c "cd src/frontend && npx vite build --outDir /tmp/steelwise-da
 step controls-selftest node qa/sim/ui-controls-sweep.cjs --self-test
 step screens node qa/sim/ui-demo-sweep.cjs --app $APP --api $API --out "$OUT/ui-demo-sweep.json"
 step controls node qa/sim/ui-controls-sweep.cjs --app $APP --api $API --out "$OUT/ui-controls-sweep.json"
+# The core data walk-through looks for the demo records, so it runs here, on the live copy.
+[ -z "$QUICK" ] && step flow-ui-core-data node qa/sim/ui-core-data.cjs --app $APP --api $API
 if [ -z "$QUICK" ]; then
   # The walk-throughs sign in as the QA fixture people and lean on the fixture records, so they run on the fixture
   # QA database (qa/tools/rebuild-qa-db.sh), as they were written to; the screens and controls above ran on the live copy.
@@ -68,7 +70,7 @@ if [ -z "$QUICK" ]; then
   step build-fixtures bash -c 'qa/tools/rebuild-qa-db.sh && for f in safety people-assets exec-cq supplier-quality production-quality; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f src/backend/prisma/data-pack/$f.sql >/dev/null || exit 1; done && echo "fixtures and module packs loaded"'
   (PORT=3001 nohup qa/tools/start-qa-server.sh > "$OUT/server-3001-fixtures.log" 2>&1 &)
   wait_for $API/api/health || { echo "fixture server did not start"; tail -20 "$OUT/server-3001-fixtures.log"; }
-  for t in ui-order-flow ui-floor-to-ship ui-core-data ui-safety ui-people-assets ui-supplier-quality ui-production-quality ui-freight-sim ui-exec-cq; do
+  for t in ui-order-flow ui-floor-to-ship ui-safety ui-people-assets ui-supplier-quality ui-production-quality ui-freight-sim ui-exec-cq; do
     step "flow-$t" node qa/sim/$t.cjs --app $APP --api $API
   done
 fi

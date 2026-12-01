@@ -779,9 +779,11 @@ async function stagedJob({ qty = 400, loc = L1, wc = wc1, reserve = true } = {})
     ok('the freight on the order was billed in total exactly once', near(freight.reduce((a, b) => a + b, 0), 75), freight.join());
     ok('and the two invoices together equal the order total', near(invs.reduce((a, i) => a + num(i.totalAmount), 0), num(o.totalAmount)), `${invs.map((i) => String(i.totalAmount)).join()} vs ${o.totalAmount}`);
   });
-  await scenario(G3, 'freight rates are not calculated by this product: the amount is whatever staff type on the order', async (ok) => {
+  // 2026-12-01: Freight Comparison prices a shipment from the company's own carrier rate lines (FreightCarrierRate,
+  // qa/sim/ui-freight-sim.cjs); the amount billed on the order is still what staff enter.
+  await scenario(G3, 'freight rates come only from the carrier rate lines the company enters: no tariff, lane or fuel surcharge feed', async (ok) => {
     const tables = (await prisma.$queryRawUnsafe(`select table_name from information_schema.tables where table_schema='public' and table_name ~* 'freightrate|ratecard|carrierrate|tariff|fuelsurcharge|lane'`)).map((t) => t.table_name);
-    ok('there is no freight rate, tariff, lane or fuel surcharge table', tables.length === 0, tables.join());
+    ok('the only rate table is the carrier rate lines entered on the freight screens', tables.join() === 'FreightCarrierRate', tables.join());
     const pkg = fs.readFileSync('src/backend/package.json', 'utf8');
     ok('no rating library or carrier rate service is installed', !/easypost|shippo|fedex|ups-api|project44|shipengine|freightos/i.test(pkg));
     ok('rate shopping, accessorials, fuel surcharge and freight class are therefore NOT VERIFIED and none was invented', true);
@@ -794,7 +796,8 @@ async function stagedJob({ qty = 400, loc = L1, wc = wc1, reserve = true } = {})
     ok('what exists instead: a carrier may report status to us through the partner API (verified above and in Phase 4)', true);
     ok('parcel, LTL and truckload booking are therefore NOT APPLICABLE; no carrier capability was invented', true);
   }, NA);
-  await scenario(G3, 'the freight screens with no data behind them are marked as sample screens; the four on real shipments are not', async (ok) => {
+  // 2026-12-01: Freight Comparison and Route View read real carriers and shipments too (qa/sim/ui-freight-sim.cjs).
+  await scenario(G3, 'every freight screen reads real shipments and carries no sample notice', async (ok) => {
     const router = fs.readFileSync('src/frontend/src/router/AppRouter.jsx', 'utf8');
     const blocks = router.split(/\n\s*\{\n\s*path: '/).filter((b) => b.startsWith('freight/'));
     ok('seven freight routes exist', blocks.length === 7, String(blocks.length));
@@ -802,8 +805,7 @@ async function stagedJob({ qty = 400, loc = L1, wc = wc1, reserve = true } = {})
     const real = ['freight/planner', 'freight/tracking', 'freight/exceptions', 'freight/pod/:shipmentId'];
     const isReal = (b) => real.some((r) => b.startsWith(`${r}'`));
     ok('the four on real shipments carry no sample notice', blocks.filter(isReal).length === 4 && blocks.filter(isReal).every((b) => !/<SampleScreen /.test(b)));
-    ok('every other one is wrapped in the sample-screen notice', blocks.filter((b) => !isReal(b)).every((b) => /<SampleScreen /.test(b)), blocks.filter((b) => !isReal(b) && !/<SampleScreen /.test(b)).map((b) => b.slice(0, 30)).join());
-    ok('nothing on a sample screen is counted as working', true);
+    ok('the comparison and route screens carry no sample notice either', blocks.filter((b) => !isReal(b)).length === 3 && blocks.every((b) => !/<SampleScreen /.test(b)), blocks.filter((b) => /<SampleScreen /.test(b)).map((b) => b.slice(0, 30)).join());
   }, NA);
   await scenario(G3, 'the bill of lading and packing list are drawn from the shipment, with nothing invented (N-014)', async (ok) => {
     const r = await B.readyToShip(300);

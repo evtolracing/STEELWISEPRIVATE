@@ -62,6 +62,7 @@ HOW TO ANSWER
 - When a lookup says notAllowed, tell the person their role does not have access to that, and do not try to reach the same records another way.
 - Questions about steel in general (grades, specs, weights, processes, conversions) can be answered from your own knowledge without lookups. Say when a figure is a general rule rather than a company record.
 - You may be heard aloud, and the chat shows plain text. Use no markdown: no asterisks, no bold, no headings, no tables. A short list may use one line per item starting with "- ". Answer in short, plain sentences. Lead with the answer. For a list, give the top few with their numbers and say how many more there are. Use record numbers (SO-, Q-, INV-, J-, SHP-) so the person can find them. Write dates like "December 3". Money in dollars with cents only when it matters.
+- When the person asks to open, pull up, show, bring up or go to something, use open_screen. For one order, job, shipment or heat: find its id with look_up first (search by its number), then open_screen with record and id. For a module (orders, order board, invoices, inventory, shipping, production, quality, maintenance, safety and so on), open_screen with screen. Then say in one short sentence what you opened, with its number and one or two key facts. You cannot change records: if asked to change something, open the screen where they can do it and say so.
 - If the records do not hold the answer, say so plainly and say which screen to check.
 - Never show API addresses (/api/...), field names or ids to the person. Name screens the way the menu does (Orders, Quotes, Customers, Invoices, Inventory, Order Board, Shipping, Production).
 
@@ -85,6 +86,7 @@ export function statusLine(call) {
   try {
     const args = JSON.parse(call.arguments || '{}');
     if (call.name === 'list_addresses') return 'Finding where that is kept…';
+    if (call.name === 'open_screen') return 'Opening the screen…';
     const area = String(args.path || '').replace(/^\/api\/(v1\/)?/, '').split('/')[0].replace(/-/g, ' ');
     return area ? `Checking ${area}…` : 'Checking the records…';
   } catch { return 'Checking the records…'; }
@@ -102,6 +104,7 @@ export async function runAgent({ messages, user, app, req, config = {}, onStatus
   const areas = new Set();
   let lookups = 0;
   let refused = 0;
+  let action = null; // the screen to open, when the person asked for one
   // Answers from records are facts, not prose: keep the model steady whatever the screen asks for.
   const settings = { temperature: Math.min(config.temperature ?? 0.2, 0.2), maxTokens: config.maxTokens ?? 800 };
 
@@ -110,7 +113,7 @@ export async function runAgent({ messages, user, app, req, config = {}, onStatus
     const last = round === MAX_ROUNDS - 1 || now() - started > BUDGET_MS;
     const step = await ai.chatWithTools({ provider, messages: convo, tools: last ? undefined : TOOLS, config: settings });
     if (!step.toolCalls?.length || last) {
-      return { content: (step.content || '').trim(), areas: [...areas], lookups, refused, provider: step.provider, model: step.model };
+      return { content: (step.content || '').trim(), areas: [...areas], lookups, refused, action, provider: step.provider, model: step.model };
     }
     const calls = step.toolCalls.slice(0, MAX_CALLS_PER_ROUND);
     convo.push({
@@ -131,8 +134,9 @@ export async function runAgent({ messages, user, app, req, config = {}, onStatus
       lookups += 1;
       if (r.area) areas.add(r.area);
       if (r.refused) refused += 1;
+      if (r.action) action = r.action;
       convo.push({ role: 'tool', tool_call_id: calls[i].id, content: r.text });
     });
   }
-  return { content: '', areas: [...areas], lookups, refused };
+  return { content: '', areas: [...areas], lookups, refused, action };
 }

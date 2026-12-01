@@ -11,6 +11,7 @@
  * Pure parts (checkLookupPath, compactResult, routeList) are tested in test/aiAssistantTools.test.js.
  */
 import http from 'node:http';
+import { OPEN_SCREEN_TOOL, openScreen } from './assistantScreens.js';
 
 /** At most this many records of one list go to the model, and at most this many characters per lookup. */
 export const MAX_ROWS = 40;
@@ -190,6 +191,7 @@ export const TOOLS = [
       },
     },
   },
+  OPEN_SCREEN_TOOL,
 ];
 
 /** The headers that carry who is asking, copied from the person's own request. */
@@ -327,6 +329,13 @@ export function combineParts(key, values, parts) {
 export async function runTool(call, { app, req }, { part = false } = {}) {
   let args;
   try { args = JSON.parse(call.arguments || '{}'); } catch { return { text: JSON.stringify({ error: 'The tool arguments were not valid JSON.' }), area: null }; }
+
+  if (call.name === 'open_screen') {
+    // Opening a record page needs the same read the page itself makes, as the person.
+    const headers = { ...callerHeaders(req), ...(req.ip ? { 'x-forwarded-for': req.ip } : {}) };
+    const r = await openScreen(args, { canRead: async (apiPath) => (await loopbackGet(app, apiPath, headers)).statusCode });
+    return { ...r, area: null };
+  }
 
   if (call.name === 'list_addresses') {
     const prefix = typeof args.prefix === 'string' ? args.prefix.trim() : '';

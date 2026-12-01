@@ -107,7 +107,10 @@ const WRITE_RULES = [
   [(p) => under(p, '/api/print-queue'), ['production', 'warehouse', 'sales', 'quality'], 'The print queue', 'production, warehouse, sales or quality staff'],
   // Anyone may stop work for safety. Moving it on and clearing it is for a supervisor.
   [(p) => /^\/api\/safety\/stop-work\/[^/]+\/(status|clearance|steps\/[^/]+\/complete)$/.test(p), ['PRODUCTION_MANAGER', 'MAINTENANCE_MANAGER', 'QC_MANAGER', 'WORKCENTER_LEAD'], 'Clearing a stop-work', 'a production, maintenance or quality manager, or a work center lead'],
-  [(p) => under(p, '/api/safety/stop-work'), EVERY_DEPARTMENT, 'Stop-work records', 'staff'],
+  // Closing an incident, approving or closing a permit and verifying a corrective action are the same supervisor's step (2026-12-01).
+  [(p) => /^\/api\/safety\/(incidents\/[^/]+\/(close|reopen)|permits\/[^/]+\/(approve|close)|corrective-actions\/[^/]+\/(verify|close))$/.test(p), ['PRODUCTION_MANAGER', 'MAINTENANCE_MANAGER', 'QC_MANAGER', 'WORKCENTER_LEAD'], 'Closing incidents, approving permits and verifying corrective actions', 'a production, maintenance or quality manager, or a work center lead'],
+  // Anyone may report an incident or an observation, run an inspection or request a permit.
+  [(p) => under(p, '/api/safety'), EVERY_DEPARTMENT, 'Safety records', 'staff'],
   [(p) => under(p, '/api/v1/inventory'), ['warehouse', 'production', 'quality'], 'Stock records', 'warehouse, production or quality staff'],
   [(p) => /^\/api\/v1\/orders\/[^/]+\/(plan|mark-packaging)$/.test(p), ['production', 'sales', 'warehouse'], 'Planning and packaging an order', 'production, sales or warehouse staff'],
   [(p) => ['/api/v1/contacts', '/api/v1/rfq', '/api/v1/quotes', '/api/v1/orders'].some((x) => under(p, x)), ['sales'], 'Order hub contacts, requests, quotes and orders', 'sales staff'],

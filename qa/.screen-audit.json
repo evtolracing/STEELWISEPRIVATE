@@ -2,8 +2,8 @@
  "screens": 146,
  "tally": {
   "STATIC": 6,
-  "REAL": 90,
-  "SAMPLE, LABELLED": 49,
+  "REAL": 98,
+  "SAMPLE, LABELLED": 41,
   "MIXED": 1
  },
  "unlabelled": [],
@@ -314,79 +314,79 @@
   {
    "route": "safety",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/SafetyDashboard.jsx"
   },
   {
    "route": "safety/incidents",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/IncidentsPage.jsx"
   },
   {
    "route": "safety/incidents/:incidentId",
    "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/IncidentDetailPage.jsx"
   },
   {
    "route": "safety/inspections",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/InspectionsPage.jsx"
   },
   {
    "route": "safety/inspections/:inspectionId",
    "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/InspectionDetailPage.jsx"
   },
   {
    "route": "safety/permits",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/PermitsPage.jsx"
   },
   {
    "route": "safety/permits/:permitId",
    "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/PermitDetailPage.jsx"
   },
   {
    "route": "safety/training",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/TrainingPage.jsx"
   },
   {
    "route": "safety/observations",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/ObservationsPage.jsx"
   },
   {
    "route": "safety/capa",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/CorrectiveActionsPage.jsx"
   },
   {
    "route": "safety/assistant",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/SafetyAssistantPage.jsx"
   },
   {
    "route": "safety/stop-work",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/StopWorkDashboard.jsx"
   },
   {
    "route": "safety/stop-work/:id",
    "onMenu": false,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "apps/safety/StopWorkClearance.jsx"
   },
   {
@@ -488,19 +488,19 @@
   {
    "route": "freight/comparison",
    "onMenu": true,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "pages/Freight/FreightComparison.jsx"
   },
   {
    "route": "freight/comparison/:shipmentId",
    "onMenu": false,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "pages/Freight/FreightComparison.jsx"
   },
   {
    "route": "freight/route/:shipmentId",
    "onMenu": false,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "pages/Freight/RouteView.jsx"
   },
   {
@@ -542,7 +542,7 @@
   {
    "route": "executive/simulation",
    "onMenu": true,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "pages/Executive/SimulationWorkspace.jsx"
   },
   {
@@ -560,7 +560,7 @@
   {
    "route": "executive/digital-twin",
    "onMenu": true,
-   "verdict": "REAL",
+   "verdict": "SAMPLE, LABELLED",
    "file": "pages/Executive/DigitalTwinViewer.jsx"
   },
   {

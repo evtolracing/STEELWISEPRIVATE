@@ -96,8 +96,8 @@ export const AREAS = [
   area('quality', 'Inspections', 'Quality and safety', 'quality', ['view', ...CRUD]),
   area('supplierQuality', 'Supplier quality', 'Quality and safety', 'supplierQuality', ['view']),
   area('customerQuality', 'Customer quality', 'Quality and safety', 'customerQuality', ['view']),
-  area('safety', 'Stop-work records', 'Quality and safety', null, CRUD, [
-    ['clear', 'Move a stop-work on and clear it'],
+  area('safety', 'Safety records: incidents, inspections, permits, observations, corrective actions, training and stop-work', 'Quality and safety', null, CRUD, [
+    ['clear', 'Clear a stop-work; close or reopen an incident; approve and close a permit; verify and close a corrective action'],
   ]),
   area('events', 'Exception events', 'Quality and safety', null, CRUD),
   area('documents', 'Documents', 'Quality and safety', null, CRUD),
@@ -169,6 +169,8 @@ export const OPEN_PAGES_PERMISSION = 'general:view';
 
 // Questions that change nothing and sit under no area: any staff login may send them.
 const ASK_FREELY = ['/api/auth', '/api/ai', '/api/v1/ai', '/api/pricing'];
+// The supervisor's steps of the safety module (2026-12-01): the same right as clearing a stop-work.
+export const SAFETY_SIGN_OFF = /^\/api\/safety\/(incidents\/[^/]+\/(close|reopen)|permits\/[^/]+\/(approve|close)|corrective-actions\/[^/]+\/(verify|close))$/;
 const LEDGER_SWITCHES = /^\/api\/ledger\/(activate|deactivate|resume|settings|sandbox\/start)$/;
 const LEDGER_COMPANY_READS = /^\/api\/ledger\/(chart|periods|reconciliations|external-accounts|exports)(\/|$)/;
 
@@ -212,7 +214,8 @@ const CHANGES = [
   [(p) => under(p, '/api/drop-tags'), 'dropTags'],
   [(p) => under(p, '/api/print-queue'), 'printQueue'],
   [(p) => /^\/api\/safety\/stop-work\/[^/]+\/(status|clearance|steps\/[^/]+\/complete)$/.test(p), 'safety', 'clear'],
-  [(p) => under(p, '/api/safety/stop-work'), 'safety'],
+  [(p) => SAFETY_SIGN_OFF.test(p), 'safety', 'clear'],
+  [(p) => under(p, '/api/safety'), 'safety'],
   [(p) => /^\/api\/v1\/orders\/[^/]+\/(plan|mark-packaging)$/.test(p), 'orders', 'plan'],
   [(p) => under(p, '/api/v1/contacts'), 'customers'],
   [(p) => any(p, ['/api/v1/rfq', '/api/v1/quotes']), 'quotes'],

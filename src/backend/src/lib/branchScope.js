@@ -109,6 +109,14 @@ export const BRANCH_OWNED = {
   // A transfer is seen by both branches. Only the sending branch may create one (Phase 6, G-007).
   StockTransfer: { field: 'fromLocationId', moves: false, where: (ids) => ({ OR: [{ fromLocationId: { in: ids } }, { toLocationId: { in: ids } }] }) },
   StockTransferLine: through((ids) => ({ transfer: { OR: [{ fromLocationId: { in: ids } }, { toLocationId: { in: ids } }] } })),
+  // Safety records belong to the branch where they happened (safety module, 2026-12-01). A corrective
+  // action with no branch (a company-wide management review action) is seen by every branch.
+  SafetyIncident: direct('locationId'),
+  SafetyInspection: direct('locationId'),
+  SafetyPermit: direct('locationId'),
+  SafetyObservation: direct('locationId'),
+  SafetyWorkHours: direct('locationId'),
+  SafetyCorrectiveAction: { field: 'locationId', moves: false, where: ownOrUnassigned },
 };
 
 const HOME_BRANCH_ON_CREATE = new Set(['Order', 'Quote', 'RFQ']);

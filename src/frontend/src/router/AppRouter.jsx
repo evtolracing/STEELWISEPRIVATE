@@ -738,7 +738,7 @@ const router = createBrowserRouter([
         path: 'safety/*',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Safety (incidents, inspections, permits, training, observations and stop work)"><SafetyApp /></SampleScreen>
+            <SafetyApp />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,

@@ -949,6 +949,40 @@ if (want(6)) {
     ok('the refused attempt left it waiting', (await prisma.onlineOrder.findUnique({ where: { id: r2.body.data.id } })).status === 'NEEDS_REVIEW');
   });
 
+  await scenario(G6, 'an accepted web order goes under New Orders on the Order Board (owner, 2026-12-01)', async (ok) => {
+    const c = await customer(); const me = await customerLogin(c);
+    const r = await me.call('POST', '/api/ecom/checkout/submit', { items: [shopLine(each, 2, money(2 * listEach)), shopLine(each, 1, listEach)], deliveryMethod: 'PICKUP' });
+    const acc = await A.post(`/api/orders/online/${r.body.data.id}/accept`, { locationId: L2.id }, 'admin');
+    ok('accepted', acc.status === 200, `${acc.status} ${JSON.stringify(acc.body).slice(0, 200)}`);
+    const o = await prisma.order.findFirst({ where: { poReference: r.body.data.orderNumber }, include: { lines: true } });
+    const jobs = await prisma.job.findMany({ where: { orderId: o.id } });
+    ok('one work order per line, waiting under New Orders', jobs.length === 2 && jobs.every((j) => j.status === 'ORDERED'), jobs.map((j) => j.status).join());
+    ok('the sales order is confirmed', o.status === 'CONFIRMED', o.status);
+    ok('the answer names the work orders', acc.body?.workOrders?.length === 2 && acc.body?.board === 'on-board', JSON.stringify(acc.body?.workOrders?.map((j) => j.jobNumber)));
+    const board = await A.get('/api/jobs', 'admin');
+    const list = board.body?.data || board.body?.jobs || board.body || [];
+    ok('the Order Board lists them', Array.isArray(list) && jobs.every((j) => list.some((x) => x.id === j.id)), `${board.status} ${Array.isArray(list) ? list.length : typeof list}`);
+    const inbox = await A.get('/api/orders/online?status=ACCEPTED', 'admin');
+    ok('the inbox says it is on the board', inbox.body?.data?.find((x) => x.id === r.body.data.id)?.board === 'on-board');
+
+    // One accepted before accepting made work orders (as the loaded data was): the inbox offers the step it missed.
+    const r2 = await me.call('POST', '/api/ecom/checkout/submit', { items: [shopLine(each, 3, money(3 * listEach))], deliveryMethod: 'PICKUP' });
+    const acc2 = await A.post(`/api/orders/online/${r2.body.data.id}/accept`, { locationId: L2.id }, 'admin');
+    const o2 = await prisma.order.findFirst({ where: { poReference: r2.body.data.orderNumber } });
+    await prisma.job.deleteMany({ where: { orderId: o2.id } });
+    await prisma.order.update({ where: { id: o2.id }, data: { status: 'PENDING' } });
+    ok('second accepted', acc2.status === 200);
+    const before = await A.get('/api/orders/online?status=ACCEPTED', 'admin');
+    ok('the inbox says it is not on the board yet', before.body?.data?.find((x) => x.id === r2.body.data.id)?.board === 'needs-work-orders');
+    const put = await A.post(`/api/orders/online/${r2.body.data.id}/work-orders`, {}, 'admin');
+    ok('Put on the Order Board makes its work order', put.status === 200 && put.body?.data?.count === 1, `${put.status} ${JSON.stringify(put.body).slice(0, 200)}`);
+    ok('now on the board', (await prisma.job.count({ where: { orderId: o2.id, status: 'ORDERED' } })) === 1);
+    const again = await A.post(`/api/orders/online/${r2.body.data.id}/work-orders`, {}, 'admin');
+    ok('pressing it again makes no second work order', again.status === 200 && (await prisma.job.count({ where: { orderId: o2.id } })) === 1, again.status);
+    const r3 = await me.call('POST', '/api/ecom/checkout/submit', { items: [shopLine(each, 1, listEach)], deliveryMethod: 'PICKUP' });
+    ok('a web order not accepted has no sales order to put on the board: 409', (await A.post(`/api/orders/online/${r3.body.data.id}/work-orders`, {}, 'admin')).status === 409);
+  });
+
   await scenario(G6, 'the web shop will not take an order with nothing to sell or a hidden item', async (ok) => {
     const c = await customer(); const me = await customerLogin(c);
     ok('an empty cart: 400', (await me.call('POST', '/api/ecom/checkout/submit', { items: [] })).status === 400);

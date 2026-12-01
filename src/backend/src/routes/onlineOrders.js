@@ -6,17 +6,34 @@
  *   POST /api/orders/online/:id/hold     { reason }
  *   POST /api/orders/online/:id/reject   { reason }
  *
- * Accepting creates a PENDING sales order (Order + OrderLines) and links it.
+ *   POST /api/orders/online/:id/work-orders                 (an accepted order not yet on the Order Board)
+ *
+ * Accepting creates the sales order (Order + OrderLines), links it, and makes its work orders, so the
+ * order is under New Orders on the Order Board at once, as an order submitted at the order desk is.
+ * An order that waits on credit hold gets its work orders when a manager releases it.
  */
 import { statusAfterCreditCheck, recordCreditHold } from '../lib/creditControl.js';
 import { Router } from 'express';
 import prisma from '../lib/db.js';
-import { packNotes, createSalesOrder } from './intakeOrders.js';
+import { packNotes, createSalesOrder, workOrdersFor } from './intakeOrders.js';
 import { orderTax, branchStateFor } from '../lib/orderTax.js';
 import { money } from '../lib/billingRules.js';
 
 const router = Router();
 const iso = (d) => (d ? d.toISOString() : null);
+
+/**
+ * What an accepted web order still needs to reach the Order Board. 'credit-hold' waits for a manager;
+ * 'needs-work-orders' is an accepted order whose sales order has no work orders (one accepted before
+ * accepting made them); 'on-board' has them. Any other web order is not on its way to the board.
+ */
+export function boardState(online, { jobs = 0, orderStatus = null } = {}) {
+  if (online?.status !== 'ACCEPTED' || !online.internalOrderId) return null;
+  if (jobs > 0) return 'on-board';
+  if (orderStatus === 'HOLD') return 'credit-hold';
+  if (['DRAFT', 'PENDING', 'CONFIRMED'].includes(orderStatus)) return 'needs-work-orders';
+  return null;
+}
 
 function toApi(o) {
   const out = {
@@ -63,7 +80,23 @@ router.get('/', async (req, res) => {
       }),
       prisma.onlineOrder.count({ where: { status: 'NEEDS_REVIEW' } }),
     ]);
-    res.json({ data: rows.map(toApi), meta: { total: rows.length, needsReview } });
+    // Each accepted order says whether it reached the Order Board, so the inbox can offer the step it missed.
+    const orderIds = rows.filter((r) => r.status === 'ACCEPTED' && r.internalOrderId).map((r) => r.internalOrderId);
+    const [jobCounts, orders] = orderIds.length ? await Promise.all([
+      prisma.job.groupBy({ by: ['orderId'], where: { orderId: { in: orderIds }, status: { not: 'CANCELLED' } }, _count: { _all: true } }),
+      prisma.order.findMany({ where: { id: { in: orderIds } }, select: { id: true, orderNumber: true, status: true } }),
+    ]) : [[], []];
+    const jobsOf = new Map(jobCounts.map((g) => [g.orderId, g._count._all]));
+    const orderOf = new Map(orders.map((o) => [o.id, o]));
+    const data = rows.map((r) => {
+      const out = toApi(r);
+      const order = r.internalOrderId ? orderOf.get(r.internalOrderId) : null;
+      if (order) out.internalOrderNumber = order.orderNumber;
+      const board = boardState(r, { jobs: jobsOf.get(r.internalOrderId) || 0, orderStatus: order?.status || null });
+      if (board) out.board = board;
+      return out;
+    });
+    res.json({ data, meta: { total: rows.length, needsReview } });
   } catch (error) {
     console.error('Failed to list online orders:', error);
     res.status(500).json({ error: 'Failed to list online orders' });
@@ -153,11 +186,42 @@ router.post('/:id/accept', async (req, res) => {
       return created;
     }));
 
+    // The order goes on the Order Board (New Orders) now, as an order submitted at the order desk does.
+    // An order on credit hold waits for a manager. The order stays accepted if this step fails; the
+    // inbox and the order page then offer it again.
+    let made = null;
+    if (!gate.creditHold) {
+      try { made = await workOrdersFor(order.id, req.user); } catch (error) {
+        console.error('Failed to make work orders for an accepted online order:', error);
+        made = { body: { error: 'The work orders could not be created' } };
+      }
+    }
+
     const updated = await prisma.onlineOrder.findUnique({ where: { id: online.id } });
-    res.json({ ...toApi(updated), internalOrderNumber: order.orderNumber, totals: { subtotal, taxAmount: tax.taxAmount, totalAmount, taxState: tax.taxState, taxRate: tax.taxRate, exempt: tax.exempt, rateFound: tax.rateFound }, ...(gate.creditHold && { creditHold: gate.creditHold, warning: gate.creditHold.message }) });
+    res.json({ ...toApi(updated), internalOrderNumber: order.orderNumber,
+      ...(made?.jobs && { workOrders: made.jobs, board: 'on-board' }),
+      ...(made && !made.jobs && { workOrdersError: made.body?.error || 'The work orders could not be created', board: 'needs-work-orders' }),
+      ...(gate.creditHold && { board: 'credit-hold' }), totals: { subtotal, taxAmount: tax.taxAmount, totalAmount, taxState: tax.taxState, taxRate: tax.taxRate, exempt: tax.exempt, rateFound: tax.rateFound }, ...(gate.creditHold && { creditHold: gate.creditHold, warning: gate.creditHold.message }) });
   } catch (error) {
     console.error('Failed to accept online order:', error);
     res.status(500).json({ error: 'Failed to accept online order' });
+  }
+});
+
+// An accepted order that has no work orders yet (accepted before accepting made them, or the step failed).
+router.post('/:id/work-orders', async (req, res) => {
+  try {
+    const online = await prisma.onlineOrder.findUnique({ where: { id: req.params.id } });
+    if (!online) return res.status(404).json({ error: 'Online order not found' });
+    if (online.status !== 'ACCEPTED' || !online.internalOrderId) {
+      return res.status(409).json({ error: 'Only an accepted online order has a sales order to make work orders for' });
+    }
+    const made = await workOrdersFor(online.internalOrderId, req.user);
+    if (!made.jobs) return res.status(made.status).json(made.body);
+    res.json({ data: { workOrders: made.jobs, count: made.jobs.length, board: 'on-board' } });
+  } catch (error) {
+    console.error('Failed to make work orders for an online order:', error);
+    res.status(500).json({ error: 'Failed to create work orders' });
   }
 });
 

@@ -15,14 +15,15 @@ import {
   Inbox as InboxIcon, Search as SearchIcon, CheckCircle as AcceptIcon,
   Pause as HoldIcon, Cancel as RejectIcon, Refresh as RefreshIcon,
   Visibility as ViewIcon, OpenInNew as OpenIcon, FilterList as FilterIcon,
-  ArrowBack as BackIcon,
+  ArrowBack as BackIcon, ViewKanban as BoardIcon, Construction as WorkOrderIcon,
 } from '@mui/icons-material'
 import { useNavigate } from 'react-router-dom'
 
 import OrderSourceChip from '../../components/orders/OrderSourceChip'
 import {
-  listOnlineOrders, acceptOnlineOrder, holdOnlineOrder, rejectOnlineOrder,
+  listOnlineOrders, acceptOnlineOrder, holdOnlineOrder, rejectOnlineOrder, putOnlineOrderOnBoard,
 } from '../../services/intakeOnlineOrdersApi'
+import { acceptMessage, BOARD_STATE } from './onlineInbox'
 
 const STATUS_COLOR = {
   NEEDS_REVIEW: 'warning', HOLD: 'info', ACCEPTED: 'success', REJECTED: 'error',
@@ -37,6 +38,23 @@ export default function OnlineInboxPage() {
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [searchQuery, setSearchQuery] = useState('')
   const [snack, setSnack] = useState({ open: false, msg: '', severity: 'success' })
+  const [details, setDetails] = useState(null)
+  const [boardBusy, setBoardBusy] = useState(null)
+  const seeOnBoard = (o) => navigate(`/order-board?search=${encodeURIComponent(o.internalOrderNumber || o.orderNumber)}`)
+
+  // An accepted order that has no work orders yet goes on the Order Board from here.
+  const putOnBoard = async (order) => {
+    setBoardBusy(order.id)
+    try {
+      const res = await putOnlineOrderOnBoard(order.id)
+      const n = res?.data?.count || 0
+      setSnack({ open: true, msg: `${order.internalOrderNumber || order.orderNumber}: ${n === 1 ? '1 work order is' : `${n} work orders are`} now under New Orders on the Order Board.`, severity: 'success' })
+      loadOrders()
+    } catch (err) {
+      setSnack({ open: true, msg: err?.message || 'The work orders could not be created', severity: 'error' })
+    }
+    setBoardBusy(null)
+  }
 
   // ── Action dialog ──
   const [actionDialog, setActionDialog] = useState({ open: false, type: null, order: null })
@@ -85,10 +103,11 @@ export default function OnlineInboxPage() {
     const { type, order } = actionDialog
     setActionBusy(true)
     try {
-      if (type === 'accept') await acceptOnlineOrder(order.id)
+      let said = null
+      if (type === 'accept') said = acceptMessage(await acceptOnlineOrder(order.id))
       else if (type === 'hold') await holdOnlineOrder(order.id, actionReason)
       else if (type === 'reject') await rejectOnlineOrder(order.id, actionReason)
-      setSnack({ open: true, msg: `Order ${type}ed`, severity: 'success' })
+      setSnack({ open: true, msg: said?.text || (type === 'hold' ? 'Order put on hold' : 'Order rejected'), severity: said?.severity || 'success' })
       closeAction()
       loadOrders()
     } catch (err) {
@@ -176,6 +195,11 @@ export default function OnlineInboxPage() {
                     <TableCell align="right"><Typography variant="body2" fontWeight={500}>{fmt(order.total)}</Typography></TableCell>
                     <TableCell>
                       <Chip label={order.status?.replace(/_/g, ' ')} size="small" color={STATUS_COLOR[order.status] || 'default'} />
+                      {order.board && BOARD_STATE[order.board] && (
+                        <Typography variant="caption" display="block" color={order.board === 'on-board' ? 'text.secondary' : 'warning.dark'} data-testid={`board-state-${order.id}`}>
+                          {order.internalOrderNumber ? `${order.internalOrderNumber}: ` : ''}{BOARD_STATE[order.board]}
+                        </Typography>
+                      )}
                     </TableCell>
                     <TableCell><Typography variant="caption" color="text.secondary">{order.createdAt ? new Date(order.createdAt).toLocaleString() : '—'}</Typography></TableCell>
                     <TableCell align="center">
@@ -193,7 +217,21 @@ export default function OnlineInboxPage() {
                             <Tooltip title="Reject"><IconButton size="small" color="error" onClick={() => openAction('reject', order)}><RejectIcon fontSize="small" /></IconButton></Tooltip>
                           </>
                         )}
-                        <Tooltip title="View Details"><IconButton size="small" onClick={() => navigate(`/orders/${order.id}`)}><ViewIcon fontSize="small" /></IconButton></Tooltip>
+                        {order.board === 'needs-work-orders' && (
+                          <Tooltip title="Put on the Order Board: create its work orders">
+                            <span><IconButton size="small" color="secondary" aria-label="Put on the Order Board" disabled={boardBusy === order.id} onClick={() => putOnBoard(order)}><WorkOrderIcon fontSize="small" /></IconButton></span>
+                          </Tooltip>
+                        )}
+                        {order.board === 'on-board' && (
+                          <Tooltip title="See on the Order Board"><IconButton size="small" aria-label="See on the Order Board" onClick={() => seeOnBoard(order)}><BoardIcon fontSize="small" /></IconButton></Tooltip>
+                        )}
+                        {/* An accepted order opens its sales order; one not yet accepted shows what the customer asked for. */}
+                        <Tooltip title={order.internalOrderId ? 'Open the sales order' : 'View details'}>
+                          <IconButton size="small" aria-label={order.internalOrderId ? 'Open the sales order' : 'View details'}
+                            onClick={() => (order.internalOrderId ? navigate(`/orders/${order.internalOrderId}`) : setDetails(order))}>
+                            <ViewIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
                       </Box>
                     </TableCell>
                   </TableRow>
@@ -219,7 +257,7 @@ export default function OnlineInboxPage() {
             </Box>
           )}
           {actionDialog.type === 'accept' && (
-            <Alert severity="success" variant="outlined">This will create an internal order and notify the customer.</Alert>
+            <Alert severity="success" variant="outlined">This creates the sales order and its work orders, so it goes under New Orders on the Order Board. An order over the customer's credit limit waits on credit hold instead.</Alert>
           )}
           {(actionDialog.type === 'hold' || actionDialog.type === 'reject') && (
             <TextField
@@ -240,6 +278,41 @@ export default function OnlineInboxPage() {
             {actionBusy ? <CircularProgress size={20} /> : `Confirm ${actionDialog.type}`}
           </Button>
         </DialogActions>
+      </Dialog>
+
+      {/* ── Details of an order not yet accepted ── */}
+      <Dialog open={Boolean(details)} onClose={() => setDetails(null)} maxWidth="sm" fullWidth>
+        <DialogTitle>Web order {details?.orderNumber}</DialogTitle>
+        <DialogContent>
+          {details && (
+            <Box>
+              <Typography variant="body2"><strong>Customer:</strong> {details.customerName} {details.customerEmail ? `(${details.customerEmail})` : ''}</Typography>
+              <Typography variant="body2"><strong>Delivery:</strong> {details.shippingMethod || '—'}</Typography>
+              {details.holdReason && <Typography variant="body2"><strong>On hold:</strong> {details.holdReason}</Typography>}
+              {details.rejectReason && <Typography variant="body2"><strong>Rejected:</strong> {details.rejectReason}</Typography>}
+              {details.notes && <Typography variant="body2"><strong>Notes:</strong> {details.notes}</Typography>}
+              <Divider sx={{ my: 1.5 }} />
+              <Table size="small">
+                <TableHead><TableRow><TableCell>Item</TableCell><TableCell align="right">Qty</TableCell><TableCell align="right">Amount</TableCell></TableRow></TableHead>
+                <TableBody>
+                  {(details.items || []).map((it, i) => {
+                    const qty = Number(it.qty ?? it.quantity) || 0
+                    const amount = it.extended != null ? Number(it.extended) : qty * (Number(it.unitPrice) || 0)
+                    return (
+                      <TableRow key={i}>
+                        <TableCell>{it.description || it.name || it.sku}</TableCell>
+                        <TableCell align="right">{qty}</TableCell>
+                        <TableCell align="right">{fmt(amount)}</TableCell>
+                      </TableRow>
+                    )
+                  })}
+                  <TableRow><TableCell colSpan={2}><strong>Total</strong></TableCell><TableCell align="right"><strong>{fmt(details.total)}</strong></TableCell></TableRow>
+                </TableBody>
+              </Table>
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions><Button onClick={() => setDetails(null)}>Close</Button></DialogActions>
       </Dialog>
 
       {/* Snackbar */}

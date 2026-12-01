@@ -22,6 +22,13 @@ export async function acceptOnlineOrder(id, { customerId, division = 'METALS', l
   return res.json()
 }
 
+// An accepted order with no work orders yet: make them, so it is under New Orders on the Order Board.
+export async function putOnlineOrderOnBoard(id) {
+  const res = await fetch(`${API_BASE}/orders/online/${id}/work-orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'The work orders could not be created')
+  return res.json()
+}
+
 export async function holdOnlineOrder(id, reason) {
   const res = await fetch(`${API_BASE}/orders/online/${id}/hold`, {
     method: 'POST',

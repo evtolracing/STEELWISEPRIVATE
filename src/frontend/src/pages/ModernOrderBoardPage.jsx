@@ -45,7 +45,7 @@ import ModernKanbanBoard from '../components/jobs/ModernKanbanBoard'
 import { KANBAN_COLUMNS, JOB_STATUSES, canTransitionTo } from '../constants/jobStatuses'
 import { PROCESSING_TYPES } from '../constants/processingTypes'
 import { PRIORITY_LEVELS } from '../constants/materials'
-import { boardCounts } from '../components/production/productionView'
+import { boardCounts, boardViewFrom } from '../components/production/productionView'
 import { getJobs, createJob, updateJobStatus, updateJob, planJob, getJobPlan } from '../services/jobsApi'
 import JobPlanningDialog from '../components/jobs/JobPlanningDialog'
 
@@ -56,6 +56,26 @@ const ModernOrderBoardPage = () => {
   const [planningJob, setPlanningJob] = useState(null)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' })
+  // The quick view the header figures and the board's chips switch: hot, overdue or in progress. ?view=overdue opens on it.
+  const [view, setView] = useState(() => boardViewFrom(window.location.search))
+  const toggleView = (name) => setView((v) => (v === name ? null : name))
+  // A header figure is a button: it narrows the board to its jobs, and a second press shows every job again.
+  const tileButton = (name) => ({
+    component: 'button',
+    type: 'button',
+    onClick: () => toggleView(name),
+    'aria-pressed': view === name,
+    'data-testid': `header-view-${name}`,
+  })
+  const tileFocus = (on) => ({
+    cursor: 'pointer',
+    font: 'inherit',
+    color: 'inherit',
+    textAlign: 'left',
+    outline: on ? '2px solid rgba(255,255,255,0.9)' : 'none',
+    '&:hover': { filter: 'brightness(1.15)' },
+    '&:focus-visible': { outline: '2px solid white' },
+  })
 
   // New job form state
   const [newJob, setNewJob] = useState({
@@ -247,8 +267,9 @@ const ModernOrderBoardPage = () => {
               <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.7)' }}>Open jobs</Typography>
               <Typography variant="h6" fontWeight={700} data-testid="board-open-jobs">{stats.open}</Typography>
             </Paper>
-            {stats.hot > 0 && (
-              <Paper sx={{ 
+            {(stats.hot > 0 || view === 'hot') && (
+              <Paper {...tileButton('hot')} sx={{ 
+                ...tileFocus(view === 'hot'),
                 px: 2, 
                 py: 1, 
                 bgcolor: alpha('#C62828', 0.2), 
@@ -263,8 +284,9 @@ const ModernOrderBoardPage = () => {
                 <Typography variant="h6" fontWeight={700}>{stats.hot}</Typography>
               </Paper>
             )}
-            {stats.overdue > 0 && (
-              <Paper sx={{ 
+            {(stats.overdue > 0 || view === 'overdue') && (
+              <Paper {...tileButton('overdue')} sx={{ 
+                ...tileFocus(view === 'overdue'),
                 px: 2, 
                 py: 1, 
                 bgcolor: alpha('#B45309', 0.2), 
@@ -279,7 +301,8 @@ const ModernOrderBoardPage = () => {
                 <Typography variant="h6" fontWeight={700}>{stats.overdue}</Typography>
               </Paper>
             )}
-            <Paper sx={{ 
+            <Paper {...tileButton('inProgress')} sx={{ 
+              ...tileFocus(view === 'inProgress'),
               px: 2, 
               py: 1, 
               bgcolor: alpha('#2E7D32', 0.2), 
@@ -334,6 +357,8 @@ const ModernOrderBoardPage = () => {
           onUpdateJob={handleUpdateJob}
           onRefresh={loadJobs}
           loading={loading}
+          view={view}
+          onViewChange={setView}
         />
       </Box>
 

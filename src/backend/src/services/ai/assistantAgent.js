@@ -81,6 +81,10 @@ export function describeUser(user) {
   return `${name || 'a signed-in user'}${user.role ? ` (role ${user.role})` : ''}`;
 }
 
+/** An answer that says a screen was opened ("I've opened job JS-1", "Opening the Order Board"). */
+export const CLAIMS_OPENED = /\b(I(?:'ve| have)? opened|I am opening|I'm opening|Opening (?:the|job|order|shipment|heat|SO-|JS-|JOB-))/i;
+const CLAIMS_OPENED_SENTENCE = /[^.!?]*\b(I(?:'ve| have)? opened|I am opening|I'm opening|Opening (?:the|job|order|shipment|heat|SO-|JS-|JOB-))[^.!?]*[.!?]?\s*/gi;
+
 /** A short line the screen can show while a lookup runs: "Checking orders…". */
 export function statusLine(call) {
   try {
@@ -105,6 +109,7 @@ export async function runAgent({ messages, user, app, req, config = {}, onStatus
   let lookups = 0;
   let refused = 0;
   let action = null; // the screen to open, when the person asked for one
+  let nudged = false;
   // Answers from records are facts, not prose: keep the model steady whatever the screen asks for.
   const settings = { temperature: Math.min(config.temperature ?? 0.2, 0.2), maxTokens: config.maxTokens ?? 800 };
 
@@ -112,7 +117,19 @@ export async function runAgent({ messages, user, app, req, config = {}, onStatus
     // The last round, or out of time: no tools are offered, so the model answers with what it has.
     const last = round === MAX_ROUNDS - 1 || now() - started > BUDGET_MS;
     const step = await ai.chatWithTools({ provider, messages: convo, tools: last ? undefined : TOOLS, config: settings });
+    // It says it opened a screen but never called open_screen: have it open the screen (once), so the
+    // person is not told a page opened when nothing moved.
+    if (!step.toolCalls?.length && !last && !action && !nudged && CLAIMS_OPENED.test(step.content || '')) {
+      nudged = true;
+      convo.push({ role: 'assistant', content: step.content || '' });
+      convo.push({ role: 'user', content: '(System check: nothing was opened, because open_screen was not called. Call open_screen now for what you said you opened, then answer again. If it cannot be opened, say so instead.)' });
+      continue;
+    }
     if (!step.toolCalls?.length || last) {
+      if (!action && CLAIMS_OPENED.test(step.content || '')) {
+        // Still no screen: do not claim one.
+        return { content: `${(step.content || '').replace(CLAIMS_OPENED_SENTENCE, '').trim()} I could not open that screen, so please open it from the menu.`.trim(), areas: [...areas], lookups, refused, action, provider: step.provider, model: step.model };
+      }
       return { content: (step.content || '').trim(), areas: [...areas], lookups, refused, action, provider: step.provider, model: step.model };
     }
     const calls = step.toolCalls.slice(0, MAX_CALLS_PER_ROUND);

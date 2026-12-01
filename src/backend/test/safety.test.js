@@ -5,7 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../src/lib/safetyRules.js';
 import { permissionFor } from '../src/lib/permissionCatalog.js';
-import { recordsAnswer, topicsOf } from '../src/routes/safety.js';
+import { recordsAnswer, topicsOf, companyTenant } from '../src/routes/safety.js';
+import fs from 'node:fs';
 
 // ── Incidents ──
 test('an incident moves only along its steps', () => {
@@ -233,4 +234,17 @@ test('without hours on file the assistant says the rates cannot be worked out', 
   const { answer } = recordsAnswer({ topics: ['rates'], summary: { ...summary, rates: { trir: null, dart: null, recordables12: 2, dartCases12: 1, hours: 0 }, daysSinceLastRecordable: null }, records: {} });
   assert.match(answer, /cannot be worked out: no hours worked are on file/);
   assert.match(answer, /No recordable case is on file/);
+});
+
+// ── Whose records (demo sweep, 2026-12-01) ──
+// An installation can hold an older organization from its first setup besides the company's own. Safety
+// records belong to the company that owns the branches, so a login in the older organization still sees them.
+test('safety records are read for the organization that owns the branches, not the login\'s own', async () => {
+  const fake = { location: { groupBy: async () => [{ ownerId: 'company-org', _count: { _all: 9 } }] } };
+  assert.equal(await companyTenant(fake), 'company-org');
+  const src = fs.readFileSync(new URL('../src/routes/safety.js', import.meta.url), 'utf8');
+  assert.match(src, /router\.use\(async \(req, _res, next\) => \{ try \{ req\.safetyTenant = /);
+  assert.match(src, /const tenantOf = \(req\) => req\.safetyTenant \|\|/);
+  const pack = fs.readFileSync(new URL('../prisma/data-pack/safety.sql', import.meta.url), 'utf8');
+  assert.match(pack, /FROM "Location" l WHERE l\."isActive" GROUP BY 1 ORDER BY count\(\*\) DESC/);
 });

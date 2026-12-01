@@ -48,6 +48,7 @@ import { aiProvider } from '../services/ai/AIProviderService.js';
 import * as R from '../lib/safetyRules.js';
 
 const router = Router();
+router.use(async (req, _res, next) => { try { req.safetyTenant = (await companyTenant()) || undefined; } catch { /* fall back to the login's organization */ } next(); });
 
 class Refuse extends Error { constructor(status, message, extra) { super(message); this.status = status; this.extra = extra; } }
 const refuse = (status, message, extra) => { throw new Refuse(status, message, extra); };
@@ -63,7 +64,17 @@ const handle = (what, fn) => async (req, res) => {
 };
 
 // ── Small helpers ──────────────────────────────────────────────────────────────────────────────
-const tenantOf = (req) => req.user?.organizationId || 'default';
+// Safety records belong to the company, not to whichever organization a login happens to sit in: a single
+// installation can hold the company's own organization and an older one from its first setup. The company is
+// the organization that owns the most active branches (the data pack picks the same one), worked out once a minute.
+let companyCache = { id: null, at: 0 };
+export async function companyTenant(db = prisma) {
+  if (companyCache.id && Date.now() - companyCache.at < 60_000) return companyCache.id;
+  const top = await db.location.groupBy({ by: ['ownerId'], where: { isActive: true }, _count: { _all: true }, orderBy: { _count: { ownerId: 'desc' } }, take: 1 }).catch(() => []);
+  companyCache = { id: top[0]?.ownerId || null, at: Date.now() };
+  return companyCache.id;
+}
+const tenantOf = (req) => req.safetyTenant || req.user?.organizationId || 'default';
 const userId = (req) => req.user?.id || req.user?.userId;
 const text = (v, max = 4000) => (v == null ? null : String(v).trim().slice(0, max) || null);
 const need = (v, name) => { const t = text(v); if (!t) refuse(400, `${name} is required`); return t; };

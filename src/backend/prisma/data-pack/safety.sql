@@ -9,7 +9,7 @@ BEGIN;
 
 CREATE TEMP TABLE _sp_tenant ON COMMIT DROP AS
 SELECT COALESCE(
-  (SELECT l."ownerId" FROM "Location" l WHERE l.code = 'CT' AND EXISTS (SELECT 1 FROM "User" u WHERE u."organizationId" = l."ownerId" AND u."isActive")),
+  (SELECT l."ownerId" FROM "Location" l WHERE l."isActive" GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1),
   (SELECT u."organizationId" FROM "User" u WHERE u."isActive" AND u.role::text NOT LIKE 'CUSTOMER%' GROUP BY 1 ORDER BY count(*) DESC LIMIT 1)
 ) AS id;
 

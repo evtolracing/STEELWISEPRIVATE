@@ -1,0 +1,955 @@
+{
+  "ranAt": "2026-12-01T01:03:02.620Z",
+  "screens": 136,
+  "failed": 2,
+  "results": [
+    {
+      "route": "/mobile-rep",
+      "url": "/mobile-rep",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Sales Rep Mobile Good Morning Tuesday, December 1 11 My Orders Today $9,055 My Sales This Month 18 Open Quotes $823 Avg Order QUICK ACTIONS New Intake Start a new order Inventory Search stock & remnants Promise Check Delivery dates & cutoffs Place Order Submit for processing Home Intake Inventory Pr"
+    },
+    {
+      "route": "/intake",
+      "url": "/intake",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Page not found Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order"
+    },
+    {
+      "route": "/inventory",
+      "url": "/inventory",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Inventory Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boar"
+    },
+    {
+      "route": "/promise",
+      "url": "/promise",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Page not found Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order"
+    },
+    {
+      "route": "/place-order",
+      "url": "/place-order",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Page not found Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order"
+    },
+    {
+      "route": "/ops-cockpit",
+      "url": "/ops-cockpit",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Ops Cockpit Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Bo"
+    },
+    {
+      "route": "/role-dashboard",
+      "url": "/role-dashboard",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Executive Overview Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS O"
+    },
+    {
+      "route": "/heats",
+      "url": "/heats",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Heats Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Board Al"
+    },
+    {
+      "route": "/heats/:id",
+      "url": "/heats/353db11b-262f-410f-bbca-8573dd792be4",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Heat O621251 Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order B"
+    },
+    {
+      "route": "/units",
+      "url": "/units",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Inventory Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boar"
+    },
+    {
+      "route": "/units/:id",
+      "url": "/units/bc6dba9d-330d-4277-b9ad-3ad9ea45ae43",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page JKS-R0046 Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boar"
+    },
+    {
+      "route": "/work-orders",
+      "url": "/work-orders",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Work Orders Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Bo"
+    },
+    {
+      "route": "/work-orders/new",
+      "url": "/work-orders/new",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Create Work Order Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Or"
+    },
+    {
+      "route": "/work-orders/:id",
+      "url": "/work-orders/279f9ffe-1b6b-401c-a23b-b6ef873668a3",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page WO-01639 Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Board"
+    },
+    {
+      "route": "/pricing",
+      "url": "/pricing",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Pricing Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Board "
+    },
+    {
+      "route": "/commercial/demand-shaping",
+      "url": "/commercial/demand-shaping",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Demand Shaping Analytics Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping OR"
+    },
+    {
+      "route": "/sqm/receiving",
+      "url": "/sqm/receiving",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Inbound Receiving Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Or"
+    },
+    {
+      "route": "/sqm/inspections",
+      "url": "/sqm/inspections",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page IQC Inspections Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/sqm/snc",
+      "url": "/sqm/snc",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Supplier Nonconformances Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping OR"
+    },
+    {
+      "route": "/sqm/scar",
+      "url": "/sqm/scar",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page SCAR Management Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/sqm/scorecards",
+      "url": "/sqm/scorecards",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Supplier Scorecards Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS "
+    },
+    {
+      "route": "/sqm/suppliers",
+      "url": "/sqm/suppliers",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Suppliers Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boar"
+    },
+    {
+      "route": "/customer-quality/claims",
+      "url": "/customer-quality/claims",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Claims Inbox Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order B"
+    },
+    {
+      "route": "/customer-quality/rma",
+      "url": "/customer-quality/rma",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Returns (RMA) Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order "
+    },
+    {
+      "route": "/customer-quality/car",
+      "url": "/customer-quality/car",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page CAR Management Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order"
+    },
+    {
+      "route": "/customer-quality/credits",
+      "url": "/customer-quality/credits",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Credits & Approvals Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS "
+    },
+    {
+      "route": "/contractors/active",
+      "url": "/contractors/active",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Visitors and Contractors on Site Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Sh"
+    },
+    {
+      "route": "/contractors/registry",
+      "url": "/contractors/registry",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Contractor Registry Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS "
+    },
+    {
+      "route": "/contractors/invitations",
+      "url": "/contractors/invitations",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Visitor Pre-Registration Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping OR"
+    },
+    {
+      "route": "/contractors/kiosk",
+      "url": "/contractors/kiosk",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Visitor Check-In Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Ord"
+    },
+    {
+      "route": "/training/dashboard",
+      "url": "/training/dashboard",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Training and Certifications Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping"
+    },
+    {
+      "route": "/training/courses",
+      "url": "/training/courses",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Course Catalog Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order"
+    },
+    {
+      "route": "/training/my-certs",
+      "url": "/training/my-certs",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page My Certifications Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Or"
+    },
+    {
+      "route": "/training/matrix",
+      "url": "/training/matrix",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Competency Matrix Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Or"
+    },
+    {
+      "route": "/qc",
+      "url": "/qc",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page QC Inspection Station Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDER"
+    },
+    {
+      "route": "/qc/inspect/:id",
+      "url": "/qc/inspect/0d3d8192-ab95-4d79-91e0-657a5db89f76",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page INS-03467 Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boar"
+    },
+    {
+      "route": "/production-quality/dashboard",
+      "url": "/production-quality/dashboard",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Production quality Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS O"
+    },
+    {
+      "route": "/production-quality/inspections",
+      "url": "/production-quality/inspections",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Inspections Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Bo"
+    },
+    {
+      "route": "/production-quality/ncr",
+      "url": "/production-quality/ncr",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Nonconformances Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/production-quality/spc",
+      "url": "/production-quality/spc",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page SPC charts Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boa"
+    },
+    {
+      "route": "/production-quality/trace",
+      "url": "/production-quality/trace",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Traceability search Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS "
+    },
+    {
+      "route": "/maintenance/dashboard",
+      "url": "/maintenance/dashboard",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Maintenance and Reliability Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping"
+    },
+    {
+      "route": "/maintenance/work-orders",
+      "url": "/maintenance/work-orders",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Work Order Center Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Or"
+    },
+    {
+      "route": "/maintenance/assets",
+      "url": "/maintenance/assets",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Asset Registry Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order"
+    },
+    {
+      "route": "/maintenance/pm-schedules",
+      "url": "/maintenance/pm-schedules",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Preventive Maintenance Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDE"
+    },
+    {
+      "route": "/maintenance/parts",
+      "url": "/maintenance/parts",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Spare Parts Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Bo"
+    },
+    {
+      "route": "/provenance",
+      "url": "/provenance",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Provenance Lookup Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Or"
+    },
+    {
+      "route": "/safety",
+      "url": "/safety",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Safety overview Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/safety/incidents",
+      "url": "/safety/incidents",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Incidents Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boar"
+    },
+    {
+      "route": "/safety/incidents/:incidentId",
+      "url": "/safety/incidents/7f56f4c0-78fb-4387-a09c-5cb5958ef8f5",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page INC-2026-0012 · Coil rolled off saddle during staging Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashbo"
+    },
+    {
+      "route": "/safety/inspections",
+      "url": "/safety/inspections",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Inspections Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Bo"
+    },
+    {
+      "route": "/safety/inspections/:inspectionId",
+      "url": "/safety/inspections/78554235-d0e1-4a18-a76f-8ffbaff65fab",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page INSP-2026-0041 · Saw and shear guarding check Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pric"
+    },
+    {
+      "route": "/safety/permits",
+      "url": "/safety/permits",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Permits to work Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/safety/permits/:permitId",
+      "url": "/safety/permits/515a74ea-693b-4690-a570-04518e6a5cba",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page LOTO-2026-0005 · Annual brake inspection, CR-04 jib Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboar"
+    },
+    {
+      "route": "/safety/training",
+      "url": "/safety/training",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Safety training Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/safety/observations",
+      "url": "/safety/observations",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Safety observations Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS "
+    },
+    {
+      "route": "/safety/capa",
+      "url": "/safety/capa",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Corrective actions Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS O"
+    },
+    {
+      "route": "/safety/assistant",
+      "url": "/safety/assistant",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Safety assistant Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Ord"
+    },
+    {
+      "route": "/safety/stop-work",
+      "url": "/safety/stop-work",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Stop-work Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boar"
+    },
+    {
+      "route": "/safety/stop-work/:id",
+      "url": "/safety/stop-work/7596b242-13d0-4630-a877-cec601070c0c",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page SWA-2026-0004 · Slitter staging area Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Deman"
+    },
+    {
+      "route": "/production/shipping",
+      "url": "/production/shipping",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Shipping & Dispatch Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS "
+    },
+    {
+      "route": "/order-board",
+      "url": "/order-board",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Order Board Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Bo"
+    },
+    {
+      "route": "/schedule",
+      "url": "/schedule",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Work Center Schedule Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS"
+    },
+    {
+      "route": "/jobs/:id",
+      "url": "/jobs/DEMO-JOB-001",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page J-24101 Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Board "
+    },
+    {
+      "route": "/receiving",
+      "url": "/receiving",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Receiving Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boar"
+    },
+    {
+      "route": "/finance",
+      "url": "/finance",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Finance Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Board "
+    },
+    {
+      "route": "/transfers",
+      "url": "/transfers",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Transfers Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boar"
+    },
+    {
+      "route": "/purchase-orders",
+      "url": "/purchase-orders",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Purchase orders Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/material-tracking",
+      "url": "/material-tracking",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Material Tracking Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Or"
+    },
+    {
+      "route": "/material-tracking/packaging",
+      "url": "/material-tracking/packaging",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Packaging Queue Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/material-tracking/packages",
+      "url": "/material-tracking/packages",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Packing Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Board "
+    },
+    {
+      "route": "/material-tracking/tags",
+      "url": "/material-tracking/tags",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Tag Management Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order"
+    },
+    {
+      "route": "/material-tracking/staging",
+      "url": "/material-tracking/staging",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Staging & Loading Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Or"
+    },
+    {
+      "route": "/material-tracking/traceability",
+      "url": "/material-tracking/traceability",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Traceability Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order B"
+    },
+    {
+      "route": "/material-tracking/traceability/:jobId",
+      "url": "/material-tracking/traceability/DEMO-JOB-001",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Traceability Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order B"
+    },
+    {
+      "route": "/freight/planner",
+      "url": "/freight/planner",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Shipment Planner Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Ord"
+    },
+    {
+      "route": "/freight/comparison",
+      "url": "/freight/comparison",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Freight Comparison Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS O"
+    },
+    {
+      "route": "/freight/comparison/:shipmentId",
+      "url": "/freight/comparison/portal-so-6-SHP-P0790",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Freight Comparison Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS O"
+    },
+    {
+      "route": "/freight/route/:shipmentId",
+      "url": "/freight/route/portal-so-6-SHP-P0790",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Route: SHP-P0790 Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Ord"
+    },
+    {
+      "route": "/freight/tracking",
+      "url": "/freight/tracking",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Tracking Board Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order"
+    },
+    {
+      "route": "/freight/exceptions",
+      "url": "/freight/exceptions",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Exception Inbox Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/freight/pod/:shipmentId",
+      "url": "/freight/pod/portal-so-6-SHP-P0790",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Proof of delivery Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Or"
+    },
+    {
+      "route": "/sales/rfq-inbox",
+      "url": "/sales/rfq-inbox",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page RFQs and quotes Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/sales/dashboard",
+      "url": "/sales/dashboard",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Sales Dashboard Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/executive/cockpit",
+      "url": "/executive/cockpit",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Executive Ops Cockpit Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDER"
+    },
+    {
+      "route": "/executive/simulation",
+      "url": "/executive/simulation",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Simulation Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boa"
+    },
+    {
+      "route": "/executive/forecast",
+      "url": "/executive/forecast",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Demand Forecast Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/executive/decisions",
+      "url": "/executive/decisions",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Decision Log Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order B"
+    },
+    {
+      "route": "/executive/digital-twin",
+      "url": "/executive/digital-twin",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Digital Twin Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order B"
+    },
+    {
+      "route": "/executive/compression-metrics",
+      "url": "/executive/compression-metrics",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Quote-to-Order Speed Metrics Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shapin"
+    },
+    {
+      "route": "/shipping",
+      "url": "/shipping",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Shipping Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Board"
+    },
+    {
+      "route": "/shipping/:id",
+      "url": "/shipping/portal-so-6-SHP-P0790",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page SHP-P0790 Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boar"
+    },
+    {
+      "route": "/time-tracking",
+      "url": "/time-tracking",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Time Tracking Report Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS"
+    },
+    {
+      "route": "/shopfloor",
+      "url": "/shopfloor",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Shop Floor Control Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS O"
+    },
+    {
+      "route": "/shopfloor/:workCenterId",
+      "url": "/shopfloor/1254ba40-5af7-4954-8f59-10ac3a9638a3",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Angle and Flat Shear Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS"
+    },
+    {
+      "route": "/orders/invoices",
+      "url": "/orders/invoices",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Invoices Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Board"
+    },
+    {
+      "route": "/orders/closeout",
+      "url": "/orders/closeout",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Orders not closed Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Or"
+    },
+    {
+      "route": "/orders/returns",
+      "url": "/orders/returns",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Returns Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Board "
+    },
+    {
+      "route": "/orders",
+      "url": "/orders",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Orders Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Board A"
+    },
+    {
+      "route": "/bom",
+      "url": "/bom",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page BOM Recipes Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Bo"
+    },
+    {
+      "route": "/bom/new",
+      "url": "/bom/new",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page New Recipe Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boa"
+    },
+    {
+      "route": "/bom/:recipeId",
+      "status": "NO RECORD",
+      "note": "no record to open"
+    },
+    {
+      "route": "/optimization",
+      "url": "/optimization",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Work Order Optimization AI Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping "
+    },
+    {
+      "route": "/planning",
+      "url": "/planning",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Planning & Scheduling Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDER"
+    },
+    {
+      "route": "/planning/workflow",
+      "url": "/planning/workflow",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Production Workflow Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS "
+    },
+    {
+      "route": "/orders/intake",
+      "url": "/orders/intake",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page CSR Order Intake Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Ord"
+    },
+    {
+      "route": "/orders/online-inbox",
+      "url": "/orders/online-inbox",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Online Order Inbox Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS O"
+    },
+    {
+      "route": "/orders/credit-holds",
+      "url": "/orders/credit-holds",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Credit holds Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order B"
+    },
+    {
+      "route": "/orders/:id",
+      "url": "/orders/portal-so-6",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page SO-P0998 Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Board"
+    },
+    {
+      "route": "/pos/retail",
+      "url": "/pos/retail",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Retail POS Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boa"
+    },
+    {
+      "route": "/customers",
+      "url": "/customers",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Customers Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boar"
+    },
+    {
+      "route": "/customers/preferences",
+      "url": "/customers/preferences",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Customer Preferences Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS"
+    },
+    {
+      "route": "/admin/integrations",
+      "url": "/admin/integrations",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Integrations Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order B"
+    },
+    {
+      "route": "/admin/users",
+      "url": "/admin/users",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page User Management Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/admin/partners",
+      "url": "/admin/partners",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Partner API Registry Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS"
+    },
+    {
+      "route": "/admin/roles",
+      "url": "/admin/roles",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Roles and permissions Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDER"
+    },
+    {
+      "route": "/admin/locations",
+      "url": "/admin/locations",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Locations Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boar"
+    },
+    {
+      "route": "/admin/tax-rates",
+      "url": "/admin/tax-rates",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Sales tax rates Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/admin/audit-log",
+      "url": "/admin/audit-log",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page CSR Override Audit Log Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDE"
+    },
+    {
+      "route": "/admin/processing-recipes",
+      "url": "/admin/processing-recipes",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Processing Recipes & Time Standards Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand"
+    },
+    {
+      "route": "/admin/staff",
+      "url": "/admin/staff",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Staff & Operators Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Or"
+    },
+    {
+      "route": "/shop",
+      "url": "/shop",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page SteelWise Online Store Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDE"
+    },
+    {
+      "route": "/shop/search",
+      "url": "/shop/search",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Product search Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order"
+    },
+    {
+      "route": "/shop/remnants",
+      "url": "/shop/remnants",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Steel Outlet Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order B"
+    },
+    {
+      "route": "/shop/products/:id",
+      "url": "/shop/products/68e359ac-e84d-4405-a754-39d06eb8d9af",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page A36 Hot Rolled Steel Plate 1/4\" x 96\" x 240\" Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Prici"
+    },
+    {
+      "route": "/shop/cart",
+      "url": "/shop/cart",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Your cart is empty Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS O"
+    },
+    {
+      "route": "/shop/checkout",
+      "url": "/shop/checkout",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Checkout Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Board"
+    },
+    {
+      "route": "/shop/orders",
+      "url": "/shop/orders",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page My Orders Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Boar"
+    },
+    {
+      "route": "/shop/orders/:id",
+      "status": "NO RECORD",
+      "note": "no record to open"
+    },
+    {
+      "route": "/account/dashboard",
+      "url": "/account/dashboard",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Maumee Valley Manufacturing Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping"
+    },
+    {
+      "route": "/account/orders",
+      "url": "/account/orders",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Orders Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Order Board A"
+    },
+    {
+      "route": "/account/shipments",
+      "url": "/account/shipments",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Shipment Tracking Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Or"
+    },
+    {
+      "route": "/account/documents",
+      "url": "/account/documents",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Document Center Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS Orde"
+    },
+    {
+      "route": "/admin/catalog",
+      "url": "/admin/catalog",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Catalog Management Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS O"
+    },
+    {
+      "route": "/admin/online-settings",
+      "url": "/admin/online-settings",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Online Store Settings Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDER"
+    },
+    {
+      "route": "/help/manual",
+      "url": "/help/manual",
+      "status": "OK",
+      "problems": [],
+      "textSample": "Skip to the page Instruction Manual Ctrl K Branch All branches Branch View as Admin (me) View as Next-day shipping not available AU SW SteelWise Steel ERP Platform DASHBOARD Ops Cockpit My Dashboard SALES & CUSTOMERS Customers Preferences RFQs & Quotes Sales Dashboard Pricing Demand Shaping ORDERS O"
+    }
+  ]
+}

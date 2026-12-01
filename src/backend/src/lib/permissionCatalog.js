@@ -94,8 +94,12 @@ export const AREAS = [
   area('printQueue', 'Print queue', 'Production', null, CRUD),
 
   area('quality', 'Inspections', 'Quality and safety', 'quality', ['view', ...CRUD]),
-  area('supplierQuality', 'Supplier quality', 'Quality and safety', 'supplierQuality', ['view']),
-  area('customerQuality', 'Customer quality', 'Quality and safety', 'customerQuality', ['view']),
+  area('supplierQuality', 'Supplier quality', 'Quality and safety', 'supplierQuality', ['view', ...CRUD], [
+    ['approve', 'Approve, restrict or disqualify a supplier', true],
+  ]),
+  area('customerQuality', 'Customer quality', 'Quality and safety', 'customerQuality', ['view', ...CRUD], [
+    ['decide', 'Accept or reject a customer claim', true],
+  ]),
   area('safety', 'Safety records: incidents, inspections, permits, observations, corrective actions, training and stop-work', 'Quality and safety', null, CRUD, [
     ['clear', 'Clear a stop-work; close or reopen an incident; approve and close a permit; verify and close a corrective action'],
   ]),
@@ -150,13 +154,16 @@ export const PERMISSION_SET = new Set(PERMISSIONS);
  *
  * Version 2 (phase 5): the rights the routes used to decide by fixed lists of role names.
  * Version 3 (2026-11-22): managing locations. Adding and removing is for the two top roles; the admin may change details.
+ * Version 4 (2026-12-01): supplier quality and customer quality records (routes/supplierQuality.js, routes/customerQuality.js).
  */
-export const CATALOG_VERSION = 3;
+export const CATALOG_VERSION = 4;
 export const ADDED_IN = {
   'sales:editProducts': 2, 'sales:editGrades': 2, 'sales:setListPrice': 2, 'sales:approveOverride': 2,
   'customers:setCredit': 2, 'orders:releaseCreditHold': 2, 'inventory:adjust': 2, 'jobs:releaseQualityHold': 2,
   'staff:viewPay': 2, 'dropTags:override': 2,
   'locations:add': 3, 'locations:edit': 3, 'locations:remove': 3,
+  'supplierQuality:create': 4, 'supplierQuality:edit': 4, 'supplierQuality:delete': 4, 'supplierQuality:approve': 4,
+  'customerQuality:create': 4, 'customerQuality:edit': 4, 'customerQuality:delete': 4, 'customerQuality:decide': 4,
 };
 /** The permissions a role saved under `version` has not been asked about. */
 export const addedSince = (version) => Object.keys(ADDED_IN).filter((p) => ADDED_IN[p] > version);
@@ -231,6 +238,10 @@ const CHANGES = [
   [(p) => under(p, '/api/material-tracking'), 'materialTracking'],
   [(p) => under(p, '/api/v1/operations'), 'shopFloor'],
   [(p) => any(p, ['/api/qc', '/api/production-quality']), 'quality'],
+  [(p) => /^\/api\/supplier-quality\/suppliers\/[^/]+\/approval$/.test(p), 'supplierQuality', 'approve'],
+  [(p) => under(p, '/api/supplier-quality'), 'supplierQuality'],
+  [(p) => /^\/api\/customer-quality\/claims\/[^/]+\/decision$/.test(p), 'customerQuality', 'decide'],
+  [(p) => under(p, '/api/customer-quality'), 'customerQuality'],
   [(p) => under(p, '/api/ops-cockpit'), 'opsCockpit'],
 
   [(p, m) => under(p, '/api/admin/locations') && (m === 'DELETE' || /\/(deactivate|reactivate)$/.test(p)), 'locations', 'remove'],

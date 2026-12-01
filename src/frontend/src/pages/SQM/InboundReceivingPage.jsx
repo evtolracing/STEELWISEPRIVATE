@@ -1,435 +1,148 @@
-import { useState } from 'react'
+/**
+ * Inbound receiving: the receipts from suppliers (the same receiving records the Receiving screen
+ * writes) and where each one stands with incoming inspection.
+ * Data: /api/supplier-quality/receipts. Starting an inspection creates it and opens it on IQC Inspections.
+ */
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
-  Box,
-  Paper,
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  Button,
-  Chip,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  IconButton,
-  TextField,
-  InputAdornment,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Tabs,
-  Tab,
-  LinearProgress,
-  Alert,
+  Box, Paper, Typography, Table, TableHead, TableRow, TableCell, TableBody, TableContainer, Button, Dialog, DialogTitle, DialogContent,
+  DialogActions, TextField, MenuItem, Alert, Stack,
 } from '@mui/material'
-import {
-  Add as AddIcon,
-  Search as SearchIcon,
-  Visibility as ViewIcon,
-  PlayArrow as InspectIcon,
-  CheckCircle as AcceptedIcon,
-  Error as RejectedIcon,
-  Schedule as PendingIcon,
-  FilterList as FilterIcon,
-  Refresh as RefreshIcon,
-  Warning as WarningIcon,
-  LocalShipping as TruckIcon,
-} from '@mui/icons-material'
-import { notBuilt } from '../../utils/notBuilt'
+import { MoveToInbox as InboundIcon, Refresh as RefreshIcon, FactCheck as InspectIcon } from '@mui/icons-material'
+import { SQ, call, query, fmtDate, fmtQty, fmtSize, StatusChip, useLoad, useDebounced, useToast, PageHeader, Tiles, EmptyRow, Pager, Field } from './qualityKit'
 
-// Mock data
-const mockReceipts = [
-  {
-    id: '1',
-    receiptNumber: 'RCV-26-0142',
-    supplier: 'Steel Dynamics',
-    supplierCode: 'SUP-003',
-    poNumber: 'PO-5523',
-    receivedAt: '2026-02-04T08:15:00',
-    status: 'IN_INSPECTION',
-    itemCount: 3,
-    totalWeight: 125000,
-    riskLevel: 'MEDIUM',
-  },
-  {
-    id: '2',
-    receiptNumber: 'RCV-26-0141',
-    supplier: 'Nucor Corporation',
-    supplierCode: 'SUP-001',
-    poNumber: 'PO-5519',
-    receivedAt: '2026-02-04T07:30:00',
-    status: 'PENDING_INSPECTION',
-    itemCount: 2,
-    totalWeight: 83000,
-    riskLevel: 'MEDIUM',
-  },
-  {
-    id: '3',
-    receiptNumber: 'RCV-26-0140',
-    supplier: 'ArcelorMittal',
-    supplierCode: 'SUP-002',
-    poNumber: 'PO-5518',
-    receivedAt: '2026-02-03T14:45:00',
-    status: 'ACCEPTED',
-    itemCount: 4,
-    totalWeight: 210000,
-    riskLevel: 'LOW',
-  },
-  {
-    id: '4',
-    receiptNumber: 'RCV-26-0139',
-    supplier: 'Steel Dynamics',
-    supplierCode: 'SUP-003',
-    poNumber: 'PO-5517',
-    receivedAt: '2026-02-03T10:20:00',
-    status: 'REJECTED',
-    itemCount: 1,
-    totalWeight: 45000,
-    riskLevel: 'HIGH',
-  },
-  {
-    id: '5',
-    receiptNumber: 'RCV-26-0138',
-    supplier: 'SSAB',
-    supplierCode: 'SUP-005',
-    poNumber: 'PO-5515',
-    receivedAt: '2026-02-02T16:00:00',
-    status: 'ACCEPTED',
-    itemCount: 2,
-    totalWeight: 92000,
-    riskLevel: 'LOW',
-  },
-]
+const LIMIT = 25
+const STATES = [['AWAITING', 'Awaiting inspection'], ['PENDING', 'Inspection started'], ['IN_PROGRESS', 'Being inspected'], ['PASSED', 'Passed'], ['CONDITIONAL', 'Accepted with deviation'], ['FAILED', 'Failed']]
+const STATE_LABEL = Object.fromEntries(STATES)
 
-const statusConfig = {
-  PENDING_INSPECTION: { label: 'Pending Inspection', color: 'warning', icon: PendingIcon },
-  IN_INSPECTION: { label: 'Inspecting', color: 'info', icon: InspectIcon },
-  ACCEPTED: { label: 'Accepted', color: 'success', icon: AcceptedIcon },
-  REJECTED: { label: 'Rejected', color: 'error', icon: RejectedIcon },
-  CONDITIONAL_RELEASE: { label: 'Conditional', color: 'secondary', icon: WarningIcon },
-  PARTIAL_ACCEPT: { label: 'Partial Accept', color: 'warning', icon: WarningIcon },
-}
-
-const riskConfig = {
-  LOW: { label: 'Low', color: 'success' },
-  MEDIUM: { label: 'Medium', color: 'warning' },
-  HIGH: { label: 'High', color: 'error' },
-  CRITICAL: { label: 'Critical', color: 'error' },
-}
-
-function StatCard({ title, value, subValue, icon: Icon, color = 'primary' }) {
+export function StartInspectionDialog({ receipt, plans, onClose, onStarted }) {
+  const [samplingPlan, setSamplingPlan] = useState('FULL')
+  const [lotPieces, setLotPieces] = useState('1')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { if (receipt) { setSamplingPlan('FULL'); setLotPieces('1'); setError('') } }, [receipt])
+  const start = async () => {
+    setBusy(true); setError('')
+    try { onStarted(await call(`${SQ}/inspections`, 'POST', { receiptMovementId: receipt.id, samplingPlan, lotPieces: Number(lotPieces) })) } catch (e) { setError(e.message) } finally { setBusy(false) }
+  }
   return (
-    <Card sx={{ height: '100%' }}>
-      <CardContent>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <Box>
-            <Typography variant="overline" color="text.secondary">
-              {title}
-            </Typography>
-            <Typography variant="h4" sx={{ fontWeight: 700, color: `${color}.main` }}>
-              {value}
-            </Typography>
-            {subValue && (
-              <Typography variant="caption" color="text.secondary">
-                {subValue}
-              </Typography>
-            )}
-          </Box>
-          <Box
-            sx={{
-              p: 1,
-              borderRadius: 2,
-              bgcolor: `${color}.lighter`,
-              color: `${color}.main`,
-            }}
-          >
-            <Icon fontSize="large" />
-          </Box>
-        </Box>
-      </CardContent>
-    </Card>
+    <Dialog open={Boolean(receipt)} onClose={busy ? undefined : onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>Inspect {receipt?.coilNumber}</DialogTitle>
+      <DialogContent>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        {receipt && (
+          <Stack direction="row" spacing={3} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
+            <Field label="Supplier">{receipt.supplierName}</Field>
+            <Field label="Heat">{receipt.heatNumber}</Field>
+            <Field label="Grade">{receipt.gradeCode}</Field>
+            <Field label="Size">{fmtSize(receipt)}</Field>
+            <Field label="Received">{fmtQty(receipt.qty, receipt.unit)} on {fmtDate(receipt.receivedAt)}</Field>
+          </Stack>
+        )}
+        <Stack spacing={2}>
+          <TextField select label="How much of the lot is checked" value={samplingPlan} onChange={(e) => setSamplingPlan(e.target.value)} fullWidth SelectProps={{ SelectDisplayProps: { 'data-field': 'sampling-plan' } }}>
+            {Object.entries(plans || { FULL: 'Every piece' }).map(([k, label]) => <MenuItem key={k} value={k}>{label}</MenuItem>)}
+          </TextField>
+          <TextField label="Pieces in the lot" type="number" value={lotPieces} onChange={(e) => setLotPieces(e.target.value)} fullWidth inputProps={{ min: 1, step: 1, 'data-field': 'lot-pieces' }} helperText="One for a coil. For bundles, the number of bars, plates or sheets." />
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button variant="contained" onClick={start} disabled={busy || !(Number(lotPieces) >= 1)} data-action="start-inspection">Start inspection</Button>
+      </DialogActions>
+    </Dialog>
   )
 }
 
 export default function InboundReceivingPage() {
-  const [tabValue, setTabValue] = useState(0)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [createDialogOpen, setCreateDialogOpen] = useState(false)
-  const [selectedReceipt, setSelectedReceipt] = useState(null)
-
-  const filteredReceipts = mockReceipts.filter((receipt) => {
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase()
-      return (
-        receipt.receiptNumber.toLowerCase().includes(query) ||
-        receipt.supplier.toLowerCase().includes(query) ||
-        receipt.poNumber.toLowerCase().includes(query)
-      )
-    }
-    if (tabValue === 1) return receipt.status === 'PENDING_INSPECTION'
-    if (tabValue === 2) return receipt.status === 'IN_INSPECTION'
-    if (tabValue === 3) return receipt.status === 'ACCEPTED'
-    if (tabValue === 4) return receipt.status === 'REJECTED'
-    return true
-  })
-
-  const pendingCount = mockReceipts.filter((r) => r.status === 'PENDING_INSPECTION').length
-  const inspectingCount = mockReceipts.filter((r) => r.status === 'IN_INSPECTION').length
-  const acceptedCount = mockReceipts.filter((r) => r.status === 'ACCEPTED').length
-  const rejectedCount = mockReceipts.filter((r) => r.status === 'REJECTED').length
+  const navigate = useNavigate()
+  const [days, setDays] = useState(30)
+  const [state, setState] = useState('AWAITING')
+  const [supplierId, setSupplierId] = useState('')
+  const [search, setSearch] = useState('')
+  const [offset, setOffset] = useState(0)
+  const [starting, setStarting] = useState(null)
+  const [toast, say] = useToast()
+  const term = useDebounced(search)
+  useEffect(() => { setOffset(0) }, [days, state, supplierId, term])
+  const list = useLoad(`${SQ}/receipts${query({ days, state, supplierId, search: term, limit: LIMIT, offset })}`)
+  const options = useLoad(`${SQ}/options`)
+  const rows = list.data?.data || []
+  const counts = list.data?.meta?.counts || {}
+  const pick = (s) => () => setState(state === s ? '' : s)
 
   return (
     <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-            Inbound Receiving
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Manage incoming material receipts and trigger inspections
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button onClick={notBuilt} variant="outlined" startIcon={<RefreshIcon />}>
-            Refresh
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setCreateDialogOpen(true)}
-          >
-            New Receipt
-          </Button>
-        </Box>
-      </Box>
-
-      {/* Stats Cards */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
-          <StatCard
-            title="Today's Receipts"
-            value="8"
-            subValue="5 received, 3 scheduled"
-            icon={TruckIcon}
-            color="primary"
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <StatCard
-            title="Pending Inspection"
-            value={pendingCount}
-            subValue="2 overdue"
-            icon={PendingIcon}
-            color="warning"
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <StatCard
-            title="Accepted Today"
-            value={acceptedCount}
-            subValue="92% acceptance rate"
-            icon={AcceptedIcon}
-            color="success"
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <StatCard
-            title="Issues Found"
-            value={rejectedCount}
-            subValue="1 SNC created"
-            icon={RejectedIcon}
-            color="error"
-          />
-        </Grid>
-      </Grid>
-
-      {/* Overdue Alert */}
-      {pendingCount > 0 && (
-        <Alert severity="warning" sx={{ mb: 3 }} icon={<WarningIcon />}>
-          <strong>2 items overdue for inspection</strong> — Oldest pending item is 3 days old.
-          Complete inspections to release material to inventory.
-        </Alert>
-      )}
-
-      {/* Tabs & Table */}
-      <Paper sx={{ p: 2 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-          <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)}>
-            <Tab label={`All (${mockReceipts.length})`} />
-            <Tab label={`Pending (${pendingCount})`} />
-            <Tab label={`Inspecting (${inspectingCount})`} />
-            <Tab label={`Accepted (${acceptedCount})`} />
-            <Tab label={`Rejected (${rejectedCount})`} />
-          </Tabs>
-          <TextField inputProps={{ 'aria-label': "Search receipts" }}
-            size="small"
-            placeholder="Search receipts..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon fontSize="small" />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ width: 250 }}
-          />
-        </Box>
-
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Receipt #</TableCell>
-                <TableCell>Supplier</TableCell>
-                <TableCell>PO #</TableCell>
-                <TableCell>Received</TableCell>
-                <TableCell>Items</TableCell>
-                <TableCell align="right">Weight (lbs)</TableCell>
-                <TableCell>Risk</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell align="center">Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {filteredReceipts.map((receipt) => {
-                const status = statusConfig[receipt.status]
-                const StatusIcon = status.icon
-                const risk = riskConfig[receipt.riskLevel]
-                return (
-                  <TableRow key={receipt.id} hover>
-                    <TableCell>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        {receipt.receiptNumber}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2">{receipt.supplier}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {receipt.supplierCode}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>{receipt.poNumber}</TableCell>
-                    <TableCell>
-                      {new Date(receipt.receivedAt).toLocaleDateString()}{' '}
-                      {new Date(receipt.receivedAt).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </TableCell>
-                    <TableCell>{receipt.itemCount}</TableCell>
-                    <TableCell align="right">
-                      {receipt.totalWeight.toLocaleString()}
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        label={risk.label}
-                        color={risk.color}
-                        size="small"
-                        variant="outlined"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        icon={<StatusIcon fontSize="small" />}
-                        label={status.label}
-                        color={status.color}
-                        size="small"
-                      />
-                    </TableCell>
-                    <TableCell align="center">
-                      <IconButton aria-label="View"
-                        size="small"
-                        color="primary"
-                        onClick={() => setSelectedReceipt(receipt)}
-                      >
-                        <ViewIcon fontSize="small" />
-                      </IconButton>
-                      {receipt.status === 'PENDING_INSPECTION' && (
-                        <IconButton onClick={notBuilt} aria-label="Start" size="small" color="success">
-                          <InspectIcon fontSize="small" />
-                        </IconButton>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
+      <PageHeader icon={InboundIcon} title="Inbound Receiving" subtitle="Receipts from suppliers and where each stands with incoming inspection">
+        <Button startIcon={<RefreshIcon />} onClick={list.reload}>Refresh</Button>
+      </PageHeader>
+      <Tiles items={[
+        { label: 'Awaiting inspection', value: counts.AWAITING, color: counts.AWAITING ? 'warning.main' : undefined, onClick: pick('AWAITING'), active: state === 'AWAITING' },
+        { label: 'Inspection started', value: counts.PENDING, onClick: pick('PENDING'), active: state === 'PENDING' },
+        { label: 'Being inspected', value: counts.IN_PROGRESS, color: 'info.main', onClick: pick('IN_PROGRESS'), active: state === 'IN_PROGRESS' },
+        { label: 'Passed', value: counts.PASSED, color: 'success.main', onClick: pick('PASSED'), active: state === 'PASSED' },
+        { label: 'Accepted with deviation', value: counts.CONDITIONAL, onClick: pick('CONDITIONAL'), active: state === 'CONDITIONAL' },
+        { label: 'Failed', value: counts.FAILED, color: counts.FAILED ? 'error.main' : undefined, onClick: pick('FAILED'), active: state === 'FAILED' },
+        { label: `All receipts, last ${days} days`, value: counts.ALL, onClick: () => setState(''), active: state === '' },
+      ]} />
+      <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+          <TextField size="small" label="Search tag, heat or purchase order" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ minWidth: 280 }} inputProps={{ 'data-field': 'search' }} />
+          <TextField size="small" select label="Received in the last" value={days} onChange={(e) => setDays(e.target.value)} sx={{ minWidth: 170 }} SelectProps={{ SelectDisplayProps: { 'data-field': 'days-filter' } }}>
+            {[7, 14, 30, 60, 90].map((d) => <MenuItem key={d} value={d}>{d} days</MenuItem>)}
+          </TextField>
+          <TextField size="small" select label="Inspection" value={state} onChange={(e) => setState(e.target.value)} sx={{ minWidth: 220 }} SelectProps={{ SelectDisplayProps: { 'data-field': 'state-filter' } }}>
+            <MenuItem value="">Any</MenuItem>
+            {STATES.map(([k, label]) => <MenuItem key={k} value={k}>{label}</MenuItem>)}
+          </TextField>
+          <TextField size="small" select label="Supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} sx={{ minWidth: 240 }}>
+            <MenuItem value="">Any</MenuItem>
+            {(options.data?.suppliers || []).map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
+          </TextField>
+        </Stack>
       </Paper>
-
-      {/* Create Receipt Dialog */}
-      <Dialog
-        open={createDialogOpen}
-        onClose={() => setCreateDialogOpen(false)}
-        maxWidth="md"
-        fullWidth
-      >
-        <DialogTitle>Create New Receipt</DialogTitle>
-        <DialogContent dividers>
-          <Grid container spacing={2} sx={{ mt: 1 }}>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Supplier</InputLabel>
-                <Select label="Supplier" defaultValue="">
-                  <MenuItem value="SUP-001">Nucor Corporation</MenuItem>
-                  <MenuItem value="SUP-002">ArcelorMittal</MenuItem>
-                  <MenuItem value="SUP-003">Steel Dynamics</MenuItem>
-                  <MenuItem value="SUP-005">SSAB</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="Purchase Order #" />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="Supplier Packing Slip" />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="BOL #" />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="Carrier Name" />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="Trailer Number" />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth label="Seal Number" />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Seal Condition</InputLabel>
-                <Select label="Seal Condition" defaultValue="">
-                  <MenuItem value="intact">Intact</MenuItem>
-                  <MenuItem value="broken">Broken</MenuItem>
-                  <MenuItem value="missing">Missing</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12}>
-              <TextField fullWidth label="Arrival Notes" multiline rows={3} />
-            </Grid>
-          </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setCreateDialogOpen(false)}>Cancel</Button>
-          <Button variant="contained" onClick={() => setCreateDialogOpen(false)}>
-            Create Receipt
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <TableContainer component={Paper} variant="outlined">
+        <Table size="small" data-table="receipts">
+          <TableHead>
+            <TableRow>
+              <TableCell>Received</TableCell><TableCell>Stock item</TableCell><TableCell>Material</TableCell><TableCell>Heat</TableCell><TableCell align="right">Quantity</TableCell>
+              <TableCell>Supplier</TableCell><TableCell>Purchase order</TableCell><TableCell>Branch</TableCell><TableCell>Inspection</TableCell><TableCell />
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {rows.length === 0 && (
+              <EmptyRow colSpan={10} loading={list.loading} error={list.error}>
+                {state === 'AWAITING' && !term && !supplierId ? `Nothing received in the last ${days} days is waiting for inspection.` : 'No receipt matches these filters.'}
+              </EmptyRow>
+            )}
+            {rows.map((r) => (
+              <TableRow key={r.id} hover data-row={r.coilNumber}>
+                <TableCell sx={{ whiteSpace: 'nowrap' }}>{fmtDate(r.receivedAt)}</TableCell>
+                <TableCell><Typography variant="body2" fontWeight={600}>{r.coilNumber}</Typography>{r.itemStatus === 'HOLD' && <StatusChip value="HOLD" label="On hold" />}</TableCell>
+                <TableCell>{[r.gradeCode, r.form ? r.form.charAt(0) + r.form.slice(1).toLowerCase() : '', fmtSize(r)].filter(Boolean).join(' ')}</TableCell>
+                <TableCell>{r.heatNumber}{r.heatNumber && !r.hasMtr && <Typography variant="caption" color="text.secondary" display="block">No certificate on file</Typography>}</TableCell>
+                <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>{fmtQty(r.qty, r.unit)}</TableCell>
+                <TableCell>{r.supplierName}</TableCell>
+                <TableCell>{r.orderNumber ? <>{r.orderNumber}{r.promisedDate && <Typography variant="caption" color={new Date(r.receivedAt).toISOString().slice(0, 10) > String(r.promisedDate).slice(0, 10) ? 'error' : 'text.secondary'} display="block">Promised {fmtDate(r.promisedDate)}</Typography>}</> : ''}</TableCell>
+                <TableCell>{r.locationCode}</TableCell>
+                <TableCell><StatusChip value={r.state} label={STATE_LABEL[r.state]} />{r.inspectionNumber && <Typography variant="caption" color="text.secondary" display="block">{r.inspectionNumber}</Typography>}</TableCell>
+                <TableCell align="right">
+                  {r.inspectionId
+                    ? <Button size="small" onClick={() => navigate(`/sqm/inspections?open=${r.inspectionId}`)}>Open</Button>
+                    : <Button size="small" variant="contained" startIcon={<InspectIcon />} onClick={() => setStarting(r)} data-action="inspect">Inspect</Button>}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        <Pager total={list.data?.meta?.total} limit={LIMIT} offset={offset} onChange={setOffset} />
+      </TableContainer>
+      <StartInspectionDialog
+        receipt={starting} plans={options.data?.samplingPlans} onClose={() => setStarting(null)}
+        onStarted={(insp) => { setStarting(null); say(`${insp.inspectionNumber} started`); navigate(`/sqm/inspections?open=${insp.id}`) }}
+      />
+      {toast}
     </Box>
   )
 }

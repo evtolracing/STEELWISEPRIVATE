@@ -1,616 +1,364 @@
-import { useState } from 'react'
-import { FileUploadZone } from '../../components/common'
+/**
+ * Corrective action requests (CAR): the 8D work that follows a customer claim, an audit finding or
+ * an internal problem. Root cause, containment, actions with owners and dates, verification, close.
+ * When the root cause is the mill, a supplier SCAR is raised from the CAR and the two stay linked.
+ * Data: /api/customer-quality/cars.
+ */
+import { useState, useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  Box,
-  Paper,
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  Button,
-  Chip,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  IconButton,
-  TextField,
-  InputAdornment,
-  Tabs,
-  Tab,
-  Stepper,
-  Step,
-  StepLabel,
-  Divider,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemAvatar,
-  Avatar,
-  LinearProgress,
+  Box, Paper, Typography, Table, TableHead, TableRow, TableCell, TableBody, TableContainer, Button, Dialog, DialogTitle, DialogContent,
+  DialogActions, TextField, MenuItem, Alert, Stack, IconButton, Divider, LinearProgress, Grid, Checkbox, Tooltip, Chip,
 } from '@mui/material'
-import {
-  Add as AddIcon,
-  Search as SearchIcon,
-  Visibility as ViewIcon,
-  ExpandMore as ExpandMoreIcon,
-  CheckCircle as CompleteIcon,
-  RadioButtonUnchecked as PendingIcon,
-  Warning as WarningIcon,
-  Assignment as TaskIcon,
-  AttachFile as AttachIcon,
-  Comment as CommentIcon,
-} from '@mui/icons-material'
-import { notBuilt } from '../../utils/notBuilt'
+import { Build as CARIcon, Refresh as RefreshIcon, Add as AddIcon, Close as CloseIcon, Delete as DeleteIcon, LinkOff as UnlinkIcon } from '@mui/icons-material'
+import { CQ, call, query, fmtDate, dayValue, words, StatusChip, useLoad, useDebounced, useToast, PageHeader, StatusTabs, EmptyRow, Pager, Field, ReasonDialog, EightDSteps } from '../SQM/qualityKit'
+import { EffectivenessDialog } from '../SQM/SCARManagementPage'
 
-// Mock CAR Data (Customer Corrective Action Reports)
-const mockCARs = [
-  {
-    id: '1',
-    carNumber: 'CAR-26-0012',
-    claimNumber: 'CLM-26-0041',
-    customer: 'XYZ Industries',
-    title: 'Surface Scratches on Galvanized Material',
-    category: 'PROCESS',
-    severity: 'MAJOR',
-    status: 'ROOT_CAUSE',
-    isSystemic: true,
-    phase: 4,
-    progress: 45,
-    createdAt: '2026-02-03T15:00:00',
-    dueDate: '2026-02-17T23:59:59',
-    owner: 'Mike Johnson',
-  },
-  {
-    id: '2',
-    carNumber: 'CAR-26-0011',
-    claimNumber: 'CLM-26-0035',
-    customer: 'Premier Fabrication',
-    title: 'Repeated Dimension Variance Issues',
-    category: 'EQUIPMENT',
-    severity: 'MAJOR',
-    status: 'CORRECTIVE_ACTION',
-    isSystemic: false,
-    phase: 5,
-    progress: 60,
-    createdAt: '2026-01-28T10:00:00',
-    dueDate: '2026-02-11T23:59:59',
-    owner: 'Sarah Chen',
-  },
-  {
-    id: '3',
-    carNumber: 'CAR-26-0010',
-    claimNumber: 'CLM-26-0030',
-    customer: 'ABC Manufacturing',
-    title: 'Incorrect MTR Documentation',
-    category: 'PROCEDURE',
-    severity: 'MINOR',
-    status: 'VERIFICATION',
-    isSystemic: false,
-    phase: 6,
-    progress: 80,
-    createdAt: '2026-01-20T14:00:00',
-    dueDate: '2026-02-05T23:59:59',
-    owner: 'Mike Johnson',
-  },
-  {
-    id: '4',
-    carNumber: 'CAR-26-0009',
-    claimNumber: 'CLM-26-0025',
-    customer: 'Delta Steel Works',
-    title: 'Shipping Damage Prevention',
-    category: 'PROCESS',
-    severity: 'MINOR',
-    status: 'CLOSED',
-    isSystemic: false,
-    phase: 8,
-    progress: 100,
-    createdAt: '2026-01-15T09:00:00',
-    closedAt: '2026-01-28T16:00:00',
-    owner: 'Sarah Chen',
-  },
-]
+const LIMIT = 25
+const STATUSES = ['OPEN', 'IN_PROGRESS', 'VERIFICATION', 'CLOSED', 'CANCELLED']
+const LABELS = { OPEN: 'Open', IN_PROGRESS: 'In progress', VERIFICATION: 'Verification', CLOSED: 'Closed', CANCELLED: 'Cancelled' }
+const SOURCE = { CUSTOMER_CLAIM: 'Customer claim', INTERNAL: 'Internal', AUDIT: 'Audit', SUPPLIER: 'Supplier' }
+const ROOT = { MILL: 'Mill (supplier)', PROCESSING: 'Processing', HANDLING: 'Handling and storage', SHIPPING: 'Shipping', ORDER_ENTRY: 'Order entry', OTHER: 'Other' }
 
-const statusConfig = {
-  OPEN: { label: 'Open', color: 'default' },
-  CONTAINMENT: { label: 'Containment', color: 'warning' },
-  ROOT_CAUSE: { label: 'Root Cause Analysis', color: 'info' },
-  CORRECTIVE_ACTION: { label: 'Corrective Action', color: 'primary' },
-  VERIFICATION: { label: 'Verification', color: 'secondary' },
-  EFFECTIVENESS: { label: 'Effectiveness Review', color: 'info' },
-  CLOSED: { label: 'Closed', color: 'success' },
-}
-
-const categoryLabels = {
-  PROCESS: 'Process',
-  EQUIPMENT: 'Equipment',
-  MATERIAL: 'Material',
-  TRAINING: 'Training',
-  PROCEDURE: 'Procedure',
-  ENVIRONMENT: 'Environment',
-  MEASUREMENT: 'Measurement',
-  SUPPLIER: 'Supplier',
-  DESIGN: 'Design',
-}
-
-const severityConfig = {
-  CRITICAL: { label: 'Critical', color: 'error' },
-  MAJOR: { label: 'Major', color: 'warning' },
-  MINOR: { label: 'Minor', color: 'info' },
-}
-
-const carSteps = [
-  { label: 'D1', name: 'Team Formation', description: 'Establish cross-functional team' },
-  { label: 'D2', name: 'Problem Description', description: 'Define the problem clearly' },
-  { label: 'D3', name: 'Containment', description: 'Implement containment actions' },
-  { label: 'D4', name: 'Root Cause', description: 'Identify root cause(s)' },
-  { label: 'D5', name: 'Corrective Actions', description: 'Define permanent solutions' },
-  { label: 'D6', name: 'Implementation', description: 'Implement and verify' },
-  { label: 'D7', name: 'Prevention', description: 'Prevent recurrence' },
-  { label: 'D8', name: 'Closure', description: 'Close and recognize team' },
-]
-
-export default function CARManagementPage() {
-  const [tabValue, setTabValue] = useState(0)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCAR, setSelectedCAR] = useState(null)
-
-  const filteredCARs = mockCARs.filter((car) => {
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase()
-      return (
-        car.carNumber.toLowerCase().includes(query) ||
-        car.customer.toLowerCase().includes(query) ||
-        car.title.toLowerCase().includes(query)
-      )
-    }
-    if (tabValue === 1) return car.status !== 'CLOSED'
-    if (tabValue === 2) return car.status === 'CLOSED'
-    return true
-  })
-
-  const activeCount = mockCARs.filter((c) => c.status !== 'CLOSED').length
-  const overdueCount = mockCARs.filter((c) =>
-    c.status !== 'CLOSED' && c.dueDate && new Date(c.dueDate) < new Date()
-  ).length
-  const systemicCount = mockCARs.filter((c) => c.isSystemic).length
-
-  if (selectedCAR) {
-    return <CARDetailView car={selectedCAR} onBack={() => setSelectedCAR(null)} />
+function NewDialog({ open, options, onClose, onSaved }) {
+  const blank = { title: '', source: 'CUSTOMER_CLAIM', problemStatement: '', claimIds: [], ownerId: '', dueDate: '' }
+  const [form, setForm] = useState(blank)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const claims = useLoad(`${CQ}/claims${query({ limit: 100 })}`, { skip: !open })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) { setForm(blank); setError('') } }, [open])
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const choices = (claims.data?.data || []).filter((c) => c.status !== 'CLOSED')
+  const save = async () => {
+    setBusy(true); setError('')
+    try {
+      onSaved(await call(`${CQ}/cars`, 'POST', { title: form.title.trim(), source: form.source, problemStatement: form.problemStatement.trim(), claimIds: form.source === 'CUSTOMER_CLAIM' ? form.claimIds : [], ownerId: form.ownerId || undefined, dueDate: form.dueDate || undefined }))
+    } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
-
+  const ready = form.title.trim().length >= 3 && form.problemStatement.trim().length >= 10 && (form.source !== 'CUSTOMER_CLAIM' || form.claimIds.length > 0)
   return (
-    <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-            Corrective Action Reports
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Customer quality corrective actions (8D format)
-          </Typography>
-        </Box>
-        <Button onClick={notBuilt} variant="contained" startIcon={<AddIcon />}>
-          New CAR
-        </Button>
-      </Box>
-
-      {/* Stats Cards */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Active CARs
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'warning.main' }}>
-                {activeCount}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Overdue
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'error.main' }}>
-                {overdueCount}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Systemic Issues
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'primary.main' }}>
-                {systemicCount}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Avg Resolution
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'info.main' }}>
-                12d
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-
-      {/* Table */}
-      <Paper sx={{ p: 2 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-          <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)}>
-            <Tab label={`All (${mockCARs.length})`} />
-            <Tab label={`Active (${activeCount})`} />
-            <Tab label={`Closed (${mockCARs.length - activeCount})`} />
-          </Tabs>
-          <TextField inputProps={{ 'aria-label': "Search CARs" }}
-            size="small"
-            placeholder="Search CARs..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon fontSize="small" />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ width: 250 }}
-          />
-        </Box>
-
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>CAR #</TableCell>
-                <TableCell>Customer</TableCell>
-                <TableCell>Title</TableCell>
-                <TableCell>Category</TableCell>
-                <TableCell>Phase</TableCell>
-                <TableCell>Progress</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell>Due Date</TableCell>
-                <TableCell>Owner</TableCell>
-                <TableCell align="center">Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {filteredCARs.map((car) => {
-                const status = statusConfig[car.status]
-                const severity = severityConfig[car.severity]
-                const isOverdue = car.dueDate && new Date(car.dueDate) < new Date() && car.status !== 'CLOSED'
-                return (
-                  <TableRow key={car.id} hover>
-                    <TableCell>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                          {car.carNumber}
-                        </Typography>
-                        {car.isSystemic && (
-                          <Chip label="Systemic" size="small" color="error" variant="outlined" />
-                        )}
-                      </Box>
-                      <Typography variant="caption" color="text.secondary">
-                        {car.claimNumber}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2">{car.customer}</Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2" sx={{ maxWidth: 200 }} noWrap>
-                        {car.title}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Chip label={categoryLabels[car.category]} size="small" variant="outlined" />
-                    </TableCell>
-                    <TableCell>
-                      <Chip label={`D${car.phase}`} color="primary" size="small" variant="outlined" />
-                    </TableCell>
-                    <TableCell sx={{ minWidth: 120 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <LinearProgress
-                          variant="determinate"
-                          value={car.progress}
-                          sx={{ flexGrow: 1, height: 8, borderRadius: 4 }}
-                          color={car.progress === 100 ? 'success' : 'primary'}
-                        />
-                        <Typography variant="caption">{car.progress}%</Typography>
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Chip label={status.label} color={status.color} size="small" />
-                    </TableCell>
-                    <TableCell>
-                      {car.status === 'CLOSED' ? (
-                        <Typography variant="body2" color="success.main">Closed</Typography>
-                      ) : (
-                        <Typography
-                          variant="body2"
-                          sx={{ color: isOverdue ? 'error.main' : 'text.primary', fontWeight: isOverdue ? 600 : 400 }}
-                        >
-                          {new Date(car.dueDate).toLocaleDateString()}
-                          {isOverdue && ' (Overdue)'}
-                        </Typography>
-                      )}
-                    </TableCell>
-                    <TableCell>{car.owner}</TableCell>
-                    <TableCell align="center">
-                      <IconButton aria-label="View" size="small" color="primary" onClick={() => setSelectedCAR(car)}>
-                        <ViewIcon fontSize="small" />
-                      </IconButton>
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Paper>
-    </Box>
+    <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>New corrective action request</DialogTitle>
+      <DialogContent>
+        {error && <Alert severity="error" sx={{ mb: 2 }} data-alert="problem">{error}</Alert>}
+        <Stack spacing={2} sx={{ mt: 1 }}>
+          <TextField select label="Where it comes from" value={form.source} onChange={set('source')} fullWidth SelectProps={{ SelectDisplayProps: { 'data-field': 'car-source' } }}>
+            {(options?.carSources || Object.keys(SOURCE)).map((s) => <MenuItem key={s} value={s}>{SOURCE[s] || words(s)}</MenuItem>)}
+          </TextField>
+          {form.source === 'CUSTOMER_CLAIM' && (
+            <TextField select label="Claims it answers" value={form.claimIds} onChange={set('claimIds')} fullWidth required SelectProps={{ multiple: true, renderValue: (ids) => ids.map((id) => choices.find((c) => c.id === id)?.claimNumber || '').join(', ') }} helperText={choices.length ? 'One or more open claims' : 'There is no open claim to answer. Choose another source, or enter the claim first.'}>
+              {choices.map((c) => <MenuItem key={c.id} value={c.id}><Checkbox size="small" checked={form.claimIds.includes(c.id)} />{c.claimNumber}: {c.customer?.name}, {words(c.defectType).toLowerCase()}</MenuItem>)}
+            </TextField>
+          )}
+          <TextField label="Title" value={form.title} onChange={set('title')} fullWidth required inputProps={{ 'data-field': 'car-title' }} />
+          <TextField label="The problem" value={form.problemStatement} onChange={set('problemStatement')} fullWidth required multiline minRows={3} helperText="What went wrong, how much, and how it was found (at least 10 characters)" inputProps={{ 'data-field': 'car-problem' }} />
+          <Stack direction="row" spacing={2}>
+            <TextField select label="Owner" value={form.ownerId} onChange={set('ownerId')} fullWidth>
+              <MenuItem value="">Me</MenuItem>
+              {(options?.staff || []).map((u) => <MenuItem key={u.id} value={u.id}>{u.name}</MenuItem>)}
+            </TextField>
+            <TextField label="Due" type="date" value={form.dueDate} onChange={set('dueDate')} fullWidth InputLabelProps={{ shrink: true }} helperText="Empty: 50 days from today" />
+          </Stack>
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button variant="contained" onClick={save} disabled={busy || !ready} data-action="save-car">Open CAR</Button>
+      </DialogActions>
+    </Dialog>
   )
 }
 
-function CARDetailView({ car, onBack }) {
-  const [expandedPhase, setExpandedPhase] = useState(`d${car.phase}`)
-  const status = statusConfig[car.status]
-  const severity = severityConfig[car.severity]
-
-  const phaseData = {
-    d1: {
-      complete: car.phase > 1,
-      teamMembers: ['Mike Johnson (Lead)', 'Sarah Chen (Quality)', 'Tom Wilson (Production)'],
-    },
-    d2: {
-      complete: car.phase > 2,
-      description: car.title,
-      occurrence: '3 instances in last 60 days',
-      impact: `Customer: ${car.customer} - Production delay, cost impact ~$4,500`,
-    },
-    d3: {
-      complete: car.phase > 3,
-      actions: [
-        { action: 'Quarantine similar inventory', status: 'complete' },
-        { action: 'Increase inspection frequency', status: 'complete' },
-        { action: 'Notify affected customers', status: 'complete' },
-      ],
-    },
-    d4: {
-      complete: car.phase > 4,
-      rootCause: 'Improper handling during coil transfer causing surface contact',
-      method: '5-Why Analysis',
-    },
-    d5: {
-      complete: car.phase > 5,
-      actions: [
-        { action: 'Install protective sleeves on transfer equipment', status: 'pending', dueDate: '2026-02-10' },
-        { action: 'Update handling procedure', status: 'pending', dueDate: '2026-02-12' },
-        { action: 'Train operators on new procedure', status: 'pending', dueDate: '2026-02-15' },
-      ],
-    },
-    d6: { complete: car.phase > 6, verification: 'Verify effectiveness of corrective actions' },
-    d7: { complete: car.phase > 7, prevention: 'Apply learnings to other product lines' },
-    d8: { complete: car.phase > 8, recognition: 'Close and recognize team' },
+function ActionDialog({ open, options, onClose, onSave }) {
+  const [form, setForm] = useState({ description: '', actionType: 'CORRECTIVE', ownerId: '', dueDate: '' })
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { if (open) { setForm({ description: '', actionType: 'CORRECTIVE', ownerId: '', dueDate: '' }); setError('') } }, [open])
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const save = async () => {
+    setBusy(true); setError('')
+    try { await onSave({ description: form.description.trim(), actionType: form.actionType, ownerId: form.ownerId || undefined, dueDate: form.dueDate || undefined }) } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
+  return (
+    <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>Add an action</DialogTitle>
+      <DialogContent>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Stack spacing={2} sx={{ mt: 1 }}>
+          <TextField select label="Kind" value={form.actionType} onChange={set('actionType')} fullWidth>
+            {(options?.actionTypes || ['CONTAINMENT', 'CORRECTIVE', 'PREVENTIVE']).map((t) => <MenuItem key={t} value={t}>{words(t)}</MenuItem>)}
+          </TextField>
+          <TextField label="What is to be done" value={form.description} onChange={set('description')} fullWidth required multiline minRows={2} inputProps={{ 'data-field': 'action-description' }} />
+          <Stack direction="row" spacing={2}>
+            <TextField select label="Owner" value={form.ownerId} onChange={set('ownerId')} fullWidth>
+              <MenuItem value="">Me</MenuItem>
+              {(options?.staff || []).map((u) => <MenuItem key={u.id} value={u.id}>{u.name}</MenuItem>)}
+            </TextField>
+            <TextField label="Due" type="date" value={form.dueDate} onChange={set('dueDate')} fullWidth InputLabelProps={{ shrink: true }} inputProps={{ 'data-field': 'action-due' }} />
+          </Stack>
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button variant="contained" onClick={save} disabled={busy || form.description.trim().length < 5} data-action="save-action">Add action</Button>
+      </DialogActions>
+    </Dialog>
+  )
+}
+
+function CarDialog({ id, options, onClose, onChanged, say }) {
+  const navigate = useNavigate()
+  const { data: row, loading, error, setData } = useLoad(id ? `${CQ}/cars/${id}` : null, { skip: !id })
+  const [problem, setProblem] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [dialog, setDialog] = useState(null) // 'action' | 'verification' | 'cancel' | 'scar' | 'link'
+  const [form, setForm] = useState(null)
+  const [scarSupplier, setScarSupplier] = useState('')
+  const [linkClaim, setLinkClaim] = useState('')
+  const claims = useLoad(`${CQ}/claims${query({ limit: 100 })}`, { skip: dialog !== 'link' })
+  useEffect(() => { setProblem(''); setDialog(null) }, [id])
+  useEffect(() => {
+    if (row) setForm({ title: row.title, problemStatement: row.problemStatement, rootCauseCategory: row.rootCauseCategory || '', rootCause: row.rootCause || '', containment: row.containment || '', ownerId: row.ownerId || '', dueDate: dayValue(row.dueDate) })
+  }, [row])
+  const took = (out, message) => { setData(out); onChanged(); if (message) say(message) }
+  const act = async (path, method = 'POST', body = {}, message) => {
+    setBusy(true); setProblem('')
+    try { const out = await call(`${CQ}/cars/${id}${path}`, method, body); took(out.car || out, message); return out } catch (e) { setProblem(e.message); return null } finally { setBusy(false) }
+  }
+  const stepAct = async (path, method, body) => { took(await call(`${CQ}/cars/${id}${path}`, method, body), 'Step saved') }
+  const locked = !row || ['CLOSED', 'CANCELLED'].includes(row.status)
+  const dirty = row && form && ['title', 'problemStatement', 'rootCause', 'containment'].some((k) => (form[k] || '') !== (row[k] || '')) || (row && form && ((form.rootCauseCategory || '') !== (row.rootCauseCategory || '') || (form.ownerId || '') !== (row.ownerId || '') || form.dueDate !== dayValue(row.dueDate)))
+  const save = () => act('', 'PUT', { title: form.title.trim(), problemStatement: form.problemStatement.trim(), rootCauseCategory: form.rootCauseCategory || null, rootCause: form.rootCause, containment: form.containment, ownerId: form.ownerId || undefined, dueDate: form.dueDate || undefined }, 'Corrective action saved')
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const raiseScar = async () => {
+    setBusy(true); setProblem('')
+    try {
+      const out = await call(`${CQ}/cars/${id}/scar`, 'POST', scarSupplier ? { supplierId: scarSupplier } : {})
+      setDialog(null); took(out.car || (await call(`${CQ}/cars/${id}`)), `${out.scar?.scarNumber || 'SCAR'} drafted for ${out.scar?.supplier?.name || 'the supplier'}`)
+    } catch (e) {
+      // With no heat on the claims the server cannot tell the mill: ask for the supplier.
+      if (!scarSupplier && e.status === 400) { setDialog('scar'); setProblem('') } else setProblem(e.message)
+    } finally { setBusy(false) }
+  }
+  const linked = new Set((row?.claims || []).map((c) => c.id))
+  return (
+    <Dialog open={Boolean(id)} onClose={busy ? undefined : onClose} maxWidth="md" fullWidth data-dialog="car">
+      <DialogTitle sx={{ pr: 6 }}>
+        <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
+          <span>{row?.carNumber || 'Corrective action'}</span>
+          {row && <StatusChip value={row.status} label={LABELS[row.status]} />}
+          {row?.overdue && <StatusChip value="FAILED" label="Overdue" />}
+        </Stack>
+        <IconButton onClick={onClose} aria-label="Close" sx={{ position: 'absolute', right: 8, top: 8 }}><CloseIcon /></IconButton>
+      </DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error">{error}</Alert>}
+        {problem && <Alert severity="error" sx={{ mb: 2 }} data-alert="problem">{problem}</Alert>}
+        {!row && loading && <Typography color="text.secondary">Loading</Typography>}
+        {row && form && (
+          <>
+            <Stack direction="row" spacing={3} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
+              <Field label="From">{SOURCE[row.source] || words(row.source)}</Field>
+              <Field label="Opened">{fmtDate(row.createdAt)}{row.createdBy ? ` by ${row.createdBy}` : ''}</Field>
+              {locked && <Field label="Owner">{row.owner}</Field>}
+              {locked && <Field label="Due">{fmtDate(row.dueDate)}</Field>}
+              {row.status === 'CLOSED' && <Field label="Closed">{fmtDate(row.closedAt)}{row.closedBy ? ` by ${row.closedBy}` : ''}</Field>}
+            </Stack>
+            {row.status === 'CANCELLED' && <Alert severity="warning" sx={{ mb: 2 }}>Cancelled: {row.cancelReason}</Alert>}
+            <Grid container spacing={2}>
+              <Grid item xs={12}><TextField label="Title" value={form.title} onChange={set('title')} fullWidth disabled={locked} inputProps={{ 'data-field': 'car-title' }} /></Grid>
+              <Grid item xs={12}><TextField label="The problem" value={form.problemStatement} onChange={set('problemStatement')} fullWidth multiline minRows={2} disabled={locked} /></Grid>
+              <Grid item xs={12}><TextField label="Containment: what was done at once to protect the customer" value={form.containment} onChange={set('containment')} fullWidth multiline minRows={2} disabled={locked} inputProps={{ 'data-field': 'car-containment' }} /></Grid>
+              <Grid item xs={12} md={4}>
+                <TextField select label="Root cause is in" value={form.rootCauseCategory} onChange={set('rootCauseCategory')} fullWidth disabled={locked} SelectProps={{ SelectDisplayProps: { 'data-field': 'car-root-category' } }}>
+                  <MenuItem value="">Not known yet</MenuItem>
+                  {(options?.rootCauseCategories || Object.keys(ROOT)).map((r) => <MenuItem key={r} value={r}>{ROOT[r] || words(r)}</MenuItem>)}
+                </TextField>
+              </Grid>
+              <Grid item xs={12} md={8}><TextField label="Root cause" value={form.rootCause} onChange={set('rootCause')} fullWidth multiline minRows={2} disabled={locked} inputProps={{ 'data-field': 'car-root-cause' }} /></Grid>
+              {!locked && (
+                <>
+                  <Grid item xs={12} md={6}>
+                    <TextField select label="Owner" value={form.ownerId} onChange={set('ownerId')} fullWidth>
+                      {(options?.staff || []).map((u) => <MenuItem key={u.id} value={u.id}>{u.name}</MenuItem>)}
+                    </TextField>
+                  </Grid>
+                  <Grid item xs={12} md={6}><TextField label="Due" type="date" value={form.dueDate} onChange={set('dueDate')} fullWidth InputLabelProps={{ shrink: true }} /></Grid>
+                </>
+              )}
+            </Grid>
+            {!locked && <Button variant="contained" size="small" sx={{ mt: 1.5 }} onClick={save} disabled={busy || !dirty} data-action="save-car-edit">Save changes</Button>}
+
+            <Divider sx={{ my: 2 }} />
+            <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 1 }}>
+              <Typography variant="subtitle2">Customer claims ({row.claims.length})</Typography>
+              {!locked && <Button size="small" onClick={() => { setLinkClaim(''); setDialog('link') }} data-action="link-claim">Link a claim</Button>}
+            </Stack>
+            {row.claims.length === 0 && <Typography variant="body2" color="text.secondary">No claim is linked to this corrective action.</Typography>}
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+              {row.claims.map((c) => (
+                <Chip key={c.id} label={`${c.claimNumber}: ${c.customer || ''}, ${words(c.defectType).toLowerCase()}`} variant="outlined" onClick={() => navigate(`/customer-quality/claims?open=${c.id}`)}
+                  onDelete={locked ? undefined : () => act(`/claims/${c.id}`, 'DELETE', undefined, 'Claim unlinked')} deleteIcon={<Tooltip title="Unlink"><UnlinkIcon /></Tooltip>} data-claim={c.claimNumber} />
+              ))}
+            </Stack>
+
+            {row.ncrs?.length > 0 && (
+              <Box sx={{ mt: 2 }} data-panel="ncrs">
+                <Typography variant="subtitle2" gutterBottom>Production nonconformances that name this CAR</Typography>
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                  {row.ncrs.map((n) => <Chip key={n.id} variant="outlined" label={`${n.ncrNumber}: ${n.title} (${words(n.status).toLowerCase()})`} onClick={() => navigate('/production-quality/ncr')} />)}
+                </Stack>
+              </Box>
+            )}
+
+            <Divider sx={{ my: 2 }} />
+            <Typography variant="subtitle2" gutterBottom>Supplier corrective action</Typography>
+            {row.scar ? (
+              <Alert severity="info" data-alert="scar" action={<Button color="inherit" size="small" onClick={() => navigate(`/sqm/scar?open=${row.scar.id}`)}>Open</Button>}>{row.scar.scarNumber} with {row.scar.supplier?.name} ({words(row.scar.status).toLowerCase()})</Alert>
+            ) : row.rootCauseCategory === 'MILL' && !locked ? (
+              <Button size="small" variant="outlined" onClick={() => ((row.claims || []).some((c) => c.heatId) ? raiseScar() : setDialog('scar'))} disabled={busy || dirty} data-action="raise-scar">Raise a SCAR with the mill</Button>
+            ) : (
+              <Typography variant="body2" color="text.secondary">{locked ? 'None was raised.' : 'When the root cause is the mill, save it and a SCAR can be raised with the supplier from here.'}</Typography>
+            )}
+
+            <Divider sx={{ my: 2 }} />
+            <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 1 }}>
+              <Typography variant="subtitle2">Actions ({row.actions.filter((a) => a.completedAt).length} of {row.actions.length} done)</Typography>
+              {!locked && <Button size="small" startIcon={<AddIcon />} onClick={() => setDialog('action')} data-action="add-action">Add action</Button>}
+            </Stack>
+            <TableContainer component={Paper} variant="outlined">
+              <Table size="small" data-table="actions">
+                <TableHead><TableRow><TableCell padding="checkbox">Done</TableCell><TableCell>Action</TableCell><TableCell>Kind</TableCell><TableCell>Owner</TableCell><TableCell>Due</TableCell><TableCell /></TableRow></TableHead>
+                <TableBody>
+                  {row.actions.length === 0 && <EmptyRow colSpan={6}>No actions yet. Add what will be done, by whom and by when.</EmptyRow>}
+                  {row.actions.map((a) => (
+                    <TableRow key={a.id} data-action-row={a.description}>
+                      <TableCell padding="checkbox"><Checkbox checked={Boolean(a.completedAt)} disabled={locked || busy} onChange={(e) => act(`/actions/${a.id}`, 'PUT', { completed: e.target.checked }, e.target.checked ? 'Action done' : 'Action reopened')} inputProps={{ 'aria-label': `Done: ${a.description}` }} /></TableCell>
+                      <TableCell sx={{ textDecoration: a.completedAt ? 'line-through' : undefined, color: a.completedAt ? 'text.secondary' : undefined }}>{a.description}</TableCell>
+                      <TableCell>{words(a.actionType)}</TableCell><TableCell>{a.owner}</TableCell>
+                      <TableCell sx={{ whiteSpace: 'nowrap', color: a.overdue ? 'error.main' : undefined }}>{a.completedAt ? `Done ${fmtDate(a.completedAt)}` : fmtDate(a.dueDate)}{a.overdue ? ' (overdue)' : ''}</TableCell>
+                      <TableCell align="right">{!locked && !a.completedAt && <Tooltip title="Remove"><IconButton size="small" onClick={() => act(`/actions/${a.id}`, 'DELETE', undefined, 'Action removed')} aria-label={`Remove ${a.description}`}><DeleteIcon fontSize="small" /></IconButton></Tooltip>}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+
+            <Divider sx={{ my: 2 }} />
+            <EightDSteps steps={row.steps} stepsDone={row.stepsDone} locked={locked} act={stepAct} />
+
+            <Divider sx={{ my: 2 }} />
+            <Typography variant="subtitle2" gutterBottom>Verification</Typography>
+            {row.verificationResult ? (
+              <Box sx={{ mb: 1 }}>
+                <StatusChip value={row.verificationResult} /> <Typography variant="caption" color="text.secondary">{fmtDate(row.verifiedAt)}{row.verifiedBy ? ` by ${row.verifiedBy}` : ''}</Typography>
+                <Typography variant="body2" sx={{ mt: 0.5 }}>{row.verificationNotes}</Typography>
+              </Box>
+            ) : <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Done after the corrective action is in place (D6), to see that the problem has not come back.</Typography>}
+            {!locked && row.stepsDone >= 6 && <Button size="small" variant="outlined" onClick={() => setDialog('verification')} data-action="verify-car">Record the verification</Button>}
+          </>
+        )}
+      </DialogContent>
+      <DialogActions>
+        {row && !locked && <Button color="error" disabled={busy} onClick={() => setDialog('cancel')} sx={{ mr: 'auto' }} data-action="cancel-car">Cancel CAR</Button>}
+        <Button onClick={onClose} disabled={busy}>Close window</Button>
+        {row && !locked && <Button variant="contained" color="success" disabled={busy} onClick={() => act('/close', 'POST', {}, 'Corrective action closed')} data-action="close-car">Close CAR</Button>}
+      </DialogActions>
+
+      <ActionDialog open={dialog === 'action'} options={options} onClose={() => setDialog(null)} onSave={async (body) => { took(await call(`${CQ}/cars/${id}/actions`, 'POST', body), 'Action added'); setDialog(null) }} />
+      <EffectivenessDialog open={dialog === 'verification'} title={`Verification of ${row?.carNumber}`} onClose={() => setDialog(null)}
+        onConfirm={async (body) => { took(await call(`${CQ}/cars/${id}/verification`, 'POST', body), 'Verification recorded'); setDialog(null) }} />
+      <ReasonDialog open={dialog === 'cancel'} title={`Cancel ${row?.carNumber}`} label="Why it is cancelled" confirmLabel="Cancel CAR" color="error" minLength={5} onClose={() => setDialog(null)}
+        onConfirm={async (reason) => { took(await call(`${CQ}/cars/${id}/cancel`, 'POST', { reason }), 'Corrective action cancelled'); setDialog(null) }} />
+      <Dialog open={dialog === 'scar'} onClose={() => setDialog(null)} maxWidth="sm" fullWidth>
+        <DialogTitle>Which supplier?</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>The linked claims do not name one heat, so the mill is not known. Choose the supplier the SCAR goes to.</Typography>
+          <TextField select label="Supplier" value={scarSupplier} onChange={(e) => setScarSupplier(e.target.value)} fullWidth SelectProps={{ SelectDisplayProps: { 'data-field': 'scar-supplier' } }}>
+            {(options?.suppliers || []).map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
+          </TextField>
+        </DialogContent>
+        <DialogActions><Button onClick={() => setDialog(null)}>Cancel</Button><Button variant="contained" disabled={!scarSupplier || busy} onClick={raiseScar} data-action="confirm-scar">Raise SCAR</Button></DialogActions>
+      </Dialog>
+      <Dialog open={dialog === 'link'} onClose={() => setDialog(null)} maxWidth="sm" fullWidth>
+        <DialogTitle>Link a claim</DialogTitle>
+        <DialogContent>
+          <TextField select label="Claim" value={linkClaim} onChange={(e) => setLinkClaim(e.target.value)} fullWidth sx={{ mt: 1 }} SelectProps={{ SelectDisplayProps: { 'data-field': 'link-claim' } }}>
+            {(claims.data?.data || []).filter((c) => !linked.has(c.id)).map((c) => <MenuItem key={c.id} value={c.id}>{c.claimNumber}: {c.customer?.name}, {words(c.defectType).toLowerCase()}</MenuItem>)}
+          </TextField>
+        </DialogContent>
+        <DialogActions><Button onClick={() => setDialog(null)}>Cancel</Button><Button variant="contained" disabled={!linkClaim || busy} onClick={async () => { if (await act('/claims', 'POST', { claimId: linkClaim }, 'Claim linked')) setDialog(null) }} data-action="confirm-link">Link</Button></DialogActions>
+      </Dialog>
+    </Dialog>
+  )
+}
+
+export default function CARManagementPage() {
+  const [params, setParams] = useSearchParams()
+  const openId = params.get('open')
+  const [status, setStatus] = useState('')
+  const [search, setSearch] = useState('')
+  const [offset, setOffset] = useState(0)
+  const [adding, setAdding] = useState(false)
+  const [toast, say] = useToast()
+  const term = useDebounced(search)
+  useEffect(() => { setOffset(0) }, [status, term])
+  const list = useLoad(`${CQ}/cars${query({ status, search: term, limit: LIMIT, offset })}`)
+  const options = useLoad(`${CQ}/options`)
+  const rows = list.data?.data || []
+  const open = (id) => setParams(id ? { open: id } : {}, { replace: true })
 
   return (
     <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Button variant="text" onClick={onBack} sx={{ mb: 1 }}>
-            ← Back to CARs
-          </Button>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <Typography variant="h4" sx={{ fontWeight: 700 }}>
-              {car.carNumber}
-            </Typography>
-            <Chip label={`D${car.phase}`} color="primary" />
-            <Chip label={status.label} color={status.color} />
-            {car.isSystemic && <Chip label="Systemic" color="error" />}
-          </Box>
-          <Typography variant="body2" color="text.secondary">
-            {car.customer} | Claim: {car.claimNumber}
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button onClick={notBuilt} variant="outlined">Request Update</Button>
-          {car.status !== 'CLOSED' && (
-            <Button onClick={notBuilt} variant="contained" color="success">Close CAR</Button>
-          )}
-        </Box>
-      </Box>
-
-      <Grid container spacing={3}>
-        {/* 8D Progress */}
-        <Grid item xs={12} md={8}>
-          <Paper sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" gutterBottom>8D Progress</Typography>
-            <Stepper activeStep={car.phase - 1} alternativeLabel sx={{ mb: 3 }}>
-              {carSteps.map((step) => (
-                <Step key={step.label}>
-                  <StepLabel>
-                    <Typography variant="caption">{step.label}</Typography>
-                  </StepLabel>
-                </Step>
-              ))}
-            </Stepper>
-
-            {carSteps.map((step, index) => (
-              <Accordion
-                key={step.label}
-                expanded={expandedPhase === `d${index + 1}`}
-                onChange={() => setExpandedPhase(expandedPhase === `d${index + 1}` ? null : `d${index + 1}`)}
-              >
-                <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: '100%' }}>
-                    {phaseData[`d${index + 1}`]?.complete ? (
-                      <CompleteIcon color="success" />
-                    ) : index + 1 === car.phase ? (
-                      <WarningIcon color="warning" />
-                    ) : (
-                      <PendingIcon color="disabled" />
-                    )}
-                    <Box sx={{ flexGrow: 1 }}>
-                      <Typography sx={{ fontWeight: 600 }}>{step.label}: {step.name}</Typography>
-                      <Typography variant="caption" color="text.secondary">{step.description}</Typography>
-                    </Box>
-                    {phaseData[`d${index + 1}`]?.complete && <Chip label="Complete" color="success" size="small" />}
-                    {index + 1 === car.phase && <Chip label="In Progress" color="warning" size="small" />}
-                  </Box>
-                </AccordionSummary>
-                <AccordionDetails>
-                  {index === 0 && phaseData.d1.teamMembers && (
-                    <Box>
-                      <Typography variant="subtitle2" gutterBottom>Team Members</Typography>
-                      <List dense>
-                        {phaseData.d1.teamMembers.map((member, i) => (
-                          <ListItem key={i}>
-                            <ListItemAvatar>
-                              <Avatar sx={{ width: 32, height: 32 }}>{member[0]}</Avatar>
-                            </ListItemAvatar>
-                            <ListItemText primary={member} />
-                          </ListItem>
-                        ))}
-                      </List>
-                    </Box>
-                  )}
-                  {index === 1 && (
-                    <Grid container spacing={2}>
-                      <Grid item xs={12}>
-                        <Typography variant="subtitle2">Problem Statement</Typography>
-                        <Typography variant="body2">{phaseData.d2.description}</Typography>
-                      </Grid>
-                      <Grid item xs={6}>
-                        <Typography variant="subtitle2">Occurrence</Typography>
-                        <Typography variant="body2">{phaseData.d2.occurrence}</Typography>
-                      </Grid>
-                      <Grid item xs={6}>
-                        <Typography variant="subtitle2">Impact</Typography>
-                        <Typography variant="body2">{phaseData.d2.impact}</Typography>
-                      </Grid>
-                    </Grid>
-                  )}
-                  {index === 2 && (
-                    <Box>
-                      <Typography variant="subtitle2" gutterBottom>Containment Actions</Typography>
-                      {phaseData.d3.actions.map((item, i) => (
-                        <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                          <CompleteIcon color="success" fontSize="small" />
-                          <Typography variant="body2">{item.action}</Typography>
-                        </Box>
-                      ))}
-                    </Box>
-                  )}
-                  {index === 3 && (
-                    <Box>
-                      <Typography variant="subtitle2">Root Cause Analysis Method</Typography>
-                      <Chip label={phaseData.d4.method} size="small" sx={{ mb: 2 }} />
-                      <Typography variant="subtitle2">Identified Root Cause</Typography>
-                      <Typography variant="body2">{phaseData.d4.rootCause}</Typography>
-                    </Box>
-                  )}
-                  {index === 4 && (
-                    <Box>
-                      <Typography variant="subtitle2" gutterBottom>Corrective Actions</Typography>
-                      {phaseData.d5.actions.map((item, i) => (
-                        <Box
-                          key={i}
-                          sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1, p: 1, bgcolor: 'grey.50', borderRadius: 1 }}
-                        >
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <PendingIcon color="warning" fontSize="small" />
-                            <Typography variant="body2">{item.action}</Typography>
-                          </Box>
-                          <Chip label={`Due: ${item.dueDate}`} size="small" variant="outlined" />
-                        </Box>
-                      ))}
-                    </Box>
-                  )}
-                  {index >= 5 && (
-                    <Typography variant="body2" color="text.secondary">
-                      This phase has not been started yet.
-                    </Typography>
-                  )}
-                </AccordionDetails>
-              </Accordion>
+      <PageHeader icon={CARIcon} title="CAR Management" subtitle="Corrective action requests, worked through the 8D steps">
+        <Button startIcon={<RefreshIcon />} onClick={list.reload}>Refresh</Button>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setAdding(true)} data-action="new-car">New CAR</Button>
+      </PageHeader>
+      <StatusTabs value={status} onChange={setStatus} statuses={STATUSES} counts={list.data?.meta?.counts} labels={LABELS} />
+      <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
+        <TextField size="small" label="Search number or title" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ minWidth: 300 }} inputProps={{ 'data-field': 'search' }} />
+      </Paper>
+      <TableContainer component={Paper} variant="outlined">
+        <Table size="small" data-table="cars">
+          <TableHead>
+            <TableRow>
+              <TableCell>CAR</TableCell><TableCell>Title</TableCell><TableCell>From</TableCell><TableCell>Claims</TableCell><TableCell>Root cause</TableCell>
+              <TableCell>Status</TableCell><TableCell sx={{ minWidth: 150 }}>8D progress</TableCell><TableCell>Actions</TableCell><TableCell>Due</TableCell><TableCell>Owner</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {rows.length === 0 && (
+              <EmptyRow colSpan={10} loading={list.loading} error={list.error}>
+                {status || term ? 'No corrective action matches these filters.' : 'No corrective action request yet. Open one from a claim, or with New CAR.'}
+              </EmptyRow>
+            )}
+            {rows.map((r) => (
+              <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(r.id)} data-row={r.carNumber}>
+                <TableCell><Typography variant="body2" fontWeight={600}>{r.carNumber}</Typography>{r.scar && <Typography variant="caption" color="text.secondary">{r.scar.scarNumber}</Typography>}</TableCell>
+                <TableCell>{r.title}</TableCell>
+                <TableCell>{SOURCE[r.source] || words(r.source)}</TableCell>
+                <TableCell>{r.claims?.map((c) => c.claimNumber).join(', ')}</TableCell>
+                <TableCell>{r.rootCauseCategory ? ROOT[r.rootCauseCategory] || words(r.rootCauseCategory) : ''}</TableCell>
+                <TableCell><StatusChip value={r.status} label={LABELS[r.status]} /></TableCell>
+                <TableCell>
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <Box sx={{ flex: 1 }}><LinearProgress variant="determinate" value={(r.stepsDone / 8) * 100} sx={{ height: 6, borderRadius: 3 }} /></Box>
+                    <Typography variant="caption" sx={{ whiteSpace: 'nowrap' }}>{r.stepsDone === 8 ? 'D8 done' : `at ${r.currentStep?.code || `D${r.stepsDone + 1}`}`}</Typography>
+                  </Stack>
+                </TableCell>
+                <TableCell>{r.actions?.length ? `${r.actions.filter((a) => a.completedAt).length} of ${r.actions.length}` : ''}</TableCell>
+                <TableCell sx={{ whiteSpace: 'nowrap', color: r.overdue ? 'error.main' : undefined }}>{fmtDate(r.dueDate)}{r.overdue ? ' (overdue)' : ''}</TableCell>
+                <TableCell>{r.owner}</TableCell>
+              </TableRow>
             ))}
-          </Paper>
-        </Grid>
-
-        {/* Sidebar */}
-        <Grid item xs={12} md={4}>
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>Overall Progress</Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <LinearProgress
-                variant="determinate"
-                value={car.progress}
-                sx={{ flexGrow: 1, height: 10, borderRadius: 5 }}
-                color={car.progress === 100 ? 'success' : 'primary'}
-              />
-              <Typography variant="h6" sx={{ fontWeight: 600 }}>{car.progress}%</Typography>
-            </Box>
-          </Paper>
-
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>Due Date</Typography>
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>
-              {car.dueDate ? new Date(car.dueDate).toLocaleDateString() : 'N/A'}
-            </Typography>
-          </Paper>
-
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>Customer</Typography>
-            <Typography variant="body1" sx={{ fontWeight: 600 }}>{car.customer}</Typography>
-          </Paper>
-
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>Category</Typography>
-            <Chip label={categoryLabels[car.category]} />
-          </Paper>
-
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>Owner</Typography>
-            <Typography variant="body1" sx={{ fontWeight: 600 }}>{car.owner}</Typography>
-          </Paper>
-
-          <Paper sx={{ p: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>Quick Actions</Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-              <Button onClick={notBuilt} variant="outlined" size="small" fullWidth startIcon={<CommentIcon />}>Add Comment</Button>
-              <FileUploadZone
-                compact
-                entityType="CAR"
-                accept="application/pdf,image/*"
-                buttonLabel="Add Attachment"
-                multiple
-              />
-              <Button onClick={notBuilt} variant="outlined" size="small" fullWidth startIcon={<TaskIcon />}>Add Action Item</Button>
-            </Box>
-          </Paper>
-        </Grid>
-      </Grid>
+          </TableBody>
+        </Table>
+        <Pager total={list.data?.meta?.total} limit={LIMIT} offset={offset} onChange={setOffset} />
+      </TableContainer>
+      <NewDialog open={adding} options={options.data} onClose={() => setAdding(false)} onSaved={(out) => { setAdding(false); list.reload(); say(`${out.carNumber} opened`); open(out.id) }} />
+      <CarDialog id={openId} options={options.data} onClose={() => open(null)} onChanged={list.reload} say={say} />
+      {toast}
     </Box>
   )
 }

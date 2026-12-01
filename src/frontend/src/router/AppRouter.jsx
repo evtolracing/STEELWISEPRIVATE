@@ -443,7 +443,7 @@ const router = createBrowserRouter([
         path: 'sqm/receiving',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Supplier quality"><InboundReceivingPage /></SampleScreen>
+            <InboundReceivingPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -452,7 +452,7 @@ const router = createBrowserRouter([
         path: 'sqm/inspections',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Supplier quality"><IQCInspectionsPage /></SampleScreen>
+            <IQCInspectionsPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -461,7 +461,7 @@ const router = createBrowserRouter([
         path: 'sqm/snc',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Supplier quality"><SupplierNonconformancePage /></SampleScreen>
+            <SupplierNonconformancePage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -470,7 +470,7 @@ const router = createBrowserRouter([
         path: 'sqm/scar',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Supplier quality"><SCARManagementPage /></SampleScreen>
+            <SCARManagementPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -479,7 +479,7 @@ const router = createBrowserRouter([
         path: 'sqm/scorecards',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Supplier quality"><SupplierScorecardsPage /></SampleScreen>
+            <SupplierScorecardsPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -488,7 +488,7 @@ const router = createBrowserRouter([
         path: 'sqm/suppliers',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Supplier quality"><SupplierListPage /></SampleScreen>
+            <SupplierListPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -499,7 +499,7 @@ const router = createBrowserRouter([
         path: 'customer-quality/claims',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Customer claims" instead="Real returns are opened, received and credited on the Returns screen."><ClaimsInboxPage /></SampleScreen>
+            <ClaimsInboxPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -517,7 +517,7 @@ const router = createBrowserRouter([
         path: 'customer-quality/car',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Corrective action requests"><CARManagementPage /></SampleScreen>
+            <CARManagementPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,

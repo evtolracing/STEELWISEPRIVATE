@@ -18,7 +18,7 @@ export const BUDGET_MS = Number(process.env.AI_ASSISTANT_BUDGET_MS) || 30_000;
 export const ADDRESS_GUIDE = `
 Company overview: /api/dashboard (stock totals, the count of orders in each status, recent orders) · /api/dashboard/kpis
 Status values. Orders: DRAFT, PENDING, CONFIRMED, PARTIAL, COMPLETE, CANCELLED, HOLD ("open" orders are PENDING, CONFIRMED, PARTIAL and HOLD). Quotes: DRAFT, PENDING_APPROVAL, SENT, COUNTERED, ACCEPTED, REJECTED, EXPIRED. RFQs: DRAFT, SUBMITTED, IN_REVIEW, QUOTED, ACCEPTED, REJECTED, EXPIRED, WITHDRAWN. Jobs: ORDERED, SCHEDULED, IN_PROCESS, WAITING_QC, PACKAGING, READY_TO_SHIP, SHIPPED, COMPLETED, CANCELLED, ON_HOLD. Shipments: PENDING, LOADING, IN_TRANSIT, DELIVERED, EXCEPTION, CANCELLED, LOST. Invoices: DRAFT, SENT, PARTIAL, PAID, OVERDUE, CANCELLED.
-Counting: totalRecords in a lookup is the true count. For "how many by status", use /api/dashboard or a list with its status param. Never count rows of one page, and never judge an order's status from its lines.
+Counting: totalRecords in a lookup is the true count of what that lookup asked for, with its params. "Open" never means all orders: count open orders with params status=PENDING,CONFIRMED,PARTIAL,HOLD (the lookup adds each status up for you) or from /api/dashboard. A group "(none)" is records with no value in that field (for orders, ones with no customer account linked): leave it out of a top-N ranking and say how many there were. For "how many by status", use /api/dashboard or a list with its status param. Never count rows of one page, and never judge an order's status from its lines.
 Sales: /api/sales-dashboard (params range=week|month|quarter) · /api/orders (params view=summary, search=order number or PO or customer name, status, limit up to 100, offset; fields orderNumber, orderDate, status, totalAmount, buyer.name = the customer) · /api/orders/{id} · /api/orders/{id}/cost · /api/orders/credit-holds
 Quotes and RFQs: /api/quotes (params status, customerId, limit) · /api/quotes/{id} · /api/rfqs (params status, customerId, limit) · /api/rfqs/{id}
 Customers: /api/customers (params search=name or code, limit) · /api/customers/{id}
@@ -102,7 +102,8 @@ export async function runAgent({ messages, user, app, req, config = {}, onStatus
   const areas = new Set();
   let lookups = 0;
   let refused = 0;
-  const settings = { temperature: Math.min(config.temperature ?? 0.3, 0.5), maxTokens: config.maxTokens ?? 800 };
+  // Answers from records are facts, not prose: keep the model steady whatever the screen asks for.
+  const settings = { temperature: Math.min(config.temperature ?? 0.2, 0.2), maxTokens: config.maxTokens ?? 800 };
 
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
     // The last round, or out of time: no tools are offered, so the model answers with what it has.

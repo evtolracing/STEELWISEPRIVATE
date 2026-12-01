@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-01T07:25:32.803Z",
-  "passed": 24,
+  "ranAt": "2026-12-01T07:33:56.106Z",
+  "passed": 25,
   "failed": 0,
   "results": [
     {
@@ -115,6 +115,11 @@
     },
     {
       "name": "the aging buckets the guide calls past due exist on the aging screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "open orders asked as several statuses at once give the sum of each status screen, not every order",
       "pass": true,
       "detail": ""
     },

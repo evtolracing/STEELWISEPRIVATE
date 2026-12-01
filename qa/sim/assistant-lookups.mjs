@@ -180,6 +180,13 @@ try {
   const agingRow = (aging.body?.customers || [])[0] || {};
   ok('the aging buckets the guide calls past due exist on the aging screen', ['notDue', 'days1to30', 'days31to60', 'days61to90', 'over90'].every((k) => k in agingRow), Object.keys(agingRow).join(','));
 
+  // 10c. Open orders: several statuses in one filter are counted one by one and added, never the whole list.
+  const open = resultOf((await ask('admin', 'ARGS {"path":"/api/orders","params":{"status":"PENDING,CONFIRMED,PARTIAL,HOLD"}}')).body.content);
+  let openScreen = 0;
+  for (const st of ['PENDING', 'CONFIRMED', 'PARTIAL', 'HOLD']) openScreen += Number((await direct('admin', `/api/orders?status=${st}&limit=100`)).total || 0);
+  const allScreen = Number((await direct('admin', '/api/orders?limit=100')).total);
+  ok('open orders asked as several statuses at once give the sum of each status screen, not every order', open.totalRecords === openScreen && openScreen < allScreen, `${JSON.stringify(open).slice(0, 300)} vs ${openScreen} of ${allScreen}`);
+
   // 11. A provider failure is a plain error, not the provider's words.
   stub.removeAllListeners('request');
   stub.on('request', (req, res) => { res.writeHead(500, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: { message: 'internal detail sk-SECRET' } })); });

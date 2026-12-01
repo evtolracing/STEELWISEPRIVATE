@@ -2,8 +2,8 @@
  "screens": 146,
  "tally": {
   "STATIC": 6,
-  "REAL": 85,
-  "SAMPLE, LABELLED": 54,
+  "REAL": 90,
+  "SAMPLE, LABELLED": 49,
   "MIXED": 1
  },
  "unlabelled": [],
@@ -170,7 +170,7 @@
   {
    "route": "customer-quality/rma",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/CustomerQuality/RMAManagementPage.jsx"
   },
   {
@@ -182,7 +182,7 @@
   {
    "route": "customer-quality/credits",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/CustomerQuality/CreditsApprovalsPage.jsx"
   },
   {
@@ -536,7 +536,7 @@
   {
    "route": "executive/cockpit",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/ExecutiveCockpit.jsx"
   },
   {
@@ -548,13 +548,13 @@
   {
    "route": "executive/forecast",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/ForecastExplorer.jsx"
   },
   {
    "route": "executive/decisions",
    "onMenu": true,
-   "verdict": "SAMPLE, LABELLED",
+   "verdict": "REAL",
    "file": "pages/Executive/DecisionLog.jsx"
   },
   {

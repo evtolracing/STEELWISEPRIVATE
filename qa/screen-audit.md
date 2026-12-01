@@ -7,8 +7,8 @@ How to read the verdict. REAL: the screen or a component it uses calls the serve
 | Verdict | Screens |
 |---|---:|
 | MIXED | 1 |
-| REAL | 85 |
-| SAMPLE, LABELLED | 54 |
+| REAL | 90 |
+| SAMPLE, LABELLED | 49 |
 | STATIC | 6 |
 
 ## Screens that show made-up data with no notice
@@ -51,9 +51,9 @@ None.
 | /sqm/scorecards | Yes | SAMPLE, LABELLED | pages/SQM/SupplierScorecardsPage.jsx |
 | /sqm/suppliers | Yes | SAMPLE, LABELLED | pages/SQM/SupplierListPage.jsx |
 | /customer-quality/claims | Yes | SAMPLE, LABELLED | pages/CustomerQuality/ClaimsInboxPage.jsx |
-| /customer-quality/rma | Yes | SAMPLE, LABELLED | pages/CustomerQuality/RMAManagementPage.jsx |
+| /customer-quality/rma | Yes | REAL | pages/CustomerQuality/RMAManagementPage.jsx |
 | /customer-quality/car | Yes | SAMPLE, LABELLED | pages/CustomerQuality/CARManagementPage.jsx |
-| /customer-quality/credits | Yes | SAMPLE, LABELLED | pages/CustomerQuality/CreditsApprovalsPage.jsx |
+| /customer-quality/credits | Yes | REAL | pages/CustomerQuality/CreditsApprovalsPage.jsx |
 | /contractors/active | Yes | SAMPLE, LABELLED | pages/ContractorPortal/ActiveVisitorsDashboard.jsx |
 | /contractors/registry | Yes | SAMPLE, LABELLED | pages/ContractorPortal/ContractorRegistryPage.jsx |
 | /contractors/invitations | Yes | SAMPLE, LABELLED | pages/ContractorPortal/PreRegistrationPage.jsx |
@@ -112,10 +112,10 @@ None.
 | /freight/pod/:shipmentId | No | REAL | pages/Freight/PODViewer.jsx |
 | /sales/rfq-inbox | Yes | REAL | pages/Sales/QuotesPage.jsx |
 | /sales/dashboard | Yes | REAL | pages/Sales/SalesDashboard.jsx |
-| /executive/cockpit | Yes | SAMPLE, LABELLED | pages/Executive/ExecutiveCockpit.jsx |
+| /executive/cockpit | Yes | REAL | pages/Executive/ExecutiveCockpit.jsx |
 | /executive/simulation | Yes | SAMPLE, LABELLED | pages/Executive/SimulationWorkspace.jsx |
-| /executive/forecast | Yes | SAMPLE, LABELLED | pages/Executive/ForecastExplorer.jsx |
-| /executive/decisions | Yes | SAMPLE, LABELLED | pages/Executive/DecisionLog.jsx |
+| /executive/forecast | Yes | REAL | pages/Executive/ForecastExplorer.jsx |
+| /executive/decisions | Yes | REAL | pages/Executive/DecisionLog.jsx |
 | /executive/digital-twin | Yes | SAMPLE, LABELLED | pages/Executive/DigitalTwinViewer.jsx |
 | /executive/compression-metrics | Yes | REAL | pages/Executive/CompressionMetricsDashboard.jsx |
 | /shipping | Yes | REAL | pages/Shipping/ShippingPage.jsx |

@@ -53,7 +53,7 @@ export const AREAS = [
     ['plan', 'Plan an order and mark it for packaging'],
     ['releaseCreditHold', 'Release an order from credit hold', true],
   ]),
-  area('returns', 'Returns', 'Sales', null, CRUD, [['receive', 'Receive a return']]),
+  area('returns', 'Returns', 'Sales', null, CRUD, [['receive', 'Receive a return and record its inspection']]),
   area('billing', 'Invoices and payments', 'Sales', 'billing', ['view', ...CRUD], [
     ['credit', 'Issue credits and refunds, cancel an invoice', true],
   ]),
@@ -179,7 +179,7 @@ const CHANGES = [
   [(p) => any(p, ['/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest']), 'recipes', 'ask'],
   [(p) => under(p, '/api/v1/pipeline/simulate'), 'sales', 'ask'],
 
-  [(p) => /^\/api\/invoices\/[^/]+\/(credit|refund|cancel)$/.test(p) || /^\/api\/returns\/[^/]+\/credit$/.test(p), 'billing', 'credit'],
+  [(p) => /^\/api\/invoices\/[^/]+\/(credit|refund|cancel)$/.test(p) || /^\/api\/returns\/[^/]+\/credit$/.test(p) || /^\/api\/returns\/credit-requests\/[^/]+\/(approve|reject)$/.test(p), 'billing', 'credit'],
   [(p) => /^\/api\/shipments\/[^/]+\/lost$/.test(p), 'logistics', 'markLost'],
   [(p) => /^\/api\/pos\/quick-sale\/[^/]+\/void$/.test(p), 'counterSales', 'void'],
   [(p) => under(p, '/api/tax-rates'), 'taxRates'],
@@ -188,7 +188,7 @@ const CHANGES = [
   [(p) => under(p, '/api/ledger'), 'finance'],
 
   [(p) => /^\/api\/orders\/[^/]+\/allocate$/.test(p), 'orders', 'allocate'],
-  [(p) => /^\/api\/returns\/[^/]+\/receive$/.test(p), 'returns', 'receive'],
+  [(p) => /^\/api\/returns\/[^/]+\/(receive|inspect)$/.test(p), 'returns', 'receive'],
   [(p) => under(p, '/api/pos'), 'counterSales'],
   [(p) => under(p, '/api/purchase-orders'), 'purchasing'],
   [(p) => under(p, '/api/orders'), 'orders'],
@@ -240,7 +240,7 @@ const CHANGES = [
 
 // Reading requests the server limits. Every other read is open to any signed-in staff login.
 const READS = [
-  [(p) => under(p, '/api/invoices'), 'billing:view'],
+  [(p) => any(p, ['/api/invoices', '/api/returns/credit-requests']), 'billing:view'],
   [(p) => any(p, ['/api/executive', '/api/metrics/compression']), 'executive:view'],
   [(p) => LEDGER_COMPANY_READS.test(p), 'finance:company'],
   [(p) => under(p, '/api/ledger'), 'finance:view'],

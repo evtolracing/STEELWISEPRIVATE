@@ -1633,7 +1633,7 @@ const manualModules = [
   {
     moduleId: 'executive',
     // These screens of the chapter are design samples with example data.
-    sampleRoutes: ['/executive/cockpit', '/executive/simulation', '/executive/forecast', '/executive/decisions', '/executive/digital-twin'],
+    sampleRoutes: ['/executive/simulation', '/executive/digital-twin'],
     title: 'Executive Suite',
     shortDescription: 'Strategic analytics for leadership — simulations, forecasts, decision logs, digital twin, and speed metrics.',
     icon: 'Insights',
@@ -1652,13 +1652,15 @@ const manualModules = [
         id: 'executive-cockpit',
         title: 'Executive Cockpit',
         blocks: [
+          { type: 'text', value: 'Every figure on the cockpit is worked out from your records when the screen opens: orders booked and invoiced, gross margin, on-time delivery, the open backlog and work in progress, inventory value and turns, receivables aging, throughput by work center, and safety and quality holds. Each tile says what it counts and over which period.' },
           { type: 'steps', items: [
             'Click "Executive Cockpit" under the Executive section in the sidebar.',
-            'The cockpit displays high-level KPIs: revenue, margin, throughput, on-time delivery, and customer satisfaction.',
-            'Use the date range picker to compare periods (this month vs. last month, this quarter vs. same quarter last year).',
-            'Click any KPI card to drill down into the underlying data.',
-            'Use the "Compare Locations" toggle to see side-by-side performance across service centers.',
+            'The risk score at the top adds up the rules that fire (late orders, past-due receivables, slow-moving stock, stop-work orders, waiting approvals and others). The breakdown lists each one with its points.',
+            'Suggested actions name what to do first. "Go to it" opens the screen where it is done; "Log decision" records what leadership decided in the Decision Log.',
+            'The late orders table lists open orders past their promised date. Click a row to open the order.',
+            'Click "Refresh" to work the figures out again.',
           ]},
+          { type: 'tip', value: 'Gross margin is measured only on sales whose material cost is known, and the tile shows how much of the sales that covers. Inventory turns use the same costed sales of the last 90 days.' },
         ],
       },
       {
@@ -1681,13 +1683,13 @@ const manualModules = [
         id: 'forecast-explorer',
         title: 'Forecast Explorer',
         blocks: [
+          { type: 'text', value: 'The forecast is a statistical forecast of weekly orders, made from your order history. The method depends on how much history a series has: a 4-week moving average for 6 to 15 weeks, Holt exponential smoothing with a damped trend for 16 to 103 weeks, and Holt-Winters with a 52-week season from 104 weeks. The screen shows the method, its settings and its accuracy on the last 4 weeks (WAPE: the misses as a share of what was ordered).' },
           { type: 'steps', items: [
             'Click "Forecasts" under Executive in the sidebar.',
-            'The forecast dashboard shows projected demand, revenue, and capacity utilization for the next 30, 60, and 90 days.',
-            'Use the product filter to focus on specific product lines (plate, bar, tube, sheet).',
-            'Toggle between "Revenue Forecast," "Volume Forecast," and "Capacity Forecast" views.',
-            'The confidence band (shaded area on the chart) shows the range of likely outcomes.',
-            'Click "Export" to download forecast data as CSV for offline analysis.',
+            'Choose to forecast the total, by product category or by branch, in dollars or pounds, 4, 13 or 26 weeks ahead.',
+            'Click a series in the table to see its history, the forecast and the P10 to P90 band (the range the orders should fall in 8 times out of 10).',
+            'Click "Save forecast" to keep the forecast as it stands, with a note.',
+            'Saved forecasts are listed below. Open one to compare what was forecast with what was then ordered, week by week.',
           ]},
         ],
       },
@@ -1698,12 +1700,11 @@ const manualModules = [
           { type: 'text', value: 'A running record of strategic decisions made by leadership — pricing changes, investment approvals, policy updates — with context and outcomes tracked over time.' },
           { type: 'steps', items: [
             'Click "Decision Log" under Executive.',
-            'The log shows all recorded decisions with date, author, category, and status.',
-            'Click "New Decision" to record a new strategic decision.',
-            'Fill in the title, category (Pricing, Capacity, Policy, Investment), description, and expected impact.',
-            'Attach supporting documents or simulation results if applicable.',
-            'Click "Save." The decision is timestamped and added to the log.',
-            'After implementation, update the decision with actual outcomes using the "Record Outcome" button.',
+            'The log shows the decisions with their number, date, type, who decided and status. Search and filter by type, status and date.',
+            'Click "Log decision" to record one: title, type, description, the conditions it depends on (one per line) and the expected outcome (one "name: figure" per line).',
+            'Click a decision to open it. A pending decision can be approved, rejected or cancelled; an approved one executed or cancelled. "Edit" changes a pending or approved decision.',
+            'When the result is known, click "Record outcome" to enter the actual figures next to the expected ones.',
+            '"Export CSV" downloads the log as filtered; "Board summary" gives a printable summary of the period.',
           ]},
         ],
       },
@@ -2478,8 +2479,8 @@ const manualModules = [
   // ─── 26. CUSTOMER QUALITY ─────────────────────────────────────────────
   {
     moduleId: 'customer-quality',
-    // Every screen of this chapter is a design sample with example data (qa/tools/phase12-manual.mjs keeps this true).
-    sample: true,
+    // These screens of the chapter are design samples with example data.
+    sampleRoutes: ['/customer-quality/claims', '/customer-quality/car'],
     title: 'Customer Quality',
     shortDescription: 'Handle customer claims, RMAs, corrective actions, and credit/refund approvals.',
     icon: 'SupportAgent',
@@ -2515,13 +2516,12 @@ const manualModules = [
         title: 'RMA Management',
         blocks: [
           { type: 'steps', items: [
-            'Click "RMA Management" under Customer Quality.',
-            'If a claim requires a return, click "Create RMA" from the claim detail page.',
-            'The RMA form generates a return authorization number and return shipping instructions.',
-            'Send the RMA to the customer with instructions on how to return the material.',
-            'When the return arrives, the receiving team logs it against the RMA number.',
-            'QA inspects the returned material and confirms the defect.',
-            'The RMA is resolved with a replacement shipment, credit, or repair.',
+            'Click "RMA Management" under Customer Quality. The cards count the returns at each stage; click one to list only those.',
+            'Click "New RMA", find the sales order, and enter the quantity coming back on each line (never more than shipped) and what to do with it when it arrives: put back in stock, hold for inspection, or scrap. Give the reason and click "Authorize return".',
+            'When the material arrives, open the RMA and click "Receive". Enter what came back on each line. Restocked material goes back into the stock item it shipped from; material for inspection comes back on hold.',
+            'The customer is credited for what was invoiced on the quantity received, and the credit memo is listed on the RMA.',
+            'For material on hold, click "Record inspection": passed puts it back in stock, failed scraps it (say why).',
+            'If a return was received without its credit, it waits at "credit not issued": click "Issue the credit", or "Credit given another way" with how it was settled.',
           ]},
         ],
       },
@@ -2547,14 +2547,12 @@ const manualModules = [
         title: 'Credits & Approvals',
         blocks: [
           { type: 'steps', items: [
-            'Click "Credits & Approvals" under Customer Quality.',
-            'The credit queue shows all pending credit/refund requests arising from claims or RMAs.',
-            'Each request shows the claim number, customer, amount, and reason.',
-            'Review the request and supporting documentation.',
-            'Approve, modify, or reject the credit. Credits above a threshold require manager or finance approval.',
-            'Approved credits are posted to the customer\'s account and reflected on their next invoice.',
+            'Click "Credits & Approvals" under Customer Quality. The cards count the requests waiting, approved, rejected and withdrawn; click one to list them.',
+            'Click "New credit request", find the invoice, and enter the amount (never more than is left to credit on it), the reason and an explanation. A claim number and a return can be linked.',
+            'Who approves depends on the amount: up to $1,000 anyone who may issue credits; up to $10,000 the credit manager, a branch or operations manager or above; more than $10,000 the CFO or the executive. Nobody approves their own request.',
+            'Open a request to decide it. "Approve and post" issues the credit memo against the invoice and posts it to the ledger. "Reject" needs a reason. "Withdraw" takes back a request still waiting.',
+            'Each request keeps its decisions: who, when and with what comments.',
           ]},
-          { type: 'tip', value: 'Use the "Credit History" tab to see all credits issued to a customer over time. High credit volumes for a customer may indicate a recurring quality issue that needs a CAR.' },
         ],
       },
     ],

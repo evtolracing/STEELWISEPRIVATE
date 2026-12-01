@@ -1,370 +1,156 @@
+/**
+ * Competency matrix: shop-floor operators against training courses and machine skills. Click a course
+ * cell to assign it or record a completion; click a machine cell to set the operator's skill level.
+ */
 import { useState } from 'react'
 import {
-  Box,
-  Paper,
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  Button,
-  Chip,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TextField,
-  InputAdornment,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Tooltip,
+  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Paper, Stack, Table, TableBody, TableCell,
+  TableContainer, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography,
 } from '@mui/material'
-import {
-  Search as SearchIcon,
-  CheckCircle as RequiredIcon,
-  RadioButtonUnchecked as OptionalIcon,
-  Warning as HighRiskIcon,
-  Info as InfoIcon,
-} from '@mui/icons-material'
+import { training } from '../../api/peopleAssets'
+import { day, EmptyRow, ErrorLine, errorText, isoDay, Loading, PageHeader, useLoad, useNotice, words } from '../../components/peopleAssets/kit'
+import { AssignDialog, CATEGORIES, categoryLabel, CompleteDialog } from '../../components/peopleAssets/trainingDialogs'
 
-// Mock Competency Matrix Data
-const mockWorkCenters = [
-  { id: 'SAW', name: 'Saw', hazardLevel: 'MEDIUM' },
-  { id: 'SHEAR', name: 'Shear', hazardLevel: 'MEDIUM' },
-  { id: 'FORKLIFT', name: 'Forklift', hazardLevel: 'MEDIUM' },
-  { id: 'CRANE', name: 'Overhead Crane', hazardLevel: 'CRITICAL' },
-  { id: 'PACKAGING', name: 'Packaging', hazardLevel: 'LOW' },
-  { id: 'RECEIVING', name: 'Receiving', hazardLevel: 'LOW' },
-  { id: 'SHIPPING', name: 'Shipping', hazardLevel: 'LOW' },
-  { id: 'ELECTRICAL', name: 'Electrical', hazardLevel: 'CRITICAL' },
-]
-
-const mockCompetencies = [
-  { id: 'GSO', name: 'General Safety Orientation', category: 'SAFETY' },
-  { id: 'LOTO-AWARE', name: 'LOTO Awareness', category: 'SAFETY' },
-  { id: 'LOTO-AUTH', name: 'LOTO Authorized', category: 'SAFETY' },
-  { id: 'PPE-EYE', name: 'Eye Protection', category: 'PPE' },
-  { id: 'PPE-HEARING', name: 'Hearing Protection', category: 'PPE' },
-  { id: 'SAW-OP', name: 'Saw Operation', category: 'EQUIPMENT' },
-  { id: 'SHEAR-OP', name: 'Shear Operation', category: 'EQUIPMENT' },
-  { id: 'FORK-OP', name: 'Forklift Operation', category: 'EQUIPMENT' },
-  { id: 'CRANE-OP', name: 'Crane Operation', category: 'EQUIPMENT' },
-  { id: 'RIGGING', name: 'Rigging Basics', category: 'EQUIPMENT' },
-  { id: 'MANUAL-HANDLING', name: 'Manual Handling', category: 'SAFETY' },
-  { id: 'ELEC-AWARE', name: 'Electrical Awareness', category: 'SAFETY' },
-  { id: 'ELEC-QUAL', name: 'Electrical Qualified', category: 'SAFETY' },
-  { id: 'FIRST-AID', name: 'First Aid / CPR', category: 'SAFETY' },
-]
-
-// Work Center to Competency Matrix
-const competencyMatrix = {
-  SAW: {
-    'GSO': { required: true, level: 'QUALIFIED' },
-    'LOTO-AWARE': { required: true, level: 'AWARE' },
-    'PPE-EYE': { required: true, level: 'QUALIFIED' },
-    'PPE-HEARING': { required: true, level: 'QUALIFIED' },
-    'SAW-OP': { required: true, level: 'QUALIFIED' },
-  },
-  SHEAR: {
-    'GSO': { required: true, level: 'QUALIFIED' },
-    'LOTO-AWARE': { required: true, level: 'AWARE' },
-    'PPE-EYE': { required: true, level: 'QUALIFIED' },
-    'PPE-HEARING': { required: true, level: 'QUALIFIED' },
-    'SHEAR-OP': { required: true, level: 'QUALIFIED' },
-  },
-  FORKLIFT: {
-    'GSO': { required: true, level: 'QUALIFIED' },
-    'FORK-OP': { required: true, level: 'QUALIFIED' },
-    'PPE-EYE': { required: true, level: 'QUALIFIED' },
-  },
-  CRANE: {
-    'GSO': { required: true, level: 'QUALIFIED' },
-    'CRANE-OP': { required: true, level: 'QUALIFIED' },
-    'RIGGING': { required: true, level: 'AWARE' },
-    'PPE-EYE': { required: true, level: 'QUALIFIED' },
-    'PPE-HEARING': { required: true, level: 'QUALIFIED' },
-  },
-  PACKAGING: {
-    'GSO': { required: true, level: 'QUALIFIED' },
-    'MANUAL-HANDLING': { required: true, level: 'QUALIFIED' },
-    'PPE-EYE': { required: true, level: 'QUALIFIED' },
-  },
-  RECEIVING: {
-    'GSO': { required: true, level: 'QUALIFIED' },
-    'FORK-OP': { required: false, level: 'QUALIFIED' },
-    'MANUAL-HANDLING': { required: true, level: 'QUALIFIED' },
-    'PPE-EYE': { required: true, level: 'QUALIFIED' },
-  },
-  SHIPPING: {
-    'GSO': { required: true, level: 'QUALIFIED' },
-    'FORK-OP': { required: false, level: 'QUALIFIED' },
-    'MANUAL-HANDLING': { required: true, level: 'QUALIFIED' },
-    'PPE-EYE': { required: true, level: 'QUALIFIED' },
-  },
-  ELECTRICAL: {
-    'GSO': { required: true, level: 'QUALIFIED' },
-    'LOTO-AUTH': { required: true, level: 'QUALIFIED' },
-    'ELEC-QUAL': { required: true, level: 'QUALIFIED' },
-    'PPE-EYE': { required: true, level: 'QUALIFIED' },
-    'FIRST-AID': { required: true, level: 'QUALIFIED' },
-  },
+const CELL = {
+  VALID: { color: 'success', text: 'OK' }, EXPIRING: { color: 'warning', text: 'Soon' }, EXPIRED: { color: 'error', text: 'Exp' },
+  OVERDUE: { color: 'error', text: 'Late' }, ASSIGNED: { color: 'info', text: 'Due' }, NONE: { color: 'default', text: '—' },
 }
+const LEVELS = ['NONE', 'NOVICE', 'STANDARD', 'ADVANCED', 'EXPERT']
+const LEVEL_TEXT = { NOVICE: 'N', STANDARD: 'S', ADVANCED: 'A', EXPERT: 'E' }
 
-const hazardColors = {
-  LOW: 'success',
-  MEDIUM: 'warning',
-  HIGH: 'error',
-  CRITICAL: 'error',
-}
-
-const levelColors = {
-  AWARE: 'default',
-  AUTHORIZED: 'info',
-  QUALIFIED: 'success',
-  TRAINER: 'primary',
+function SkillDialog({ target, onClose, onSaved }) {
+  const [level, setLevel] = useState('STANDARD')
+  const [expires, setExpires] = useState('')
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const key = target ? `${target.row.operatorId}:${target.type.id}` : ''
+  const [seen, setSeen] = useState('')
+  if (target && seen !== key) { setSeen(key); setLevel(target.skill?.level || 'STANDARD'); setExpires(isoDay(target.skill?.expiresAt)); setError(null) }
+  const save = async () => {
+    setBusy(true); setError(null)
+    try { await training.setSkill({ operatorId: target.row.operatorId, workCenterTypeId: target.type.id, skillLevel: level, expiresAt: expires || null }); onSaved('Skill saved') } catch (e) { setError(errorText(e, 'The skill did not save')) } finally { setBusy(false) }
+  }
+  return (
+    <Dialog open={Boolean(target)} onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogTitle>Machine skill</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Typography variant="body2" sx={{ mb: 2 }}>{target?.row.name} · {target?.type.label}</Typography>
+        <Stack spacing={2}>
+          <TextField select label="Level" value={level} onChange={(e) => setLevel(e.target.value)}>
+            {LEVELS.map((l) => <MenuItem key={l} value={l}>{l === 'NONE' ? 'Not qualified' : words(l)}</MenuItem>)}
+          </TextField>
+          {level !== 'NONE' && <TextField type="date" label="Qualification expires" value={expires} onChange={(e) => setExpires(e.target.value)} InputLabelProps={{ shrink: true }} helperText="Leave blank if it does not expire" />}
+        </Stack>
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Cancel</Button><Button variant="contained" onClick={save} disabled={busy}>Save</Button></DialogActions>
+    </Dialog>
+  )
 }
 
 export default function CompetencyMatrixPage() {
-  const [selectedWorkCenter, setSelectedWorkCenter] = useState('ALL')
-  const [categoryFilter, setCategoryFilter] = useState('ALL')
-  const [searchQuery, setSearchQuery] = useState('')
+  const [locationId, setLocationId] = useState('')
+  const [category, setCategory] = useState('')
+  const [view, setView] = useState('courses')
+  const [onlyGaps, setOnlyGaps] = useState(false)
+  const { data, error, loading, reload } = useLoad(() => training.matrix({ locationId: locationId || undefined, category: category || undefined }), [locationId, category])
+  const { notice, say } = useNotice()
+  const [assign, setAssign] = useState(null)
+  const [complete, setComplete] = useState(null)
+  const [skill, setSkill] = useState(null)
+  const saved = (msg) => { setAssign(null); setComplete(null); setSkill(null); say(msg); reload() }
+  const rows = (data?.rows || []).filter((r) => !onlyGaps || r.gaps > 0)
+  const cols = view === 'courses' ? data?.courses || [] : data?.workCenterTypes || []
 
-  const filteredCompetencies = mockCompetencies.filter((comp) => {
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase()
-      if (!comp.name.toLowerCase().includes(query)) return false
-    }
-    if (categoryFilter !== 'ALL' && comp.category !== categoryFilter) return false
-    return true
-  })
-
-  const filteredWorkCenters =
-    selectedWorkCenter === 'ALL'
-      ? mockWorkCenters
-      : mockWorkCenters.filter((wc) => wc.id === selectedWorkCenter)
+  const openCourse = (row, course) => {
+    const cell = row.cells[course.id]
+    const person = { id: row.personId, name: row.name }
+    if (cell.standing === 'NONE') setAssign({ course, person })
+    else if (cell.assignmentId && ['ASSIGNED', 'OVERDUE'].includes(cell.standing)) setComplete({ assignment: { id: cell.assignmentId, course, personName: row.name } })
+    else setComplete({ course, person })
+  }
 
   return (
     <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-            Competency Matrix
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Required competencies by work center and role
-          </Typography>
-        </Box>
-      </Box>
-
-      {/* Filters */}
-      <Paper sx={{ p: 2, mb: 3 }}>
-        <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} md={4}>
-            <TextField inputProps={{ 'aria-label': "Search competencies" }}
-              fullWidth
-              placeholder="Search competencies..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon />
-                  </InputAdornment>
-                ),
-              }}
-            />
-          </Grid>
-          <Grid item xs={6} md={4}>
-            <FormControl fullWidth>
-              <InputLabel>Work Center</InputLabel>
-              <Select
-                value={selectedWorkCenter}
-                label="Work Center"
-                onChange={(e) => setSelectedWorkCenter(e.target.value)}
-              >
-                <MenuItem value="ALL">All Work Centers</MenuItem>
-                {mockWorkCenters.map((wc) => (
-                  <MenuItem key={wc.id} value={wc.id}>
-                    {wc.name}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
-          <Grid item xs={6} md={4}>
-            <FormControl fullWidth>
-              <InputLabel>Category</InputLabel>
-              <Select
-                value={categoryFilter}
-                label="Category"
-                onChange={(e) => setCategoryFilter(e.target.value)}
-              >
-                <MenuItem value="ALL">All Categories</MenuItem>
-                <MenuItem value="SAFETY">Safety</MenuItem>
-                <MenuItem value="EQUIPMENT">Equipment</MenuItem>
-                <MenuItem value="PPE">PPE</MenuItem>
-              </Select>
-            </FormControl>
-          </Grid>
-        </Grid>
+      <PageHeader title="Competency Matrix" subtitle="Operators against safety courses and machine qualifications" />
+      <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ md: 'center' }}>
+          <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v) => v && setView(v)}>
+            <ToggleButton value="courses">Safety courses</ToggleButton>
+            <ToggleButton value="skills">Machine skills</ToggleButton>
+          </ToggleButtonGroup>
+          <TextField select size="small" label="Branch" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
+            <MenuItem value="">All branches</MenuItem>
+            {(data?.locations || []).map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
+          </TextField>
+          {view === 'courses' && (
+            <TextField select size="small" label="Category" value={category} onChange={(e) => setCategory(e.target.value)} sx={{ minWidth: 200 }}>
+              <MenuItem value="">All categories</MenuItem>
+              {CATEGORIES.map((c) => <MenuItem key={c} value={c}>{categoryLabel(c)}</MenuItem>)}
+            </TextField>
+          )}
+          {view === 'courses' && <Button variant={onlyGaps ? 'contained' : 'outlined'} onClick={() => setOnlyGaps((v) => !v)}>{onlyGaps ? 'Showing gaps only' : 'Show gaps only'}</Button>}
+        </Stack>
+        <Stack direction="row" spacing={1} sx={{ mt: 2 }} useFlexGap flexWrap="wrap">
+          {view === 'courses'
+            ? Object.entries({ VALID: 'Current', EXPIRING: 'Expires within 30 days', EXPIRED: 'Expired', OVERDUE: 'Assigned, overdue', ASSIGNED: 'Assigned', NONE: 'Not assigned' }).map(([k, t]) => <Chip key={k} size="small" color={CELL[k].color} label={`${CELL[k].text} = ${t}`} variant={k === 'NONE' ? 'outlined' : 'filled'} />)
+            : Object.entries(LEVEL_TEXT).map(([k, t]) => <Chip key={k} size="small" label={`${t} = ${words(k)}`} variant="outlined" />)}
+        </Stack>
       </Paper>
-
-      {/* Legend */}
-      <Paper sx={{ p: 2, mb: 3 }}>
-        <Typography variant="subtitle2" gutterBottom>
-          Legend
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <RequiredIcon color="success" fontSize="small" />
-            <Typography variant="body2">Required</Typography>
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <OptionalIcon color="action" fontSize="small" />
-            <Typography variant="body2">Optional / Recommended</Typography>
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <Chip label="AWARE" size="small" />
-            <Typography variant="body2">Awareness Level</Typography>
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <Chip label="QUALIFIED" size="small" color="success" />
-            <Typography variant="body2">Qualified Level</Typography>
-          </Box>
-        </Box>
-      </Paper>
-
-      {/* Matrix Table */}
-      <Paper sx={{ overflow: 'auto' }}>
-        <TableContainer>
+      <Loading on={loading} /><ErrorLine error={error} />
+      {data && (
+        <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: '70vh' }}>
           <Table size="small" stickyHeader>
             <TableHead>
               <TableRow>
-                <TableCell
-                  sx={{
-                    position: 'sticky',
-                    left: 0,
-                    bgcolor: 'background.paper',
-                    zIndex: 3,
-                    minWidth: 200,
-                  }}
-                >
-                  Competency
-                </TableCell>
-                {filteredWorkCenters.map((wc) => (
-                  <TableCell key={wc.id} align="center" sx={{ minWidth: 120 }}>
-                    <Typography variant="subtitle2">{wc.name}</Typography>
-                    <Chip
-                      label={wc.hazardLevel}
-                      color={hazardColors[wc.hazardLevel]}
-                      size="small"
-                      sx={{ mt: 0.5 }}
-                    />
+                <TableCell sx={{ minWidth: 200 }}>Operator</TableCell>
+                {cols.map((c) => (
+                  <TableCell key={c.id} align="center" sx={{ minWidth: 70, fontSize: 12 }}>
+                    <Tooltip title={view === 'courses' ? `${c.title} (${c.validityMonths ? `${c.validityMonths} months` : 'no expiry'})` : c.label}><span>{view === 'courses' ? c.code : c.label}</span></Tooltip>
                   </TableCell>
                 ))}
+                {view === 'courses' && <TableCell align="center">Status</TableCell>}
               </TableRow>
             </TableHead>
             <TableBody>
-              {filteredCompetencies.map((comp) => (
-                <TableRow key={comp.id} hover>
-                  <TableCell
-                    sx={{
-                      position: 'sticky',
-                      left: 0,
-                      bgcolor: 'background.paper',
-                      zIndex: 1,
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                        {comp.name}
-                      </Typography>
-                      <Chip label={comp.category} size="small" variant="outlined" />
-                    </Box>
+              {rows.length === 0 && <EmptyRow cols={cols.length + 2}>{data.rows.length ? 'Nobody has a gap.' : 'No operators on file for this branch. Operators are added under Admin, Staff.'}</EmptyRow>}
+              {rows.map((r) => (
+                <TableRow key={r.operatorId} hover>
+                  <TableCell>
+                    <Typography fontWeight={600} variant="body2">{r.name}</Typography>
+                    <Typography variant="caption" color="text.secondary">{r.employeeCode}{r.location ? ` · ${r.location.name}` : ''}{r.workCenter ? ` · ${r.workCenter.name}` : ''}</Typography>
                   </TableCell>
-                  {filteredWorkCenters.map((wc) => {
-                    const requirement = competencyMatrix[wc.id]?.[comp.id]
-                    if (!requirement) {
-                      return (
-                        <TableCell key={wc.id} align="center">
-                          <Typography variant="caption" color="text.disabled">
-                            —
-                          </Typography>
-                        </TableCell>
-                      )
-                    }
+                  {view === 'courses' && cols.map((c) => {
+                    const cell = r.cells[c.id]
+                    const look = CELL[cell.standing] || CELL.NONE
+                    const tip = cell.expiresAt ? `Expires ${day(cell.expiresAt)}` : cell.dueDate ? `Due ${day(cell.dueDate)}` : cell.completedAt ? `Completed ${day(cell.completedAt)}` : 'Click to assign'
                     return (
-                      <TableCell key={wc.id} align="center">
-                        <Tooltip
-                          title={`${requirement.required ? 'Required' : 'Optional'} - ${requirement.level} level`}
-                        >
-                          <Box
-                            sx={{
-                              display: 'flex',
-                              flexDirection: 'column',
-                              alignItems: 'center',
-                              gap: 0.5,
-                            }}
-                          >
-                            {requirement.required ? (
-                              <RequiredIcon color="success" fontSize="small" />
-                            ) : (
-                              <OptionalIcon color="action" fontSize="small" />
-                            )}
-                            <Chip
-                              label={requirement.level}
-                              size="small"
-                              color={levelColors[requirement.level]}
-                              variant={requirement.required ? 'filled' : 'outlined'}
-                            />
-                          </Box>
+                      <TableCell key={c.id} align="center" sx={{ p: 0.5 }}>
+                        <Tooltip title={tip}><Chip size="small" clickable color={look.color} variant={cell.standing === 'NONE' ? 'outlined' : 'filled'} label={look.text} onClick={() => openCourse(r, c)} aria-label={`${r.name} ${c.code} ${cell.standing}`} /></Tooltip>
+                      </TableCell>
+                    )
+                  })}
+                  {view === 'skills' && cols.map((t) => {
+                    const s = r.skills[t.id]
+                    return (
+                      <TableCell key={t.id} align="center" sx={{ p: 0.5 }}>
+                        <Tooltip title={s ? `${words(s.level)}${s.expiresAt ? `, expires ${day(s.expiresAt)}` : ''}` : 'Not qualified: click to set'}>
+                          <Chip size="small" clickable color={s ? (s.expired ? 'error' : 'primary') : 'default'} variant={s ? 'filled' : 'outlined'} label={s ? LEVEL_TEXT[s.level] : '—'} onClick={() => setSkill({ row: r, type: t, skill: s })} aria-label={`${r.name} ${t.label} skill`} />
                         </Tooltip>
                       </TableCell>
                     )
                   })}
+                  {view === 'courses' && <TableCell align="center">{r.compliant ? <Chip size="small" color="success" label="Compliant" /> : <Chip size="small" color="error" label={`${r.gaps} gap${r.gaps === 1 ? '' : 's'}`} />}</TableCell>}
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </TableContainer>
-      </Paper>
-
-      {/* Summary Cards */}
-      <Grid container spacing={3} sx={{ mt: 3 }}>
-        {filteredWorkCenters.map((wc) => {
-          const requirements = competencyMatrix[wc.id] || {}
-          const requiredCount = Object.values(requirements).filter((r) => r.required).length
-          const totalCount = Object.keys(requirements).length
-
-          return (
-            <Grid item xs={12} sm={6} md={3} key={wc.id}>
-              <Card>
-                <CardContent>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                    <Typography variant="h6">{wc.name}</Typography>
-                    <Chip label={wc.hazardLevel} color={hazardColors[wc.hazardLevel]} size="small" />
-                  </Box>
-                  <Typography variant="h4" sx={{ fontWeight: 700, color: 'primary.main' }}>
-                    {requiredCount}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Required competencies
-                  </Typography>
-                  {totalCount > requiredCount && (
-                    <Typography variant="caption" color="text.secondary">
-                      +{totalCount - requiredCount} optional
-                    </Typography>
-                  )}
-                </CardContent>
-              </Card>
-            </Grid>
-          )
-        })}
-      </Grid>
+      )}
+      <AssignDialog open={Boolean(assign)} course={assign?.course} person={assign?.person} onClose={() => setAssign(null)} onSaved={saved} />
+      <CompleteDialog open={Boolean(complete)} onClose={() => setComplete(null)} onSaved={saved} {...(complete || {})} />
+      <SkillDialog target={skill} onClose={() => setSkill(null)} onSaved={saved} />
+      {notice}
     </Box>
   )
 }

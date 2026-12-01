@@ -1,693 +1,219 @@
-import { useState } from 'react'
+/**
+ * Contractor registry: the contractor companies (insurance, safety program, approval) and their
+ * workers (orientation, site training, site access). A worker can be checked in only when this
+ * registry says they may (the reasons show on the worker's row).
+ */
+import { useEffect, useState } from 'react'
 import {
-  Box,
-  Paper,
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  Button,
-  Chip,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  IconButton,
-  TextField,
-  InputAdornment,
-  Tabs,
-  Tab,
-  Avatar,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Divider,
-  Alert,
-  LinearProgress,
+  Alert, Box, Button, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid, IconButton, MenuItem, Paper, Stack, Tab,
+  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, TextField, Tooltip, Typography,
 } from '@mui/material'
-import {
-  Search as SearchIcon,
-  PersonAdd as AddIcon,
-  Visibility as ViewIcon,
-  Edit as EditIcon,
-  CheckCircle as ActiveIcon,
-  Cancel as InactiveIcon,
-  Warning as WarningIcon,
-  Engineering as ContractorIcon,
-  Business as CompanyIcon,
-  Assignment as DocumentIcon,
-  Verified as VerifiedIcon,
-  Schedule as ScheduleIcon,
-  Delete as DeleteIcon,
-} from '@mui/icons-material'
-import { notBuilt } from '../../utils/notBuilt'
+import { Add, Edit, School } from '@mui/icons-material'
+import { contractors } from '../../api/peopleAssets'
+import { day, EmptyRow, ErrorLine, errorText, dayStamp, isoDay, localDay, Loading, PageHeader, Status, useLoad, useNotice } from '../../components/peopleAssets/kit'
 
-// Mock Contractors Registry Data
-const mockContractors = [
-  {
-    id: '1',
-    companyName: 'ABC Electric',
-    dbaName: null,
-    type: 'ELECTRICAL_CONTRACTOR',
-    contacts: [
-      { name: 'John Smith', role: 'Lead Electrician', phone: '555-0101', email: 'jsmith@abcelectric.com' },
-      { name: 'Mike Brown', role: 'Journeyman', phone: '555-0102', email: 'mbrown@abcelectric.com' },
-    ],
-    status: 'ACTIVE',
-    insuranceStatus: 'VALID',
-    insuranceExpiry: '2026-08-15',
-    glCoverage: 2000000,
-    wcCoverage: 'Statutory',
-    orientationStatus: 'COMPLETE',
-    lastVisit: '2026-02-04',
-    visitCount: 24,
-    registeredAt: '2024-03-15',
-    rating: 4.8,
-    violations: 0,
-  },
-  {
-    id: '2',
-    companyName: 'Industrial HVAC Inc.',
-    dbaName: 'IHVAC',
-    type: 'MAINTENANCE_CONTRACTOR',
-    contacts: [
-      { name: 'Robert Williams', role: 'Service Manager', phone: '555-0201', email: 'rwilliams@ihvac.com' },
-    ],
-    status: 'ACTIVE',
-    insuranceStatus: 'VALID',
-    insuranceExpiry: '2026-06-30',
-    glCoverage: 1000000,
-    wcCoverage: 'Statutory',
-    orientationStatus: 'COMPLETE',
-    lastVisit: '2026-02-04',
-    visitCount: 18,
-    registeredAt: '2024-05-20',
-    rating: 4.5,
-    violations: 1,
-  },
-  {
-    id: '3',
-    companyName: 'SafeWeld Contractors',
-    dbaName: null,
-    type: 'HOT_WORK_CONTRACTOR',
-    contacts: [
-      { name: 'James Wilson', role: 'Certified Welder', phone: '555-0301', email: 'jwilson@safeweld.com' },
-    ],
-    status: 'ACTIVE',
-    insuranceStatus: 'EXPIRING_SOON',
-    insuranceExpiry: '2026-02-28',
-    glCoverage: 2000000,
-    wcCoverage: 'Statutory',
-    orientationStatus: 'COMPLETE',
-    lastVisit: '2026-01-15',
-    visitCount: 8,
-    registeredAt: '2025-01-10',
-    rating: 4.9,
-    violations: 0,
-  },
-  {
-    id: '4',
-    companyName: 'TechSupport Pro',
-    dbaName: null,
-    type: 'IT_VENDOR',
-    contacts: [
-      { name: 'Lisa Chen', role: 'IT Specialist', phone: '555-0401', email: 'lchen@techsupport.com' },
-    ],
-    status: 'ACTIVE',
-    insuranceStatus: 'VALID',
-    insuranceExpiry: '2026-12-31',
-    glCoverage: 1000000,
-    wcCoverage: null,
-    orientationStatus: 'COMPLETE',
-    lastVisit: '2026-01-28',
-    visitCount: 6,
-    registeredAt: '2025-06-01',
-    rating: 4.2,
-    violations: 0,
-  },
-  {
-    id: '5',
-    companyName: 'Heavy Lift Solutions',
-    dbaName: 'HLS Rigging',
-    type: 'RIGGING_CRANE_CONTRACTOR',
-    contacts: [
-      { name: 'Tom Jackson', role: 'Crane Operator', phone: '555-0501', email: 'tjackson@hls.com' },
-    ],
-    status: 'INACTIVE',
-    insuranceStatus: 'EXPIRED',
-    insuranceExpiry: '2026-01-01',
-    glCoverage: 5000000,
-    wcCoverage: 'Statutory',
-    orientationStatus: 'EXPIRED',
-    lastVisit: '2025-12-15',
-    visitCount: 3,
-    registeredAt: '2025-09-01',
-    rating: 4.0,
-    violations: 0,
-  },
-]
-
-const typeConfig = {
-  MAINTENANCE_CONTRACTOR: { label: 'Maintenance', color: 'warning' },
-  ELECTRICAL_CONTRACTOR: { label: 'Electrical', color: 'error' },
-  RIGGING_CRANE_CONTRACTOR: { label: 'Rigging/Crane', color: 'error' },
-  HOT_WORK_CONTRACTOR: { label: 'Hot Work', color: 'error' },
-  IT_VENDOR: { label: 'IT Vendor', color: 'info' },
-  CARRIER_DRIVER: { label: 'Driver', color: 'info' },
+const COMPANY_BLANK = { companyName: '', contactName: '', contactEmail: '', contactPhone: '', insuranceExpiresAt: '', insuranceVerified: false, safetyProgramVerified: false, notes: '' }
+function CompanyDialog({ open, company, onClose, onSaved }) {
+  const [form, setForm] = useState(COMPANY_BLANK)
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { if (open) { setError(null); setForm(company ? { ...COMPANY_BLANK, ...company, insuranceExpiresAt: isoDay(company.insuranceExpiresAt), contactName: company.contactName || '', contactEmail: company.contactEmail || '', contactPhone: company.contactPhone || '', notes: company.notes || '' } : COMPANY_BLANK) } }, [open, company])
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
+  const save = async () => {
+    setBusy(true); setError(null)
+    const body = { companyName: form.companyName, contactName: form.contactName, contactEmail: form.contactEmail, contactPhone: form.contactPhone, insuranceExpiresAt: form.insuranceExpiresAt || null, insuranceVerified: form.insuranceVerified, safetyProgramVerified: form.safetyProgramVerified, notes: form.notes }
+    try { if (company) await contractors.updateCompany(company.id, body); else await contractors.createCompany(body); onSaved(company ? 'Company saved' : 'Company added; approve it once its insurance is verified') } catch (e) { setError(errorText(e, 'The company did not save')) } finally { setBusy(false) }
+  }
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>{company ? 'Edit company' : 'New contractor company'}</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Grid container spacing={2}>
+          <Grid item xs={12}><TextField fullWidth label="Company name" value={form.companyName} onChange={set('companyName')} required /></Grid>
+          <Grid item xs={12} sm={6}><TextField fullWidth label="Contact" value={form.contactName} onChange={set('contactName')} /></Grid>
+          <Grid item xs={12} sm={6}><TextField fullWidth label="Phone" value={form.contactPhone} onChange={set('contactPhone')} /></Grid>
+          <Grid item xs={12}><TextField fullWidth label="Email" value={form.contactEmail} onChange={set('contactEmail')} /></Grid>
+          <Grid item xs={12} sm={6}><TextField fullWidth type="date" label="Insurance expires" value={form.insuranceExpiresAt} onChange={set('insuranceExpiresAt')} InputLabelProps={{ shrink: true }} /></Grid>
+          <Grid item xs={12} sm={6}>
+            <FormControlLabel control={<Checkbox checked={Boolean(form.insuranceVerified)} onChange={set('insuranceVerified')} />} label="Certificate of insurance verified" />
+            <FormControlLabel control={<Checkbox checked={Boolean(form.safetyProgramVerified)} onChange={set('safetyProgramVerified')} />} label="Safety program reviewed" />
+          </Grid>
+          <Grid item xs={12}><TextField fullWidth label="Notes" value={form.notes} onChange={set('notes')} multiline minRows={2} /></Grid>
+        </Grid>
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Cancel</Button><Button variant="contained" onClick={save} disabled={busy || !form.companyName.trim()}>Save</Button></DialogActions>
+    </Dialog>
+  )
 }
 
-const insuranceStatusConfig = {
-  VALID: { label: 'Valid', color: 'success' },
-  EXPIRING_SOON: { label: 'Expiring Soon', color: 'warning' },
-  EXPIRED: { label: 'Expired', color: 'error' },
+const WORKER_BLANK = { companyId: '', firstName: '', lastName: '', email: '', phone: '', siteAccessApproved: false }
+function WorkerDialog({ open, worker, companies, onClose, onSaved }) {
+  const [form, setForm] = useState(WORKER_BLANK)
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { if (open) { setError(null); setForm(worker ? { ...WORKER_BLANK, ...worker, email: worker.email || '', phone: worker.phone || '' } : WORKER_BLANK) } }, [open, worker])
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
+  const save = async () => {
+    setBusy(true); setError(null)
+    const body = { firstName: form.firstName, lastName: form.lastName, email: form.email, phone: form.phone, siteAccessApproved: form.siteAccessApproved }
+    try { if (worker) await contractors.updateWorker(worker.id, body); else await contractors.createWorker({ ...body, companyId: form.companyId }); onSaved(worker ? 'Worker saved' : 'Worker added') } catch (e) { setError(errorText(e, 'The worker did not save')) } finally { setBusy(false) }
+  }
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>{worker ? 'Edit worker' : 'New contractor worker'}</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <TextField select fullWidth label="Company" value={form.companyId} onChange={set('companyId')} disabled={Boolean(worker)} required>
+              {companies.map((c) => <MenuItem key={c.id} value={c.id}>{c.companyName}</MenuItem>)}
+            </TextField>
+          </Grid>
+          <Grid item xs={6}><TextField fullWidth label="First name" value={form.firstName} onChange={set('firstName')} required /></Grid>
+          <Grid item xs={6}><TextField fullWidth label="Last name" value={form.lastName} onChange={set('lastName')} required /></Grid>
+          <Grid item xs={6}><TextField fullWidth label="Phone" value={form.phone} onChange={set('phone')} /></Grid>
+          <Grid item xs={6}><TextField fullWidth label="Email" value={form.email} onChange={set('email')} /></Grid>
+          <Grid item xs={12}><FormControlLabel control={<Checkbox checked={Boolean(form.siteAccessApproved)} onChange={set('siteAccessApproved')} />} label="Site access approved" /></Grid>
+        </Grid>
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Cancel</Button><Button variant="contained" onClick={save} disabled={busy || !form.firstName.trim() || !form.lastName.trim() || !form.companyId}>Save</Button></DialogActions>
+    </Dialog>
+  )
+}
+
+function OrientationDialog({ worker, onClose, onSaved }) {
+  const [date, setDate] = useState(localDay())
+  const [months, setMonths] = useState(12)
+  const [error, setError] = useState(null)
+  const save = async () => {
+    setError(null)
+    try { await contractors.orientation(worker.id, { completedAt: dayStamp(date), validMonths: Number(months) }); onSaved('Orientation recorded') } catch (e) { setError(errorText(e, 'The orientation did not save')) }
+  }
+  return (
+    <Dialog open={Boolean(worker)} onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogTitle>Site orientation</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Typography variant="body2" sx={{ mb: 2 }}>{worker?.name} · {worker?.company?.companyName}</Typography>
+        <Stack spacing={2}>
+          <TextField type="date" label="Completed on" value={date} onChange={(e) => setDate(e.target.value)} InputLabelProps={{ shrink: true }} />
+          <TextField select label="Good for" value={months} onChange={(e) => setMonths(e.target.value)}>
+            {[6, 12, 24].map((m) => <MenuItem key={m} value={m}>{m} months</MenuItem>)}
+          </TextField>
+        </Stack>
+        <Typography variant="caption" color="text.secondary">Recording it also approves the worker's site access.</Typography>
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Cancel</Button><Button variant="contained" onClick={save} disabled={!date}>Save</Button></DialogActions>
+    </Dialog>
+  )
 }
 
 export default function ContractorRegistryPage() {
-  const [tabValue, setTabValue] = useState(0)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedContractor, setSelectedContractor] = useState(null)
-  const [createDialogOpen, setCreateDialogOpen] = useState(false)
-
-  const filteredContractors = mockContractors.filter((contractor) => {
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase()
-      return (
-        contractor.companyName.toLowerCase().includes(query) ||
-        contractor.contacts.some((c) => c.name.toLowerCase().includes(query))
-      )
-    }
-    if (tabValue === 1) return contractor.status === 'ACTIVE'
-    if (tabValue === 2) return contractor.insuranceStatus === 'EXPIRING_SOON'
-    if (tabValue === 3) return contractor.status === 'INACTIVE' || contractor.insuranceStatus === 'EXPIRED'
-    return true
-  })
-
-  const activeCount = mockContractors.filter((c) => c.status === 'ACTIVE').length
-  const expiringCount = mockContractors.filter((c) => c.insuranceStatus === 'EXPIRING_SOON').length
-  const issuesCount = mockContractors.filter(
-    (c) => c.status === 'INACTIVE' || c.insuranceStatus === 'EXPIRED'
-  ).length
-
-  if (selectedContractor) {
-    return (
-      <ContractorDetailView
-        contractor={selectedContractor}
-        onBack={() => setSelectedContractor(null)}
-      />
-    )
+  const [tab, setTab] = useState('companies')
+  const [status, setStatus] = useState('')
+  const [search, setSearch] = useState('')
+  const [companyId, setCompanyId] = useState('')
+  const companies = useLoad(() => contractors.companies({ status: status || undefined, search: tab === 'companies' && search ? search : undefined }), [status, search, tab])
+  const allCompanies = useLoad(() => contractors.companies())
+  const workers = useLoad(() => contractors.workers({ companyId: companyId || undefined, search: tab === 'workers' && search ? search : undefined }), [companyId, search, tab])
+  const { notice, say } = useNotice()
+  const [editCompany, setEditCompany] = useState(undefined)
+  const [editWorker, setEditWorker] = useState(undefined)
+  const [orient, setOrient] = useState(null)
+  const [actionError, setActionError] = useState(null)
+  const refresh = () => { companies.reload(); allCompanies.reload(); workers.reload() }
+  const saved = (msg) => { setEditCompany(undefined); setEditWorker(undefined); setOrient(null); say(msg); refresh() }
+  const setApproval = async (c, next) => {
+    setActionError(null)
+    try { await contractors.setCompanyStatus(c.id, { status: next }); say(`${c.companyName}: ${next.toLowerCase()}`); refresh() } catch (e) { setActionError(errorText(e, 'The approval did not change')) }
   }
 
   return (
     <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-            Contractor Registry
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Manage registered contractors, vendors, and service providers
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => setCreateDialogOpen(true)}
-        >
-          Register New Contractor
-        </Button>
-      </Box>
-
-      {/* Stats Cards */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Total Registered
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'primary.main' }}>
-                {mockContractors.length}
-              </Typography>
-              <CompanyIcon sx={{ color: 'primary.main' }} />
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Active
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'success.main' }}>
-                {activeCount}
-              </Typography>
-              <ActiveIcon sx={{ color: 'success.main' }} />
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ bgcolor: expiringCount > 0 ? 'warning.lighter' : 'inherit' }}>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Insurance Expiring
-              </Typography>
-              <Typography
-                variant="h4"
-                sx={{ fontWeight: 700, color: expiringCount > 0 ? 'warning.main' : 'text.secondary' }}
-              >
-                {expiringCount}
-              </Typography>
-              <ScheduleIcon sx={{ color: expiringCount > 0 ? 'warning.main' : 'text.secondary' }} />
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ bgcolor: issuesCount > 0 ? 'error.lighter' : 'inherit' }}>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Issues
-              </Typography>
-              <Typography
-                variant="h4"
-                sx={{ fontWeight: 700, color: issuesCount > 0 ? 'error.main' : 'success.main' }}
-              >
-                {issuesCount}
-              </Typography>
-              {issuesCount > 0 ? (
-                <WarningIcon sx={{ color: 'error.main' }} />
-              ) : (
-                <VerifiedIcon sx={{ color: 'success.main' }} />
-              )}
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-
-      {/* Table */}
-      <Paper sx={{ p: 2 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-          <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)}>
-            <Tab label={`All (${mockContractors.length})`} />
-            <Tab label={`Active (${activeCount})`} />
-            <Tab label={`Expiring (${expiringCount})`} />
-            <Tab label={`Issues (${issuesCount})`} />
-          </Tabs>
-          <TextField inputProps={{ 'aria-label': "Search contractors" }}
-            size="small"
-            placeholder="Search contractors..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon fontSize="small" />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ width: 250 }}
-          />
-        </Box>
-
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Company</TableCell>
-                <TableCell>Type</TableCell>
-                <TableCell>Primary Contact</TableCell>
-                <TableCell>Insurance</TableCell>
-                <TableCell>Orientation</TableCell>
-                <TableCell>Last Visit</TableCell>
-                <TableCell>Visits</TableCell>
-                <TableCell>Rating</TableCell>
-                <TableCell align="center">Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {filteredContractors.map((contractor) => {
-                const type = typeConfig[contractor.type]
-                const insurance = insuranceStatusConfig[contractor.insuranceStatus]
-                const primaryContact = contractor.contacts[0]
-
-                return (
-                  <TableRow key={contractor.id} hover>
+      <PageHeader title="Contractor Registry" subtitle="Approved contractors, their insurance, and their workers' site orientation"
+        actions={<>
+          <Button variant="outlined" startIcon={<Add />} onClick={() => setEditWorker(null)}>New worker</Button>
+          <Button variant="contained" startIcon={<Add />} onClick={() => setEditCompany(null)}>New company</Button>
+        </>} />
+      <Paper variant="outlined">
+        <Tabs value={tab} onChange={(_, v) => { setTab(v); setSearch('') }}>
+          <Tab value="companies" label={`Companies (${allCompanies.data?.length ?? 0})`} />
+          <Tab value="workers" label="Workers" />
+        </Tabs>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ p: 2 }}>
+          <TextField size="small" label={tab === 'companies' ? 'Search companies' : 'Search workers or badge'} value={search} onChange={(e) => setSearch(e.target.value)} sx={{ minWidth: 260 }} />
+          {tab === 'companies' && (
+            <TextField select size="small" label="Approval" value={status} onChange={(e) => setStatus(e.target.value)} sx={{ minWidth: 180 }}>
+              <MenuItem value="">All</MenuItem>{['APPROVED', 'PENDING', 'SUSPENDED', 'REJECTED'].map((s) => <MenuItem key={s} value={s}>{s[0] + s.slice(1).toLowerCase()}</MenuItem>)}
+            </TextField>
+          )}
+          {tab === 'workers' && (
+            <TextField select size="small" label="Company" value={companyId} onChange={(e) => setCompanyId(e.target.value)} sx={{ minWidth: 260 }}>
+              <MenuItem value="">All companies</MenuItem>{(allCompanies.data || []).map((c) => <MenuItem key={c.id} value={c.id}>{c.companyName}</MenuItem>)}
+            </TextField>
+          )}
+        </Stack>
+        <Box sx={{ px: 2 }}><ErrorLine error={actionError || (tab === 'companies' ? companies.error : workers.error)} /><Loading on={tab === 'companies' ? companies.loading : workers.loading} /></Box>
+        {tab === 'companies' && (
+          <TableContainer>
+            <Table size="small">
+              <TableHead><TableRow><TableCell>Company</TableCell><TableCell>Contact</TableCell><TableCell>Insurance</TableCell><TableCell>Checks</TableCell><TableCell align="right">Workers</TableCell><TableCell align="right">On site</TableCell><TableCell>Approval</TableCell><TableCell align="right" /></TableRow></TableHead>
+              <TableBody>
+                {companies.data && companies.data.length === 0 && <EmptyRow cols={8}>No contractor companies match.</EmptyRow>}
+                {(companies.data || []).map((c) => (
+                  <TableRow key={c.id} hover>
+                    <TableCell><Typography fontWeight={600}>{c.companyName}</Typography><Typography variant="caption" color="text.secondary">{c.notes}</Typography></TableCell>
+                    <TableCell>{c.contactName}<Typography variant="caption" display="block" color="text.secondary">{c.contactPhone} {c.contactEmail}</Typography></TableCell>
+                    <TableCell><Status value={c.insuranceStatus} label={c.insuranceExpiresAt ? `${c.insuranceStatus === 'EXPIRED' ? 'Expired' : 'To'} ${day(c.insuranceExpiresAt)}` : 'Not on file'} /></TableCell>
                     <TableCell>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Avatar sx={{ bgcolor: contractor.status === 'ACTIVE' ? 'success.main' : 'grey.400' }}>
-                          <ContractorIcon fontSize="small" />
-                        </Avatar>
-                        <Box>
-                          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                            {contractor.companyName}
-                          </Typography>
-                          {contractor.dbaName && (
-                            <Typography variant="caption" color="text.secondary">
-                              DBA: {contractor.dbaName}
-                            </Typography>
-                          )}
-                        </Box>
-                      </Box>
+                      <Chip size="small" variant="outlined" color={c.insuranceVerified ? 'success' : 'default'} label={c.insuranceVerified ? 'COI verified' : 'COI not verified'} sx={{ mr: 0.5 }} />
+                      <Chip size="small" variant="outlined" color={c.safetyProgramVerified ? 'success' : 'default'} label={c.safetyProgramVerified ? 'Safety program' : 'No safety review'} />
                     </TableCell>
-                    <TableCell>
-                      <Chip label={type.label} color={type.color} size="small" />
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2">{primaryContact.name}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {primaryContact.role}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Chip label={insurance.label} color={insurance.color} size="small" />
-                      <Typography variant="caption" display="block" color="text.secondary">
-                        Exp: {new Date(contractor.insuranceExpiry).toLocaleDateString()}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        label={contractor.orientationStatus}
-                        color={contractor.orientationStatus === 'COMPLETE' ? 'success' : 'error'}
-                        size="small"
-                        variant="outlined"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      {contractor.lastVisit
-                        ? new Date(contractor.lastVisit).toLocaleDateString()
-                        : 'Never'}
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        {contractor.visitCount}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                          {contractor.rating.toFixed(1)}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          / 5
-                        </Typography>
-                      </Box>
-                    </TableCell>
-                    <TableCell align="center">
-                      <IconButton aria-label="View"
-                        size="small"
-                        color="primary"
-                        onClick={() => setSelectedContractor(contractor)}
-                      >
-                        <ViewIcon fontSize="small" />
-                      </IconButton>
-                      <IconButton onClick={notBuilt} aria-label="Edit" size="small">
-                        <EditIcon fontSize="small" />
-                      </IconButton>
+                    <TableCell align="right">{c.orientedCount}/{c.workerCount}</TableCell>
+                    <TableCell align="right">{c.onSiteNow || 0}</TableCell>
+                    <TableCell><Status value={c.approvalStatus} /></TableCell>
+                    <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                      {c.approvalStatus !== 'APPROVED' && <Button size="small" onClick={() => setApproval(c, 'APPROVED')}>Approve</Button>}
+                      {c.approvalStatus === 'APPROVED' && <Button size="small" color="warning" onClick={() => setApproval(c, 'SUSPENDED')}>Suspend</Button>}
+                      {c.approvalStatus === 'PENDING' && <Button size="small" color="error" onClick={() => setApproval(c, 'REJECTED')}>Reject</Button>}
+                      <Tooltip title="Edit"><IconButton aria-label={`Edit ${c.companyName}`} onClick={() => setEditCompany(c)}><Edit /></IconButton></Tooltip>
                     </TableCell>
                   </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}
+        {tab === 'workers' && (
+          <TableContainer>
+            <Table size="small">
+              <TableHead><TableRow><TableCell>Worker</TableCell><TableCell>Company</TableCell><TableCell>Last badge</TableCell><TableCell>Orientation</TableCell><TableCell>Site training to</TableCell><TableCell>May check in</TableCell><TableCell align="right" /></TableRow></TableHead>
+              <TableBody>
+                {workers.data && workers.data.length === 0 && <EmptyRow cols={7}>No workers match.</EmptyRow>}
+                {(workers.data || []).map((w) => (
+                  <TableRow key={w.id} hover>
+                    <TableCell><Typography fontWeight={600}>{w.name}</Typography><Typography variant="caption" color="text.secondary">{w.phone}</Typography></TableCell>
+                    <TableCell>{w.company?.companyName}</TableCell>
+                    <TableCell>{w.badgeNumber || '—'}</TableCell>
+                    <TableCell>{w.orientationCompletedAt ? day(w.orientationCompletedAt) : <Chip size="small" color="warning" label="Not done" />}</TableCell>
+                    <TableCell>{w.siteTrainingExpires ? day(w.siteTrainingExpires) : '—'}</TableCell>
+                    <TableCell>{w.blockers.length === 0 ? <Chip size="small" color="success" label="Yes" /> : <Tooltip title={w.blockers.join(' ')}><Chip size="small" color="error" label={`No: ${w.blockers.length} ${w.blockers.length === 1 ? 'reason' : 'reasons'}`} /></Tooltip>}</TableCell>
+                    <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                      <Button size="small" startIcon={<School />} onClick={() => setOrient(w)}>Orientation</Button>
+                      <Tooltip title="Edit"><IconButton aria-label={`Edit ${w.name}`} onClick={() => setEditWorker(w)}><Edit /></IconButton></Tooltip>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}
       </Paper>
-
-      {/* Create Dialog */}
-      <Dialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} maxWidth="md" fullWidth>
-        <DialogTitle>Register New Contractor</DialogTitle>
-        <DialogContent dividers>
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
-              <TextField fullWidth label="Company Legal Name" required />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField fullWidth label="DBA Name (optional)" />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <FormControl fullWidth required>
-                <InputLabel>Contractor Type</InputLabel>
-                <Select label="Contractor Type">
-                  <MenuItem value="MAINTENANCE_CONTRACTOR">Maintenance Contractor</MenuItem>
-                  <MenuItem value="ELECTRICAL_CONTRACTOR">Electrical Contractor</MenuItem>
-                  <MenuItem value="HOT_WORK_CONTRACTOR">Hot Work Contractor</MenuItem>
-                  <MenuItem value="RIGGING_CRANE_CONTRACTOR">Rigging/Crane Contractor</MenuItem>
-                  <MenuItem value="IT_VENDOR">IT Vendor</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField fullWidth label="Phone" />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField fullWidth label="Address" />
-            </Grid>
-            <Grid item xs={12}>
-              <Divider sx={{ my: 1 }}>
-                <Typography variant="caption" color="text.secondary">
-                  Primary Contact
-                </Typography>
-              </Divider>
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <TextField fullWidth label="Contact Name" required />
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <TextField fullWidth label="Contact Email" type="email" required />
-            </Grid>
-            <Grid item xs={12} sm={4}>
-              <TextField fullWidth label="Contact Phone" />
-            </Grid>
-          </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setCreateDialogOpen(false)}>Cancel</Button>
-          <Button variant="contained" onClick={() => setCreateDialogOpen(false)}>
-            Register Contractor
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Box>
-  )
-}
-
-function ContractorDetailView({ contractor, onBack }) {
-  const type = typeConfig[contractor.type]
-  const insurance = insuranceStatusConfig[contractor.insuranceStatus]
-
-  return (
-    <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Button variant="text" onClick={onBack} sx={{ mb: 1 }}>
-            ← Back to Registry
-          </Button>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <Avatar
-              sx={{
-                width: 64,
-                height: 64,
-                bgcolor: contractor.status === 'ACTIVE' ? 'success.main' : 'grey.400',
-              }}
-            >
-              <ContractorIcon fontSize="large" />
-            </Avatar>
-            <Box>
-              <Typography variant="h4" sx={{ fontWeight: 700 }}>
-                {contractor.companyName}
-              </Typography>
-              {contractor.dbaName && (
-                <Typography variant="body2" color="text.secondary">
-                  DBA: {contractor.dbaName}
-                </Typography>
-              )}
-              <Box sx={{ display: 'flex', gap: 1, mt: 0.5 }}>
-                <Chip label={type.label} color={type.color} size="small" />
-                <Chip
-                  label={contractor.status}
-                  color={contractor.status === 'ACTIVE' ? 'success' : 'default'}
-                  size="small"
-                />
-              </Box>
-            </Box>
-          </Box>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button onClick={notBuilt} variant="outlined" startIcon={<EditIcon />}>
-            Edit
-          </Button>
-          <Button onClick={notBuilt} variant="contained" startIcon={<AddIcon />}>
-            Create Invitation
-          </Button>
-        </Box>
-      </Box>
-
-      <Grid container spacing={3}>
-        {/* Main Content */}
-        <Grid item xs={12} md={8}>
-          {/* Insurance Section */}
-          <Paper sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" gutterBottom>
-              Insurance & Compliance
-            </Typography>
-            <Divider sx={{ mb: 2 }} />
-            {contractor.insuranceStatus === 'EXPIRING_SOON' && (
-              <Alert severity="warning" sx={{ mb: 2 }}>
-                Insurance certificate expires on {new Date(contractor.insuranceExpiry).toLocaleDateString()}.
-                Request updated certificate.
-              </Alert>
-            )}
-            {contractor.insuranceStatus === 'EXPIRED' && (
-              <Alert severity="error" sx={{ mb: 2 }}>
-                Insurance has expired. Contractor cannot be checked in until certificate is renewed.
-              </Alert>
-            )}
-            <Grid container spacing={2}>
-              <Grid item xs={6} sm={3}>
-                <Typography variant="caption" color="text.secondary">
-                  Status
-                </Typography>
-                <Box>
-                  <Chip label={insurance.label} color={insurance.color} size="small" />
-                </Box>
-              </Grid>
-              <Grid item xs={6} sm={3}>
-                <Typography variant="caption" color="text.secondary">
-                  Expiry Date
-                </Typography>
-                <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                  {new Date(contractor.insuranceExpiry).toLocaleDateString()}
-                </Typography>
-              </Grid>
-              <Grid item xs={6} sm={3}>
-                <Typography variant="caption" color="text.secondary">
-                  GL Coverage
-                </Typography>
-                <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                  ${(contractor.glCoverage / 1000000).toFixed(1)}M
-                </Typography>
-              </Grid>
-              <Grid item xs={6} sm={3}>
-                <Typography variant="caption" color="text.secondary">
-                  WC Coverage
-                </Typography>
-                <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                  {contractor.wcCoverage || 'N/A'}
-                </Typography>
-              </Grid>
-            </Grid>
-          </Paper>
-
-          {/* Contacts Section */}
-          <Paper sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" gutterBottom>
-              Contacts
-            </Typography>
-            <Divider sx={{ mb: 2 }} />
-            <TableContainer>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Name</TableCell>
-                    <TableCell>Role</TableCell>
-                    <TableCell>Phone</TableCell>
-                    <TableCell>Email</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {contractor.contacts.map((contact, idx) => (
-                    <TableRow key={idx}>
-                      <TableCell sx={{ fontWeight: 600 }}>{contact.name}</TableCell>
-                      <TableCell>{contact.role}</TableCell>
-                      <TableCell>{contact.phone}</TableCell>
-                      <TableCell>{contact.email}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Paper>
-
-          {/* Visit History */}
-          <Paper sx={{ p: 3 }}>
-            <Typography variant="h6" gutterBottom>
-              Visit History
-            </Typography>
-            <Divider sx={{ mb: 2 }} />
-            <Box sx={{ textAlign: 'center', py: 4 }}>
-              <Typography variant="h3" sx={{ fontWeight: 700, color: 'primary.main' }}>
-                {contractor.visitCount}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Total visits since registration
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Last visit: {new Date(contractor.lastVisit).toLocaleDateString()}
-              </Typography>
-            </Box>
-          </Paper>
-        </Grid>
-
-        {/* Sidebar */}
-        <Grid item xs={12} md={4}>
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Rating
-            </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-              <Typography variant="h3" sx={{ fontWeight: 700 }}>
-                {contractor.rating.toFixed(1)}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                / 5.0
-              </Typography>
-            </Box>
-            <LinearProgress
-              variant="determinate"
-              value={(contractor.rating / 5) * 100}
-              sx={{ mt: 1, height: 8, borderRadius: 4 }}
-            />
-          </Paper>
-
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Violations
-            </Typography>
-            <Typography
-              variant="h4"
-              sx={{ fontWeight: 700, color: contractor.violations > 0 ? 'error.main' : 'success.main' }}
-            >
-              {contractor.violations}
-            </Typography>
-          </Paper>
-
-          <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Orientation Status
-            </Typography>
-            <Chip
-              label={contractor.orientationStatus}
-              color={contractor.orientationStatus === 'COMPLETE' ? 'success' : 'error'}
-            />
-          </Paper>
-
-          <Paper sx={{ p: 2 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-              Registered Since
-            </Typography>
-            <Typography variant="body1" sx={{ fontWeight: 600 }}>
-              {new Date(contractor.registeredAt).toLocaleDateString()}
-            </Typography>
-          </Paper>
-        </Grid>
-      </Grid>
+      <CompanyDialog open={editCompany !== undefined} company={editCompany || null} onClose={() => setEditCompany(undefined)} onSaved={saved} />
+      <WorkerDialog open={editWorker !== undefined} worker={editWorker || null} companies={allCompanies.data || []} onClose={() => setEditWorker(undefined)} onSaved={saved} />
+      <OrientationDialog worker={orient} onClose={() => setOrient(null)} onSaved={saved} />
+      {notice}
     </Box>
   )
 }

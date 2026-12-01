@@ -2,6 +2,7 @@ import { readFields } from '../lib/fieldRules.js';
 import { Router } from 'express';
 import prisma from '../lib/db.js';
 import { createNumbered, padded } from '../lib/numbering.js';
+import { completePmForOrder } from '../services/peopleAssets.js';
 
 const router = Router();
 
@@ -186,6 +187,8 @@ router.patch('/:id', async (req, res) => {
         },
       },
     });
+    // Closed or completed here instead of through /complete: a PM schedule still moves on.
+    if (['COMPLETED', 'VERIFIED', 'CLOSED'].includes(mo.status) && mo.pmScheduleId) await completePmForOrder(mo.id);
     res.json(mo);
   } catch (error) {
     console.error('Failed to update maintenance order:', error);
@@ -224,6 +227,8 @@ router.put('/:id/complete', async (req, res) => {
       data: { status: 'COMPLETED', actualEnd: new Date(), completedAt: new Date(), actualHours: hours, completionNotes: completionNotes || null },
     });
     if (!moved.count) return res.status(409).json({ error: `A maintenance order that is ${found.status.toLowerCase().replace(/_/g, ' ')} cannot be completed. Start it first.` });
+    // A PM work order moves its schedule on to the next due date (people and assets, 2026-12-01).
+    await completePmForOrder(req.params.id);
     const mo = await prisma.maintenanceOrder.findUnique({ where: { id: req.params.id }, include: { asset: true } });
     res.json(mo);
   } catch (error) {

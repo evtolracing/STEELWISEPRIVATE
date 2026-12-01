@@ -1,623 +1,156 @@
-import { useState } from 'react'
+/**
+ * Pre-registration: announce a visit before the person arrives. The kiosk finds the visit by its
+ * number or the person's name and checks them in from it; a contractor must still pass the registry.
+ */
+import { useEffect, useState } from 'react'
 import {
-  Box,
-  Paper,
-  Typography,
-  Grid,
-  Card,
-  CardContent,
-  Button,
-  Chip,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  IconButton,
-  TextField,
-  InputAdornment,
-  Tabs,
-  Tab,
-  Avatar,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Divider,
-  Stepper,
-  Step,
-  StepLabel,
-  Alert,
+  Alert, Autocomplete, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Grid, MenuItem, Paper, Stack, Table, TableBody, TableCell,
+  TableContainer, TableHead, TableRow, TextField, Typography,
 } from '@mui/material'
-import {
-  Search as SearchIcon,
-  Add as AddIcon,
-  Visibility as ViewIcon,
-  Edit as EditIcon,
-  Email as EmailIcon,
-  ContentCopy as CopyIcon,
-  Delete as DeleteIcon,
-  CheckCircle as ApprovedIcon,
-  Schedule as PendingIcon,
-  Cancel as ExpiredIcon,
-  Person as PersonIcon,
-  Send as SendIcon,
-  Refresh as RefreshIcon,
-} from '@mui/icons-material'
-import { notBuilt } from '../../utils/notBuilt'
+import { Add } from '@mui/icons-material'
+import { contractors } from '../../api/peopleAssets'
+import { dateTime, EmptyRow, ErrorLine, errorText, Loading, PageHeader, Status, useLoad, useNotice, words } from '../../components/peopleAssets/kit'
 
-// Mock Invitations Data
-const mockInvitations = [
-  {
-    id: '1',
-    inviteCode: 'INV-2026-0847',
-    visitorName: 'Tom Anderson',
-    visitorEmail: 'tanderson@deltawelding.com',
-    visitorCompany: 'Delta Welding Co.',
-    visitorType: 'HOT_WORK_CONTRACTOR',
-    purpose: 'Structural welding repairs - Beam support',
-    sponsor: 'Mike Johnson',
-    sponsorEmail: 'mjohnson@company.com',
-    scheduledDate: '2026-02-05',
-    scheduledTime: '08:00 - 16:00',
-    areas: ['Fabrication Bay', 'Welding Area'],
-    status: 'PENDING_REQUIREMENTS',
-    requirements: {
-      orientation: true,
-      insurance: true,
-      safetyRules: true,
-      jha: false,
-      permit: false,
-    },
-    createdAt: '2026-02-03T10:00:00',
-    expiresAt: '2026-02-05T18:00:00',
-  },
-  {
-    id: '2',
-    inviteCode: 'INV-2026-0848',
-    visitorName: 'Sarah Miller',
-    visitorEmail: 'smiller@qualityaudit.com',
-    visitorCompany: 'Quality Auditing Services',
-    visitorType: 'INSPECTOR_AUDITOR',
-    purpose: 'Customer quality audit',
-    sponsor: 'Sarah Williams',
-    sponsorEmail: 'swilliams@company.com',
-    scheduledDate: '2026-02-06',
-    scheduledTime: '09:00 - 17:00',
-    areas: ['Quality Lab', 'Production Floor', 'Document Control'],
-    status: 'APPROVED',
-    requirements: {
-      orientation: true,
-      insurance: true,
-      safetyRules: true,
-      jha: false,
-      permit: false,
-    },
-    createdAt: '2026-02-02T14:00:00',
-    expiresAt: '2026-02-06T18:00:00',
-  },
-  {
-    id: '3',
-    inviteCode: 'INV-2026-0849',
-    visitorName: 'James Wilson',
-    visitorEmail: 'jwilson@abcelectric.com',
-    visitorCompany: 'ABC Electric',
-    visitorType: 'ELECTRICAL_CONTRACTOR',
-    purpose: 'Panel upgrade - Saw Line',
-    sponsor: 'Facilities',
-    sponsorEmail: 'facilities@company.com',
-    scheduledDate: '2026-02-07',
-    scheduledTime: '07:00 - 15:00',
-    areas: ['Electrical Room B', 'Saw Line Panel'],
-    status: 'APPROVED',
-    requirements: {
-      orientation: true,
-      insurance: true,
-      safetyRules: true,
-      jha: true,
-      permit: true,
-    },
-    createdAt: '2026-02-01T09:00:00',
-    expiresAt: '2026-02-07T16:00:00',
-  },
-  {
-    id: '4',
-    inviteCode: 'INV-2026-0850',
-    visitorName: 'Lisa Chen',
-    visitorEmail: 'lchen@customerxyz.com',
-    visitorCompany: 'XYZ Manufacturing',
-    visitorType: 'VISITOR_NONWORKING',
-    purpose: 'Facility tour - potential partnership',
-    sponsor: 'Sales Manager',
-    sponsorEmail: 'sales@company.com',
-    scheduledDate: '2026-02-08',
-    scheduledTime: '10:00 - 12:00',
-    areas: ['Conference Room', 'Tour Path'],
-    status: 'INVITED',
-    requirements: {
-      orientation: false,
-      insurance: false,
-      safetyRules: false,
-      jha: false,
-      permit: false,
-    },
-    createdAt: '2026-02-04T08:00:00',
-    expiresAt: '2026-02-08T13:00:00',
-  },
-  {
-    id: '5',
-    inviteCode: 'INV-2026-0845',
-    visitorName: 'Robert Davis',
-    visitorEmail: 'rdavis@hvacpro.com',
-    visitorCompany: 'HVAC Pro Services',
-    visitorType: 'MAINTENANCE_CONTRACTOR',
-    purpose: 'AC unit repair',
-    sponsor: 'Facilities',
-    sponsorEmail: 'facilities@company.com',
-    scheduledDate: '2026-01-30',
-    scheduledTime: '08:00 - 12:00',
-    areas: ['Roof', 'Mechanical Room'],
-    status: 'EXPIRED',
-    requirements: {
-      orientation: true,
-      insurance: true,
-      safetyRules: true,
-      jha: false,
-      permit: false,
-    },
-    createdAt: '2026-01-28T10:00:00',
-    expiresAt: '2026-01-30T13:00:00',
-  },
-]
+const local = (d) => { if (!d) return ''; const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16) }
+const tomorrowAt = (h) => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(h, 0, 0, 0); return local(d) }
+const BLANK = { locationId: '', visitorType: 'CONTRACTOR', worker: null, visitorName: '', visitorCompany: '', email: '', phone: '', host: null, purpose: '', expectedArrival: tomorrowAt(8), expectedDeparture: tomorrowAt(12), notes: '' }
 
-const typeConfig = {
-  MAINTENANCE_CONTRACTOR: { label: 'Maintenance', color: 'warning' },
-  ELECTRICAL_CONTRACTOR: { label: 'Electrical', color: 'error' },
-  RIGGING_CRANE_CONTRACTOR: { label: 'Rigging/Crane', color: 'error' },
-  HOT_WORK_CONTRACTOR: { label: 'Hot Work', color: 'error' },
-  IT_VENDOR: { label: 'IT Vendor', color: 'info' },
-  CARRIER_DRIVER: { label: 'Driver', color: 'info' },
-  INSPECTOR_AUDITOR: { label: 'Inspector', color: 'secondary' },
-  VISITOR_NONWORKING: { label: 'Visitor', color: 'default' },
-}
-
-const statusConfig = {
-  INVITED: { label: 'Invited', color: 'info', icon: EmailIcon },
-  PENDING_REQUIREMENTS: { label: 'Pending Requirements', color: 'warning', icon: PendingIcon },
-  APPROVED: { label: 'Approved', color: 'success', icon: ApprovedIcon },
-  CHECKED_IN: { label: 'Checked In', color: 'success', icon: ApprovedIcon },
-  EXPIRED: { label: 'Expired', color: 'default', icon: ExpiredIcon },
-  CANCELLED: { label: 'Cancelled', color: 'error', icon: ExpiredIcon },
+function InviteDialog({ open, invite, onClose, onSaved, locations: loaded }) {
+  const locations = loaded || []
+  const [form, setForm] = useState(BLANK)
+  const [workers, setWorkers] = useState([])
+  const [hosts, setHosts] = useState([])
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    setError(null)
+    Promise.all([contractors.workers(), contractors.hosts()]).then(([w, h]) => {
+      setWorkers(w); setHosts(h)
+      setForm(invite ? {
+        ...BLANK, ...invite, worker: w.find((x) => x.id === invite.workerId) || null, host: h.find((x) => x.id === invite.hostUserId) || null,
+        expectedArrival: local(invite.expectedArrival), expectedDeparture: local(invite.expectedDeparture), email: invite.email || '', phone: invite.phone || '', purpose: invite.purpose || '', notes: invite.notes || '', visitorCompany: invite.visitorCompany || '',
+      } : { ...BLANK, locationId: locations[0]?.id || '' })
+    }).catch((e) => setError(errorText(e, 'Could not load workers and hosts')))
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, invite, loaded])
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const contractor = form.visitorType === 'CONTRACTOR'
+  const save = async () => {
+    setBusy(true); setError(null)
+    const body = {
+      locationId: form.locationId, visitorType: form.visitorType, workerId: contractor ? form.worker?.id : null, visitorName: contractor ? form.worker?.name : form.visitorName,
+      visitorCompany: contractor ? undefined : form.visitorCompany, email: form.email, phone: form.phone, hostUserId: form.host?.id, purpose: form.purpose,
+      expectedArrival: new Date(form.expectedArrival).toISOString(), expectedDeparture: form.expectedDeparture ? new Date(form.expectedDeparture).toISOString() : null, notes: form.notes,
+    }
+    try {
+      if (invite) await contractors.updateInvitation(invite.id, body)
+      else { const r = await contractors.invite(body); onSaved(`Visit ${r.inviteNumber} announced`); return }
+      onSaved('Visit changed')
+    } catch (e) { setError(errorText(e, 'The visit did not save')) } finally { setBusy(false) }
+  }
+  const ready = form.locationId && form.host && form.expectedArrival && (contractor ? form.worker : form.visitorName.trim())
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>{invite ? `Change visit ${invite.inviteNumber}` : 'Announce a visit'}</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Grid container spacing={2}>
+          <Grid item xs={12} sm={6}>
+            <TextField select fullWidth label="Branch" value={form.locationId} onChange={set('locationId')}>
+              {locations.map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
+            </TextField>
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <TextField select fullWidth label="Visitor type" value={form.visitorType} onChange={set('visitorType')}>
+              {['CONTRACTOR', 'VISITOR', 'VENDOR', 'DRIVER'].map((t) => <MenuItem key={t} value={t}>{words(t)}</MenuItem>)}
+            </TextField>
+          </Grid>
+          {contractor ? (
+            <Grid item xs={12}>
+              <Autocomplete options={workers} value={form.worker} onChange={(_, v) => setForm((f) => ({ ...f, worker: v }))} getOptionLabel={(w) => `${w.name} · ${w.company?.companyName || ''}`}
+                isOptionEqualToValue={(a, b) => a.id === b.id} renderInput={(p) => <TextField {...p} label="Contractor worker" helperText={form.worker?.blockers?.length ? `Will not be let in until fixed: ${form.worker.blockers.join(' ')}` : 'Workers are added in the Contractor Registry.'} />} />
+            </Grid>
+          ) : (
+            <>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="Visitor name" value={form.visitorName} onChange={set('visitorName')} required /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="Company" value={form.visitorCompany} onChange={set('visitorCompany')} /></Grid>
+            </>
+          )}
+          <Grid item xs={12} sm={6}><TextField fullWidth label="Email" value={form.email} onChange={set('email')} /></Grid>
+          <Grid item xs={12} sm={6}><TextField fullWidth label="Phone" value={form.phone} onChange={set('phone')} /></Grid>
+          <Grid item xs={12}>
+            <Autocomplete options={hosts} value={form.host} onChange={(_, v) => setForm((f) => ({ ...f, host: v }))} getOptionLabel={(h) => `${h.name}${h.title ? ` · ${h.title}` : ''}`} isOptionEqualToValue={(a, b) => a.id === b.id} renderInput={(p) => <TextField {...p} label="Host (who they are here to see)" />} />
+          </Grid>
+          <Grid item xs={12}><TextField fullWidth label="Purpose" value={form.purpose} onChange={set('purpose')} /></Grid>
+          <Grid item xs={12} sm={6}><TextField fullWidth type="datetime-local" label="Arrives" value={form.expectedArrival} onChange={set('expectedArrival')} InputLabelProps={{ shrink: true }} /></Grid>
+          <Grid item xs={12} sm={6}><TextField fullWidth type="datetime-local" label="Leaves" value={form.expectedDeparture} onChange={set('expectedDeparture')} InputLabelProps={{ shrink: true }} /></Grid>
+          <Grid item xs={12}><TextField fullWidth label="Notes for reception" value={form.notes} onChange={set('notes')} multiline minRows={2} /></Grid>
+        </Grid>
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Cancel</Button><Button variant="contained" onClick={save} disabled={busy || !ready}>{invite ? 'Save' : 'Announce'}</Button></DialogActions>
+    </Dialog>
+  )
 }
 
 export default function PreRegistrationPage() {
-  const [tabValue, setTabValue] = useState(0)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedInvitation, setSelectedInvitation] = useState(null)
-  const [createDialogOpen, setCreateDialogOpen] = useState(false)
-
-  const filteredInvitations = mockInvitations.filter((invitation) => {
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase()
-      return (
-        invitation.visitorName.toLowerCase().includes(query) ||
-        invitation.visitorCompany.toLowerCase().includes(query) ||
-        invitation.inviteCode.toLowerCase().includes(query)
-      )
-    }
-    if (tabValue === 1) return ['INVITED', 'PENDING_REQUIREMENTS'].includes(invitation.status)
-    if (tabValue === 2) return invitation.status === 'APPROVED'
-    if (tabValue === 3) return invitation.status === 'EXPIRED'
-    return true
-  })
-
-  const pendingCount = mockInvitations.filter((i) =>
-    ['INVITED', 'PENDING_REQUIREMENTS'].includes(i.status)
-  ).length
-  const approvedCount = mockInvitations.filter((i) => i.status === 'APPROVED').length
-  const upcomingToday = mockInvitations.filter(
-    (i) =>
-      i.status === 'APPROVED' &&
-      new Date(i.scheduledDate).toDateString() === new Date().toDateString()
-  ).length
-
+  const [status, setStatus] = useState('PENDING')
+  const [when, setWhen] = useState('upcoming')
+  const [locationId, setLocationId] = useState('')
+  const [search, setSearch] = useState('')
+  const locations = useLoad(() => contractors.locations())
+  const { data, error, loading, reload } = useLoad(() => contractors.invitations({ status: status || undefined, date: when || undefined, locationId: locationId || undefined, search: search || undefined }), [status, when, locationId, search])
+  const { notice, say } = useNotice()
+  const [editing, setEditing] = useState(undefined)
+  const [actionError, setActionError] = useState(null)
+  const cancel = async (i) => {
+    setActionError(null)
+    try { await contractors.cancelInvitation(i.id); say(`Visit ${i.inviteNumber} cancelled`); reload() } catch (e) { setActionError(errorText(e, 'The visit was not cancelled')) }
+  }
   return (
     <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-            Pre-Registration & Invitations
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Manage contractor and visitor invitations before arrival
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => setCreateDialogOpen(true)}
-        >
-          Create Invitation
-        </Button>
-      </Box>
-
-      {/* Stats Cards */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Pending
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'warning.main' }}>
-                {pendingCount}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Awaiting completion
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Ready
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'success.main' }}>
-                {approvedCount}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Approved for check-in
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card sx={{ bgcolor: upcomingToday > 0 ? 'primary.lighter' : 'inherit' }}>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                Today
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'primary.main' }}>
-                {upcomingToday}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Expected arrivals
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <Typography variant="overline" color="text.secondary">
-                This Week
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'info.main' }}>
-                {mockInvitations.filter((i) => i.status === 'APPROVED').length}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Scheduled visits
-              </Typography>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-
-      {/* Table */}
-      <Paper sx={{ p: 2 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-          <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)}>
-            <Tab label={`All (${mockInvitations.length})`} />
-            <Tab label={`Pending (${pendingCount})`} />
-            <Tab label={`Approved (${approvedCount})`} />
-            <Tab label={`Expired`} />
-          </Tabs>
-          <TextField inputProps={{ 'aria-label': "Search invitations" }}
-            size="small"
-            placeholder="Search invitations..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon fontSize="small" />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ width: 250 }}
-          />
-        </Box>
-
-        <TableContainer>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Invite Code</TableCell>
-                <TableCell>Visitor</TableCell>
-                <TableCell>Type</TableCell>
-                <TableCell>Scheduled</TableCell>
-                <TableCell>Sponsor</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell>Requirements</TableCell>
-                <TableCell align="center">Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {filteredInvitations.map((invitation) => {
-                const type = typeConfig[invitation.visitorType]
-                const status = statusConfig[invitation.status]
-                const completedReqs = Object.values(invitation.requirements).filter(Boolean).length
-                const totalReqs = Object.values(invitation.requirements).length
-
-                return (
-                  <TableRow key={invitation.id} hover>
-                    <TableCell>
-                      <Typography
-                        variant="body2"
-                        sx={{ fontWeight: 600, fontFamily: 'monospace' }}
-                      >
-                        {invitation.inviteCode}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Avatar sx={{ width: 32, height: 32, bgcolor: 'grey.400' }}>
-                          <PersonIcon fontSize="small" />
-                        </Avatar>
-                        <Box>
-                          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                            {invitation.visitorName}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {invitation.visitorCompany}
-                          </Typography>
-                        </Box>
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Chip label={type.label} color={type.color} size="small" />
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2">
-                        {new Date(invitation.scheduledDate).toLocaleDateString()}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {invitation.scheduledTime}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>{invitation.sponsor}</TableCell>
-                    <TableCell>
-                      <Chip label={status.label} color={status.color} size="small" />
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2">
-                        {completedReqs}/{totalReqs} complete
-                      </Typography>
-                    </TableCell>
-                    <TableCell align="center">
-                      <IconButton aria-label="View"
-                        size="small"
-                        color="primary"
-                        onClick={() => setSelectedInvitation(invitation)}
-                      >
-                        <ViewIcon fontSize="small" />
-                      </IconButton>
-                      <IconButton onClick={notBuilt} size="small" title="Copy invite link">
-                        <CopyIcon fontSize="small" />
-                      </IconButton>
-                      <IconButton onClick={notBuilt} size="small" title="Resend email">
-                        <EmailIcon fontSize="small" />
-                      </IconButton>
-                      {invitation.status !== 'EXPIRED' && (
-                        <IconButton onClick={notBuilt} aria-label="Delete" size="small" color="error">
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
+      <PageHeader title="Visitor Pre-Registration" subtitle="Announce contractors, vendors, drivers and guests before they arrive"
+        actions={<Button variant="contained" startIcon={<Add />} onClick={() => setEditing(null)}>Announce a visit</Button>} />
+      <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+          <TextField size="small" label="Search name, company or visit number" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ minWidth: 280 }} />
+          <TextField select size="small" label="Status" value={status} onChange={(e) => setStatus(e.target.value)} sx={{ minWidth: 160 }}>
+            <MenuItem value="">All</MenuItem>{['PENDING', 'CHECKED_IN', 'COMPLETED', 'CANCELLED'].map((s) => <MenuItem key={s} value={s}>{words(s)}</MenuItem>)}
+          </TextField>
+          <TextField select size="small" label="When" value={when} onChange={(e) => setWhen(e.target.value)} sx={{ minWidth: 160 }}>
+            <MenuItem value="today">Today</MenuItem><MenuItem value="upcoming">Today and later</MenuItem><MenuItem value="">Any day</MenuItem>
+          </TextField>
+          <TextField select size="small" label="Branch" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
+            <MenuItem value="">All my branches</MenuItem>{(locations.data || []).map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
+          </TextField>
+        </Stack>
       </Paper>
-
-      {/* Invitation Detail Dialog */}
-      <Dialog
-        open={!!selectedInvitation}
-        onClose={() => setSelectedInvitation(null)}
-        maxWidth="md"
-        fullWidth
-      >
-        {selectedInvitation && (
-          <>
-            <DialogTitle>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant="h6">Invitation Details</Typography>
-                <Chip
-                  label={statusConfig[selectedInvitation.status].label}
-                  color={statusConfig[selectedInvitation.status].color}
-                />
-              </Box>
-            </DialogTitle>
-            <DialogContent dividers>
-              <Grid container spacing={3}>
-                <Grid item xs={12}>
-                  <Alert severity="info" sx={{ mb: 2 }}>
-                    Invite Code: <strong>{selectedInvitation.inviteCode}</strong>
-                  </Alert>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" color="text.secondary">
-                    Visitor
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                    {selectedInvitation.visitorName}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {selectedInvitation.visitorEmail}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" color="text.secondary">
-                    Company
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                    {selectedInvitation.visitorCompany}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" color="text.secondary">
-                    Scheduled Date
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                    {new Date(selectedInvitation.scheduledDate).toLocaleDateString()}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {selectedInvitation.scheduledTime}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" color="text.secondary">
-                    Sponsor
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                    {selectedInvitation.sponsor}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12}>
-                  <Typography variant="caption" color="text.secondary">
-                    Purpose
-                  </Typography>
-                  <Typography variant="body1">{selectedInvitation.purpose}</Typography>
-                </Grid>
-                <Grid item xs={12}>
-                  <Typography variant="caption" color="text.secondary">
-                    Authorized Areas
-                  </Typography>
-                  <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', mt: 0.5 }}>
-                    {selectedInvitation.areas.map((area, idx) => (
-                      <Chip key={idx} label={area} size="small" variant="outlined" />
-                    ))}
-                  </Box>
-                </Grid>
-                <Grid item xs={12}>
-                  <Divider sx={{ my: 1 }} />
-                  <Typography variant="subtitle2" gutterBottom>
-                    Requirements Checklist
-                  </Typography>
-                  <Grid container spacing={1}>
-                    {Object.entries(selectedInvitation.requirements).map(([key, completed]) => (
-                      <Grid item xs={6} sm={4} key={key}>
-                        <Chip
-                          icon={completed ? <ApprovedIcon /> : <PendingIcon />}
-                          label={key.replace(/([A-Z])/g, ' $1').trim()}
-                          color={completed ? 'success' : 'default'}
-                          variant={completed ? 'filled' : 'outlined'}
-                          size="small"
-                          sx={{ textTransform: 'capitalize' }}
-                        />
-                      </Grid>
-                    ))}
-                  </Grid>
-                </Grid>
-              </Grid>
-            </DialogContent>
-            <DialogActions>
-              <Button onClick={() => setSelectedInvitation(null)}>Close</Button>
-              <Button onClick={notBuilt} startIcon={<EmailIcon />} variant="outlined">
-                Resend Invitation
-              </Button>
-              {selectedInvitation.status === 'APPROVED' && (
-                <Button onClick={notBuilt} variant="contained" color="success">
-                  Manual Check-In
-                </Button>
-              )}
-            </DialogActions>
-          </>
-        )}
-      </Dialog>
-
-      {/* Create Invitation Dialog */}
-      <Dialog
-        open={createDialogOpen}
-        onClose={() => setCreateDialogOpen(false)}
-        maxWidth="md"
-        fullWidth
-      >
-        <DialogTitle>Create New Invitation</DialogTitle>
-        <DialogContent dividers>
-          <Grid container spacing={2}>
-            <Grid item xs={12}>
-              <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                Visitor Information
-              </Typography>
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField fullWidth label="Visitor Name" required />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField fullWidth label="Email Address" type="email" required />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField fullWidth label="Company" required />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <FormControl fullWidth required>
-                <InputLabel>Visitor Type</InputLabel>
-                <Select label="Visitor Type">
-                  <MenuItem value="MAINTENANCE_CONTRACTOR">Maintenance Contractor</MenuItem>
-                  <MenuItem value="ELECTRICAL_CONTRACTOR">Electrical Contractor</MenuItem>
-                  <MenuItem value="HOT_WORK_CONTRACTOR">Hot Work Contractor</MenuItem>
-                  <MenuItem value="IT_VENDOR">IT Vendor</MenuItem>
-                  <MenuItem value="INSPECTOR_AUDITOR">Inspector / Auditor</MenuItem>
-                  <MenuItem value="VISITOR_NONWORKING">Visitor (Non-Working)</MenuItem>
-                  <MenuItem value="CARRIER_DRIVER">Carrier / Driver</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12}>
-              <Divider sx={{ my: 1 }} />
-              <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                Visit Details
-              </Typography>
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField fullWidth label="Date" type="date" InputLabelProps={{ shrink: true }} required />
-            </Grid>
-            <Grid item xs={12} sm={3}>
-              <TextField fullWidth label="Start Time" type="time" InputLabelProps={{ shrink: true }} required />
-            </Grid>
-            <Grid item xs={12} sm={3}>
-              <TextField fullWidth label="End Time" type="time" InputLabelProps={{ shrink: true }} required />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField fullWidth label="Purpose of Visit" multiline rows={2} required />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField fullWidth label="Areas to Access" placeholder="e.g., Production Floor, Quality Lab" />
-            </Grid>
-          </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setCreateDialogOpen(false)}>Cancel</Button>
-          <Button
-            variant="contained"
-            startIcon={<SendIcon />}
-            onClick={() => setCreateDialogOpen(false)}
-          >
-            Send Invitation
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <Loading on={loading} /><ErrorLine error={error || actionError} />
+      <TableContainer component={Paper} variant="outlined">
+        <Table size="small">
+          <TableHead><TableRow><TableCell>Visit</TableCell><TableCell>Visitor</TableCell><TableCell>Type</TableCell><TableCell>Host</TableCell><TableCell>Purpose</TableCell><TableCell>Branch</TableCell><TableCell>Arrives</TableCell><TableCell>Status</TableCell><TableCell align="right" /></TableRow></TableHead>
+          <TableBody>
+            {data && data.length === 0 && <EmptyRow cols={9}>No visits match. Announce one so reception knows who is coming.</EmptyRow>}
+            {(data || []).map((i) => (
+              <TableRow key={i.id} hover>
+                <TableCell><Chip size="small" variant="outlined" label={i.inviteNumber} /></TableCell>
+                <TableCell><Typography fontWeight={600}>{i.visitorName}</Typography><Typography variant="caption" color="text.secondary">{i.visitorCompany}</Typography></TableCell>
+                <TableCell>{words(i.visitorType)}</TableCell>
+                <TableCell>{i.hostName || '—'}</TableCell>
+                <TableCell>{i.purpose || '—'}</TableCell>
+                <TableCell>{i.location?.name}</TableCell>
+                <TableCell>{dateTime(i.expectedArrival)}</TableCell>
+                <TableCell><Status value={i.status} /></TableCell>
+                <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                  {i.status === 'PENDING' && <><Button size="small" onClick={() => setEditing(i)}>Change</Button><Button size="small" color="error" onClick={() => cancel(i)}>Cancel visit</Button></>}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      <InviteDialog open={editing !== undefined} invite={editing || null} locations={locations.data} onClose={() => setEditing(undefined)} onSaved={(m) => { setEditing(undefined); say(m); reload() }} />
+      {notice}
     </Box>
   )
 }

@@ -2399,6 +2399,7 @@ model SparePart {
   quantityOnOrder  Decimal @default(0)
   reorderPoint     Int?
   reorderQuantity  Int?
+  maxQuantity      Int? // People and assets (20261201030000): the most to hold; reorderPoint is the minimum
   unitOfMeasure    String  @default("EACH")
 
   // Cost
@@ -4660,6 +4661,15 @@ model SafetyVisitorSignIn {
   nda_signed           Boolean   @default(false)
   photoUrl             String?
   createdAt            DateTime  @default(now())
+  // People and assets (20261201030000): who the person was and who let them in and out.
+  visitorType          String    @default("VISITOR")
+  companyId            String?
+  workerId             String?
+  invitationId         String?
+  email                String?
+  phone                String?
+  signedInById         String?
+  signedOutById        String?
 
   @@index([tenantId, locationId, signedInAt])
   @@index([signedOutAt])
@@ -5693,4 +5703,36 @@ model LedgerReconciliation {
   checks     Json
 
   @@index([ranAt])
+}
+
+// ── People and assets (migration 20261201030000_people_assets) ──────────────────────────────────
+/// A visit announced before the person arrives. The kiosk checks them in from it.
+/// companyId and workerId point at SafetyContractorCompany and SafetyContractorWorker, locationId at Location
+/// (foreign keys in the database; no Prisma relation, to keep the models above unchanged).
+model ContractorInvitation {
+  id                String    @id @default(uuid())
+  tenantId          String
+  inviteNumber      String    @unique
+  locationId        String
+  companyId         String?
+  workerId          String?
+  visitorType       String    @default("CONTRACTOR")
+  visitorName       String
+  visitorCompany    String?
+  email             String?
+  phone             String?
+  hostUserId        String?
+  hostName          String?
+  purpose           String?
+  expectedArrival   DateTime
+  expectedDeparture DateTime?
+  status            String    @default("PENDING")
+  signInId          String?
+  notes             String?
+  createdById       String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @default(now()) @updatedAt
+
+  @@index([locationId, expectedArrival])
+  @@index([status])
 }

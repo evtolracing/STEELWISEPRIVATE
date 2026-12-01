@@ -86,6 +86,9 @@ import partnerWebhookRoutes from './routes/partner/webhookRoutes.js';
 import partnerAdminRoutes from './routes/partner/adminRoutes.js';
 import maintenanceOrderRoutes from './routes/maintenanceOrders.js';
 import assetRoutes from './routes/assets.js';
+import trainingRoutes from './routes/training.js';
+import contractorRoutes from './routes/contractors.js';
+import maintenanceRoutes from './routes/maintenance.js';
 import specRoutes from './routes/specInheritance.js';
 import ttsRoutes from './routes/tts.js';
 import aiAssistantRoutes from './routes/aiAssistant.js';
@@ -323,6 +326,11 @@ app.use('/api/maintenance-orders', maintenanceOrderRoutes);
 
 // Asset Registry
 app.use('/api/assets', assetRoutes);
+
+// People and assets: training records, contractors and visitors, preventive maintenance and spare parts
+app.use('/api/training', trainingRoutes);
+app.use('/api/contractors', contractorRoutes);
+app.use('/api/maintenance', maintenanceRoutes);
 
 // Spec Inheritance
 app.use('/api/specs', specRoutes);

@@ -1,755 +1,258 @@
-import React, { useState } from 'react';
+/**
+ * Preventive maintenance schedules and templates. A schedule is a template applied to one machine,
+ * due by the calendar or by its hour meter. "Make work order" creates the PM work order with the
+ * template's checklist; when that order is completed the schedule moves on to its next due point.
+ */
+import { useEffect, useState } from 'react'
 import {
-  Box,
-  Typography,
-  Paper,
-  Grid,
-  Card,
-  CardContent,
-  Chip,
-  Button,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TextField,
-  InputAdornment,
-  IconButton,
-  Tabs,
-  Tab,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Alert,
-  Divider,
-  LinearProgress,
-  Avatar,
-  Tooltip,
-  Checkbox,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Switch,
-  FormControlLabel,
-} from '@mui/material';
-import {
-  Add,
-  Search,
-  Schedule,
-  CheckCircle,
-  Warning,
-  CalendarMonth,
-  Visibility,
-  Edit,
-  ContentCopy,
-  Refresh,
-  Today,
-  EventRepeat,
-  Timer,
-  Settings,
-  PlayArrow,
-} from '@mui/icons-material';
-import { notBuilt } from '../../utils/notBuilt'
-import { activateOnKey } from '../../utils/activateOnKey'
-import { sayNotBuilt } from '../../utils/notBuilt'
+  Alert, Autocomplete, Box, Button, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid, IconButton, MenuItem, Paper, Stack, Tab,
+  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, TextField, Tooltip, Typography,
+} from '@mui/material'
+import { Add, Edit, EventRepeat, History, Speed } from '@mui/icons-material'
+import { maintenance } from '../../api/peopleAssets'
+import { day, EmptyRow, ErrorLine, errorText, isoDay, Loading, PageHeader, Status, useLoad, useNotice, words } from '../../components/peopleAssets/kit'
 
-// Mock Data
-const pmSchedules = [
-  {
-    id: 'PM-001',
-    name: 'Weekly Saw Inspection',
-    template: 'SAW-WEEKLY',
-    assets: ['SAW-01', 'SAW-02', 'SAW-03'],
-    frequency: 'Weekly',
-    nextDue: '2026-02-10',
-    lastCompleted: '2026-02-03',
-    estimatedHours: 1,
-    assignedTo: 'Mike Johnson',
-    compliance: 95,
-    status: 'ON_SCHEDULE',
-  },
-  {
-    id: 'PM-002',
-    name: 'Monthly Forklift Service',
-    template: 'FORKLIFT-MONTHLY',
-    assets: ['FORKLIFT-01', 'FORKLIFT-02', 'FORKLIFT-03'],
-    frequency: 'Monthly',
-    nextDue: '2026-02-15',
-    lastCompleted: '2026-01-15',
-    estimatedHours: 2,
-    assignedTo: 'Tom Davis',
-    compliance: 100,
-    status: 'ON_SCHEDULE',
-  },
-  {
-    id: 'PM-003',
-    name: 'Quarterly Crane Inspection',
-    template: 'CRANE-QUARTERLY',
-    assets: ['CRANE-01', 'CRANE-02'],
-    frequency: 'Quarterly',
-    nextDue: '2026-03-01',
-    lastCompleted: '2025-12-01',
-    estimatedHours: 4,
-    assignedTo: 'External - SafetyFirst Inc.',
-    compliance: 100,
-    status: 'ON_SCHEDULE',
-  },
-  {
-    id: 'PM-004',
-    name: 'Daily Compressor Check',
-    template: 'COMPRESSOR-DAILY',
-    assets: ['COMP-01'],
-    frequency: 'Daily',
-    nextDue: '2026-02-05',
-    lastCompleted: '2026-02-04',
-    estimatedHours: 0.5,
-    assignedTo: 'Shift Operator',
-    compliance: 98,
-    status: 'ON_SCHEDULE',
-  },
-  {
-    id: 'PM-005',
-    name: 'Annual Electrical Panel Inspection',
-    template: 'ELECTRICAL-ANNUAL',
-    assets: ['PANEL-MAIN', 'PANEL-SHOP1', 'PANEL-SHOP2'],
-    frequency: 'Annual',
-    nextDue: '2026-02-01',
-    lastCompleted: '2025-02-01',
-    estimatedHours: 8,
-    assignedTo: 'External - ElectroPro LLC',
-    compliance: 100,
-    status: 'OVERDUE',
-  },
-  {
-    id: 'PM-006',
-    name: 'Bi-Weekly Router Calibration',
-    template: 'ROUTER-BIWEEKLY',
-    assets: ['ROUTER-01', 'ROUTER-02'],
-    frequency: 'Bi-Weekly',
-    nextDue: '2026-02-08',
-    lastCompleted: '2026-01-25',
-    estimatedHours: 1.5,
-    assignedTo: 'Sarah Williams',
-    compliance: 88,
-    status: 'DUE_SOON',
-  },
-];
+const UNITS = ['DAYS', 'WEEKS', 'MONTHS', 'HOURS']
+const every = (s) => `Every ${s.intervalValue} ${String(s.intervalUnit || 'DAYS').toLowerCase()}`
 
-const pmTemplates = [
-  {
-    id: 'SAW-WEEKLY',
-    name: 'Weekly Saw Inspection',
-    category: 'Cutting Equipment',
-    tasks: [
-      'Inspect blade tension and condition',
-      'Check coolant level and quality',
-      'Verify blade guide alignment',
-      'Clean chip tray and work area',
-      'Check emergency stop function',
-      'Verify guard operation',
-    ],
-    partsRequired: ['Blade Cleaner Spray', 'Coolant Sample Kit'],
-    estimatedHours: 1,
-    skillLevel: 'Standard',
-  },
-  {
-    id: 'FORKLIFT-MONTHLY',
-    name: 'Monthly Forklift Service',
-    category: 'Material Handling',
-    tasks: [
-      'Check engine oil level and condition',
-      'Inspect hydraulic fluid level',
-      'Check tire condition and pressure',
-      'Test horn, lights, and backup alarm',
-      'Inspect forks for damage',
-      'Check seat belt operation',
-      'Lubricate mast and carriage',
-    ],
-    partsRequired: ['Engine Oil Filter', 'Hydraulic Fluid', 'Grease Cartridge'],
-    estimatedHours: 2,
-    skillLevel: 'Standard',
-  },
-  {
-    id: 'CRANE-QUARTERLY',
-    name: 'Quarterly Crane Inspection',
-    category: 'Lifting Equipment',
-    tasks: [
-      'Visual inspection of wire rope',
-      'Check hook and latch condition',
-      'Test limit switches',
-      'Inspect pendant controls',
-      'Check bridge and trolley wheels',
-      'Verify load test compliance',
-    ],
-    partsRequired: ['Wire Rope Lubricant'],
-    estimatedHours: 4,
-    skillLevel: 'Specialized',
-    certificationRequired: 'Crane Inspection Certification',
-  },
-];
+function ScheduleDialog({ open, schedule, onClose, onSaved }) {
+  const [assets, setAssets] = useState([])
+  const [templates, setTemplates] = useState([])
+  const [form, setForm] = useState({})
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    setError(null)
+    setForm(schedule ? { intervalValue: schedule.intervalValue, intervalUnit: schedule.intervalUnit || 'DAYS', nextDueDate: isoDay(schedule.nextDueDate), nextDueHours: schedule.nextDueHours ?? '', status: schedule.status } : { asset: null, template: null, intervalValue: '', intervalUnit: '', nextDueDate: '' })
+    if (!schedule) Promise.all([maintenance.assets(), maintenance.templates()]).then(([a, t]) => { setAssets(a); setTemplates(t) }).catch((e) => setError(errorText(e, 'Could not load machines and templates')))
+  }, [open, schedule])
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const save = async () => {
+    setBusy(true); setError(null)
+    try {
+      if (schedule) {
+        const meter = schedule.meterBased
+        await maintenance.updateSchedule(schedule.id, { intervalValue: Number(form.intervalValue), intervalUnit: form.intervalUnit, status: form.status, ...(meter ? { nextDueHours: form.nextDueHours === '' ? null : Number(form.nextDueHours) } : { nextDueDate: form.nextDueDate || null }) })
+        onSaved('Schedule saved')
+      } else {
+        await maintenance.createSchedule({ assetId: form.asset?.id, pmTemplateId: form.template?.id, intervalValue: form.intervalValue ? Number(form.intervalValue) : undefined, intervalUnit: form.intervalUnit || undefined, nextDueDate: form.nextDueDate || undefined })
+        onSaved('Schedule added')
+      }
+    } catch (e) { setError(errorText(e, 'The schedule did not save')) } finally { setBusy(false) }
+  }
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>{schedule ? `${schedule.pmTemplate?.name || 'Schedule'}: ${schedule.asset.name}` : 'New PM schedule'}</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Grid container spacing={2}>
+          {!schedule && (
+            <>
+              <Grid item xs={12}><Autocomplete options={assets} value={form.asset || null} onChange={(_, v) => setForm((f) => ({ ...f, asset: v }))} getOptionLabel={(a) => `${a.assetNumber} · ${a.name}`} isOptionEqualToValue={(a, b) => a.id === b.id} renderInput={(p) => <TextField {...p} label="Machine" />} /></Grid>
+              <Grid item xs={12}><Autocomplete options={templates} value={form.template || null} onChange={(_, v) => setForm((f) => ({ ...f, template: v, intervalValue: v?.intervalValue ?? '', intervalUnit: v?.intervalUnit || '' }))} getOptionLabel={(t) => `${t.name} (${every(t)})`} isOptionEqualToValue={(a, b) => a.id === b.id} renderInput={(p) => <TextField {...p} label="PM template" />} /></Grid>
+            </>
+          )}
+          <Grid item xs={6}><TextField fullWidth type="number" label="Every" value={form.intervalValue ?? ''} onChange={set('intervalValue')} /></Grid>
+          <Grid item xs={6}>
+            <TextField select fullWidth label="Unit" value={form.intervalUnit || ''} onChange={set('intervalUnit')}>
+              {UNITS.map((u) => <MenuItem key={u} value={u}>{u === 'HOURS' ? 'Machine hours' : words(u)}</MenuItem>)}
+            </TextField>
+          </Grid>
+          {(!schedule || !schedule.meterBased) && <Grid item xs={6}><TextField fullWidth type="date" label="Next due" value={form.nextDueDate || ''} onChange={set('nextDueDate')} InputLabelProps={{ shrink: true }} helperText={schedule ? '' : 'Blank: one interval from today'} /></Grid>}
+          {schedule?.meterBased && <Grid item xs={6}><TextField fullWidth type="number" label="Next due at meter hours" value={form.nextDueHours} onChange={set('nextDueHours')} /></Grid>}
+          {schedule && (
+            <Grid item xs={6}>
+              <TextField select fullWidth label="Status" value={form.status || 'ACTIVE'} onChange={set('status')}>
+                <MenuItem value="ACTIVE">Active</MenuItem><MenuItem value="SUSPENDED">Suspended</MenuItem><MenuItem value="CANCELLED">Cancelled (retire it)</MenuItem>
+              </TextField>
+            </Grid>
+          )}
+        </Grid>
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Cancel</Button><Button variant="contained" onClick={save} disabled={busy || (!schedule && (!form.asset || (!form.template && !form.intervalValue)))}>Save</Button></DialogActions>
+    </Dialog>
+  )
+}
 
-const PMSchedules = () => {
-  const [tab, setTab] = useState(0);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedPM, setSelectedPM] = useState(null);
-  const [selectedTemplate, setSelectedTemplate] = useState(null);
-  const [showCreateDialog, setShowCreateDialog] = useState(false);
+function TemplateDialog({ open, onClose, onSaved }) {
+  const [form, setForm] = useState({})
+  const [error, setError] = useState(null)
+  useEffect(() => { if (open) { setError(null); setForm({ code: '', name: '', description: '', intervalValue: 30, intervalUnit: 'DAYS', estimatedHours: 1, lotoRequired: false, tasks: '' }) } }, [open])
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
+  const save = async () => {
+    setError(null)
+    try {
+      await maintenance.createTemplate({ code: form.code, name: form.name, description: form.description, intervalType: form.intervalUnit === 'HOURS' ? 'METER_BASED' : 'TIME_BASED', intervalValue: Number(form.intervalValue), intervalUnit: form.intervalUnit, estimatedHours: Number(form.estimatedHours) || 0, lotoRequired: form.lotoRequired, taskList: form.tasks.split('\n').map((t) => t.trim()).filter(Boolean) })
+      onSaved('Template added')
+    } catch (e) { setError(errorText(e, 'The template did not save')) }
+  }
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>New PM template</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Grid container spacing={2}>
+          <Grid item xs={4}><TextField fullWidth label="Code" value={form.code || ''} onChange={set('code')} /></Grid>
+          <Grid item xs={8}><TextField fullWidth label="Name" value={form.name || ''} onChange={set('name')} /></Grid>
+          <Grid item xs={12}><TextField fullWidth label="Description" value={form.description || ''} onChange={set('description')} /></Grid>
+          <Grid item xs={4}><TextField fullWidth type="number" label="Every" value={form.intervalValue ?? ''} onChange={set('intervalValue')} /></Grid>
+          <Grid item xs={4}><TextField select fullWidth label="Unit" value={form.intervalUnit || 'DAYS'} onChange={set('intervalUnit')}>{UNITS.map((u) => <MenuItem key={u} value={u}>{u === 'HOURS' ? 'Machine hours' : words(u)}</MenuItem>)}</TextField></Grid>
+          <Grid item xs={4}><TextField fullWidth type="number" label="Hours of work" value={form.estimatedHours ?? ''} onChange={set('estimatedHours')} /></Grid>
+          <Grid item xs={12}><TextField fullWidth multiline minRows={4} label="Checklist (one step per line)" value={form.tasks || ''} onChange={set('tasks')} /></Grid>
+          <Grid item xs={12}><FormControlLabel control={<Checkbox checked={Boolean(form.lotoRequired)} onChange={set('lotoRequired')} />} label="Lockout/tagout required" /></Grid>
+        </Grid>
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Cancel</Button><Button variant="contained" onClick={save} disabled={!form.code || !form.name || !form.intervalValue}>Save</Button></DialogActions>
+    </Dialog>
+  )
+}
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'ON_SCHEDULE': return 'success';
-      case 'DUE_SOON': return 'warning';
-      case 'OVERDUE': return 'error';
-      default: return 'default';
-    }
-  };
+function HistoryDialog({ schedule, onClose }) {
+  const { data, error, loading } = useLoad(() => (schedule ? maintenance.scheduleHistory(schedule.id) : Promise.resolve([])), [schedule?.id])
+  return (
+    <Dialog open={Boolean(schedule)} onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle>Work order history</DialogTitle>
+      <DialogContent dividers>
+        <Loading on={loading} /><ErrorLine error={error} />
+        <Table size="small">
+          <TableHead><TableRow><TableCell>Order</TableCell><TableCell>Status</TableCell><TableCell>Scheduled</TableCell><TableCell>Completed</TableCell><TableCell align="right">Hours</TableCell></TableRow></TableHead>
+          <TableBody>
+            {data && data.length === 0 && <EmptyRow cols={5}>No work orders yet.</EmptyRow>}
+            {(data || []).map((o) => <TableRow key={o.id}><TableCell>{o.woNumber}</TableCell><TableCell><Status value={o.status} /></TableCell><TableCell>{day(o.scheduledStart)}</TableCell><TableCell>{day(o.completedAt)}</TableCell><TableCell align="right">{o.actualHours ?? '—'}</TableCell></TableRow>)}
+          </TableBody>
+        </Table>
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Close</Button></DialogActions>
+    </Dialog>
+  )
+}
 
-  const getStatusLabel = (status) => {
-    switch (status) {
-      case 'ON_SCHEDULE': return 'On Schedule';
-      case 'DUE_SOON': return 'Due Soon';
-      case 'OVERDUE': return 'Overdue';
-      default: return status;
-    }
-  };
+function MeterDialog({ schedule, onClose, onSaved }) {
+  const [reading, setReading] = useState('')
+  const [error, setError] = useState(null)
+  useEffect(() => { setReading(schedule?.asset?.currentHours ?? ''); setError(null) }, [schedule])
+  const save = async () => {
+    setError(null)
+    try { await maintenance.meterReading({ assetId: schedule.asset.id, meterType: 'HOURS', reading: Number(reading) }); onSaved('Meter reading saved') } catch (e) { setError(errorText(e, 'The reading did not save')) }
+  }
+  return (
+    <Dialog open={Boolean(schedule)} onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogTitle>Hour meter: {schedule?.asset?.name}</DialogTitle>
+      <DialogContent dividers>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <TextField fullWidth type="number" label="Hours on the meter now" value={reading} onChange={(e) => setReading(e.target.value)} helperText={`Last reading ${schedule?.asset?.currentHours ?? 'none'}`} />
+      </DialogContent>
+      <DialogActions><Button onClick={onClose}>Cancel</Button><Button variant="contained" onClick={save} disabled={reading === ''}>Save</Button></DialogActions>
+    </Dialog>
+  )
+}
 
-  const getComplianceColor = (compliance) => {
-    if (compliance >= 95) return 'success';
-    if (compliance >= 80) return 'warning';
-    return 'error';
-  };
-
-  const filteredSchedules = pmSchedules.filter(pm => {
-    if (tab === 1 && pm.status !== 'OVERDUE') return false;
-    if (tab === 2 && pm.status !== 'DUE_SOON') return false;
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      return pm.name.toLowerCase().includes(query) || 
-             pm.template.toLowerCase().includes(query);
-    }
-    return true;
-  });
-
-  const overdueCount = pmSchedules.filter(p => p.status === 'OVERDUE').length;
-  const dueSoonCount = pmSchedules.filter(p => p.status === 'DUE_SOON').length;
-  const avgCompliance = Math.round(pmSchedules.reduce((acc, p) => acc + p.compliance, 0) / pmSchedules.length);
+export default function PMSchedules() {
+  const [tab, setTab] = useState('schedules')
+  const [due, setDue] = useState('')
+  const [status, setStatus] = useState('')
+  const [search, setSearch] = useState('')
+  const schedules = useLoad(() => maintenance.schedules({ due: due || undefined, status: status || undefined, search: search || undefined }), [due, status, search])
+  const templates = useLoad(() => maintenance.templates())
+  const { notice, say } = useNotice()
+  const [editing, setEditing] = useState(undefined)
+  const [newTemplate, setNewTemplate] = useState(false)
+  const [history, setHistory] = useState(null)
+  const [meter, setMeter] = useState(null)
+  const [actionError, setActionError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const rows = schedules.data || []
+  const counts = { overdue: rows.filter((r) => r.dueState === 'OVERDUE').length, soon: rows.filter((r) => ['DUE', 'DUE_SOON'].includes(r.dueState)).length }
+  const saved = (m) => { setEditing(undefined); setNewTemplate(false); setMeter(null); say(m); schedules.reload(); templates.reload() }
+  const generate = async (s) => {
+    setActionError(null); setBusy(true)
+    try {
+      if (s) { const wo = await maintenance.generate(s.id); say(`Work order ${wo.woNumber} made`) } else { const r = await maintenance.generateDue(); say(r.made.length ? `${r.made.length} work orders made` : 'Every due schedule already has an open work order') }
+      schedules.reload()
+    } catch (e) { setActionError(errorText(e, 'The work order was not made')) } finally { setBusy(false) }
+  }
 
   return (
-    <Box sx={{ p: 3, backgroundColor: '#f5f5f5', minHeight: '100vh' }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Typography component="h1" variant="h4" fontWeight={700}>
-            PM Schedules
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Preventive maintenance scheduling and compliance tracking
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 2 }}>
-          <Button onClick={notBuilt} variant="outlined" startIcon={<CalendarMonth />}>
-            Calendar View
-          </Button>
-          <Button variant="contained" startIcon={<Add />} onClick={() => setShowCreateDialog(true)}>
-            New PM Schedule
-          </Button>
-        </Box>
-      </Box>
-
-      {/* Alerts */}
-      {overdueCount > 0 && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          <strong>{overdueCount} PM schedule(s) overdue</strong> - immediate attention required
-        </Alert>
-      )}
-
-      {/* Stats Cards */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Avatar sx={{ bgcolor: 'primary.light' }}>
-                <Schedule sx={{ color: 'primary.main' }} />
-              </Avatar>
-              <Box>
-                <Typography variant="h5" fontWeight={700}>{pmSchedules.length}</Typography>
-                <Typography variant="body2" color="text.secondary">Active Schedules</Typography>
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Avatar sx={{ bgcolor: 'error.light' }}>
-                <Warning sx={{ color: 'error.main' }} />
-              </Avatar>
-              <Box>
-                <Typography variant="h5" fontWeight={700}>{overdueCount}</Typography>
-                <Typography variant="body2" color="text.secondary">Overdue</Typography>
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Avatar sx={{ bgcolor: 'warning.light' }}>
-                <Today sx={{ color: 'warning.main' }} />
-              </Avatar>
-              <Box>
-                <Typography variant="h5" fontWeight={700}>{dueSoonCount}</Typography>
-                <Typography variant="body2" color="text.secondary">Due This Week</Typography>
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <Card>
-            <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Avatar sx={{ bgcolor: 'success.light' }}>
-                <CheckCircle sx={{ color: 'success.main' }} />
-              </Avatar>
-              <Box>
-                <Typography variant="h5" fontWeight={700}>{avgCompliance}%</Typography>
-                <Typography variant="body2" color="text.secondary">Avg Compliance</Typography>
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-
-      {/* Tabs */}
-      <Paper sx={{ mb: 3 }}>
-        <Tabs value={tab} onChange={(e, v) => setTab(v)}>
-          <Tab label={`All Schedules (${pmSchedules.length})`} />
-          <Tab label={`Overdue (${overdueCount})`} />
-          <Tab label={`Due Soon (${dueSoonCount})`} />
-          <Tab label="Templates" />
+    <Box sx={{ p: 3 }}>
+      <PageHeader title="Preventive Maintenance" subtitle="PM schedules by machine, and the templates they follow"
+        actions={<>
+          <Button variant="outlined" startIcon={<EventRepeat />} disabled={busy} onClick={() => generate(null)}>Make due work orders</Button>
+          {tab === 'templates' ? <Button variant="contained" startIcon={<Add />} onClick={() => setNewTemplate(true)}>New template</Button> : <Button variant="contained" startIcon={<Add />} onClick={() => setEditing(null)}>New schedule</Button>}
+        </>} />
+      <ErrorLine error={actionError} />
+      <Paper variant="outlined">
+        <Tabs value={tab} onChange={(_, v) => setTab(v)}>
+          <Tab value="schedules" label="Schedules" />
+          <Tab value="templates" label={`Templates (${templates.data?.length ?? 0})`} />
         </Tabs>
-      </Paper>
-
-      {/* Search */}
-      {tab !== 3 && (
-        <Paper sx={{ p: 2, mb: 3 }}>
-          <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} md={4}>
-              <TextField inputProps={{ 'aria-label': "Search schedules" }}
-                fullWidth
-                size="small"
-                placeholder="Search schedules..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <Search />
-                    </InputAdornment>
-                  ),
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={2}>
-              <FormControl fullWidth size="small">
-                <InputLabel>Frequency</InputLabel>
-                <Select label="Frequency" defaultValue="">
-                  <MenuItem value="">All</MenuItem>
-                  <MenuItem value="Daily">Daily</MenuItem>
-                  <MenuItem value="Weekly">Weekly</MenuItem>
-                  <MenuItem value="Monthly">Monthly</MenuItem>
-                  <MenuItem value="Quarterly">Quarterly</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} md={2}>
-              <FormControl fullWidth size="small">
-                <InputLabel>Assigned To</InputLabel>
-                <Select label="Assigned To" defaultValue="">
-                  <MenuItem value="">All</MenuItem>
-                  <MenuItem value="Mike Johnson">Mike Johnson</MenuItem>
-                  <MenuItem value="Tom Davis">Tom Davis</MenuItem>
-                  <MenuItem value="External">External</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-          </Grid>
-        </Paper>
-      )}
-
-      {/* Schedules Table */}
-      {tab !== 3 && (
-        <Paper>
+        {tab === 'schedules' && (
+          <>
+            <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ p: 2 }} alignItems={{ md: 'center' }}>
+              <TextField size="small" label="Search machine or PM" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ minWidth: 240 }} />
+              <TextField select size="small" label="Due" value={due} onChange={(e) => setDue(e.target.value)} sx={{ minWidth: 160 }}>
+                <MenuItem value="">Any</MenuItem><MenuItem value="overdue">Overdue</MenuItem><MenuItem value="due">Due or overdue</MenuItem><MenuItem value="soon">Due this week</MenuItem>
+              </TextField>
+              <TextField select size="small" label="Status" value={status} onChange={(e) => setStatus(e.target.value)} sx={{ minWidth: 160 }}>
+                <MenuItem value="">Active and suspended</MenuItem><MenuItem value="ACTIVE">Active</MenuItem><MenuItem value="SUSPENDED">Suspended</MenuItem><MenuItem value="CANCELLED">Cancelled</MenuItem>
+              </TextField>
+              {!due && <Stack direction="row" spacing={1}><Chip color="error" variant="outlined" label={`${counts.overdue} overdue`} /><Chip color="warning" variant="outlined" label={`${counts.soon} due this week`} /></Stack>}
+            </Stack>
+            <Box sx={{ px: 2 }}><Loading on={schedules.loading} /><ErrorLine error={schedules.error} /></Box>
+            <TableContainer>
+              <Table size="small">
+                <TableHead><TableRow><TableCell>Machine</TableCell><TableCell>PM</TableCell><TableCell>Interval</TableCell><TableCell>Last done</TableCell><TableCell>Next due</TableCell><TableCell>State</TableCell><TableCell>Work order</TableCell><TableCell align="right" /></TableRow></TableHead>
+                <TableBody>
+                  {schedules.data && rows.length === 0 && <EmptyRow cols={8}>No schedules match.</EmptyRow>}
+                  {rows.map((s) => (
+                    <TableRow key={s.id} hover>
+                      <TableCell><Typography fontWeight={600} variant="body2">{s.asset.name}</Typography><Typography variant="caption" color="text.secondary">{s.asset.assetNumber}{s.asset.site ? ` · ${s.asset.site.name}` : ''}</Typography></TableCell>
+                      <TableCell>{s.pmTemplate?.name || 'Custom'}{s.pmTemplate?.lotoRequired && <Chip size="small" label="LOTO" color="warning" variant="outlined" sx={{ ml: 1 }} />}</TableCell>
+                      <TableCell>{every(s)}</TableCell>
+                      <TableCell>{day(s.lastCompletedDate) || '—'}{s.meterBased && s.lastCompletedHours != null ? <Typography variant="caption" display="block" color="text.secondary">at {Number(s.lastCompletedHours)} h</Typography> : null}</TableCell>
+                      <TableCell>{s.meterBased ? `${Number(s.nextDueHours ?? 0)} h (now ${Number(s.asset.currentHours ?? 0)})` : day(s.nextDueDate)}</TableCell>
+                      <TableCell><Status value={s.dueState} label={s.dueState === 'OVERDUE' ? (s.meterBased ? `Overdue ${Math.abs(s.hoursUntil)} h` : `Overdue ${Math.abs(s.daysUntil)} d`) : undefined} /></TableCell>
+                      <TableCell>{s.openWorkOrder ? <Chip size="small" variant="outlined" label={`${s.openWorkOrder.woNumber} · ${words(s.openWorkOrder.status)}`} /> : '—'}</TableCell>
+                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                        {s.status === 'ACTIVE' && !s.openWorkOrder && <Button size="small" disabled={busy} onClick={() => generate(s)}>Make work order</Button>}
+                        {s.meterBased && <Tooltip title="Record hour meter"><IconButton aria-label={`Meter ${s.asset.name}`} onClick={() => setMeter(s)}><Speed /></IconButton></Tooltip>}
+                        <Tooltip title="History"><IconButton aria-label={`History ${s.asset.name}`} onClick={() => setHistory(s)}><History /></IconButton></Tooltip>
+                        <Tooltip title="Edit"><span><IconButton aria-label={`Edit ${s.asset.name} ${s.pmTemplate?.name || ''}`} onClick={() => setEditing(s)} disabled={s.status === 'CANCELLED'}><Edit /></IconButton></span></Tooltip>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </>
+        )}
+        {tab === 'templates' && (
           <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>PM Schedule</TableCell>
-                  <TableCell>Assets</TableCell>
-                  <TableCell>Frequency</TableCell>
-                  <TableCell>Next Due</TableCell>
-                  <TableCell>Last Completed</TableCell>
-                  <TableCell>Compliance</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell align="right">Actions</TableCell>
-                </TableRow>
-              </TableHead>
+            <Box sx={{ px: 2 }}><Loading on={templates.loading} /><ErrorLine error={templates.error} /></Box>
+            <Table size="small">
+              <TableHead><TableRow><TableCell>Template</TableCell><TableCell>For</TableCell><TableCell>Interval</TableCell><TableCell align="right">Hours</TableCell><TableCell>Checklist</TableCell><TableCell align="right">Machines</TableCell></TableRow></TableHead>
               <TableBody>
-                {filteredSchedules.map((pm) => (
-                  <TableRow tabIndex={0} onKeyDown={activateOnKey} 
-                    key={pm.id} 
-                    hover 
-                    sx={{ cursor: 'pointer' }}
-                    onClick={() => setSelectedPM(pm)}
-                  >
-                    <TableCell>
-                      <Typography variant="body2" fontWeight={600}>{pm.name}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        Template: {pm.template}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                        {pm.assets.slice(0, 2).map(asset => (
-                          <Chip key={asset} label={asset} size="small" variant="outlined" />
-                        ))}
-                        {pm.assets.length > 2 && (
-                          <Chip label={`+${pm.assets.length - 2}`} size="small" />
-                        )}
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Chip 
-                        icon={<EventRepeat />} 
-                        label={pm.frequency} 
-                        size="small" 
-                        variant="outlined" 
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Typography 
-                        variant="body2" 
-                        color={pm.status === 'OVERDUE' ? 'error.main' : 'text.primary'}
-                        fontWeight={pm.status === 'OVERDUE' ? 600 : 400}
-                      >
-                        {pm.nextDue}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>{pm.lastCompleted}</TableCell>
-                    <TableCell>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <LinearProgress 
-                          variant="determinate" 
-                          value={pm.compliance} 
-                          color={getComplianceColor(pm.compliance)}
-                          sx={{ width: 60, height: 8, borderRadius: 1 }}
-                        />
-                        <Typography variant="body2">{pm.compliance}%</Typography>
-                      </Box>
-                    </TableCell>
-                    <TableCell>
-                      <Chip 
-                        label={getStatusLabel(pm.status)} 
-                        size="small" 
-                        color={getStatusColor(pm.status)} 
-                      />
-                    </TableCell>
-                    <TableCell align="right" onClick={(e) => e.stopPropagation()}>
-                      <Tooltip title="View Details">
-                        <IconButton size="small" onClick={() => setSelectedPM(pm)}>
-                          <Visibility />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title="Generate WO">
-                        <IconButton size="small" color="primary">
-                          <PlayArrow />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title="Edit">
-                        <IconButton size="small">
-                          <Edit />
-                        </IconButton>
-                      </Tooltip>
-                    </TableCell>
+                {templates.data && templates.data.length === 0 && <EmptyRow cols={6}>No templates yet.</EmptyRow>}
+                {(templates.data || []).map((t) => (
+                  <TableRow key={t.id} hover>
+                    <TableCell><Typography fontWeight={600} variant="body2">{t.name}</Typography><Typography variant="caption" color="text.secondary">{t.code}{t.lotoRequired ? ' · LOTO' : ''}</Typography></TableCell>
+                    <TableCell>{t.assetType?.name || 'Any'}</TableCell>
+                    <TableCell>{every(t)}</TableCell>
+                    <TableCell align="right">{t.estimatedHours != null ? Number(t.estimatedHours) : '—'}</TableCell>
+                    <TableCell><Tooltip title={(t.taskList || []).map((x, i) => `${i + 1}. ${x.description}`).join('\n')}><span>{(t.taskList || []).length} steps</span></Tooltip></TableCell>
+                    <TableCell align="right">{t._count?.pmSchedules ?? 0}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </TableContainer>
-        </Paper>
-      )}
-
-      {/* Templates Tab */}
-      {tab === 3 && (
-        <Grid container spacing={3}>
-          {pmTemplates.map((template) => (
-            <Grid item xs={12} md={6} lg={4} key={template.id}>
-              <Card sx={{ height: '100%' }}>
-                <CardContent>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                    <Box>
-                      <Typography variant="h6" fontWeight={600}>{template.name}</Typography>
-                      <Chip label={template.category} size="small" sx={{ mt: 0.5 }} />
-                    </Box>
-                    <IconButton aria-label="View" size="small" onClick={() => setSelectedTemplate(template)}>
-                      <Visibility />
-                    </IconButton>
-                  </Box>
-
-                  <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <Timer fontSize="small" color="action" />
-                      <Typography variant="body2">{template.estimatedHours}h</Typography>
-                    </Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <Settings fontSize="small" color="action" />
-                      <Typography variant="body2">{template.skillLevel}</Typography>
-                    </Box>
-                  </Box>
-
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                    {template.tasks.length} tasks • {template.partsRequired.length} parts required
-                  </Typography>
-
-                  {template.certificationRequired && (
-                    <Alert severity="info" sx={{ py: 0.5 }}>
-                      <Typography variant="caption">
-                        Requires: {template.certificationRequired}
-                      </Typography>
-                    </Alert>
-                  )}
-
-                  <Divider sx={{ my: 2 }} />
-
-                  <Box sx={{ display: 'flex', gap: 1 }}>
-                    <Button onClick={notBuilt} size="small" startIcon={<ContentCopy />}>Duplicate</Button>
-                    <Button onClick={notBuilt} size="small" startIcon={<Edit />}>Edit</Button>
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-      )}
-
-      {/* PM Detail Dialog */}
-      <Dialog open={!!selectedPM} onClose={() => setSelectedPM(null)} maxWidth="md" fullWidth>
-        <DialogTitle>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Typography variant="h6">{selectedPM?.name}</Typography>
-            <Chip 
-              label={getStatusLabel(selectedPM?.status)} 
-              color={getStatusColor(selectedPM?.status)} 
-            />
-          </Box>
-        </DialogTitle>
-        <DialogContent dividers>
-          {selectedPM && (
-            <Grid container spacing={3}>
-              <Grid item xs={12} md={6}>
-                <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                  Schedule Details
-                </Typography>
-                <List dense>
-                  <ListItem>
-                    <ListItemText primary="Template" secondary={selectedPM.template} />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemText primary="Frequency" secondary={selectedPM.frequency} />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemText primary="Estimated Hours" secondary={`${selectedPM.estimatedHours} hours`} />
-                  </ListItem>
-                  <ListItem>
-                    <ListItemText primary="Assigned To" secondary={selectedPM.assignedTo} />
-                  </ListItem>
-                </List>
-              </Grid>
-
-              <Grid item xs={12} md={6}>
-                <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                  Covered Assets ({selectedPM.assets.length})
-                </Typography>
-                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                  {selectedPM.assets.map(asset => (
-                    <Chip key={asset} label={asset} variant="outlined" />
-                  ))}
-                </Box>
-
-                <Box sx={{ mt: 3 }}>
-                  <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                    Compliance Rate
-                  </Typography>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <LinearProgress 
-                      variant="determinate" 
-                      value={selectedPM.compliance} 
-                      color={getComplianceColor(selectedPM.compliance)}
-                      sx={{ width: 150, height: 10, borderRadius: 1 }}
-                    />
-                    <Typography variant="h6">{selectedPM.compliance}%</Typography>
-                  </Box>
-                </Box>
-              </Grid>
-
-              <Grid item xs={12}>
-                <Alert severity={selectedPM.status === 'OVERDUE' ? 'error' : 'info'}>
-                  Next Due: <strong>{selectedPM.nextDue}</strong> | Last Completed: <strong>{selectedPM.lastCompleted}</strong>
-                </Alert>
-              </Grid>
-            </Grid>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setSelectedPM(null)}>Close</Button>
-          <Button onClick={notBuilt} variant="contained" startIcon={<PlayArrow />}>
-            Generate Work Order
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Template Detail Dialog */}
-      <Dialog open={!!selectedTemplate} onClose={() => setSelectedTemplate(null)} maxWidth="md" fullWidth>
-        <DialogTitle>{selectedTemplate?.name}</DialogTitle>
-        <DialogContent dividers>
-          {selectedTemplate && (
-            <Grid container spacing={3}>
-              <Grid item xs={12}>
-                <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                  Task Checklist
-                </Typography>
-                <List dense>
-                  {selectedTemplate.tasks.map((task, index) => (
-                    <ListItem key={index}>
-                      <ListItemIcon>
-                        <Checkbox inputProps={{ 'aria-label': task }} disabled />
-                      </ListItemIcon>
-                      <ListItemText primary={task} />
-                    </ListItem>
-                  ))}
-                </List>
-              </Grid>
-
-              <Grid item xs={12}>
-                <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                  Required Parts
-                </Typography>
-                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                  {selectedTemplate.partsRequired.map((part, index) => (
-                    <Chip key={index} label={part} variant="outlined" />
-                  ))}
-                </Box>
-              </Grid>
-
-              <Grid item xs={12}>
-                <Box sx={{ display: 'flex', gap: 3 }}>
-                  <Box>
-                    <Typography variant="subtitle2" color="text.secondary">
-                      Estimated Time
-                    </Typography>
-                    <Typography variant="body1">{selectedTemplate.estimatedHours} hours</Typography>
-                  </Box>
-                  <Box>
-                    <Typography variant="subtitle2" color="text.secondary">
-                      Skill Level
-                    </Typography>
-                    <Typography variant="body1">{selectedTemplate.skillLevel}</Typography>
-                  </Box>
-                </Box>
-              </Grid>
-            </Grid>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setSelectedTemplate(null)}>Close</Button>
-          <Button onClick={notBuilt} variant="outlined" startIcon={<ContentCopy />}>Duplicate</Button>
-          <Button onClick={notBuilt} variant="contained" startIcon={<Edit />}>Edit Template</Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Create PM Schedule Dialog */}
-      <Dialog open={showCreateDialog} onClose={() => setShowCreateDialog(false)} maxWidth="md" fullWidth>
-        <DialogTitle>Create PM Schedule</DialogTitle>
-        <DialogContent>
-          <Grid container spacing={3} sx={{ mt: 1 }}>
-            <Grid item xs={12}>
-              <TextField fullWidth label="Schedule Name" placeholder="e.g., Weekly Saw Inspection" />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Template</InputLabel>
-                <Select label="Template" defaultValue="">
-                  {pmTemplates.map(t => (
-                    <MenuItem key={t.id} value={t.id}>{t.name}</MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Frequency</InputLabel>
-                <Select label="Frequency" defaultValue="Weekly">
-                  <MenuItem value="Daily">Daily</MenuItem>
-                  <MenuItem value="Weekly">Weekly</MenuItem>
-                  <MenuItem value="Bi-Weekly">Bi-Weekly</MenuItem>
-                  <MenuItem value="Monthly">Monthly</MenuItem>
-                  <MenuItem value="Quarterly">Quarterly</MenuItem>
-                  <MenuItem value="Annual">Annual</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <TextField fullWidth type="date" label="Start Date" InputLabelProps={{ shrink: true }} />
-            </Grid>
-            <Grid item xs={12} md={6}>
-              <FormControl fullWidth>
-                <InputLabel>Assign To</InputLabel>
-                <Select label="Assign To" defaultValue="">
-                  <MenuItem value="Mike Johnson">Mike Johnson</MenuItem>
-                  <MenuItem value="Tom Davis">Tom Davis</MenuItem>
-                  <MenuItem value="Sarah Williams">Sarah Williams</MenuItem>
-                </Select>
-              </FormControl>
-            </Grid>
-            <Grid item xs={12}>
-              <Typography variant="subtitle2" gutterBottom>Select Assets</Typography>
-              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                {['SAW-01', 'SAW-02', 'SAW-03', 'ROUTER-01', 'FORKLIFT-01'].map(asset => (
-                  <FormControlLabel
-                    key={asset}
-                    control={<Checkbox size="small" />}
-                    label={asset}
-                  />
-                ))}
-              </Box>
-            </Grid>
-            <Grid item xs={12}>
-              <FormControlLabel
-                control={<Switch defaultChecked />}
-                label="Auto-generate work orders when due"
-              />
-            </Grid>
-          </Grid>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setShowCreateDialog(false)}>Cancel</Button>
-          <Button 
-            variant="contained" 
-            onClick={() => { setShowCreateDialog(false); sayNotBuilt('Create PM schedule'); }}
-          >
-            Create Schedule
-          </Button>
-        </DialogActions>
-      </Dialog>
+        )}
+      </Paper>
+      <ScheduleDialog open={editing !== undefined} schedule={editing || null} onClose={() => setEditing(undefined)} onSaved={saved} />
+      <TemplateDialog open={newTemplate} onClose={() => setNewTemplate(false)} onSaved={saved} />
+      <HistoryDialog schedule={history} onClose={() => setHistory(null)} />
+      <MeterDialog schedule={meter} onClose={() => setMeter(null)} onSaved={saved} />
+      {notice}
     </Box>
-  );
-};
-
-export default PMSchedules;
+  )
+}

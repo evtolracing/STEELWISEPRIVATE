@@ -64,7 +64,8 @@ if [ -z "$QUICK" ]; then
   fuser -k 3001/tcp >/dev/null 2>&1 || true
   export QA_DATABASE_URL="postgresql://postgres:$PGPASSWORD@localhost:5432/steelwise_qa" DATABASE_URL="postgresql://postgres:$PGPASSWORD@localhost:5432/steelwise_qa"
   export DIRECT_URL="$DATABASE_URL"
-  step build-fixtures qa/tools/rebuild-qa-db.sh
+  # The module walk-throughs (safety, people and assets, quality, executive) read their module's records: the data packs.
+  step build-fixtures bash -c 'qa/tools/rebuild-qa-db.sh && for f in safety people-assets exec-cq supplier-quality production-quality; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f src/backend/prisma/data-pack/$f.sql >/dev/null || exit 1; done && echo "fixtures and module packs loaded"'
   (PORT=3001 nohup qa/tools/start-qa-server.sh > "$OUT/server-3001-fixtures.log" 2>&1 &)
   wait_for $API/api/health || { echo "fixture server did not start"; tail -20 "$OUT/server-3001-fixtures.log"; }
   for t in ui-order-flow ui-floor-to-ship ui-core-data ui-safety ui-people-assets ui-supplier-quality ui-production-quality ui-freight-sim ui-exec-cq; do
@@ -72,6 +73,8 @@ if [ -z "$QUICK" ]; then
   done
 fi
 fuser -k 3001/tcp 5199/tcp >/dev/null 2>&1 || true
+# Some suites also write their result into qa/results/; the nightly copies are in $OUT, so the repository is put back.
+cp -r qa/results "$OUT/qa-results" 2>/dev/null; git checkout -q -- qa/results 2>/dev/null; git clean -fq qa/results 2>/dev/null
 
 pass=0; fail=0; for s in "${steps[@]}"; do case "$s" in *'"PASS"'*) pass=$((pass + 1));; *) fail=$((fail + 1));; esac; done
 printf '{"started":"%s","finished":"%s","commit":"%s","database":"%s","passed":%d,"failed":%d,"steps":[%s]}\n' \

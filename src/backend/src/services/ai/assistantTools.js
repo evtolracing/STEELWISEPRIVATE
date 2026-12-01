@@ -266,6 +266,22 @@ export function aggregate(rows, { groupBy, sum, top = 30 } = {}) {
   };
 }
 
+/**
+ * The fields a record has, as the paths group_by, sum and date_field take: top-level values and one
+ * level into nested objects ("buyer.name"). Shown to the model when it names a field no record has.
+ */
+export function fieldsOf(record) {
+  if (!record || typeof record !== 'object') return [];
+  const out = [];
+  for (const [k, v] of Object.entries(record)) {
+    if (Array.isArray(v)) continue;
+    if (v && typeof v === 'object') {
+      for (const [k2, v2] of Object.entries(v)) if (v2 === null || typeof v2 !== 'object') out.push(`${k}.${k2}`);
+    } else out.push(k);
+  }
+  return out.slice(0, 80);
+}
+
 /** The record area a lookup belongs to, for the audit line: "/api/orders/123" → "orders". */
 export const areaOf = (path) => String(path || '').replace(/^\/api\/(v1\/)?/, '').split('/')[0] || 'unknown';
 
@@ -330,12 +346,18 @@ export async function runTool(call, { app, req }) {
         try { const more = listOf(JSON.parse(pg.text)); if (more) rows.push(...more.rows); } catch { /* skip a page that is not JSON */ }
       }
     }
+    // A field no record has would count everything as "(none)" or sum to 0: say so, with the real fields.
+    const dateAsked = typeof args.date_field === 'string' && args.date_field.trim() ? args.date_field.trim() : null;
+    const missing = rows.length ? [groupBy, sum, dateAsked].filter((f) => f && !rows.some((r) => { const v = valueAt(r, f); return v !== undefined && v !== null && v !== ''; })) : [];
+    if (missing.length) {
+      return { text: JSON.stringify({ error: `No record here has the field ${missing.map((f) => `"${f}"`).join(' or ')}. Ask again with one of fieldsAvailable.`, fieldsAvailable: fieldsOf(rows[0]) }).slice(0, MAX_CHARS), area };
+    }
     const needle = typeof args.match === 'string' && args.match.trim() ? args.match.trim().toLowerCase() : null;
     if (needle) rows = rows.filter((r) => JSON.stringify(r).toLowerCase().includes(needle));
     let dateField = null;
     if (from || to) {
-      dateField = typeof args.date_field === 'string' && args.date_field.trim() ? args.date_field.trim()
-        : ['invoiceDate', 'orderDate', 'shipDate', 'scheduledDate', 'createdAt'].find((f) => rows.some((r) => valueAt(r, f)));
+      dateField = dateAsked
+        || ['invoiceDate', 'orderDate', 'shipDate', 'scheduledDate', 'createdAt'].find((f) => rows.some((r) => valueAt(r, f)));
       rows = rows.filter((r) => { const d = String(valueAt(r, dateField) || '').slice(0, 10); return d && (!from || d >= from) && (!to || d <= to); });
     }
     const result = aggregate(rows, { groupBy, sum });

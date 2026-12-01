@@ -326,7 +326,7 @@ router.post('/', async (req, res) => {
     const config = cleanConfig(req.body?.config);
 
     if (await aiProvider.toolProvider()) {
-      const answer = await runAgent({ messages: userMessages, user: req.user, app: req.app, req, config });
+      const answer = await runAgent({ messages: userMessages, user: req.user, app: req.app, req, config, timeZone: req.body?.timeZone });
       await recordAsked(req.user, answer.areas, 'ANSWERED', { lookups: answer.lookups, refusedLookups: answer.refused, mode: 'lookups' });
       return res.json({ content: answer.content || 'I could not put an answer together. Please ask again.', queryTypes: answer.areas, hasDbData: answer.lookups > 0 });
     }
@@ -407,7 +407,7 @@ router.post('/stream', async (req, res) => {
 
     if (await aiProvider.toolProvider()) {
       sendSSE('meta', { queryTypes: [], hasDbData: false, mode: 'lookups' });
-      const answer = await runAgent({ messages: userMessages, user: req.user, app: req.app, req, config, onStatus: (text) => sendSSE('status', { text }) });
+      const answer = await runAgent({ messages: userMessages, user: req.user, app: req.app, req, config, timeZone: req.body?.timeZone, onStatus: (text) => sendSSE('status', { text }) });
       const content = answer.content || 'I could not put an answer together. Please ask again.';
       sendSSE('meta', { queryTypes: answer.areas, hasDbData: answer.lookups > 0, mode: 'lookups' });
       // Sent a sentence at a time, so the voice can start on the first sentence.

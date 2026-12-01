@@ -301,6 +301,8 @@ export default function HeaderAIAssistant() {
         body: JSON.stringify({
           messages: newMessages.slice(-10),
           config: { temperature: 0.7, maxTokens: 800 },
+          // "Today" and "this month" are the person's own, not the server's (UTC).
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         }),
       });
 

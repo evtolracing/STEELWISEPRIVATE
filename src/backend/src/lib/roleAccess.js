@@ -104,6 +104,8 @@ const WRITE_RULES = [
   [(p) => under(p, '/api/assets'), ['maintenance', 'PRODUCTION_MANAGER'], 'Equipment records', 'maintenance or the production manager'],
   [(p, m) => under(p, '/api/maintenance-orders') && m === 'DELETE', ['MAINTENANCE_MANAGER', 'PRODUCTION_MANAGER'], 'Deleting a maintenance order', 'the maintenance or production manager'],
   [(p) => under(p, '/api/maintenance-orders'), ['maintenance', 'production'], 'Maintenance orders', 'maintenance or production staff'],
+  [(p) => under(p, '/api/maintenance'), ['maintenance', 'production'], 'Preventive maintenance and spare parts', 'maintenance or production staff'],
+  [(p) => under(p, '/api/training'), ['PRODUCTION_MANAGER', 'SCHEDULER', 'WORKCENTER_LEAD'], 'Training records', 'the production manager, a scheduler or a work center lead'],
   [(p) => under(p, '/api/drop-tags/templates'), ['PRODUCTION_MANAGER', 'INVENTORY_MANAGER', 'PACKAGING_LEAD'], 'Tag templates', 'the production manager, the inventory manager or the packaging lead'],
   // Releasing or holding a package is an inspection decision: the same people as inspections (Phase 8, N-008).
   [(p) => /^\/api\/drop-tags\/packages\/[^/]+\/qc-(release|hold)$/.test(p), ['quality', 'PRODUCTION_MANAGER'], 'Releasing or holding a package', 'quality staff or the production manager'],

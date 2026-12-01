@@ -209,6 +209,11 @@ const CHANGES = [
   [(p) => under(p, '/api/staff'), 'staff'],
   [(p) => under(p, '/api/assets'), 'assets'],
   [(p) => under(p, '/api/maintenance-orders'), 'maintenance'],
+  // People and assets (2026-12-01): preventive maintenance and spare parts belong with maintenance orders;
+  // training records with the operator records. Contractor and visitor changes fall to general
+  // (routes/contractors.js asks for contractors:view itself before a registry change).
+  [(p) => under(p, '/api/maintenance'), 'maintenance'],
+  [(p) => under(p, '/api/training'), 'staff'],
   [(p) => under(p, '/api/drop-tags/templates'), 'tagTemplates'],
   [(p) => /^\/api\/drop-tags\/packages\/[^/]+\/qc-(release|hold)$/.test(p), 'dropTags', 'qcRelease'],
   [(p) => under(p, '/api/drop-tags'), 'dropTags'],

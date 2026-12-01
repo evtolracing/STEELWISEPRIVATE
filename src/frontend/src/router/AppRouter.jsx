@@ -537,7 +537,7 @@ const router = createBrowserRouter([
         path: 'contractors/active',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Contractor and visitor management"><ActiveVisitorsDashboard /></SampleScreen>
+            <ActiveVisitorsDashboard />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -546,7 +546,7 @@ const router = createBrowserRouter([
         path: 'contractors/registry',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Contractor and visitor management"><ContractorRegistryPage /></SampleScreen>
+            <ContractorRegistryPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -555,7 +555,7 @@ const router = createBrowserRouter([
         path: 'contractors/invitations',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Contractor and visitor management"><PreRegistrationPage /></SampleScreen>
+            <PreRegistrationPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -564,7 +564,7 @@ const router = createBrowserRouter([
         path: 'contractors/kiosk',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Contractor and visitor management"><CheckInKiosk /></SampleScreen>
+            <CheckInKiosk />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -575,7 +575,7 @@ const router = createBrowserRouter([
         path: 'training/dashboard',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Training and certifications"><TrainingDashboard /></SampleScreen>
+            <TrainingDashboard />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -584,7 +584,7 @@ const router = createBrowserRouter([
         path: 'training/courses',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Training and certifications"><CourseCatalogPage /></SampleScreen>
+            <CourseCatalogPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -593,7 +593,7 @@ const router = createBrowserRouter([
         path: 'training/my-certs',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Training and certifications"><MyCertificationsPage /></SampleScreen>
+            <MyCertificationsPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -602,7 +602,7 @@ const router = createBrowserRouter([
         path: 'training/matrix',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Training and certifications"><CompetencyMatrixPage /></SampleScreen>
+            <CompetencyMatrixPage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -680,7 +680,7 @@ const router = createBrowserRouter([
         path: 'maintenance/dashboard',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Maintenance"><MaintenanceDashboard /></SampleScreen>
+            <MaintenanceDashboard />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -707,7 +707,7 @@ const router = createBrowserRouter([
         path: 'maintenance/pm-schedules',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Maintenance"><PMSchedules /></SampleScreen>
+            <PMSchedules />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,
@@ -716,7 +716,7 @@ const router = createBrowserRouter([
         path: 'maintenance/parts',
         element: (
           <Suspense fallback={<PageLoader />}>
-            <SampleScreen what="Maintenance"><PartsInventory /></SampleScreen>
+            <PartsInventory />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,

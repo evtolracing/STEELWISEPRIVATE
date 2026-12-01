@@ -44,3 +44,11 @@ export function reservationProblem({ line, order, coil, inventory, houseOrgIds =
   }
   return null;
 }
+
+/**
+ * "At least this much" for a stock quantity read back from the database. A quantity such as 81.76 has no exact
+ * binary form: sent back as a number it can arrive as 81.76000000000001, and "on hand >= 81.76000000000001" is
+ * false for a balance of exactly 81.76. A millionth of the unit is allowed for, far below anything weighed.
+ */
+export const QTY_EPS = 1e-6;
+export const atLeastQty = (qty) => ({ gte: Number(qty) - QTY_EPS });

@@ -26,6 +26,7 @@
  */
 import { customerLevel, levelPrice } from '../lib/customerPricing.js';
 import { Router } from 'express';
+import { atLeastQty } from '../lib/reservationRules.js';
 import prisma from '../lib/db.js';
 import { ci } from '../lib/dbText.js';
 import { createNumbered, padded } from '../lib/numbering.js';
@@ -145,7 +146,7 @@ async function takeShelfStock(tx, { sale, orderId, userId }) {
       if (take <= 0) continue;
       // Conditional: two sales at once cannot both take the last piece.
       const moved = await tx.inventory.updateMany({
-        where: { id: row.id, qtyAvailable: { gte: take }, qtyOnHand: { gte: take } },
+        where: { id: row.id, qtyAvailable: atLeastQty(take), qtyOnHand: atLeastQty(take) },
         data: { qtyOnHand: { decrement: take }, qtyAvailable: { decrement: take }, lastMovement: new Date() },
       });
       if (!moved.count) continue;

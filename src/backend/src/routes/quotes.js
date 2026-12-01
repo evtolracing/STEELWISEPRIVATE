@@ -181,6 +181,15 @@ router.post('/:id/reject', handle('reject quote', async (req, res) => {
   res.json(await rejectQuote(req.params.id, req.body || {}));
 }));
 
+/** Who buys, which branch sells and which company is the seller on the order a quote becomes. */
+export function quoteOrderParties(quote, branch) {
+  return {
+    buyerId: quote.rfq.customerId,
+    ...(branch?.id && { locationId: branch.id }),
+    ...(branch?.ownerId && { sellerId: branch.ownerId }),
+  };
+}
+
 /**
  * Accept a quote and create its sales order, in one transaction. `actor` is the staff user;
  * for the partner API it is `{ id: <the user who wrote the quote>, via: 'partner' }` and
@@ -199,6 +208,9 @@ export async function acceptQuote(id, body = {}, actor, { customerId, onOrder } 
   // The order bills what the quote said. A quote written before quotes carried tax gets its tax
   // now, by the same rule 27 every other order is taxed by.
   const branchId = quote.locationId || quote.rfq.locationId || null;
+  // The company that owns the selling branch is the seller, as on an order taken at the desk: without it
+  // the branch's own stock cannot be reserved for the order by staff of another company of the group.
+  const parties = quoteOrderParties(quote, branchId ? await prisma.location.findUnique({ where: { id: branchId }, select: { id: true, ownerId: true } }) : null);
   const subtotal = num(quote.subtotal);
   const taxAmount = quote.taxAmount != null ? num(quote.taxAmount)
     : (await orderTax({ subtotal, customerId: quote.rfq.customerId, shipToState: body.shipToState, branchState: await branchStateFor(actor?.id ? actor : { id: userId }, branchId) })).taxAmount;
@@ -213,7 +225,7 @@ export async function acceptQuote(id, body = {}, actor, { customerId, onOrder } 
       await move(tx, quote, 'ACCEPTED', { acceptedAt: new Date() });
       const created = await tx.order.create({
         data: {
-          orderNumber, orderType: 'SO', status: gate.status, buyerId: quote.rfq.customerId, ...(branchId && { locationId: branchId }),
+          orderNumber, orderType: 'SO', status: gate.status, ...parties,
           shipToAddress: body.shipToAddress ? String(body.shipToAddress) : null, shipToCity: body.shipToCity ? String(body.shipToCity) : null,
           shipToState: body.shipToState ? String(body.shipToState) : null, shipToZip: body.shipToZip ? String(body.shipToZip) : null,
           subtotal, taxAmount, freightAmount, totalAmount,

@@ -16,7 +16,7 @@ import { Router } from 'express';
 import prisma from '../lib/db.js';
 import { createNumbered, padded, retryOverlap } from '../lib/numbering.js';
 import { orderMoveError, positiveQty } from '../lib/workflowRules.js';
-import { reservationProblem } from '../lib/reservationRules.js';
+import { reservationProblem, atLeastQty } from '../lib/reservationRules.js';
 
 const STALE_EDIT = 'This order was just changed by someone else. Reload and try again.';
 import { closeoutOf, openOrders, orderCost } from '../lib/orderCloseout.js';
@@ -488,7 +488,7 @@ router.post('/:id/allocate', async (req, res) => {
       if (qty > open + 1e-9) return fail(409, `Only ${Math.max(open, 0)} is still unreserved on this line`);
       // Only succeeds while enough is still available, so two reservations can't both take the last of it.
       const taken = await tx.inventory.updateMany({
-        where: { coilId, qtyAvailable: { gte: qty } },
+        where: { coilId, qtyAvailable: atLeastQty(qty) },
         data: { qtyAllocated: { increment: qty }, qtyAvailable: { decrement: qty } },
       });
       if (!taken.count) return fail(409, `Not enough available: ${Number(coil.inventory.qtyAvailable)} on hand to reserve`);

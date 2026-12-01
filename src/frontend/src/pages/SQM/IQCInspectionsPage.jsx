@@ -58,7 +58,7 @@ function PickReceiptDialog({ open, plans, onClose, onStarted }) {
         </DialogContent>
         <DialogActions><Button onClick={onClose}>Cancel</Button></DialogActions>
       </Dialog>
-      <StartInspectionDialog receipt={chosen} plans={plans} onClose={() => setChosen(null)} onStarted={onStarted} />
+      <StartInspectionDialog receipt={chosen} plans={plans} onClose={() => setChosen(null)} onStarted={(insp) => { setChosen(null); onStarted(insp) }} />
     </>
   )
 }
@@ -84,8 +84,9 @@ function InspectionDialog({ id, plans, onClose, onChanged, say }) {
     if (!row) return
     setEntered(Object.fromEntries(row.measurements.map((m) => [m.key, m.measured == null ? '' : String(m.measured)])))
     setMtrChecked(Boolean(row.mtrChecked)); setMtrMatches(row.mtrMatches ?? null); setMtrNotes(row.mtrNotes || ''); setNotes(row.notes || '')
-    setSamplingPlan(row.samplingPlan); setLotPieces(String(row.lotPieces ?? 1)); setProblem('')
+    setSamplingPlan(row.samplingPlan); setLotPieces(String(row.lotPieces ?? 1))
   }, [row])
+  useEffect(() => { setProblem('') }, [id])
 
   const groups = useMemo(() => {
     const by = {}

@@ -198,17 +198,26 @@ function CarDialog({ id, options, onClose, onChanged, say }) {
             {row.claims.length === 0 && <Typography variant="body2" color="text.secondary">No claim is linked to this corrective action.</Typography>}
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
               {row.claims.map((c) => (
-                <Chip key={c.id} label={`${c.claimNumber}: ${c.customer?.name || ''}, ${words(c.defectType).toLowerCase()}`} variant="outlined" onClick={() => navigate(`/customer-quality/claims?open=${c.id}`)}
+                <Chip key={c.id} label={`${c.claimNumber}: ${c.customer || ''}, ${words(c.defectType).toLowerCase()}`} variant="outlined" onClick={() => navigate(`/customer-quality/claims?open=${c.id}`)}
                   onDelete={locked ? undefined : () => act(`/claims/${c.id}`, 'DELETE', undefined, 'Claim unlinked')} deleteIcon={<Tooltip title="Unlink"><UnlinkIcon /></Tooltip>} data-claim={c.claimNumber} />
               ))}
             </Stack>
+
+            {row.ncrs?.length > 0 && (
+              <Box sx={{ mt: 2 }} data-panel="ncrs">
+                <Typography variant="subtitle2" gutterBottom>Production nonconformances that name this CAR</Typography>
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                  {row.ncrs.map((n) => <Chip key={n.id} variant="outlined" label={`${n.ncrNumber}: ${n.title} (${words(n.status).toLowerCase()})`} onClick={() => navigate('/production-quality/ncr')} />)}
+                </Stack>
+              </Box>
+            )}
 
             <Divider sx={{ my: 2 }} />
             <Typography variant="subtitle2" gutterBottom>Supplier corrective action</Typography>
             {row.scar ? (
               <Alert severity="info" data-alert="scar" action={<Button color="inherit" size="small" onClick={() => navigate(`/sqm/scar?open=${row.scar.id}`)}>Open</Button>}>{row.scar.scarNumber} with {row.scar.supplier?.name} ({words(row.scar.status).toLowerCase()})</Alert>
             ) : row.rootCauseCategory === 'MILL' && !locked ? (
-              <Button size="small" variant="outlined" onClick={raiseScar} disabled={busy || dirty} data-action="raise-scar">Raise a SCAR with the mill</Button>
+              <Button size="small" variant="outlined" onClick={() => ((row.claims || []).some((c) => c.heatId) ? raiseScar() : setDialog('scar'))} disabled={busy || dirty} data-action="raise-scar">Raise a SCAR with the mill</Button>
             ) : (
               <Typography variant="body2" color="text.secondary">{locked ? 'None was raised.' : 'When the root cause is the mill, save it and a SCAR can be raised with the supplier from here.'}</Typography>
             )}

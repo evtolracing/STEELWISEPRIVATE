@@ -354,7 +354,7 @@ router.post('/claims/:id/return', handle('open the return', async (req, res) => 
   if (!taken.count) refuse(409, 'This claim already has a return');
   let answer;
   try {
-    answer = await askReturns(req, { method: 'POST', url: '/', body: { orderId: row.orderId, reason: `Claim ${row.claimNumber}: ${row.description}`.slice(0, 500), lines: lines.map((l) => ({ orderLineId: l?.orderLineId, quantity: l?.quantity, disposition: l?.disposition || 'INSPECT', ...(l?.coilId && { coilId: l.coilId }), ...(l?.notes && { notes: l.notes }) })) } });
+    answer = await askReturns(req, { method: 'POST', url: '/from-claim', body: { claimId: row.id, claimNumber: row.claimNumber, orderId: row.orderId, reason: `Claim ${row.claimNumber}: ${row.description}`.slice(0, 500), lines: lines.map((l) => ({ orderLineId: l?.orderLineId, quantity: l?.quantity, disposition: l?.disposition || 'INSPECT', ...(l?.coilId && { coilId: l.coilId }), ...(l?.notes && { notes: l.notes }) })) } });
   } catch (error) {
     answer = { status: 500, body: { error: 'The return could not be made' } };
   }
@@ -382,6 +382,8 @@ async function decorateCars(rows) {
     prisma.organization.findMany({ where: { id: { in: [...new Set(rows.map((r) => r.scar?.supplierId).filter(Boolean))] } }, select: { id: true, name: true, code: true } }),
     namesOf(rows.flatMap((r) => [r.ownerId, r.createdById, r.verifiedById, r.closedById, ...(r.steps || []).map((s) => s.completedById), ...(r.actions || []).flatMap((a) => [a.ownerId, a.completedById])])),
   ]);
+  // Production nonconformances name their corrective action by its number (Nonconformance.carReference, free text).
+  const cited = await prisma.nonconformance.findMany({ where: { carReference: { in: rows.map((r) => r.carNumber) } }, select: { id: true, ncrNumber: true, status: true, title: true, carReference: true }, orderBy: { ncrNumber: 'asc' } });
   const cust = Object.fromEntries(customers.map((c) => [c.id, c.name])); const sup = Object.fromEntries(suppliers.map((s) => [s.id, s]));
   const today = addDays(new Date(), 0);
   return rows.map((r) => {
@@ -392,6 +394,7 @@ async function decorateCars(rows) {
       claims: (r.claims || []).map((c) => ({ ...c.claim, customer: cust[c.claim.customerId] || null })),
       actions: (r.actions || []).map((a) => ({ ...a, owner: names[a.ownerId] || null, completedBy: names[a.completedById] || null, overdue: !a.completedAt && Boolean(a.dueDate) && a.dueDate < today })),
       scar: r.scar ? { ...r.scar, supplier: sup[r.scar.supplierId] || null } : null,
+      ncrs: cited.filter((n) => n.carReference === r.carNumber).map(({ carReference, ...n }) => n),
       owner: names[r.ownerId] || null, createdBy: names[r.createdById] || null, verifiedBy: names[r.verifiedById] || null, closedBy: names[r.closedById] || null,
       overdue: live && Boolean(r.dueDate) && r.dueDate < today,
     };

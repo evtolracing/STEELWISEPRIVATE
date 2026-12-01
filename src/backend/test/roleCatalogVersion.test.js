@@ -11,10 +11,14 @@ import { COST_VIEWERS, MONEY_MANAGERS } from '../src/lib/roleAccess.js';
 import { seedSql } from '../scripts/permission-defaults.js';
 
 const NEW = Object.keys(ADDED_IN);
+// Catalog 4 (2026-12-01) opened supplier quality and customer quality to the departments whose screens they are,
+// so sales and warehouse roles hold some of those; the rights of catalogs 2 and 3 were manager rights only.
+const MANAGER_ONLY = NEW.filter((p) => ADDED_IN[p] < 4);
+const QUALITY_4 = NEW.filter((p) => ADDED_IN[p] === 4);
 const row = (name, grants, more = {}) => ({ id: name, name, grants, isSystem: true, isActive: true, baseRole: name, ...more });
 
 test('every permission added after the first catalog is a real permission with a version', () => {
-  assert.equal(CATALOG_VERSION, 3);
+  assert.equal(CATALOG_VERSION, 4);
   for (const p of NEW) { assert.ok(PERMISSION_SET.has(p), p); assert.ok(ADDED_IN[p] > 1 && ADDED_IN[p] <= CATALOG_VERSION, p); }
   assert.deepEqual(addedSince(1).sort(), [...NEW].sort());
   assert.deepEqual(addedSince(CATALOG_VERSION), []);
@@ -41,7 +45,12 @@ test('the defaults give each new right to exactly the roles whose names held it'
   for (const p of ['sales:setListPrice', 'sales:approveOverride', 'customers:setCredit', 'orders:releaseCreditHold']) assert.deepEqual(holders(p), named(MONEY_MANAGERS), p);
   assert.deepEqual(holders('sales:editProducts'), named(COST_VIEWERS));
   assert.deepEqual(holders('sales:editGrades'), named(new Set([...COST_VIEWERS, 'QC_MANAGER'])));
-  for (const r of ['CSR', 'SALES_REP', 'OPERATOR', 'SHIPPING', 'VIEWER', 'CUSTOMER']) for (const p of NEW) assert.ok(!BUILTIN_DEFAULTS[r]?.grants.includes(p), `${r} ${p}`);
+  for (const r of ['CSR', 'SALES_REP', 'OPERATOR', 'SHIPPING', 'VIEWER', 'CUSTOMER']) for (const p of MANAGER_ONLY) assert.ok(!BUILTIN_DEFAULTS[r]?.grants.includes(p), `${r} ${p}`);
+  // Catalog 4: sales enters claims but does not decide them or touch supplier records; only the quality manager approves a supplier.
+  assert.ok(BUILTIN_DEFAULTS.CSR.grants.includes('customerQuality:create') && !BUILTIN_DEFAULTS.CSR.grants.includes('customerQuality:decide') && !BUILTIN_DEFAULTS.CSR.grants.includes('supplierQuality:create'));
+  assert.ok(holders('supplierQuality:approve').includes('QC_MANAGER') && !holders('supplierQuality:approve').includes('INVENTORY_MANAGER') && holders('supplierQuality:create').includes('INVENTORY_MANAGER'));
+  assert.ok(holders('customerQuality:decide').includes('QC_MANAGER') && !holders('customerQuality:decide').includes('CSR'));
+  for (const r of Object.keys(BUILTIN_DEFAULTS).filter((x) => /^(OPERATOR|CUSTOMER|VIEWER)/.test(x))) for (const p of QUALITY_4) assert.ok(!BUILTIN_DEFAULTS[r].grants.includes(p), `${r} ${p}`);
   assert.ok(holders('inventory:adjust').includes('INVENTORY_MANAGER'));
   assert.ok(holders('jobs:releaseQualityHold').includes('QC_MANAGER'));
   assert.ok(holders('staff:viewPay').includes('PRODUCTION_MANAGER'));
@@ -58,8 +67,11 @@ test('a role saved before the new boxes existed keeps what its name gave it', ()
 
 test('a role that never had the right by name does not get it', () => {
   const read = storedRole(row('CSR', ['sales:view', 'customers:edit']));
-  for (const p of NEW) assert.ok(!read.grants.includes(p), p);
-  assert.deepEqual(read.grants, ['sales:view', 'customers:edit']);
+  for (const p of MANAGER_ONLY) assert.ok(!read.grants.includes(p), p);
+  // What the name CSR gave under catalog 4 comes with it; nothing else does.
+  assert.deepEqual(read.grants, ['sales:view', 'customers:edit', ...QUALITY_4.filter((p) => BUILTIN_DEFAULTS.CSR.grants.includes(p))]);
+  const operator = storedRole(row('OPERATOR_SAW', ['shopFloor:view']));
+  assert.deepEqual(operator.grants, ['shopFloor:view']);
 });
 
 test('once a role is saved under this catalog, an unticked box stays unticked', () => {
@@ -72,7 +84,7 @@ test('once a role is saved under this catalog, an unticked box stays unticked', 
 });
 
 test('the mark never reaches the grants the server works with, and is written once', () => {
-  const read = storedRole(row('CSR', ['sales:view', '@catalog:2']));
+  const read = storedRole(row('CSR', ['sales:view', catalogMark()]));
   assert.deepEqual(read.grants, ['sales:view']);
   assert.deepEqual(toStore(toStore(['sales:view'])), ['sales:view', catalogMark()]);
   assert.ok(!PERMISSION_SET.has(catalogMark()));

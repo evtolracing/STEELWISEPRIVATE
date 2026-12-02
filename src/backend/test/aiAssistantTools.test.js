@@ -218,7 +218,8 @@ test('the instructions name the person and keep the ground rules', () => {
   const p = agentSystemPrompt(describeUser({ firstName: 'A', lastName: 'B', role: 'SALES_REP' }), new Date('2026-12-01T17:00:00Z'));
   assert.match(p, /A B \(role SALES_REP\)/);
   assert.match(p, /2026-12-01/);
-  assert.match(p, /You can read; you cannot change anything/);
+  assert.match(p, /You change nothing yourself/);
+  assert.match(p, /only when the person presses Confirm/);
   assert.match(p, /\/api\/invoices\/aging/);
   assert.match(p, /"open" orders are PENDING, CONFIRMED, PARTIAL and HOLD/);
   assert.doesNotMatch(p, /picked one branch/);

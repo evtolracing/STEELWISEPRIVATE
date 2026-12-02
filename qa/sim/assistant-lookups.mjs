@@ -33,10 +33,10 @@ const stub = http.createServer((req, res) => {
     if (!toolResults.length && body.tools?.length) {
       // The question is the lookup to make: "LOOKUP <path> <json params>".
       // "ARGS <json>" passes the tool arguments as they are (group_by, sum, from, to, date_field).
-      const opening = question.match(/^OPEN (\{.*\})$/);
+      const opening = question.match(/^(OPEN|PROPOSE) (\{.*\})$/);
       if (opening) {
         res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ id: 'x', object: 'chat.completion', created: 0, model: body.model, choices: [{ index: 0, message: { role: 'assistant', content: null, tool_calls: [{ id: 'call_o', type: 'function', function: { name: 'open_screen', arguments: opening[1] } }] }, finish_reason: 'tool_calls' }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } }));
+        res.end(JSON.stringify({ id: 'x', object: 'chat.completion', created: 0, model: body.model, choices: [{ index: 0, message: { role: 'assistant', content: null, tool_calls: [{ id: 'call_o', type: 'function', function: { name: opening[1] === 'OPEN' ? 'open_screen' : 'propose_change', arguments: opening[2] } }] }, finish_reason: 'tool_calls' }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } }));
         return;
       }
       const full = question.match(/^ARGS (\{.*\})$/);
@@ -105,7 +105,7 @@ try {
   // 1. The assistant is on Qwen and offers its two read-only tools and open_screen.
   const first = await ask('admin', 'LOOKUP /api/orders {"view":"summary"}');
   ok('the assistant answers through the Qwen address with the configured model', first.status === 200 && hits[0]?.model === 'qwen-plus' && hits[0]?.auth === 'Bearer qa-not-a-real-qwen-key', `${first.status} ${JSON.stringify(hits[0]?.model)}`);
-  ok('it offers its two read-only tools and open_screen', JSON.stringify(hits[0]?.tools) === '["look_up","list_addresses","open_screen"]', JSON.stringify(hits[0]?.tools));
+  ok('it offers its two read-only tools, open_screen and propose_change', JSON.stringify(hits[0]?.tools) === '["look_up","list_addresses","open_screen","propose_change"]', JSON.stringify(hits[0]?.tools));
   ok('the instructions name the person asking and their role', /QA admin \(role [A-Z_]+\)/.test(hits[0]?.messages?.[0]?.content || ''), hits[0]?.messages?.[0]?.content?.slice(0, 200));
 
   // 2. What it reads is what the person's own screen reads: same total for the admin.
@@ -211,6 +211,34 @@ try {
   const oldest = (jobsScreen.body || []).at(-1)?.jobNumber;
   const found = resultOf((await ask('admin', `ARGS ${JSON.stringify({ path: '/api/jobs', params: { search: oldest } })}`)).body.content);
   ok('the oldest job is found by its number, past the records a plain lookup shows', Boolean(oldest) && jobTotal > 20 && found.records?.some((j) => j.jobNumber === oldest), `${oldest} of ${jobTotal}: ${JSON.stringify(found).slice(0, 300)}`);
+
+  // 10f. Changes: proposed by the assistant, made only on Confirm, through the app's own route as the person.
+  const confirmAs = async (who, token) => {
+    const r = await fetch(`${BASE}/api/ai/assistant/confirm`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${await login(who)}` }, body: JSON.stringify({ token }) });
+    return { status: r.status, body: await r.json().catch(() => null) };
+  };
+  const pdb = prismaClient();
+  const target = (adminList || []).find((o) => o.status === 'CONFIRMED' && o.orderType === 'SO');
+  const proposed = await ask('admin', `PROPOSE ${JSON.stringify({ change: 'order_status', id: target?.id, status: 'HOLD' })}`);
+  const stillConfirmed = (await pdb.order.findUnique({ where: { id: target.id }, select: { status: true } })).status;
+  ok('proposing a change changes nothing and gives a Confirm card', proposed.body?.action?.type === 'confirm' && stillConfirmed === 'CONFIRMED' && /Put on hold order/.test(proposed.body.action.summary), `${stillConfirmed} ${JSON.stringify(proposed.body).slice(0, 300)}`);
+  const otherConfirms = await confirmAs('operator', proposed.body?.action?.token);
+  ok('someone else cannot press Confirm on it', otherConfirms.status === 403 || otherConfirms.status === 401, JSON.stringify(otherConfirms));
+  const done = await confirmAs('admin', proposed.body?.action?.token);
+  const nowHeld = (await pdb.order.findUnique({ where: { id: target.id }, select: { status: true } })).status;
+  const trail = await pdb.auditLog.findMany({ where: { OR: [{ eventType: 'ORDER_STATUS_CHANGED', resourceId: target.id }, { eventType: 'AI_ASSISTANT_CHANGE' }] }, orderBy: { timestamp: 'desc' }, take: 2 });
+  ok('Confirm puts the order on hold through the orders route, with both audit rows', done.status === 200 && done.body?.ok && nowHeld === 'HOLD' && trail.some((t) => t.eventType === 'ORDER_STATUS_CHANGED') && trail.some((t) => t.eventType === 'AI_ASSISTANT_CHANGE' && t.details?.outcome === 'DONE'), `${nowHeld} ${JSON.stringify(done)} ${JSON.stringify(trail.map((t) => t.eventType))}`);
+  const twice = await confirmAs('admin', proposed.body?.action?.token);
+  ok('pressing Confirm again changes nothing', twice.status === 409 && !twice.body?.ok, JSON.stringify(twice));
+  const opProposal = await ask('operator', `PROPOSE ${JSON.stringify({ change: 'order_status', id: target.id, status: 'CONFIRMED' })}`);
+  const opConfirm = opProposal.body?.action?.token ? await confirmAs('operator', opProposal.body.action.token) : { status: 0, body: { refusedEarly: true, text: opProposal.body?.content } };
+  const afterOp = (await pdb.order.findUnique({ where: { id: target.id }, select: { status: true } })).status;
+  ok('a role the orders screen refuses cannot change the order through the assistant', afterOp === 'HOLD' && !opConfirm.body?.ok, `${afterOp} ${JSON.stringify(opConfirm).slice(0, 300)}`);
+  const back = await ask('admin', `PROPOSE ${JSON.stringify({ change: 'order_status', id: target.id, status: 'CONFIRMED' })}`);
+  const restored = back.body?.action?.token ? await confirmAs('admin', back.body.action.token) : null;
+  const finalStatus = (await pdb.order.findUnique({ where: { id: target.id }, select: { status: true } })).status;
+  ok('the order goes back to confirmed the same way', restored?.body?.ok && finalStatus === 'CONFIRMED', `${finalStatus} ${JSON.stringify(restored)}`);
+  await pdb.$disconnect();
 
   // 11. A provider failure is a plain error, not the provider's words.
   stub.removeAllListeners('request');

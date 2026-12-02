@@ -154,3 +154,11 @@ test('the robot window shows Confirm and Cancel, and the confirm route logs ever
   assert.match(route, /router\.post\('\/confirm'/);
   assert.match(route, /eventType: 'AI_ASSISTANT_CHANGE'/);
 });
+
+test('the robot window declares its messages before anything that reads them (the app crashed on load without this)', () => {
+  const ui = readFileSync(new URL('../../frontend/src/components/layout/HeaderAIAssistant.jsx', import.meta.url), 'utf8');
+  const declared = ui.indexOf('const [messages, setMessages] = useState(');
+  assert.ok(declared > 0);
+  // Every hook dependency list or body that names messages must come after the declaration.
+  for (const m of ui.matchAll(/\[messages\]|messages\[|messages\.map/g)) assert.ok(m.index > declared, `messages used at ${m.index} before it is declared at ${declared}`);
+});

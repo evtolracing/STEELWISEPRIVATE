@@ -46,6 +46,9 @@ export default function HeaderAIAssistant() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
 
+  const [query, setQuery] = useState('');
+  const [messages, setMessages] = useState([]);
+
   // Confirm or cancel a change the assistant proposed. Confirm sends it through the app as this person;
   // the answer (done, or why not) is added to the chat.
   const settleChange = useCallback(async (idx, confirm) => {
@@ -70,8 +73,6 @@ export default function HeaderAIAssistant() {
     const screen = reply.ok && typeof reply.screen === 'string' && reply.screen.startsWith('/') && !reply.screen.startsWith('//') ? reply.screen : null;
     setMessages((prev) => [...prev, { role: 'assistant', content: reply.text, ...(screen && { action: { type: 'navigate', path: screen, label: 'Open it' } }) }]);
   }, [messages]);
-  const [query, setQuery] = useState('');
-  const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   // What the assistant is looking up right now ("Checking orders…"), from the stream's status events.
   const [statusText, setStatusText] = useState('');

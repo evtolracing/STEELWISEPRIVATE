@@ -96,8 +96,12 @@ export function productionRow(job) {
   const machine = now?.assignedWorkCenter || (steps.length ? null : job.workCenter) || null;
   const workOrders = workOrderLines(job.coilWorkOrders);
   const stock = (job.coilWorkOrders || []).map((w) => w.sourceCoil).find((c) => c?.locationId) || null;
-  const location = plan?.location || machine?.location || job.workCenter?.location || job.order?.location || stock?.location || null;
-  const locationId = plan?.locationId || machine?.locationId || job.workCenter?.locationId || job.order?.locationId || stock?.locationId || null;
+  // Where the job is: its plan, its machine, its order, its stock. A job with none of those (an order saved without a
+  // branch, or a job made straight on the Order Board) is at the home branch of whoever entered the order or the job,
+  // so it is counted at a branch rather than at none (owner, 2026-12-02: the shop floor missed not-planned jobs).
+  const enteredAt = job.order?.createdBy?.homeLocation || job.createdBy?.homeLocation || null;
+  const location = plan?.location || machine?.location || job.workCenter?.location || job.order?.location || stock?.location || enteredAt || null;
+  const locationId = plan?.locationId || machine?.locationId || job.workCenter?.locationId || job.order?.locationId || stock?.locationId || enteredAt?.id || null;
   return {
     id: job.id,
     jobNumber: job.jobNumber,
@@ -140,6 +144,11 @@ export function filterRows(rows, { locationId, division, workCenterId } = {}) {
   return rows.filter((r) => (!locationId || r.locationId === locationId)
     && (!division || r.division === division)
     && (!workCenterId || r.workCenterId === workCenterId));
+}
+
+/** Open jobs that no branch can claim: left out of every branch's counts, so a screen for one branch says how many. */
+export function unplacedRows(rows, { division, workCenterId } = {}) {
+  return filterRows(rows, { division, workCenterId }).filter((r) => !r.locationId && r.stage);
 }
 
 /** Counts by stage, every stage present (0 when none). */

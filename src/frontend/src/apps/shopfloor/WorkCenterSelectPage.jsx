@@ -387,6 +387,16 @@ function WorkCenterSelectPage() {
                   </Grid>
                 ))}
               </Grid>
+              <Typography variant="caption" sx={{ display: 'block', mt: 1.5, opacity: 0.85 }} data-testid="shopfloor-scope">
+                Counted at {locations.find((l) => l.id === selectedLocation)?.name || 'this branch'} only. The Order Board shows every branch.
+              </Typography>
+              {stats.noBranch?.count > 0 && (
+                <Typography variant="caption" sx={{ display: 'block', mt: 0.5, color: 'warning.light' }} data-testid="shopfloor-no-branch">
+                  {stats.noBranch.count} open {stats.noBranch.count === 1 ? 'job belongs' : 'jobs belong'} to no branch and {stats.noBranch.count === 1 ? 'is' : 'are'} not counted here
+                  {stats.noBranch.notPlanned ? ` (${stats.noBranch.notPlanned} not planned)` : ''}: plan {stats.noBranch.count === 1 ? 'it' : 'them'} at a branch on the Order Board
+                  {stats.noBranch.jobNumbers?.length ? ` (${stats.noBranch.jobNumbers.slice(0, 5).join(', ')}${stats.noBranch.count > 5 ? ', …' : ''})` : ''}.
+                </Typography>
+              )}
               {stats.counts && (stats.counts.WAITING_QC + stats.counts.PACKAGING + stats.counts.READY_TO_SHIP + stats.counts.ON_HOLD) > 0 && (
                 <Typography variant="caption" sx={{ display: 'block', mt: 1.5, opacity: 0.85 }}>
                   Past the floor: {stats.counts.WAITING_QC} waiting QC, {stats.counts.PACKAGING} in packaging, {stats.counts.READY_TO_SHIP} ready to ship{stats.counts.ON_HOLD ? `, ${stats.counts.ON_HOLD} on hold` : ''}.

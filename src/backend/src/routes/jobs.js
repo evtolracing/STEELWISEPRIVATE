@@ -11,7 +11,7 @@ import { jobMaterial, jobCost, publicMaterial } from '../lib/costing.js';
 import { can } from '../lib/roleStore.js';
 import { planChange, mayChangePlan, hasWork, PLAN_CHANGED, PLAN_OPEN_JOB_STATUSES } from '../lib/planChange.js';
 import { arrangeRows, boardOrderError, positionsFor } from '../lib/boardOrder.js';
-import { workOrderLines, productionRow, filterRows, stageCounts, machineCounts, bookedMachineId, planLights, STAGES, CLOSED as PRODUCTION_CLOSED } from '../lib/productionView.js';
+import { workOrderLines, productionRow, filterRows, unplacedRows, stageCounts, machineCounts, bookedMachineId, planLights, STAGES, CLOSED as PRODUCTION_CLOSED } from '../lib/productionView.js';
 
 const router = Router();
 const STALE = 'This job was changed by someone else a moment ago. Reload it and try again.';
@@ -267,7 +267,8 @@ router.get('/overview', async (req, res) => {
         take: OVERVIEW_MAX,
         select: {
           id: true, jobNumber: true, status: true, priority: true, scheduledStart: true, scheduledEnd: true, operationType: true, orderId: true,
-          order: { select: { orderNumber: true, locationId: true, notes: true, location: place, buyer: { select: { name: true } } } },
+          order: { select: { orderNumber: true, locationId: true, notes: true, location: place, buyer: { select: { name: true } }, createdBy: { select: { homeLocation: place } } } },
+          createdBy: { select: { homeLocation: place } },
           workCenter: machine,
           coilWorkOrders: JOB_WORK_ORDERS,
           dispatchJob: { select: { locationId: true, division: true, customerName: true, location: place, operations: { select: { name: true, sequence: true, status: true, details: true, assignedWorkCenterId: true, assignedWorkCenter: machine } } } },
@@ -282,6 +283,8 @@ router.get('/overview', async (req, res) => {
     try { places = await prisma.jobBoardPosition.findMany({ select: { jobId: true, stage: true, position: true } }); }
     catch (e) { canArrange = false; console.error('Board positions could not be read:', e.message); }
     const rows = arrangeRows(filterRows(all, { locationId, division, workCenterId }), places);
+    // Shown for one branch: how many open jobs belong to no branch at all, so the screen can say they are not counted.
+    const unplaced = locationId ? unplacedRows(all, { division, workCenterId }) : [];
 
     const machines = await prisma.workCenter.findMany({
       where: { isActive: true, ...(locationId ? { locationId: String(locationId) } : {}) },
@@ -310,6 +313,7 @@ router.get('/overview', async (req, res) => {
       canArrange,
       mayArrange: mayChangePlan(req.user?.role),
       stepsDoneToday,
+      ...(locationId && { noBranch: { count: unplaced.length, notPlanned: unplaced.filter((r) => r.stage === 'NOT_PLANNED').length, jobNumbers: unplaced.slice(0, 20).map((r) => r.jobNumber) } }),
       jobs: rows,
       workCenters: shown.map((m) => ({ ...m, ...perMachine[m.id] })),
     });

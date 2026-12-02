@@ -16,7 +16,7 @@ import { statusAfterCreditCheck, recordCreditHold } from '../lib/creditControl.j
 import { Router } from 'express';
 import prisma from '../lib/db.js';
 import { packNotes, createSalesOrder, workOrdersFor } from './intakeOrders.js';
-import { orderTax, branchStateFor } from '../lib/orderTax.js';
+import { orderTax, branchStateFor, sellingBranch } from '../lib/orderTax.js';
 import { money } from '../lib/billingRules.js';
 
 const router = Router();
@@ -121,6 +121,10 @@ router.post('/:id/accept', async (req, res) => {
     if (buyer && buyer.isActive === false) return res.status(409).json({ error: 'This customer account is inactive. Reactivate it before accepting the order.', code: 'CUSTOMER_INACTIVE' });
     if (locationId && !(await prisma.location.findUnique({ where: { id: String(locationId) }, select: { id: true } }))) return res.status(400).json({ error: 'Branch not found' });
 
+    // The order belongs to a branch: the one named, else the home branch of the person accepting it (whose tax it
+    // already paid). Without one its work orders were counted at no branch on the shop floor (owner, 2026-12-02).
+    const branchId = locationId ? String(locationId) : (await sellingBranch(req.user, null))?.id || null;
+
     const items = Array.isArray(online.items) ? online.items : [];
     const products = await prisma.product.findMany({
       where: { sku: { in: items.map((i) => i.sku).filter(Boolean) } },
@@ -164,7 +168,7 @@ router.post('/:id/accept', async (req, res) => {
           buyerId,
           // The order belongs to the branch it was taxed for (J-005). With no branch named it is the
           // branch of the person accepting it, as before, and the tax is that branch's too.
-          ...(locationId && { locationId: String(locationId) }),
+          ...(branchId && { locationId: branchId }),
           poReference: online.externalOrderId,
           subtotal,
           taxAmount: tax.taxAmount,

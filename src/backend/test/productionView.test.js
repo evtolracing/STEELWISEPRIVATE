@@ -318,3 +318,25 @@ test('the card buttons only ask for moves the board allows', async () => {
   assert.match(page, /handlePauseJob = async \(job\) => \{\s*await handleStatusChange\(job\.id, JOB_STATUSES\.ON_HOLD\)/);
   assert.match(page, /WAITING_QC\) \{ navigate\('\/qc'\)/);
 });
+
+// Owner, 2026-12-02: the shop floor's Not planned missed jobs the Order Board shows. A job whose order was saved
+// without a branch, or made straight on the board, was counted at no branch.
+test('a job with nothing else to place it is at the home branch of whoever entered it', async () => {
+  const { unplacedRows } = await import('../src/lib/productionView.js');
+  const HOME = { id: 'L9', name: 'Charlotte' };
+  const viaOrder = productionRow({ id: 'a', jobNumber: 'J-1', status: 'ORDERED', order: { orderNumber: 'SO-1', createdBy: { homeLocation: HOME } } });
+  assert.equal(viaOrder.locationId, 'L9');
+  assert.equal(viaOrder.locationName, 'Charlotte');
+  const viaJob = productionRow({ id: 'b', jobNumber: 'J-2', status: 'ORDERED', createdBy: { homeLocation: HOME } });
+  assert.equal(viaJob.locationId, 'L9');
+  // The order's own branch still wins over the person's.
+  const own = productionRow({ id: 'c', jobNumber: 'J-3', status: 'ORDERED', order: { locationId: 'L2', location: JAX, createdBy: { homeLocation: HOME } } });
+  assert.equal(own.locationId, 'L2');
+  const none = productionRow({ id: 'd', jobNumber: 'J-4', status: 'ORDERED' });
+  assert.equal(none.locationId, null);
+  const rows = [viaOrder, viaJob, own, none];
+  assert.deepEqual(unplacedRows(rows).map((r) => r.jobNumber), ['J-4']);
+  // The branches plus the unplaced add up to all of them.
+  const atBranches = ['L9', 'L2'].reduce((n, b) => n + filterRows(rows, { locationId: b }).length, 0);
+  assert.equal(atBranches + unplacedRows(rows).length, rows.length);
+});

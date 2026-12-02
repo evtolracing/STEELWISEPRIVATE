@@ -44,8 +44,8 @@ import {
 import ModernKanbanBoard from '../components/jobs/ModernKanbanBoard'
 import { KANBAN_COLUMNS, JOB_STATUSES, canTransitionTo } from '../constants/jobStatuses'
 import { PROCESSING_TYPES } from '../constants/processingTypes'
-import { PRIORITY_LEVELS } from '../constants/materials'
-import { boardCounts, boardViewFrom } from '../components/production/productionView'
+import { PRIORITY_CONFIG } from '../constants/materials'
+import { boardCounts, boardViewFrom, BOARD_PRIORITIES, newJobInstructions } from '../components/production/productionView'
 import { getJobs, createJob, updateJobStatus, updateJob, planJob, getJobPlan } from '../services/jobsApi'
 import JobPlanningDialog from '../components/jobs/JobPlanningDialog'
 
@@ -158,19 +158,23 @@ const ModernOrderBoardPage = () => {
       })
     } catch (error) {
       console.error('Failed to update status:', error)
-      setSnackbar({ open: true, message: `Failed to update status: ${error.message}`, severity: 'error' })
+      setSnackbar({ open: true, message: `${job.jobNumber} was not moved: ${error.message}`, severity: 'error' })
     }
   }
 
+  // The card's buttons take only moves the board allows: Start (or Resume from hold) runs the job, Pause puts a
+  // running job on hold, Complete sends it to QC and, once it waits on QC, on to Packaging.
   const handleStartJob = async (job) => {
     await handleStatusChange(job.id, JOB_STATUSES.IN_PROCESS)
   }
 
   const handlePauseJob = async (job) => {
-    await handleStatusChange(job.id, JOB_STATUSES.SCHEDULED)
+    await handleStatusChange(job.id, JOB_STATUSES.ON_HOLD)
   }
 
+  // A job waiting on QC moves on only with a passed inspection, so its button opens Quality, where the inspection is recorded.
   const handleCompleteJob = async (job) => {
+    if (job.status === JOB_STATUSES.WAITING_QC) { navigate('/qc'); return }
     await handleStatusChange(job.id, JOB_STATUSES.WAITING_QC)
   }
 
@@ -190,8 +194,8 @@ const ModernOrderBoardPage = () => {
       const jobData = {
         operationType: newJob.processingType,
         priority: newJob.priority || 'NORMAL',
-        instructions: `${newJob.customerName} - ${newJob.material || 'No material specified'}`,
-        notes: newJob.notes,
+        // Everything typed goes on the job: the server keeps the instructions, not separate notes or pieces.
+        instructions: newJobInstructions(newJob),
         status: JOB_STATUSES.ORDERED,
       }
       
@@ -256,7 +260,8 @@ const ModernOrderBoardPage = () => {
 
           {/* Header Stats */}
           <Stack direction="row" spacing={2} sx={{ display: { xs: 'none', md: 'flex' } }}>
-            <Paper sx={{ 
+            <Paper {...tileButton('open')} sx={{ 
+              ...tileFocus(view === 'open'),
               px: 2, 
               py: 1, 
               bgcolor: 'rgba(255,255,255,0.1)', 
@@ -447,12 +452,12 @@ const ModernOrderBoardPage = () => {
                 fullWidth
                 sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
               >
-                {Object.entries(PRIORITY_LEVELS).map(([key, label]) => (
+                {BOARD_PRIORITIES.map((key) => (
                   <MenuItem key={key} value={key}>
                     <Stack direction="row" spacing={1} alignItems="center">
                       {key === 'HOT' && <FireIcon sx={{ fontSize: 18, color: 'error.main' }} />}
-                      {key === 'URGENT' && <BoltIcon sx={{ fontSize: 18, color: 'warning.main' }} />}
-                      <span>{label}</span>
+                      {key === 'HIGH' && <BoltIcon sx={{ fontSize: 18, color: 'warning.main' }} />}
+                      <span>{PRIORITY_CONFIG[key]?.label || key}</span>
                     </Stack>
                   </MenuItem>
                 ))}
@@ -512,28 +517,6 @@ const ModernOrderBoardPage = () => {
               sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
             />
 
-            {/* AI Suggestion */}
-            <Paper sx={{ 
-              p: 2, 
-              borderRadius: 2, 
-              bgcolor: alpha('#9c27b0', 0.05),
-              border: '1px solid',
-              borderColor: alpha('#9c27b0', 0.2),
-            }}>
-              <Stack direction="row" spacing={1} alignItems="center">
-                <Avatar sx={{ width: 32, height: 32, bgcolor: 'secondary.main' }}>
-                  <TipsIcon sx={{ fontSize: 18 }} />
-                </Avatar>
-                <Box>
-                  <Typography variant="caption" color="secondary.main" fontWeight={600}>
-                    AI Tip
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Jobs created before 10 AM typically complete 15% faster due to optimal machine availability.
-                  </Typography>
-                </Box>
-              </Stack>
-            </Paper>
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 2.5, pt: 1, borderTop: '1px solid', borderColor: 'divider' }}>

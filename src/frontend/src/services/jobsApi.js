@@ -63,10 +63,16 @@ export async function updateJobStatus(id, data) {
   });
   
   if (!response.ok) {
-    throw new Error(`Failed to update job status: ${response.statusText}`);
+    throw await refusal(response, 'Failed to update job status');
   }
   
   return response.json();
+}
+
+/** The server's own reason when it refuses, so the screen can say why rather than only "Conflict". */
+async function refusal(response, what) {
+  const body = await response.json().catch(() => null)
+  return new Error(body?.error || `${what}: ${response.statusText}`)
 }
 
 /**
@@ -85,7 +91,7 @@ export async function createJob(jobData) {
   });
   
   if (!response.ok) {
-    throw new Error(`Failed to create job: ${response.statusText}`);
+    throw await refusal(response, 'Failed to create job');
   }
   
   return response.json();
@@ -108,7 +114,7 @@ export async function updateJob(id, jobData) {
   });
   
   if (!response.ok) {
-    throw new Error(`Failed to update job: ${response.statusText}`);
+    throw await refusal(response, 'Failed to update job');
   }
   
   return response.json();

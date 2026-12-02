@@ -12,6 +12,7 @@ import {
   ClickAwayListener,
   Divider,
   Chip,
+  Button,
   Avatar,
 } from '@mui/material';
 import {
@@ -27,21 +28,51 @@ import {
   ContentCopy as CopyIcon,
   GraphicEq as GraphicEqIcon,
   Storage as StorageIcon,
+  OpenInNew as OpenIcon,
 } from '@mui/icons-material';
 import { speak, stopSpeaking, isSpeaking, isVoiceEnabled, setVoiceEnabled, createSpeechQueue } from '../../services/voiceService';
 import VoiceSettingsDialog from './VoiceSettingsDialog';
 import { tell } from '../../utils/ask'
+import { useNavigate } from 'react-router-dom'
 
 const ASSISTANT_API = '/api/ai/assistant';
 const STREAM_API = '/api/ai/assistant/stream';
+const CONFIRM_API = '/api/ai/assistant/confirm';
 
 // Sentence boundary regex — splits on . ! ? followed by space or end
 const SENTENCE_RE = /(?<=[.!?])\s+/;
 
 export default function HeaderAIAssistant() {
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+
   const [query, setQuery] = useState('');
   const [messages, setMessages] = useState([]);
+
+  // Confirm or cancel a change the assistant proposed. Confirm sends it through the app as this person;
+  // the answer (done, or why not) is added to the chat.
+  const settleChange = useCallback(async (idx, confirm) => {
+    const target = messages[idx]?.action;
+    if (!target || target.type !== 'confirm' || target.state !== 'waiting') return;
+    const mark = (state) => setMessages((prev) => prev.map((m, i) => (i === idx ? { ...m, action: { ...m.action, state } } : m)));
+    if (!confirm) {
+      mark('cancelled');
+      setMessages((prev) => [...prev, { role: 'assistant', content: 'Cancelled. Nothing was changed.' }]);
+      return;
+    }
+    mark('sending');
+    let reply;
+    try {
+      const response = await fetch(CONFIRM_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: target.token }) });
+      const data = await response.json().catch(() => ({}));
+      reply = { ok: Boolean(data.ok), text: data.message || (response.ok ? 'Done.' : 'The change was not made.'), screen: data.screen };
+    } catch {
+      reply = { ok: false, text: 'The change could not be sent. Check your connection and open the record to see whether it went through.' };
+    }
+    mark(reply.ok ? 'done' : 'failed');
+    const screen = reply.ok && typeof reply.screen === 'string' && reply.screen.startsWith('/') && !reply.screen.startsWith('//') ? reply.screen : null;
+    setMessages((prev) => [...prev, { role: 'assistant', content: reply.text, ...(screen && { action: { type: 'navigate', path: screen, label: 'Open it' } }) }]);
+  }, [messages]);
   const [loading, setLoading] = useState(false);
   // What the assistant is looking up right now ("Checking orders…"), from the stream's status events.
   const [statusText, setStatusText] = useState('');
@@ -301,6 +332,8 @@ export default function HeaderAIAssistant() {
         body: JSON.stringify({
           messages: newMessages.slice(-10),
           config: { temperature: 0.7, maxTokens: 800 },
+          // "Today" and "this month" are the person's own, not the server's (UTC).
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         }),
       });
 
@@ -340,6 +373,16 @@ export default function HeaderAIAssistant() {
 
               if (eventType === 'meta') {
                 meta = data;
+              } else if (eventType === 'action') {
+                // The person asked to open a screen: go there, and keep a link on the answer to come back to it.
+                if (data.type === 'navigate' && typeof data.path === 'string' && data.path.startsWith('/') && !data.path.startsWith('//')) {
+                  meta = { ...meta, action: data };
+                  navigate(data.path);
+                }
+                // A change the assistant proposes: shown with Confirm and Cancel. Nothing changes until Confirm.
+                if (data.type === 'confirm' && typeof data.token === 'string') {
+                  meta = { ...meta, action: { type: 'confirm', token: data.token, summary: String(data.summary || ''), state: 'waiting' } };
+                }
               } else if (eventType === 'status') {
                 setStatusText(data.text || '');
               } else if (eventType === 'delta') {
@@ -357,6 +400,7 @@ export default function HeaderAIAssistant() {
                       content: fullContent,
                       hasDbData: meta.hasDbData,
                       queryTypes: meta.queryTypes,
+                      action: meta.action,
                     };
                   }
                   return updated;
@@ -404,6 +448,7 @@ export default function HeaderAIAssistant() {
             content: fullContent || 'I processed your request but got no response.',
             hasDbData: meta.hasDbData,
             queryTypes: meta.queryTypes,
+            action: meta.action,
           };
         }
         return updated;
@@ -735,6 +780,40 @@ export default function HeaderAIAssistant() {
                             >
                               {msg.content}
                             </Typography>
+                            {/* A change waiting for the person: nothing happens until Confirm */}
+                            {msg.role === 'assistant' && msg.action?.type === 'confirm' && (
+                              <Box sx={{ mt: 1, p: 1, borderRadius: 1, border: '1px solid', borderColor: 'warning.light', bgcolor: 'action.hover' }}>
+                                <Typography variant="caption" sx={{ display: 'block', fontWeight: 600, mb: 0.75 }}>
+                                  {msg.action.summary}
+                                </Typography>
+                                {msg.action.state === 'waiting' || msg.action.state === 'sending' ? (
+                                  <Box sx={{ display: 'flex', gap: 1 }}>
+                                    <Button size="small" variant="contained" color="primary" disabled={msg.action.state === 'sending'} onClick={() => settleChange(idx, true)} sx={{ fontSize: '0.7rem', py: 0.25 }}>
+                                      {msg.action.state === 'sending' ? 'Working…' : 'Confirm'}
+                                    </Button>
+                                    <Button size="small" variant="text" disabled={msg.action.state === 'sending'} onClick={() => settleChange(idx, false)} sx={{ fontSize: '0.7rem', py: 0.25 }}>
+                                      Cancel
+                                    </Button>
+                                  </Box>
+                                ) : (
+                                  <Typography variant="caption" color="text.secondary">
+                                    {{ done: 'Confirmed', failed: 'Not changed', cancelled: 'Cancelled' }[msg.action.state]}
+                                  </Typography>
+                                )}
+                              </Box>
+                            )}
+                            {/* The screen the assistant opened, to go back to it */}
+                            {msg.role === 'assistant' && msg.action?.path && (
+                              <Chip
+                                size="small"
+                                icon={<OpenIcon sx={{ fontSize: 14 }} />}
+                                label={msg.action.label || 'Open'}
+                                onClick={() => navigate(msg.action.path)}
+                                sx={{ mt: 0.75, fontSize: '0.7rem', cursor: 'pointer' }}
+                                color="primary"
+                                variant="outlined"
+                              />
+                            )}
                           </Paper>
                           {/* Action buttons for assistant messages */}
                           {msg.role === 'assistant' && (

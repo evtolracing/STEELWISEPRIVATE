@@ -13,7 +13,7 @@ export async function askOpsAssistant({ role, query, context = {} }) {
     const response = await fetch(`${API_BASE}/ai/assistant`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: [{ role: 'user', content: question }], config: { temperature: 0.3, maxTokens: 700 } }),
+      body: JSON.stringify({ messages: [{ role: 'user', content: question }], config: { temperature: 0.3, maxTokens: 700 }, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
     });
     const data = await response.json().catch(() => ({}));
     // A refusal is shown as the server words it; any other failure means the assistant cannot answer now.

@@ -32,8 +32,16 @@ const stub = http.createServer((req, res) => {
     let message;
     if (!toolResults.length && body.tools?.length) {
       // The question is the lookup to make: "LOOKUP <path> <json params>".
-      const [, p, params] = question.match(/^LOOKUP (\S+)\s*(\{.*\})?$/) || [];
-      const args = p ? { path: p, ...(params ? { params: JSON.parse(params) } : {}) } : { path: '/api/dashboard/kpis' };
+      // "ARGS <json>" passes the tool arguments as they are (group_by, sum, from, to, date_field).
+      const opening = question.match(/^(OPEN|PROPOSE) (\{.*\})$/);
+      if (opening) {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ id: 'x', object: 'chat.completion', created: 0, model: body.model, choices: [{ index: 0, message: { role: 'assistant', content: null, tool_calls: [{ id: 'call_o', type: 'function', function: { name: opening[1] === 'OPEN' ? 'open_screen' : 'propose_change', arguments: opening[2] } }] }, finish_reason: 'tool_calls' }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } }));
+        return;
+      }
+      const full = question.match(/^ARGS (\{.*\})$/);
+      const [, p, params] = full ? [null, 'ARGS', null] : (question.match(/^LOOKUP (\S+)\s*(\{.*\})?$/) || []);
+      const args = full ? JSON.parse(full[1]) : p ? { path: p, ...(params ? { params: JSON.parse(params) } : {}) } : { path: '/api/dashboard/kpis' };
       message = { role: 'assistant', content: null, tool_calls: [{ id: 'call_1', type: 'function', function: { name: p === 'LIST' ? 'list_addresses' : 'look_up', arguments: JSON.stringify(p === 'LIST' ? { prefix: JSON.parse(params).prefix } : args) } }] };
     } else {
       message = { role: 'assistant', content: `RESULT ${toolResults.map((t) => t.content).join(' | ')}` };
@@ -94,10 +102,10 @@ function ok(name, pass, detail = '') {
 }
 
 try {
-  // 1. The assistant is on Qwen and offers its two read-only tools.
+  // 1. The assistant is on Qwen and offers its two read-only tools and open_screen.
   const first = await ask('admin', 'LOOKUP /api/orders {"view":"summary"}');
   ok('the assistant answers through the Qwen address with the configured model', first.status === 200 && hits[0]?.model === 'qwen-plus' && hits[0]?.auth === 'Bearer qa-not-a-real-qwen-key', `${first.status} ${JSON.stringify(hits[0]?.model)}`);
-  ok('it offers exactly the two read-only tools', JSON.stringify(hits[0]?.tools) === '["look_up","list_addresses"]', JSON.stringify(hits[0]?.tools));
+  ok('it offers its two read-only tools, open_screen and propose_change', JSON.stringify(hits[0]?.tools) === '["look_up","list_addresses","open_screen","propose_change"]', JSON.stringify(hits[0]?.tools));
   ok('the instructions name the person asking and their role', /QA admin \(role [A-Z_]+\)/.test(hits[0]?.messages?.[0]?.content || ''), hits[0]?.messages?.[0]?.content?.slice(0, 200));
 
   // 2. What it reads is what the person's own screen reads: same total for the admin.
@@ -146,7 +154,93 @@ try {
   await prisma.$disconnect();
   ok('the audit line names the areas read and how many lookups, without the question', audit[0]?.details?.mode === 'lookups' && JSON.stringify(audit[0]?.details?.recordKinds) === '["jobs"]' && !JSON.stringify(audit[0]).includes('LOOKUP'), JSON.stringify(audit[0]?.details));
 
-  // 10. A provider failure is a plain error, not the provider's words.
+  // 10. Every address in the guide answers for the admin, and any total the assistant is given is the
+  // same total the screen's own request reports.
+  const { ADDRESS_GUIDE } = await import('../../src/backend/src/services/ai/assistantAgent.js');
+  const guidePaths = [...new Set(ADDRESS_GUIDE.match(/\/api\/[a-z0-9\-/]+/gi))].filter((p) => !p.includes('{') && !/\/$/.test(p));
+  const broken = [];
+  const wrongTotals = [];
+  for (const p of guidePaths) {
+    if (['/api/production-quality', '/api/supplier-quality', '/api/customer-quality', '/api/safety', '/api/maintenance', '/api/assets', '/api/executive', '/api/ops-cockpit'].includes(p)) continue; // list_addresses prefixes
+    const got = resultOf((await ask('admin', `LOOKUP ${p}`)).body.content);
+    if (got.error || got.notFound) { broken.push(`${p}: ${got.error || got.reason}`); continue; }
+    const screen = await direct('admin', `${p}?limit=100`);
+    const screenTotal = screen.total ?? screen.body?.meta?.total ?? screen.body?.total;
+    if (screenTotal !== undefined && screenTotal !== null && String(got.totalRecords ?? got.total ?? got.meta?.total) !== String(screenTotal)) wrongTotals.push(`${p}: ${got.totalRecords ?? got.total} vs ${screenTotal}`);
+  }
+  ok(`every address in the guide answers (${guidePaths.length} checked)`, broken.length === 0, broken.join('; '));
+  ok('every total the assistant is given matches the screen\'s own count', wrongTotals.length === 0, wrongTotals.join('; '));
+  const confirmed = resultOf((await ask('admin', 'LOOKUP /api/orders {"status":"CONFIRMED"}')).body.content);
+  const confirmedScreen = await direct('admin', '/api/orders?status=CONFIRMED&limit=100');
+  ok('a status filter gives the full count of that status, not one page', String(confirmed.totalRecords) === confirmedScreen.total, `${confirmed.totalRecords} vs ${confirmedScreen.total}`);
+
+  // 10b. The field names the guide gives are the real ones: customers on orders, money and dates on invoices, aging buckets.
+  const byCustomer = resultOf((await ask('admin', 'ARGS {"path":"/api/orders","group_by":"buyer.name"}')).body.content);
+  const ordersScreen = await direct('admin', '/api/orders?limit=100');
+  ok('top customers by orders group on the real customer field, with every order counted', !byCustomer.error && byCustomer.groups?.length > 1 && byCustomer.groups[0].value !== '(none)' && String(byCustomer.counted) === ordersScreen.total, JSON.stringify(byCustomer).slice(0, 300));
+  const sales = resultOf((await ask('admin', 'ARGS {"path":"/api/invoices","sum":"totalAmount","from":"2000-01-01","to":"2999-12-31","date_field":"invoiceDate"}')).body.content);
+  ok('sales in a period sum the real invoice amount by invoice date', !sales.error && sales.dateField === 'invoiceDate' && sales.counted > 0 && sales.sum > 0, JSON.stringify(sales).slice(0, 300));
+  const wrong = resultOf((await ask('admin', 'ARGS {"path":"/api/orders","group_by":"customerName"}')).body.content);
+  ok('a field the records lack is refused with the real fields instead of "(none)"', /customerName/.test(wrong.error || '') && (wrong.fieldsAvailable || []).includes('buyer.name'), JSON.stringify(wrong).slice(0, 300));
+  const aging = await direct('admin', '/api/invoices/aging');
+  const agingRow = (aging.body?.customers || [])[0] || {};
+  ok('the aging buckets the guide calls past due exist on the aging screen', ['notDue', 'days1to30', 'days31to60', 'days61to90', 'over90'].every((k) => k in agingRow), Object.keys(agingRow).join(','));
+
+  // 10c. Open orders: several statuses in one filter are counted one by one and added, never the whole list.
+  const open = resultOf((await ask('admin', 'ARGS {"path":"/api/orders","params":{"status":"PENDING,CONFIRMED,PARTIAL,HOLD"}}')).body.content);
+  let openScreen = 0;
+  for (const st of ['PENDING', 'CONFIRMED', 'PARTIAL', 'HOLD']) openScreen += Number((await direct('admin', `/api/orders?status=${st}&limit=100`)).total || 0);
+  const allScreen = Number((await direct('admin', '/api/orders?limit=100')).total);
+  ok('open orders asked as several statuses at once give the sum of each status screen, not every order', open.totalRecords === openScreen && openScreen < allScreen, `${JSON.stringify(open).slice(0, 300)} vs ${openScreen} of ${allScreen}`);
+
+  // 10d. Opening screens: a record page opens only for someone who may read it; a module screen by name.
+  const adminList = (await direct('admin', '/api/orders?limit=100')).body || [];
+  const branchIds = new Set(((await direct('branchA', '/api/orders?limit=100')).body || []).map((o) => o.id));
+  const otherBranch = adminList.find((o) => !branchIds.has(o.id));
+  const openAdmin = await ask('admin', `OPEN ${JSON.stringify({ record: 'order', id: otherBranch?.id })}`);
+  ok('"pull up" an order opens its page for someone who may read it', openAdmin.body?.action?.path === `/orders/${otherBranch?.id}`, JSON.stringify(openAdmin.body).slice(0, 300));
+  const openBranch = await ask('branchA', `OPEN ${JSON.stringify({ record: 'order', id: otherBranch?.id })}`);
+  ok('a branch-limited seller cannot open another branch\'s order', otherBranch && !openBranch.body?.action, JSON.stringify(openBranch.body).slice(0, 300));
+  const openBoard = await ask('branchA', 'OPEN {"screen":"order_board"}');
+  ok('a module screen opens by name', openBoard.body?.action?.path === '/order-board', JSON.stringify(openBoard.body).slice(0, 300));
+
+  // 10e. A job found by its number, even the oldest one, past the first page of a list with no search filter.
+  // The jobs list has no search filter; its oldest job sits past the 20 records a plain lookup shows.
+  const jobsScreen = await direct('admin', '/api/jobs?limit=100');
+  const jobTotal = Number(jobsScreen.total);
+  const oldest = (jobsScreen.body || []).at(-1)?.jobNumber;
+  const found = resultOf((await ask('admin', `ARGS ${JSON.stringify({ path: '/api/jobs', params: { search: oldest } })}`)).body.content);
+  ok('the oldest job is found by its number, past the records a plain lookup shows', Boolean(oldest) && jobTotal > 20 && found.records?.some((j) => j.jobNumber === oldest), `${oldest} of ${jobTotal}: ${JSON.stringify(found).slice(0, 300)}`);
+
+  // 10f. Changes: proposed by the assistant, made only on Confirm, through the app's own route as the person.
+  const confirmAs = async (who, token) => {
+    const r = await fetch(`${BASE}/api/ai/assistant/confirm`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${await login(who)}` }, body: JSON.stringify({ token }) });
+    return { status: r.status, body: await r.json().catch(() => null) };
+  };
+  const pdb = prismaClient();
+  const target = (adminList || []).find((o) => o.status === 'CONFIRMED' && o.orderType === 'SO');
+  const proposed = await ask('admin', `PROPOSE ${JSON.stringify({ change: 'order_status', id: target?.id, status: 'HOLD' })}`);
+  const stillConfirmed = (await pdb.order.findUnique({ where: { id: target.id }, select: { status: true } })).status;
+  ok('proposing a change changes nothing and gives a Confirm card', proposed.body?.action?.type === 'confirm' && stillConfirmed === 'CONFIRMED' && /Put on hold order/.test(proposed.body.action.summary), `${stillConfirmed} ${JSON.stringify(proposed.body).slice(0, 300)}`);
+  const otherConfirms = await confirmAs('operator', proposed.body?.action?.token);
+  ok('someone else cannot press Confirm on it', otherConfirms.status === 403 || otherConfirms.status === 401, JSON.stringify(otherConfirms));
+  const done = await confirmAs('admin', proposed.body?.action?.token);
+  const nowHeld = (await pdb.order.findUnique({ where: { id: target.id }, select: { status: true } })).status;
+  const trail = await pdb.auditLog.findMany({ where: { OR: [{ eventType: 'ORDER_STATUS_CHANGED', resourceId: target.id }, { eventType: 'AI_ASSISTANT_CHANGE' }] }, orderBy: { timestamp: 'desc' }, take: 2 });
+  ok('Confirm puts the order on hold through the orders route, with both audit rows', done.status === 200 && done.body?.ok && nowHeld === 'HOLD' && trail.some((t) => t.eventType === 'ORDER_STATUS_CHANGED') && trail.some((t) => t.eventType === 'AI_ASSISTANT_CHANGE' && t.details?.outcome === 'DONE'), `${nowHeld} ${JSON.stringify(done)} ${JSON.stringify(trail.map((t) => t.eventType))}`);
+  const twice = await confirmAs('admin', proposed.body?.action?.token);
+  ok('pressing Confirm again changes nothing', twice.status === 409 && !twice.body?.ok, JSON.stringify(twice));
+  const opProposal = await ask('operator', `PROPOSE ${JSON.stringify({ change: 'order_status', id: target.id, status: 'CONFIRMED' })}`);
+  const opConfirm = opProposal.body?.action?.token ? await confirmAs('operator', opProposal.body.action.token) : { status: 0, body: { refusedEarly: true, text: opProposal.body?.content } };
+  const afterOp = (await pdb.order.findUnique({ where: { id: target.id }, select: { status: true } })).status;
+  ok('a role the orders screen refuses cannot change the order through the assistant', afterOp === 'HOLD' && !opConfirm.body?.ok, `${afterOp} ${JSON.stringify(opConfirm).slice(0, 300)}`);
+  const back = await ask('admin', `PROPOSE ${JSON.stringify({ change: 'order_status', id: target.id, status: 'CONFIRMED' })}`);
+  const restored = back.body?.action?.token ? await confirmAs('admin', back.body.action.token) : null;
+  const finalStatus = (await pdb.order.findUnique({ where: { id: target.id }, select: { status: true } })).status;
+  ok('the order goes back to confirmed the same way', restored?.body?.ok && finalStatus === 'CONFIRMED', `${finalStatus} ${JSON.stringify(restored)}`);
+  await pdb.$disconnect();
+
+  // 11. A provider failure is a plain error, not the provider's words.
   stub.removeAllListeners('request');
   stub.on('request', (req, res) => { res.writeHead(500, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: { message: 'internal detail sk-SECRET' } })); });
   const down = await ask('admin', 'hello');

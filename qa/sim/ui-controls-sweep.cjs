@@ -229,15 +229,25 @@ function fixtureServer() {
   }));
   screens.sort((a, b) => a.route.localeCompare(b.route));
   await browser.close();
+  // Flags already checked in the code and found to be intended (each with its ticket and reason) are listed apart.
+  const known = JSON.parse(fs.readFileSync(path.join(__dirname, 'ui-controls-known.json'), 'utf8')).known;
+  const isKnown = (route, text) => known.find((k) => k.route === route && (k.anyNumber ? text.replace(/^\d+/, '4').replace(/\$[\d,.]+$/, '').trim() : text).startsWith(k.startsWith));
+  const knownSeen = [];
   const flagged = [];
   for (const s of screens) {
     if (s.error) flagged.push({ route: s.route, kind: 'screen', text: '', result: 'sweep failed', detail: s.error });
-    for (const c of s.controls) if (['did nothing', 'error', 'opened with no choices'].includes(c.result)) flagged.push({ route: s.route, kind: c.kind, text: c.text, result: c.result, detail: c.detail });
+    for (const c of s.controls) {
+      if (!['did nothing', 'error', 'opened with no choices'].includes(c.result)) continue;
+      const k = c.result === 'did nothing' && isKnown(s.route, c.text);
+      if (k) knownSeen.push(`${s.route} "${c.text}" (${k.ticket}: ${k.reason})`);
+      else flagged.push({ route: s.route, kind: c.kind, text: c.text, result: c.result, detail: c.detail });
+    }
   }
   const pressed = screens.reduce((n, s) => n + s.controls.filter((c) => !/^not /.test(c.result)).length, 0);
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.writeFileSync(OUT, JSON.stringify({ ranAt: new Date().toISOString(), screens: screens.length, pressed, flagged, screensDetail: screens }, null, 2));
+  fs.writeFileSync(OUT, JSON.stringify({ ranAt: new Date().toISOString(), screens: screens.length, pressed, flagged, known: knownSeen, screensDetail: screens }, null, 2));
   console.log(`\n${screens.length} screens, ${pressed} controls pressed, ${flagged.length} flagged`);
+  for (const k of knownSeen) console.log(`· known, checked in the code: ${k}`);
   for (const f of flagged) console.log(`✗ ${f.route}  ${f.kind} "${f.text}": ${f.result}${f.detail ? ` (${f.detail})` : ''}`);
   const tiles = screens.filter((s) => s.tilesNotPressable.length);
   for (const s of tiles) console.log(`~ ${s.route}  counts that look pressable but are not: ${s.tilesNotPressable.join(' | ')}`);

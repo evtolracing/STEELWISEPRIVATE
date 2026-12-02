@@ -1397,9 +1397,17 @@ section('Error replies do not expose internals', { pass: leaks.size === 0, summa
       const order2 = acc2.body?.internalOrderId ? await prisma.order.findUnique({ where: { id: acc2.body.internalOrderId } }) : null;
       check('a tax-exempt customer pays no tax on a web order', acc2.status === 200 && cents(order2?.taxAmount) === 0 && cents(order2?.totalAmount) === 20137 && acc2.body?.totals?.exempt === true, `status ${acc2.status}, tax ${order2?.taxAmount}, total ${order2?.totalAmount}`);
 
+      // Accepting puts the order on the Order Board (owner, 2026-12-01): its work orders wait under New Orders.
+      const madeJobs = await prisma.job.findMany({ where: { orderId: order?.id }, select: { status: true } });
+      check('accepting a web order makes its work orders, under New Orders on the Order Board', order?.status === 'CONFIRMED' && madeJobs.length === 2 && madeJobs.every((j) => j.status === 'ORDERED'), `order ${order?.status}, jobs ${madeJobs.map((j) => j.status).join()}`);
+
       // --- Shipping the accepted order ---
       const line = order?.lines?.find((l) => l.lineNumber === 1);
       await send('PUT', `/api/orders/${order.id}`, adminT, { status: 'CONFIRMED' });
+      // The shop has done the work; shipping is what this part checks. The second order is put back to waiting,
+      // so the lookup can be checked on an order that is not confirmed.
+      await prisma.job.updateMany({ where: { orderId: order.id }, data: { status: 'READY_TO_SHIP' } });
+      if (order2) { await prisma.job.updateMany({ where: { orderId: order2.id }, data: { status: 'CANCELLED' } }); await prisma.order.update({ where: { id: order2.id }, data: { status: 'PENDING' } }); }
       const look = await send('GET', `/api/shipments/shippable?orderNumber=${encodeURIComponent(order.orderNumber.toLowerCase())}`, shipT);
       check('the shipping desk can look up what is left to ship on an order', look.status === 200 && look.body?.orderId === order.id && look.body?.lines?.length === 2 && look.body.lines[0].qtyOpen === 3 && look.body.reason === null, `status ${look.status} ${JSON.stringify(look.body).slice(0, 200)}`);
       check('the lookup names the customer without credit terms or pricing', look.body?.customer?.name === customer.name && !/creditLimit|paymentTerms|priceLevel/.test(JSON.stringify(look.body)), JSON.stringify(look.body?.customer ?? null).slice(0, 160));

@@ -17,6 +17,7 @@ import {
   Zoom,
   alpha,
   Button,
+  Alert,
   Drawer,
   Avatar,
   CircularProgress,
@@ -48,7 +49,7 @@ import {
 import { KANBAN_COLUMNS, JOB_STATUS_CONFIG } from '../../constants/jobStatuses'
 import ModernJobCard from './ModernJobCard'
 import { COLUMN_PAGE } from './KanbanBoard'
-import { boardCounts, isOverdue } from '../production/productionView'
+import { boardCounts, isOverdue, inBoardView, boardViewFrom, BOARD_VIEWS, BOARD_PRIORITIES, boardPriority } from '../production/productionView'
 
 // Modern Kanban Column
 const ModernKanbanColumn = ({
@@ -62,6 +63,7 @@ const ModernKanbanColumn = ({
   onPlanChanged,
   onDrop,
   isDropTarget,
+  onView,
 }) => {
   const config = JOB_STATUS_CONFIG[column.status] || JOB_STATUS_CONFIG[column.statuses?.[0]] || {}
   const [isDragOver, setIsDragOver] = useState(false)
@@ -76,9 +78,8 @@ const ModernKanbanColumn = ({
 
   // Sort jobs by priority and due date
   const sortedJobs = [...columnJobs].sort((a, b) => {
-    const priorityOrder = { HOT: 0, URGENT: 1, NORMAL: 2, LOW: 3 }
-    const pA = priorityOrder[a.priority] ?? 2
-    const pB = priorityOrder[b.priority] ?? 2
+    const pA = BOARD_PRIORITIES.indexOf(boardPriority(a.priority))
+    const pB = BOARD_PRIORITIES.indexOf(boardPriority(b.priority))
     if (pA !== pB) return pA - pB
     // New orders: the newest first, so an order just submitted is at the top of its priority.
     if (column.id === 'new') {
@@ -171,8 +172,11 @@ const ModernKanbanColumn = ({
           </Box>
           <Stack direction="row" spacing={0.5}>
             {hotJobs > 0 && (
-              <Tooltip title={`${hotJobs} hot job${hotJobs > 1 ? 's' : ''}`}>
+              <Tooltip title={`${hotJobs} hot job${hotJobs > 1 ? 's' : ''}: show only hot jobs`}>
                 <Chip 
+                  clickable={Boolean(onView)}
+                  onClick={onView ? () => onView('hot') : undefined}
+                  data-testid={`column-${column.id}-hot`}
                   icon={<FireIcon sx={{ fontSize: '14px !important' }} />}
                   label={hotJobs} 
                   size="small" 
@@ -187,8 +191,11 @@ const ModernKanbanColumn = ({
               </Tooltip>
             )}
             {overdueJobs > 0 && (
-              <Tooltip title={`${overdueJobs} overdue`}>
+              <Tooltip title={`${overdueJobs} overdue: show only overdue jobs`}>
                 <Chip 
+                  clickable={Boolean(onView)}
+                  onClick={onView ? () => onView('overdue') : undefined}
+                  data-testid={`column-${column.id}-overdue`}
                   icon={<WarningIcon sx={{ fontSize: '14px !important' }} />}
                   label={overdueJobs} 
                   size="small" 
@@ -293,7 +300,15 @@ const ModernKanbanBoard = ({
   onUpdateJob,
   onRefresh,
   loading = false,
+  view: viewProp,
+  onViewChange,
 }) => {
+  // The quick view (hot, overdue, in progress). The page can hold it, so its own header figures switch it too;
+  // on its own the board keeps it here. /order-board?view=overdue opens on it.
+  const [ownView, setOwnView] = useState(() => boardViewFrom(typeof window === 'undefined' ? '' : window.location.search))
+  const view = viewProp !== undefined ? viewProp : ownView
+  const setView = onViewChange || setOwnView
+  const toggleView = (name) => setView(view === name ? null : name)
   // /order-board?search=SO-01234 opens the board already narrowed to that order (the order page links here).
   const [searchQuery, setSearchQuery] = useState(() => {
     try { return new URLSearchParams(window.location.search).get('search') || '' } catch { return '' }
@@ -329,7 +344,7 @@ const ModernKanbanBoard = ({
 
     // Priority filter
     if (activeFilters.priority.length > 0) {
-      if (!activeFilters.priority.includes(job.priority)) return false
+      if (!activeFilters.priority.includes(boardPriority(job.priority))) return false
     }
 
     // Processing type filter
@@ -345,6 +360,14 @@ const ModernKanbanBoard = ({
   // Quick stats
   // Open jobs apart from the recently finished ones the Completed column also shows.
   const { open: totalJobs, finished: finishedJobs, hot: hotJobs, overdue: overdueJobs, inProgress: inProgressJobs } = boardCounts(filteredJobs)
+  // The columns show the quick view; the figures above stay the whole board's, so each still says what it would show.
+  const shownJobs = inBoardView(filteredJobs, view)
+  const viewChip = (name) => ({
+    clickable: true,
+    onClick: () => toggleView(name),
+    'aria-pressed': view === name,
+    'data-testid': `board-view-${name}`,
+  })
 
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -410,9 +433,10 @@ const ModernKanbanBoard = ({
               PRIORITY
             </Typography>
           </MenuItem>
-          {['HOT', 'URGENT', 'NORMAL', 'LOW'].map((priority) => (
+          {BOARD_PRIORITIES.map((priority) => (
             <MenuItem
               key={priority}
+              data-testid={`filter-priority-${priority}`}
               selected={activeFilters.priority.includes(priority)}
               onClick={() => {
                 setActiveFilters((prev) => ({
@@ -425,14 +449,16 @@ const ModernKanbanBoard = ({
             >
               <Stack direction="row" spacing={1} alignItems="center">
                 {priority === 'HOT' && <FireIcon sx={{ fontSize: 16, color: 'error.main' }} />}
-                {priority === 'URGENT' && <BoltIcon sx={{ fontSize: 16, color: 'warning.main' }} />}
+                {priority === 'HIGH' && <BoltIcon sx={{ fontSize: 16, color: 'warning.main' }} />}
                 <span>{priority}</span>
+                <Typography component="span" variant="caption" color="text.secondary">({jobs.filter((j) => boardPriority(j.priority) === priority).length})</Typography>
               </Stack>
             </MenuItem>
           ))}
           <Divider />
           <MenuItem
-            onClick={() => setActiveFilters({ priority: [], processingType: [], customer: [] })}
+            data-testid="filter-clear"
+            onClick={() => { setActiveFilters({ priority: [], processingType: [], customer: [] }); setFilterAnchor(null) }}
           >
             <Typography color="error">Clear Filters</Typography>
           </MenuItem>
@@ -443,35 +469,43 @@ const ModernKanbanBoard = ({
         {/* Quick Stats */}
         <Stack direction="row" spacing={1}>
           <Chip
+            {...viewChip('open')}
+            data-testid="board-job-count"
             label={`${totalJobs} open`}
             size="small"
-            data-testid="board-job-count"
-            sx={{ fontWeight: 600, bgcolor: alpha('#1976d2', 0.1), color: 'primary.main' }}
+            variant={view === 'open' ? 'filled' : 'outlined'}
+            sx={{ fontWeight: 600, bgcolor: alpha('#1976d2', view === 'open' ? 0.25 : 0.1), color: 'primary.main', borderColor: alpha('#1976d2', 0.5) }}
           />
-          {finishedJobs > 0 && (
-            <Chip label={`${finishedJobs} recently finished`} size="small" variant="outlined" />
+          {(finishedJobs > 0 || view === 'finished') && (
+            <Chip {...viewChip('finished')} label={`${finishedJobs} recently finished`} size="small" variant={view === 'finished' ? 'filled' : 'outlined'} />
           )}
-          {hotJobs > 0 && (
+          {(hotJobs > 0 || view === 'hot') && (
             <Chip 
+              {...viewChip('hot')}
               icon={<FireIcon sx={{ fontSize: '14px !important' }} />}
               label={`${hotJobs} hot`} 
               size="small" 
-              sx={{ fontWeight: 600, bgcolor: alpha('#C62828', 0.1), color: 'error.main' }}
+              variant={view === 'hot' ? 'filled' : 'outlined'}
+              sx={{ fontWeight: 600, bgcolor: alpha('#C62828', view === 'hot' ? 0.25 : 0.1), color: 'error.main', borderColor: alpha('#C62828', 0.5) }}
             />
           )}
-          {overdueJobs > 0 && (
+          {(overdueJobs > 0 || view === 'overdue') && (
             <Chip 
+              {...viewChip('overdue')}
               icon={<WarningIcon sx={{ fontSize: '14px !important' }} />}
               label={`${overdueJobs} overdue`} 
               size="small" 
-              sx={{ fontWeight: 600, bgcolor: alpha('#B45309', 0.1), color: 'warning.dark' }}
+              variant={view === 'overdue' ? 'filled' : 'outlined'}
+              sx={{ fontWeight: 600, bgcolor: alpha('#B45309', view === 'overdue' ? 0.25 : 0.1), color: 'warning.dark', borderColor: alpha('#B45309', 0.5) }}
             />
           )}
           <Chip 
+            {...viewChip('inProgress')}
             icon={<SpeedIcon sx={{ fontSize: '14px !important' }} />}
             label={`${inProgressJobs} in progress`} 
             size="small" 
-            sx={{ fontWeight: 600, bgcolor: alpha('#2E7D32', 0.1), color: 'success.main' }}
+            variant={view === 'inProgress' ? 'filled' : 'outlined'}
+            sx={{ fontWeight: 600, bgcolor: alpha('#2E7D32', view === 'inProgress' ? 0.25 : 0.1), color: 'success.main', borderColor: alpha('#2E7D32', 0.5) }}
           />
         </Stack>
 
@@ -493,6 +527,17 @@ const ModernKanbanBoard = ({
           </Tooltip>
         )}
       </Box>
+
+      {view && BOARD_VIEWS[view] && (
+        <Alert
+          severity="info"
+          sx={{ mb: 2, py: 0 }}
+          data-testid="board-view-notice"
+          action={<Button color="inherit" size="small" onClick={() => setView(null)}>Show all jobs</Button>}
+        >
+          Showing {BOARD_VIEWS[view].label.toLowerCase()} only: {shownJobs.length} {shownJobs.length === 1 ? 'job' : 'jobs'}.
+        </Alert>
+      )}
 
       {/* Loading Bar */}
       <Collapse in={loading}>
@@ -528,7 +573,7 @@ const ModernKanbanBoard = ({
           <ModernKanbanColumn
             key={column.id || column.status}
             column={column}
-            jobs={filteredJobs}
+            jobs={shownJobs}
             onJobClick={onJobClick}
             onStartJob={onStartJob}
             onPauseJob={onPauseJob}
@@ -536,6 +581,7 @@ const ModernKanbanBoard = ({
             onUpdateJob={onUpdateJob}
             onPlanChanged={onRefresh}
             onDrop={handleDrop}
+            onView={setView}
           />
         ))}
       </Box>

@@ -243,3 +243,100 @@ test('a card names its work order and says stock work instead of no order', () =
   assert.equal(jobForText({ orderNumber: 'SO-1', workOrders: job.workOrders }), 'SO-1');
   assert.equal(jobForText({}), 'No order');
 });
+
+// Owner, 2026-12-01: the Overdue figure on the Order Board did nothing when pressed. The figures are now quick views.
+test('the board quick views keep only the jobs their figure counts', async () => {
+  const { inBoardView, boardViewFrom, BOARD_VIEWS } = await import('../../frontend/src/components/production/productionView.js');
+  const now = new Date('2026-12-01T12:00:00Z');
+  const jobs = [
+    { id: 'late', status: 'SCHEDULED', priority: 'NORMAL', dueDate: '2026-11-28T00:00:00Z' },
+    { id: 'hotLate', status: 'IN_PROCESS', priority: 'HOT', dueDate: '2026-11-30T00:00:00Z' },
+    { id: 'onTime', status: 'ORDERED', priority: 'NORMAL', dueDate: '2026-12-05T00:00:00Z' },
+    { id: 'noDate', status: 'IN_PROCESS', priority: 'NORMAL' },
+    { id: 'shippedLate', status: 'SHIPPED', priority: 'HOT', dueDate: '2026-11-01T00:00:00Z' },
+  ];
+  const ids = (view) => inBoardView(jobs, view, now).map((j) => j.id);
+  assert.deepEqual(ids('overdue'), ['late', 'hotLate']);
+  assert.deepEqual(ids('hot'), ['hotLate']);
+  assert.deepEqual(ids('inProgress'), ['hotLate', 'noDate']);
+  assert.equal(ids(null).length, 5);
+  assert.equal(ids('nonsense').length, 5);
+  // Each view shows exactly as many jobs as its figure says.
+  const counts = boardCounts(jobs, now);
+  assert.equal(ids('overdue').length, counts.overdue);
+  assert.equal(ids('hot').length, counts.hot);
+  assert.equal(ids('inProgress').length, counts.inProgress);
+  assert.deepEqual(Object.keys(BOARD_VIEWS).sort(), ['finished', 'hot', 'inProgress', 'open', 'overdue']);
+  // Owner, 2026-12-01: Open jobs and Recently finished are buttons too.
+  assert.deepEqual(ids('open'), ['late', 'hotLate', 'onTime', 'noDate']);
+  assert.equal(ids('open').length, counts.open);
+  assert.deepEqual(ids('finished'), ['shippedLate']);
+  assert.equal(ids('finished').length, counts.finished);
+  assert.equal(boardViewFrom('?view=overdue'), 'overdue');
+  assert.equal(boardViewFrom('?search=SO-1&view=hot'), 'hot');
+  assert.equal(boardViewFrom('?view=drop-table'), null);
+  assert.equal(boardViewFrom(''), null);
+});
+
+test('the Order Board wires its Overdue, Hot and In Progress figures to the quick view', async () => {
+  const fs = await import('node:fs');
+  const board = fs.readFileSync(new URL('../../frontend/src/components/jobs/ModernKanbanBoard.jsx', import.meta.url), 'utf8');
+  const page = fs.readFileSync(new URL('../../frontend/src/pages/ModernOrderBoardPage.jsx', import.meta.url), 'utf8');
+  for (const name of ['open', 'hot', 'overdue', 'inProgress']) {
+    assert.match(board, new RegExp(`viewChip\\('${name}'\\)`), `board chip ${name} is a button`);
+    assert.match(page, new RegExp(`tileButton\\('${name}'\\)`), `header figure ${name} is a button`);
+  }
+  assert.match(board, /jobs=\{shownJobs\}/, 'the columns show the quick view');
+  assert.match(page, /view=\{view\}\s+onViewChange=\{setView\}/, 'the page and the board share one view');
+});
+
+// Owner, 2026-12-01: every control on the Order Board works. The browser run is qa/sim/ui-order-board-controls.cjs.
+test('the board\'s priorities are the ones the server sends, so each filter finds its jobs', async () => {
+  const { BOARD_PRIORITIES, boardPriority } = await import('../../frontend/src/components/production/productionView.js');
+  assert.deepEqual(BOARD_PRIORITIES, ['HOT', 'HIGH', 'NORMAL', 'LOW']);
+  assert.equal(boardPriority('URGENT'), 'HIGH');
+  assert.equal(boardPriority('rush'), 'HIGH');
+  assert.equal(boardPriority('HOT'), 'HOT');
+  assert.equal(boardPriority(undefined), 'NORMAL');
+  // What the server sends for each stored priority is one the board offers.
+  const fs = await import('node:fs');
+  const jobs = fs.readFileSync(new URL('../src/routes/jobs.js', import.meta.url), 'utf8');
+  const sent = jobs.match(/PRIORITY_INT_TO_STRING = \{([^}]*)\}/)[1].match(/'([A-Z]+)'/g).map((x) => x.replace(/'/g, ''));
+  for (const p of sent) assert.ok(BOARD_PRIORITIES.includes(p), `${p} is offered on the board`);
+});
+
+test('New Job keeps everything typed in the job\'s instructions', async () => {
+  const { newJobInstructions } = await import('../../frontend/src/components/production/productionView.js');
+  assert.equal(newJobInstructions({ customerName: 'Acme ', material: 'HR plate', targetPieces: '12', notes: ' Deburr ' }), 'Acme - HR plate · 12 pieces · Notes: Deburr');
+  assert.equal(newJobInstructions({ customerName: 'Acme' }), 'Acme - No material specified');
+  assert.equal(newJobInstructions({ customerName: 'Acme', targetPieces: '0' }), 'Acme - No material specified');
+});
+
+test('the card buttons only ask for moves the board allows', async () => {
+  const fs = await import('node:fs');
+  const page = fs.readFileSync(new URL('../../frontend/src/pages/ModernOrderBoardPage.jsx', import.meta.url), 'utf8');
+  assert.match(page, /handlePauseJob = async \(job\) => \{\s*await handleStatusChange\(job\.id, JOB_STATUSES\.ON_HOLD\)/);
+  assert.match(page, /WAITING_QC\) \{ navigate\('\/qc'\)/);
+});
+
+// Owner, 2026-12-02: the shop floor's Not planned missed jobs the Order Board shows. A job whose order was saved
+// without a branch, or made straight on the board, was counted at no branch.
+test('a job with nothing else to place it is at the home branch of whoever entered it', async () => {
+  const { unplacedRows } = await import('../src/lib/productionView.js');
+  const HOME = { id: 'L9', name: 'Charlotte' };
+  const viaOrder = productionRow({ id: 'a', jobNumber: 'J-1', status: 'ORDERED', order: { orderNumber: 'SO-1', createdBy: { homeLocation: HOME } } });
+  assert.equal(viaOrder.locationId, 'L9');
+  assert.equal(viaOrder.locationName, 'Charlotte');
+  const viaJob = productionRow({ id: 'b', jobNumber: 'J-2', status: 'ORDERED', createdBy: { homeLocation: HOME } });
+  assert.equal(viaJob.locationId, 'L9');
+  // The order's own branch still wins over the person's.
+  const own = productionRow({ id: 'c', jobNumber: 'J-3', status: 'ORDERED', order: { locationId: 'L2', location: JAX, createdBy: { homeLocation: HOME } } });
+  assert.equal(own.locationId, 'L2');
+  const none = productionRow({ id: 'd', jobNumber: 'J-4', status: 'ORDERED' });
+  assert.equal(none.locationId, null);
+  const rows = [viaOrder, viaJob, own, none];
+  assert.deepEqual(unplacedRows(rows).map((r) => r.jobNumber), ['J-4']);
+  // The branches plus the unplaced add up to all of them.
+  const atBranches = ['L9', 'L2'].reduce((n, b) => n + filterRows(rows, { locationId: b }).length, 0);
+  assert.equal(atBranches + unplacedRows(rows).length, rows.length);
+});

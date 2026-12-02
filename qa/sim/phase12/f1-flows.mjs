@@ -312,6 +312,11 @@ export default async function run(c) {
     const other = (await branch('MEDIUM', 8)).buyers[0]; const theirs = await other.get('/api/ecom/my-orders');
     ok('a buyer of another company does not', theirs.status === 200 && !JSON.stringify(theirs.body).includes(webId) && !JSON.stringify(theirs.body).includes(String(acc.body.internalOrderNumber)));
     if (o.status !== 'CONFIRMED') { const cf = await P.csr(b6).put(`/api/orders/${o.id}`, { status: 'CONFIRMED' }); x.note(`order was ${o.status}; confirm answered ${cf.status}`); }
+    // Accepting puts the order on the Order Board (owner, 2026-12-01). The shop's part is not this flow's subject:
+    // its work order is marked done so the pickup can go out.
+    const webJobs = await prisma.job.findMany({ where: { orderId: o.id }, select: { status: true } });
+    ok('accepting it put its work order under New Orders on the Order Board', webJobs.length === 1 && webJobs[0].status === 'ORDERED', webJobs.map((j) => j.status).join());
+    await prisma.job.updateMany({ where: { orderId: o.id }, data: { status: 'READY_TO_SHIP' } });
     // Fulfilment from shelf stock of the product at the branch.
     const shelf = await c.shelfStockBooked({ sku: E.each.sku, pieces: 10, unitCost: 2.5, locationId: b6.id }).catch((e) => ({ error: String(e.message || e) }));
     x.note(`shelf stock for the web product: ${JSON.stringify(shelf).slice(0, 200)}`);

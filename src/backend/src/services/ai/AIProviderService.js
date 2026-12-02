@@ -1,22 +1,23 @@
 /**
  * Unified AI Provider Service
- * Abstract interface for multiple LLM providers (DeepSeek, OpenAI, Anthropic)
+ * Abstract interface for multiple LLM providers (Qwen, DeepSeek, OpenAI, Anthropic)
  * Handles provider selection, fallback, rate limiting, and cost tracking
- * 
- * DEFAULT PROVIDER: DeepSeek (10x cost savings, excellent performance)
- * FALLBACK CHAIN: DeepSeek → OpenAI → Anthropic
- * 
- * Setup:
- * 1. Add DEEPSEEK_API_KEY to .env OR store in Supabase secrets (primary/default)
- * 2. Optionally add OPENAI_API_KEY and/or ANTHROPIC_API_KEY for fallback
- * 3. Set AI_DEFAULT_PROVIDER="deepseek" in .env (already configured)
- * 4. For Supabase secrets: Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env
+ *
+ * PRIMARY PROVIDER: Qwen whenever QWEN_API_KEY is set (owner, 2026-12-01). It is the only one
+ * wired for tool calls, which the assistant uses to look records up (services/ai/assistantAgent.js).
+ * FALLBACK CHAIN: Qwen → DeepSeek → OpenAI → Anthropic, each only when its key is set.
+ *
+ * Setup: put the keys in the host's environment variables (Vercel: Settings → Environment Variables):
+ *   QWEN_API_KEY (and optionally QWEN_REGION, QWEN_BASE_URL, QWEN_MODEL: see qwenSettings.js),
+ *   DEEPSEEK_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY.
  */
 
 import { guarded } from '../../lib/outbound.js';
 import { OpenAIProvider } from './providers/OpenAIProvider.js';
 import { DeepSeekProvider } from './providers/DeepSeekProvider.js';
 import { AnthropicProvider } from './providers/AnthropicProvider.js';
+import { QwenProvider } from './providers/QwenProvider.js';
+import { qwenSettings } from './qwenSettings.js';
 import { AIConfig } from './AIConfig.js';
 import { getSupabaseSecret } from '../../config/supabaseClient.js';
 
@@ -44,16 +45,16 @@ class AIProviderService {
     const openaiKey = await getSupabaseSecret('OPENAI_API_KEY');
     const anthropicKey = await getSupabaseSecret('ANTHROPIC_API_KEY');
 
-    // Register available providers (DeepSeek first as primary)
-    if (deepseekKey) {
-      this.providers.set('deepseek', new DeepSeekProvider(deepseekKey));
-      console.log('✅ DeepSeek provider initialized (PRIMARY)');
+    // Qwen first: it is the primary provider whenever its key is set.
+    const qwen = qwenSettings();
+    if (qwen) {
+      this.providers.set('qwen', new QwenProvider(qwen));
+      console.log(JSON.stringify({ level: 'info', msg: 'ai_provider_ready', provider: 'qwen', service: qwen.service, model: qwen.model }));
     }
 
-    // Register available providers (DeepSeek first as primary)
     if (deepseekKey) {
       this.providers.set('deepseek', new DeepSeekProvider(deepseekKey));
-      console.log('✅ DeepSeek provider initialized (PRIMARY)');
+      console.log(`✅ DeepSeek provider initialized (${qwen ? 'fallback' : 'PRIMARY'})`);
     }
 
     if (openaiKey) {
@@ -67,7 +68,7 @@ class AIProviderService {
     }
 
     if (this.providers.size === 0) {
-      console.warn('⚠️  No AI providers configured. Add DEEPSEEK_API_KEY to .env or Supabase secrets');
+      console.warn('⚠️  No AI providers configured. Add QWEN_API_KEY to the environment variables');
     }
 
     this.initialized = true;
@@ -252,8 +253,13 @@ class AIProviderService {
     if (provider !== 'auto' && this.providers.has(provider)) {
       return {
         selectedProvider: provider,
-        selectedModel: modelOverride || this.config.getModelForTask(provider, task),
+        selectedModel: modelOverride || this.modelOf(provider, task),
       };
+    }
+
+    // Qwen answers everything while it is configured.
+    if (this.providers.has('qwen')) {
+      return { selectedProvider: 'qwen', selectedModel: modelOverride || this.modelOf('qwen', task) };
     }
 
     // Auto-select based on task and availability
@@ -267,6 +273,36 @@ class AIProviderService {
       selectedProvider: recommendation.provider,
       selectedModel: modelOverride || recommendation.model,
     };
+  }
+
+  /** The model a provider uses for a task. Qwen's model comes from its settings (QWEN_MODEL). */
+  modelOf(provider, task) {
+    const instance = this.providers.get(provider);
+    if (instance?.model) return instance.model;
+    return this.config.getModelForTask(provider, task);
+  }
+
+  /** The configured provider that can call tools (look records up), or null. */
+  async toolProvider() {
+    await this.ensureInitialized();
+    for (const [name, instance] of this.providers) {
+      if (instance.getCapabilities?.().supports?.tools) return name;
+    }
+    return null;
+  }
+
+  /**
+   * One step of a conversation in which the model may ask for tools.
+   * Returns { provider, model, content, toolCalls, usage }. Same repeat and time-limit rules as every call.
+   */
+  async chatWithTools({ provider, messages, tools, config = {} }) {
+    await this.ensureInitialized();
+    const instance = this.providers.get(provider);
+    if (!instance) throw new Error('No AI provider available');
+    const model = this.modelOf(provider, 'chat');
+    const response = await this.withRetry(() => instance.chatCompletion({ model, messages, tools, ...config }), provider);
+    this.trackUsage(provider, model, response.usage || {});
+    return { provider, model, content: response.content, toolCalls: response.toolCalls || [], usage: response.usage };
   }
 
   /**

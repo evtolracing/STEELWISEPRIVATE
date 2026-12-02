@@ -1,11 +1,14 @@
 /**
- * AI Assistant Route — Database-Aware + General Knowledge
- * 
- * This route:
+ * AI Assistant Route (the robot in the top bar) — Database-Aware + General Knowledge
+ *
+ * With a provider that can call tools (Qwen, QWEN_API_KEY), the model looks records up itself through
+ * the app's own API as the signed-in person (services/ai/assistantAgent.js): every role, branch and
+ * money rule of the screens applies to it, and it can only read.
+ *
+ * Without one (only DeepSeek, OpenAI or Anthropic configured), the older way below is used:
  * 1. Detects if user is asking about system data (jobs, orders, inventory, etc.)
- * 2. Queries the Supabase/Prisma database for real data
- * 3. Feeds that data to DeepSeek AI for a natural language response
- * 4. Also handles general knowledge questions (steel grades, metallurgy, etc.)
+ * 2. Queries the database for a fixed set of recent records
+ * 3. Feeds that data to the model for a natural language response
  */
 
 import { outsideFailure } from '../lib/outbound.js';
@@ -14,6 +17,9 @@ import prisma from '../lib/db.js';
 import { aiProvider } from '../services/ai/AIProviderService.js';
 import { ledgerForAssistant, LEDGER_QUESTION } from '../services/ledgerAssistant.js';
 import { cleanMessages, cleanConfig, GROUND_RULES, askedAuditRow } from '../lib/assistantInput.js';
+import { runAgent } from '../services/ai/assistantAgent.js';
+import { confirmChange } from '../services/ai/assistantActions.js';
+import { callerHeaders, loopbackRequest } from '../services/ai/assistantTools.js';
 
 /** One line in the audit trail per question: who, which kinds of record, never the question (Phase 12, AA-004). */
 const recordAsked = (user, queryTypes, outcome, extra) => prisma.auditLog.create({ data: askedAuditRow(user, queryTypes, outcome, extra) })
@@ -321,6 +327,12 @@ router.post('/', async (req, res) => {
     const userMessages = cleaned.messages;
     const config = cleanConfig(req.body?.config);
 
+    if (await aiProvider.toolProvider()) {
+      const answer = await runAgent({ messages: userMessages, user: req.user, app: req.app, req, config, timeZone: req.body?.timeZone });
+      await recordAsked(req.user, answer.areas, 'ANSWERED', { lookups: answer.lookups, refusedLookups: answer.refused, mode: 'lookups' });
+      return res.json({ content: answer.content || 'I could not put an answer together. Please ask again.', queryTypes: answer.areas, hasDbData: answer.lookups > 0, ...(answer.action ? { action: answer.action } : {}) });
+    }
+
     const lastUserMsg = userMessages.filter(m => m.role === 'user').pop()?.content || '';
     const queryTypes = detectQueryType(lastUserMsg);
     let dbContext = '';
@@ -373,6 +385,29 @@ router.post('/', async (req, res) => {
  *   done      — { content } (full assembled text)
  *   error     — { error }
  */
+/**
+ * POST /api/ai/assistant/confirm { token }
+ * The person pressed Confirm on a change the assistant proposed. The change runs through the app's own
+ * route as this person (their role, branch and the route's own rules), and is written to the audit log.
+ */
+router.post('/confirm', async (req, res) => {
+  try {
+    const headers = { ...callerHeaders(req), ...(req.ip ? { 'x-forwarded-for': req.ip } : {}) };
+    const read = async (path) => { const r = await loopbackRequest(req.app, 'GET', path, headers); let body = null; try { body = JSON.parse(r.text); } catch { /* not JSON */ } return { statusCode: r.statusCode, body }; };
+    const send = (method, path, body) => loopbackRequest(req.app, method, path, headers, body);
+    const out = await confirmChange(req.body?.token, { userId: req.user?.id, send, read });
+    await prisma.auditLog.create({ data: {
+      category: 'DATA', eventType: 'AI_ASSISTANT_CHANGE', severity: out.ok ? 'INFO' : 'WARNING', action: out.ok ? 'UPDATE' : 'READ',
+      userId: req.user?.id || null, resourceType: 'Assistant', resourceId: out.proposal?.n || 'assistant',
+      details: { outcome: out.ok ? 'DONE' : 'REFUSED', change: out.proposal?.c || null, record: out.proposal?.n || null, status: out.status, role: req.user?.role || null },
+    } }).catch((e) => console.error(JSON.stringify({ level: 'error', msg: 'ai_assistant_audit_failed', kind: e?.name || 'Error' })));
+    res.status(out.ok ? 200 : out.status).json({ ok: out.ok, message: out.message, ...(out.screen && { screen: out.screen }) });
+  } catch (error) {
+    console.error(JSON.stringify({ level: 'error', msg: 'ai_assistant_confirm_failed', id: req.id, kind: error?.name || 'Error' }));
+    res.status(500).json({ ok: false, message: 'Something went wrong while making the change. Open the record to check whether it went through.' });
+  }
+});
+
 router.post('/stream', async (req, res) => {
   // Checked before the stream opens, so a bad request gets a plain 400 like the other route.
   const cleaned = cleanMessages(req.body?.messages);
@@ -394,6 +429,20 @@ router.post('/stream', async (req, res) => {
   try {
     const userMessages = cleaned.messages;
     const config = cleanConfig(req.body?.config);
+
+    if (await aiProvider.toolProvider()) {
+      sendSSE('meta', { queryTypes: [], hasDbData: false, mode: 'lookups' });
+      const answer = await runAgent({ messages: userMessages, user: req.user, app: req.app, req, config, timeZone: req.body?.timeZone, onStatus: (text) => sendSSE('status', { text }) });
+      const content = answer.content || 'I could not put an answer together. Please ask again.';
+      sendSSE('meta', { queryTypes: answer.areas, hasDbData: answer.lookups > 0, mode: 'lookups' });
+      // A screen the person asked to open: the window moves there (the page's own role checks still apply).
+      if (answer.action) sendSSE('action', answer.action);
+      // Sent a sentence at a time, so the voice can start on the first sentence.
+      for (const part of content.match(/[^.!?\n]+[.!?]*\s*|\n+/g) || [content]) sendSSE('delta', { text: part });
+      await recordAsked(req.user, answer.areas, 'ANSWERED', { lookups: answer.lookups, refusedLookups: answer.refused, mode: 'lookups' });
+      sendSSE('done', { content });
+      return res.end();
+    }
 
     const lastUserMsg = userMessages.filter(m => m.role === 'user').pop()?.content || '';
     const queryTypes = detectQueryType(lastUserMsg);

@@ -1,0 +1,182 @@
+{
+  "ranAt": "2026-12-01T20:55:11.599Z",
+  "passed": 35,
+  "failed": 0,
+  "results": [
+    {
+      "name": "the assistant answers through the Qwen address with the configured model",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "it offers its two read-only tools, open_screen and propose_change",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the instructions name the person asking and their role",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the admin's lookup of orders gives the same total as the orders screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the answer says it used live records, and which kind",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a branch-limited seller's lookup matches their own orders screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "and it is fewer than the whole company sees",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "operator asking about /api/invoices/aging: refused, as on the screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "shipping asking about /api/ledger/status: refused, as on the screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "branchWh asking about /api/invoices: refused, as on the screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "stock cost fields a clerk's screen does not get, the assistant does not get either",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the assistant cannot read sign-in addresses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "list_addresses gives the real safety addresses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a customer login cannot use the staff assistant",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the robot's stream shows a status line, the answer and done",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the audit line names the areas read and how many lookups, without the question",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "every address in the guide answers (45 checked)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "every total the assistant is given matches the screen's own count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a status filter gives the full count of that status, not one page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "top customers by orders group on the real customer field, with every order counted",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "sales in a period sum the real invoice amount by invoice date",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a field the records lack is refused with the real fields instead of \"(none)\"",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the aging buckets the guide calls past due exist on the aging screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "open orders asked as several statuses at once give the sum of each status screen, not every order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "\"pull up\" an order opens its page for someone who may read it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a branch-limited seller cannot open another branch's order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a module screen opens by name",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the oldest job is found by its number, past the records a plain lookup shows",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "proposing a change changes nothing and gives a Confirm card",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "someone else cannot press Confirm on it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Confirm puts the order on hold through the orders route, with both audit rows",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pressing Confirm again changes nothing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a role the orders screen refuses cannot change the order through the assistant",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the order goes back to confirmed the same way",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "when Qwen fails the person gets a plain 502 with nothing from the provider",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

@@ -57,6 +57,20 @@ export function openStepsError({ from, to, operations = [] }) {
   return `This job has ${open.length} planned step${open.length === 1 ? '' : 's'} not finished (step ${first.sequence}: ${first.name}). Finish the steps on the shop floor, or re-plan the job, before it moves on.`;
 }
 
+/**
+ * A job is planned once it has steps; only then can the shop floor show where it is (owner, 2026-12-03: planned jobs
+ * started on the Order Board did not show under "Waiting for a machine". They had been dragged to Planned with no
+ * steps, so once started the shop floor could only count them as not planned).
+ * So a job goes to Planned only with its steps. (A job with no steps may still be started where a screen allows it,
+ * as owner decision 9 provides for: it is then counted as not planned. The Order Board plans before it starts.)
+ * null when it may, otherwise the reason.
+ */
+export const NEEDS_PLAN = ['SCHEDULED'];
+export function planFirstError({ from, to, operations = [] }) {
+  if (!NEEDS_PLAN.includes(to) || from === to || operations.length) return null;
+  return 'This job has no steps yet, so it is not planned. Plan its steps (click its card) and it moves to Planned.';
+}
+
 /** Is this certification past its date? */
 export function skillExpired(skill, now = new Date()) {
   return Boolean(skill?.expiresAt && time(skill.expiresAt) <= time(now));

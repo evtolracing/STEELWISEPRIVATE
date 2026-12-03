@@ -50,7 +50,7 @@ const SKILL_LEVELS = [
   { value: 'EXPERT', label: 'Expert' },
 ]
 
-const JobPlanningDialog = ({ open, job, onClose, onSave }) => {
+const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) => {
   const { user } = useAuth()
   // Available data from dispatch engine
   const [workCenterTypes, setWorkCenterTypes] = useState([])
@@ -399,7 +399,8 @@ const JobPlanningDialog = ({ open, job, onClose, onSave }) => {
 
   if (!job) return null
 
-  const isReplan = job.status === 'SCHEDULED'
+  // A job in Planned with no steps (it could be dragged there until 2026-12-03) is planned for the first time.
+  const isReplan = job.status === 'SCHEDULED' && job.planSteps?.length !== 0
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
@@ -787,7 +788,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave }) => {
             disabled={loading || operations.length === 0}
             startIcon={<ScheduleIcon />}
           >
-            {loading ? (isReplan ? 'Updating...' : 'Planning...') : (isReplan ? 'Update Plan' : 'Plan Job')}
+            {loading ? (isReplan ? 'Updating...' : 'Planning...') : startAfter ? 'Plan and start' : (isReplan ? 'Update Plan' : 'Plan Job')}
           </Button>
         </Box>
       </DialogActions>

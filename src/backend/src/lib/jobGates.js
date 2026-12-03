@@ -8,7 +8,7 @@
 import prisma from './db.js';
 import { JOB_STATUSES, jobMoveError } from './workflowRules.js';
 import { recordJobMove, JOB_MOVED } from './jobHistory.js';
-import { qualityReleaseError, openStepsError, RELEASED_JOB_STATUSES, PAST_PRODUCTION } from './productionRules.js';
+import { qualityReleaseError, openStepsError, planFirstError, NEEDS_PLAN, RELEASED_JOB_STATUSES, PAST_PRODUCTION } from './productionRules.js';
 
 export class JobMoveRefused extends Error {
   constructor(message, status = 409) { super(message); this.status = status; this.refused = true; }
@@ -48,7 +48,12 @@ export async function afterProduction(db, job, straightOn) {
 }
 
 /** Why this job may not move to `to` on quality or planned-step grounds; null when it may. */
-export async function gateError(db, job, to) {
+export async function gateError(db, job, to, { via } = {}) {
+  // A failed inspection sends a job back to Planned with the inspector's instructions, steps or not (owner decision 9).
+  if (NEEDS_PLAN.includes(to) && via !== 'inspection') {
+    const plan = await db.dispatchJob.findUnique({ where: { jobId: job.id }, select: { operations: { select: { id: true } } } });
+    return planFirstError({ from: job.status, to, operations: plan?.operations || [] });
+  }
   if (!PAST_PRODUCTION.includes(to)) return null;
   if (!PAST_PRODUCTION.includes(job.status)) {
     const plan = await db.dispatchJob.findUnique({ where: { jobId: job.id }, select: { operations: { select: { sequence: true, name: true, status: true } } } });
@@ -81,7 +86,7 @@ export async function changeJobStatusTx(tx, id, to, { from, fromError, data = {}
   if (target !== job.status) {
     const why = jobMoveError(job.status, target);
     if (why) throw new JobMoveRefused(why, JOB_STATUSES.includes(target) ? 409 : 400);
-    const gate = skipGates ? null : await gateError(tx, job, target);
+    const gate = skipGates ? null : await gateError(tx, job, target, { via });
     if (gate) throw new JobMoveRefused(gate, 409);
   }
   const changes = typeof data === 'function' ? data(job) : data;

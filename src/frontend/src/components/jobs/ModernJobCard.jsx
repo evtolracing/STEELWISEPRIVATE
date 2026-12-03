@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react'
-import { workOrderText, boardPriority, BOARD_PRIORITIES } from '../production/productionView'
+import { workOrderText, boardPriority, BOARD_PRIORITIES, unplannedOnBoard } from '../production/productionView'
 import {
   Card,
   CardContent,
@@ -593,6 +593,10 @@ const ModernJobCard = ({
             </>
           )}
 
+          {unplannedOnBoard(job) && (
+            // Past New Orders with no steps: the Shop Floor counts it as not planned until its steps are planned.
+            <Chip size="small" color="warning" variant="outlined" data-testid="card-unplanned" label="No steps planned: click to plan" sx={{ mt: compact ? 1 : 1.5, height: 20 }} />
+          )}
           <StepLights steps={job.planSteps} showText={!compact} showDetails="current" sx={{ mt: compact ? 1 : 1.5 }} />
 
           {/* Status Chip - Bottom */}

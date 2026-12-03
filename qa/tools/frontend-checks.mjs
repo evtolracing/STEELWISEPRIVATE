@@ -56,7 +56,10 @@ const boardsWithNoPlanChange = PLAN_BOARDS.filter((f) => { const file = path.joi
 const lightsSource = fs.readFileSync(path.join(fe, "src/components/jobs/StepLights.jsx"), "utf8");
 const lightsNeedHover = /<Box component="span"[^>]*>\{name\}<\/Box>/.test(lightsSource) ? 0 : 1;
 const cardsWithNoStepLights = ["components/jobs/ModernJobCard.jsx", "apps/planning/ProductionWorkflowBoardPage.jsx", "pages/JobDetailPage.jsx", "apps/shopfloor/WorkCenterQueuePage.jsx", "pages/SchedulePage.jsx", "pages/Orders/OrderDetailPage.jsx", "pages/WorkOrders/WorkOrderDetailPage.jsx"].filter((f) => !/<StepLights\b/.test(fs.readFileSync(path.join(fe, "src", f), "utf8")));
-fs.writeFileSync(path.join(root, "qa/results/frontend-checks.json"), JSON.stringify({ at: new Date().toISOString(), effects, invented, rawNotes, boardsWithNoPlanChange, cardsWithNoStepLights, phase9 }, null, 1));
+// The menu draws every item the same way; only the open page is marked (owner, 2026-12-03: "a few items have orange
+// blocks around them, we don't need those"). An item flagged to stand out, or a menu that paints one, is counted here.
+const menuHighlights = [...fs.readFileSync(path.join(fe, "src/config/navigation.jsx"), "utf8").matchAll(/highlight:\s*true/g)].length + (/warning\.|isHighlight|item\.highlight/.test(fs.readFileSync(path.join(fe, "src/components/layout/Sidebar.jsx"), "utf8")) ? 1 : 0);
+fs.writeFileSync(path.join(root, "qa/results/frontend-checks.json"), JSON.stringify({ at: new Date().toISOString(), effects, invented, rawNotes, boardsWithNoPlanChange, cardsWithNoStepLights, menuHighlights, phase9 }, null, 1));
 console.log("phase 9 (each must be 0; pages with no title found, ceiling " + MAX_NO_TITLE + "): " + JSON.stringify(phase9));
 console.log(`effects that read a value they do not list: ${effects.length} (ceiling ${MAX_EFFECTS}); screens that invent a record when the server fails: ${invented.length} (ceiling ${MAX_INVENTED})`);
 for (const i of popups) console.log(`  browser pop-up box: ${i}`);
@@ -68,4 +71,5 @@ for (const i of boardsWithNoPlanChange) console.log(`  no Change plan: ${i}`);
 console.log(`job cards with no step lights: ${cardsWithNoStepLights.length} (must be 0)`);
 for (const i of cardsWithNoStepLights) console.log(`  no step lights: ${i}`);
 console.log(`step lights whose step name shows only on hover: ${lightsNeedHover} (must be 0)`);
-process.exit(effects.length > MAX_EFFECTS || invented.length > MAX_INVENTED || rawNotes.length > 0 || boardsWithNoPlanChange.length > 0 || cardsWithNoStepLights.length > 0 || lightsNeedHover > 0 || phase9Bad ? 1 : 0);
+console.log(`menu items drawn to stand out from the rest: ${menuHighlights} (must be 0)`);
+process.exit(effects.length > MAX_EFFECTS || invented.length > MAX_INVENTED || rawNotes.length > 0 || boardsWithNoPlanChange.length > 0 || cardsWithNoStepLights.length > 0 || lightsNeedHover > 0 || menuHighlights > 0 || phase9Bad ? 1 : 0);

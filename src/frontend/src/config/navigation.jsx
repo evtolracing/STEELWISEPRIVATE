@@ -135,7 +135,7 @@ export const navSections = [
       { path: '/order-board', label: 'Order Board', icon: KanbanIcon },
       { path: '/orders', label: 'All Orders', icon: OrdersIcon },
       { path: '/orders/credit-holds', label: 'Credit Holds', icon: PricingNavIcon },
-      { path: '/orders/intake', label: 'CSR Intake', icon: CSRIntakeIcon, highlight: true },
+      { path: '/orders/intake', label: 'CSR Intake', icon: CSRIntakeIcon },
       { path: '/orders/online-inbox', label: 'Online Inbox', icon: OnlineInboxIcon },
       { path: '/pos/retail', label: 'Retail POS', icon: RetailPOSIcon },
       { path: '/orders/invoices', label: 'Invoices', icon: InvoicesIcon },
@@ -227,12 +227,12 @@ export const navSections = [
   {
     title: 'E-Commerce',
     items: [
-      { path: '/shop', label: 'Online Store', icon: ShopIcon, highlight: true },
+      { path: '/shop', label: 'Online Store', icon: ShopIcon },
       { path: '/shop/remnants', label: 'Steel Outlet', icon: SteelOutletIcon },
       { path: '/shop/search', label: 'Product Search', icon: ShopSearchIcon },
       { path: '/shop/cart', label: 'Shopping Cart', icon: CartIcon },
       { path: '/shop/orders', label: 'My Orders', icon: MyOrdersIcon },
-      { path: '/account/dashboard', label: 'Enterprise Account', icon: AccountIcon, highlight: true },
+      { path: '/account/dashboard', label: 'Enterprise Account', icon: AccountIcon },
       { path: '/admin/catalog', label: 'Catalog Admin', icon: AdminCatalogIcon },
       { path: '/admin/online-settings', label: 'Online Settings', icon: OnlineSettingsIcon },
     ],

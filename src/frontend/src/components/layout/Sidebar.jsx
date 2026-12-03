@@ -126,7 +126,6 @@ export default function Sidebar({ drawerWidth, mobileOpen, onMobileClose }) {
                   // The page whose path is the longest match is the one that is open: "/orders" is not
                   // active on "/orders/invoices", and "/" is active only on the home page.
                   const isActive = activePath === item.path
-                  const isHighlight = item.highlight
                   return (
                     <ListItem key={item.path} disablePadding sx={{ mb: 0.25 }}>
                       <ListItemButton
@@ -136,14 +135,8 @@ export default function Sidebar({ drawerWidth, mobileOpen, onMobileClose }) {
                         aria-current={isActive ? 'page' : undefined}
                         sx={{
                           borderRadius: 1,
-                          bgcolor: isActive 
-                            ? 'primary.main' 
-                            : isHighlight 
-                              ? 'warning.light' 
-                              : 'transparent',
+                          bgcolor: isActive ? 'primary.main' : 'transparent',
                           color: isActive ? 'white' : 'text.primary',
-                          border: isHighlight && !isActive ? '2px solid' : 'none',
-                          borderColor: isHighlight && !isActive ? 'warning.main' : 'transparent',
                           '&:hover': {
                             bgcolor: isActive ? 'primary.dark' : 'action.hover',
                           },
@@ -151,7 +144,7 @@ export default function Sidebar({ drawerWidth, mobileOpen, onMobileClose }) {
                         }}
                       >
                         <ListItemIcon
-                          sx={{ color: isActive ? 'white' : isHighlight ? 'warning.dark' : 'text.secondary', minWidth: 36 }}
+                          sx={{ color: isActive ? 'white' : 'text.secondary', minWidth: 36 }}
                         >
                           <Icon fontSize="small" />
                         </ListItemIcon>
@@ -159,7 +152,7 @@ export default function Sidebar({ drawerWidth, mobileOpen, onMobileClose }) {
                           primary={item.label} 
                           primaryTypographyProps={{ 
                             fontSize: '0.875rem',
-                            fontWeight: isHighlight ? 600 : 400,
+                            fontWeight: 400,
                           }}
                         />
                       </ListItemButton>

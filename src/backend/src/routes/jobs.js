@@ -871,7 +871,11 @@ router.post('/:id/plan', async (req, res) => {
       return res.status(404).json({ error: 'Job not found' });
     }
 
-    if (job.status !== 'ORDERED' && job.status !== 'SCHEDULED') {
+    // A job that was started or held before it had steps (it could be, until 2026-12-03) is planned where it is,
+    // so the shop floor can show it; once it has steps, its plan changes through Change plan.
+    const unplannedStarted = ['IN_PROCESS', 'ON_HOLD'].includes(job.status)
+      && !(await prisma.dispatchOperation.count({ where: { dispatchJob: { jobId: id } } }));
+    if (job.status !== 'ORDERED' && job.status !== 'SCHEDULED' && !unplannedStarted) {
       return res.status(400).json({
         error: `Job must be in ORDERED or SCHEDULED status to plan. Current status: ${job.status}`,
       });
@@ -917,10 +921,12 @@ router.post('/:id/plan', async (req, res) => {
     // One step (B-010): the job, the old plan and the new plan change together or not at all.
     const { updatedJob, newDispatchJob } = await prisma.$transaction(async (tx) => {
     // The job is locked and must still be waiting to start: a plan cannot land on a job that started or was cancelled a moment ago.
-    await changeJobStatusTx(tx, id, 'SCHEDULED', { from: ['ORDERED', 'SCHEDULED'], fromError: (j) => `Job must be in ORDERED or SCHEDULED status to plan. Current status: ${j.status}`, note: 'Planned', via: 'plan', userId: req.user?.id });
+    // The plan is written below in this same step, so the planned-steps gate is not asked here.
+    const stays = unplannedStarted ? job.status : 'SCHEDULED';
+    await changeJobStatusTx(tx, id, stays, { from: unplannedStarted ? [job.status] : ['ORDERED', 'SCHEDULED'], fromError: (j) => `Job must be in ORDERED or SCHEDULED status to plan. Current status: ${j.status}`, note: 'Planned', via: 'plan', userId: req.user?.id, skipGates: true });
     const updatedJob = await tx.job.update({
       where: { id },
-      data: updateData,
+      data: { ...updateData, status: stays },
       include: {
         order: {
           select: { id: true, orderNumber: true, buyerId: true, buyer: { select: { name: true } } },

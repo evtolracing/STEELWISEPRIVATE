@@ -170,3 +170,19 @@ export function detailRows(steps, which = 'all') {
     .map((s, i) => ({ n: i + 1, name: s.name || `Step ${i + 1}`, detail: s.detail || '', now: s.here || (!list.some((x) => x.here) && i === nowIndex) }))
     .filter((r) => r.detail && (which !== 'current' || r.now))
 }
+
+/**
+ * Must this move wait for the job's steps to be planned? (Owner, 2026-12-03: planned jobs started on the Order Board
+ * did not show on the Shop Floor under Waiting for a machine. They had been put in Planned with no steps.)
+ * On the board, a job that has not started, or is on hold, goes to Planned or In Process only once it has steps. Same as the
+ * server's planFirstError for Planned; for Start the board plans first, so the Shop Floor can show the job.
+ */
+export function needsPlanFirst(job, toStatus) {
+  if (!job || job.status === toStatus || !['SCHEDULED', 'IN_PROCESS'].includes(toStatus)) return false
+  return ['ORDERED', 'SCHEDULED', 'ON_HOLD'].includes(job.status) && !(job.planSteps?.length > 0)
+}
+
+/** A job on the board that is past New Orders but has no steps: the shop floor counts it as not planned. */
+export function unplannedOnBoard(job) {
+  return ['SCHEDULED', 'IN_PROCESS', 'ON_HOLD'].includes(job?.status) && !(job.planSteps?.length > 0)
+}

@@ -30,9 +30,18 @@ const OUT = arg('out', 'qa/results/ui-order-board-controls.json');
 
   // Fixtures: one job in each state the board's controls act on, all carrying the tag so a search shows only them.
   const DAY = 86400000;
+  // A job past New Orders has its steps planned (owner, 2026-12-03: one with no steps cannot be shown on the Shop
+  // Floor, so the board plans it before it starts). The running job's step is finished, so it can go on to QC.
+  const types = (await api('GET', '/api/v1/dispatch/work-center-types')).body;
+  const type = (Array.isArray(types) ? types : types?.data || [])[0];
   const make = async (name, status, priority, due) => {
     const r = await api('POST', '/api/jobs', { instructions: `${tag} customer - ${name}`, priority, status: 'ORDERED', operationType: 'SAW' });
     if (r.status >= 300) throw new Error(`job ${name}: ${r.status} ${JSON.stringify(r.body)}`);
+    if (['SCHEDULED', 'IN_PROCESS', 'ON_HOLD'].includes(status)) {
+      const p = await api('POST', `/api/jobs/${r.body.id}/plan`, { operations: [{ workCenterType: type?.id, name: 'Saw' }] });
+      if (p.status >= 300) throw new Error(`plan ${name}: ${p.status} ${JSON.stringify(p.body)}`);
+      if (status === 'IN_PROCESS') await prisma.dispatchOperation.updateMany({ where: { dispatchJob: { jobId: r.body.id } }, data: { status: 'COMPLETE', actualEnd: new Date() } });
+    }
     return prisma.job.update({ where: { id: r.body.id }, data: { status, scheduledEnd: due } });
   };
   const J = {
@@ -189,6 +198,8 @@ const OUT = arg('out', 'qa/results/ui-order-board-controls.json');
     const dragged = await statusOf(J.ordered);
     const dragSaid = await toast();
     check('dragging a new order to Planned Jobs moves it, or says why not', dragged === 'SCHEDULED' || /Cannot|plan/i.test(dragSaid), `${dragged} ${dragSaid}`);
+    // A new order has no steps, so the drag opens the planner (owner, 2026-12-03); closing it leaves the job where it was.
+    if (await page.getByRole('dialog').count()) { await page.keyboard.press('Escape'); await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {}); }
 
     // ── New Job ──
     await page.getByRole('button', { name: 'New Job' }).click();

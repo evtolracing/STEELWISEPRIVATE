@@ -45,7 +45,7 @@ import ModernKanbanBoard from '../components/jobs/ModernKanbanBoard'
 import { KANBAN_COLUMNS, JOB_STATUSES, canTransitionTo } from '../constants/jobStatuses'
 import { PROCESSING_TYPES } from '../constants/processingTypes'
 import { PRIORITY_CONFIG } from '../constants/materials'
-import { boardCounts, boardViewFrom, BOARD_PRIORITIES, newJobInstructions } from '../components/production/productionView'
+import { boardCounts, boardViewFrom, BOARD_PRIORITIES, newJobInstructions, needsPlanFirst, unplannedOnBoard } from '../components/production/productionView'
 import { getJobs, createJob, updateJobStatus, updateJob, planJob, getJobPlan } from '../services/jobsApi'
 import JobPlanningDialog from '../components/jobs/JobPlanningDialog'
 
@@ -54,6 +54,8 @@ const ModernOrderBoardPage = () => {
   const [loading, setLoading] = useState(true)
   const [selectedJob, setSelectedJob] = useState(null)
   const [planningJob, setPlanningJob] = useState(null)
+  // The job whose Start waits for its plan: once planned, it starts.
+  const [startAfterPlan, setStartAfterPlan] = useState(null)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' })
   // The quick view the header figures and the board's chips switch: hot, overdue or in progress. ?view=overdue opens on it.
@@ -110,7 +112,7 @@ const ModernOrderBoardPage = () => {
   const handleJobClick = (job) => {
     setSelectedJob(job)
     // Open planning dialog for ORDERED and SCHEDULED jobs; any other job opens its own screen
-    if (job.status === 'ORDERED' || job.status === 'SCHEDULED') {
+    if (job.status === 'ORDERED' || job.status === 'SCHEDULED' || unplannedOnBoard(job)) {
       setPlanningJob(job)
     } else {
       navigate(`/jobs/${job.id}`)
@@ -119,10 +121,22 @@ const ModernOrderBoardPage = () => {
 
   const handlePlanJob = async (jobId, planData) => {
     try {
-      const isReplan = planningJob?.status === 'SCHEDULED'
+      const isReplan = planningJob?.status === 'SCHEDULED' && planningJob?.planSteps?.length > 0
       await planJob(jobId, planData)
+      const start = startAfterPlan === jobId
       setPlanningJob(null)
-      setSnackbar({ open: true, message: isReplan ? 'Job plan updated successfully' : 'Job planned and moved to Scheduled', severity: 'success' })
+      setStartAfterPlan(null)
+      if (start) {
+        // Started once planned: its first step has no machine yet, so the Shop Floor shows it under Waiting for a machine.
+        try {
+          await updateJobStatus(jobId, { status: JOB_STATUSES.IN_PROCESS })
+          setSnackbar({ open: true, message: `${planningJob?.jobNumber || 'The job'} is planned and started. The Shop Floor shows it under Waiting for a machine until Dispatch puts its step on a machine.`, severity: 'success' })
+        } catch (error) {
+          setSnackbar({ open: true, message: `The job is planned but was not started: ${error.message}`, severity: 'error' })
+        }
+      } else {
+        setSnackbar({ open: true, message: isReplan ? 'Job plan updated successfully' : 'Job planned and moved to Planned', severity: 'success' })
+      }
       await loadJobs()
     } catch (error) {
       console.error('Failed to plan job:', error)
@@ -141,6 +155,14 @@ const ModernOrderBoardPage = () => {
         message: `Cannot transition from ${job.status} to ${newStatus}`,
         severity: 'warning',
       })
+      return
+    }
+
+    // A job with no steps cannot be shown on the Shop Floor, so it is planned first; a Start goes through once it is.
+    if (needsPlanFirst(job, newStatus)) {
+      setStartAfterPlan(newStatus === JOB_STATUSES.IN_PROCESS ? job.id : null)
+      setPlanningJob(job)
+      setSnackbar({ open: true, message: `${job.jobNumber} has no steps yet. Plan its steps${newStatus === JOB_STATUSES.IN_PROCESS ? ' and it starts' : ''}, so the Shop Floor can show it.`, severity: 'info' })
       return
     }
 
@@ -553,8 +575,9 @@ const ModernOrderBoardPage = () => {
       <JobPlanningDialog
         open={!!planningJob}
         job={planningJob}
-        onClose={() => setPlanningJob(null)}
+        onClose={() => { setPlanningJob(null); setStartAfterPlan(null) }}
         onSave={handlePlanJob}
+        startAfter={startAfterPlan === planningJob?.id}
       />
 
       {/* Snackbar */}

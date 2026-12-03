@@ -100,7 +100,7 @@ const check = (name, ok, detail = '') => { if (ok) passed += 1; else failed.push
   // ── View as: the custom role, from the top bar ──
   await page.goto(`${APP}/admin/roles`);
   await page.waitForSelector('[data-testid="roles-table"] tbody tr');
-  await page.locator('#mui-component-select-undefined, [aria-labelledby*="view-as-label"]').first().click();
+  await page.click('[data-testid="view-as-picker"]');
   await page.waitForSelector(`[data-testid="view-as-${role.name}"]`);
   check('the View as list has a Custom roles part', (await page.getByText('Custom roles').count()) > 0);
   await page.click(`[data-testid="view-as-${role.name}"]`);

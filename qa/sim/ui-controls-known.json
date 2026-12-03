@@ -1,0 +1,8 @@
+{
+  "about": "Controls the sweep flags that were checked in the code and do what they should. Each needs a ticket reference and a reason. Matched by route and the start of the control's words.",
+  "known": [
+    { "route": "/customer-quality/credits", "startsWith": "4 Waiting for approval", "anyNumber": true, "ticket": "D-006", "reason": "The tile filters the table to waiting credits, which is already the default filter (CreditsApprovalsPage.jsx:169, 209)." },
+    { "route": "/pos/retail", "startsWith": "Search", "ticket": "D-007", "reason": "Search with an empty box is ignored on purpose (RetailPOSPage.jsx:79)." },
+    { "route": "/production-quality/ncr", "startsWith": "Search", "ticket": "D-007", "reason": "Search with an empty box keeps the same filter (NCRManagement.jsx:379)." }
+  ]
+}

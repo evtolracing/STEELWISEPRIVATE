@@ -268,13 +268,18 @@ if (want(1)) {
     ok('all four refused with 400', [a, b, c, d].every((r) => r.status === 400), [a, b, c, d].map((r) => r.status).join(','));
     ok('no plan was saved and the job is still waiting', (await planOf(j.id)) === null && (await jobOf(j.id)).status === 'ORDERED');
   });
-  await scenario(G1, 'a job that has started, finished or been cancelled cannot be planned', async (ok) => {
-    const started = await mkJob({ planned: false }); await A.post(`/api/jobs/${started.id}/start`, {});
+  // Owner, 2026-12-03: a job started before it had steps is planned where it is, so the shop floor can show it.
+  await scenario(G1, 'a job that has started with steps, finished or been cancelled cannot be planned; one started with no steps can, and stays started', async (ok) => {
+    const started = await mkJob({ steps: 1 }); await A.post(`/api/jobs/${started.id}/start`, {});
     const cancelled = await mkJob({ planned: false }); await move(cancelled.id, 'CANCELLED');
-    const a = await A.post(`/api/jobs/${started.id}/plan`, { operations: [{ workCenterType: T }] });
+    const before = (await planOf(started.id))?.operations?.length;
+    const a = await A.post(`/api/jobs/${started.id}/plan`, { operations: [{ workCenterType: T }, { workCenterType: T }] });
     const b = await A.post(`/api/jobs/${cancelled.id}/plan`, { operations: [{ workCenterType: T }] });
     ok('both refused with 400', a.status === 400 && b.status === 400, `${a.status} ${b.status}`);
-    ok('neither has a plan, and each keeps its status', !(await planOf(started.id)) && !(await planOf(cancelled.id)) && (await jobOf(started.id)).status === 'IN_PROCESS' && (await jobOf(cancelled.id)).status === 'CANCELLED');
+    ok('the started job keeps its plan and the cancelled one has none; each keeps its status', (await planOf(started.id))?.operations?.length === before && !(await planOf(cancelled.id)) && (await jobOf(started.id)).status === 'IN_PROCESS' && (await jobOf(cancelled.id)).status === 'CANCELLED');
+    const bare = await mkJob({ planned: false }); await A.post(`/api/jobs/${bare.id}/start`, {});
+    const c = await A.post(`/api/jobs/${bare.id}/plan`, { operations: [{ workCenterType: T }] });
+    ok('a job started with no steps is planned and stays in process', c.status === 200 && (await planOf(bare.id))?.operations?.length === 1 && (await jobOf(bare.id)).status === 'IN_PROCESS', `${c.status} ${c.body?.error} ${(await jobOf(bare.id)).status}`);
   });
   await scenario(G1, 're-planning before any work replaces the steps and leaves exactly one plan', async (ok) => {
     const j = await mkJob({ steps: 3 });

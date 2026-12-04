@@ -133,7 +133,7 @@ const check = (name, ok, detail = '') => { if (ok) passed += 1; else failed.push
   await page.locator('[role=dialog]').getByRole('button', { name: 'Plan Job' }).click();
   text = await said(/planned/i);
   await shot('5b-planned');
-  check('the job is planned and moves to Planned Jobs', /planned and moved to Scheduled/i.test(text), text || (await page.locator('[role=dialog]').innerText().catch(() => '')).slice(0, 200));
+  check('the job is planned and moves to Planned Jobs', /planned and moved to Planned/i.test(text), text || (await page.locator('[role=dialog]').innerText().catch(() => '')).slice(0, 200));
   const after = (await api(`/api/jobs/${job.id}`)).body;
   check('the job is scheduled in the database', after?.status === 'SCHEDULED', after?.status);
   const plan = (await api(`/api/jobs/${job.id}/plan`)).body;

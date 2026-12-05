@@ -5114,25 +5114,6 @@ model DispatchDivision {
   updatedAt DateTime @updatedAt
 }
 
-// ============================================================================
-// ORDER PIPELINE RUNS
-// One run of the lead-to-cash pipeline (/api/v1/pipeline). The full
-// context (stage history, linked contact/RFQ/quote/order/jobs, AI
-// recommendations) is kept in data.
-// ============================================================================
-
-model PipelineRun {
-  id           String   @id
-  currentStage String
-  channel      String
-  data         Json
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  @@index([currentStage])
-  @@index([updatedAt])
-}
-
 /// Shop-floor and operations exception feed (scrap, QC holds, downtime, …).
 model ExceptionEvent {
   id             String    @id

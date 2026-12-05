@@ -54,6 +54,17 @@ export function branchesOf(user) {
   return [...ids];
 }
 
+/**
+ * Whether this login may work at a branch, whichever branch is picked in the top bar. The top bar narrows
+ * what a screen lists; a screen that names a branch the person works at (the branch a job is planned at)
+ * is answered for that branch. A login held to other branches is not.
+ */
+export function mayWorkAt(user, locationId) {
+  if (!user || !locationId || EXTERNAL_ROLES.has(user.role)) return false;
+  const ids = branchesOf(user);
+  return ids === null || ids.includes(String(locationId));
+}
+
 const direct = (field, moves = false) => ({ field, moves, where: (ids) => ({ [field]: { in: ids } }) });
 const through = (where) => ({ where });
 const orderIn = (ids) => ({ locationId: { in: ids } });

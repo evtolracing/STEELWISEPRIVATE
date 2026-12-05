@@ -37,6 +37,7 @@ import ProductionFilterBar from '../../components/production/ProductionFilterBar
 import { useProductionOverview } from '../../components/production/useProductionOverview';
 import { byStage, stepText, workOrderText, jobForText } from '../../components/production/productionView';
 import { boardMove, reorder, nudge, matchesSearch } from '../../components/production/boardMoves';
+import JobFacility from '../../components/jobs/JobFacility';
 import BoardJobPanel from '../../components/production/BoardJobPanel';
 import PutOnMachineDialog from '../../components/production/PutOnMachineDialog';
 import JobPlanningDialog from '../../components/jobs/JobPlanningDialog';
@@ -245,6 +246,7 @@ function ProductionWorkflowBoardPage() {
                           {job.priority >= PRIORITY_HIGH && <Chip size="small" color="error" label="Hot" sx={{ height: 18 }} />}
                           {job.stage === 'NOT_PLANNED' && <Chip size="small" color="warning" variant="outlined" label="Click to plan" sx={{ height: 18 }} />}
                         </Stack>
+                        <JobFacility job={job} />
                         <Typography variant="caption" color="text.secondary" display="block">
                           {[jobForText(job), job.customerName].filter(Boolean).join(' · ')}
                         </Typography>
@@ -255,7 +257,7 @@ function ProductionWorkflowBoardPage() {
                           {stepText(job)}{job.workCenterName ? ` · ${job.workCenterName}` : ''}
                         </Typography>
                         <Typography variant="caption" display="block" color="text.secondary">
-                          {[job.locationName || 'No branch on file', job.division, job.dueDate ? `Due ${calendarDate(job.dueDate)}` : null].filter(Boolean).join(' · ')}
+                          {[job.division, job.dueDate ? `Due ${calendarDate(job.dueDate)}` : null].filter(Boolean).join(' · ')}
                         </Typography>
                         <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ mt: 0.5 }}>
                           <StepLights steps={job.planSteps} showDetails="current" sx={{ flex: 1 }} />

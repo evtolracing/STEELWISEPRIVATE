@@ -86,6 +86,26 @@ export function orderDivision(notes) {
 const wcDivision = (wc) => (wc?.capabilities && typeof wc.capabilities === 'object' && !Array.isArray(wc.capabilities) ? wc.capabilities.division || null : null);
 
 /**
+ * The facility (branch) a job is at, for every job card (owner, 2026-12-05: "every job card should show the facility
+ * right below the job number at all times"). Where the job is: its plan, the machine of its current step, its own
+ * machine, its order, its stock. A job with none of those (an order saved without a branch, or a job made straight on
+ * the Order Board) is at the home branch of whoever entered the order or the job, so it is counted at a branch rather
+ * than at none (owner, 2026-12-02: the shop floor missed not-planned jobs). `job` carries what productionRow's does.
+ * Returns { locationId, locationName }, each null when nothing places the job.
+ */
+export function jobFacility(job) {
+  const plan = job?.dispatchJob || null;
+  const steps = plan?.operations || [];
+  const now = currentStep(steps);
+  const machine = now?.assignedWorkCenter || (steps.length ? null : job?.workCenter) || null;
+  const stock = (job?.coilWorkOrders || []).map((w) => w.sourceCoil).find((c) => c?.locationId) || null;
+  const enteredAt = job?.order?.createdBy?.homeLocation || job?.createdBy?.homeLocation || null;
+  const location = plan?.location || machine?.location || job?.workCenter?.location || job?.order?.location || stock?.location || enteredAt || null;
+  const locationId = plan?.locationId || machine?.locationId || job?.workCenter?.locationId || job?.order?.locationId || stock?.locationId || enteredAt?.id || null;
+  return { locationId, locationName: location?.name || null };
+}
+
+/**
  * One job as the production screens show it. `job` carries order (with buyer, location), workCenter (with
  * location, capabilities) and dispatchJob (with location and operations, each operation with assignedWorkCenter).
  */
@@ -95,13 +115,7 @@ export function productionRow(job) {
   const now = currentStep(steps);
   const machine = now?.assignedWorkCenter || (steps.length ? null : job.workCenter) || null;
   const workOrders = workOrderLines(job.coilWorkOrders);
-  const stock = (job.coilWorkOrders || []).map((w) => w.sourceCoil).find((c) => c?.locationId) || null;
-  // Where the job is: its plan, its machine, its order, its stock. A job with none of those (an order saved without a
-  // branch, or a job made straight on the Order Board) is at the home branch of whoever entered the order or the job,
-  // so it is counted at a branch rather than at none (owner, 2026-12-02: the shop floor missed not-planned jobs).
-  const enteredAt = job.order?.createdBy?.homeLocation || job.createdBy?.homeLocation || null;
-  const location = plan?.location || machine?.location || job.workCenter?.location || job.order?.location || stock?.location || enteredAt || null;
-  const locationId = plan?.locationId || machine?.locationId || job.workCenter?.locationId || job.order?.locationId || stock?.locationId || enteredAt?.id || null;
+  const { locationId, locationName } = jobFacility(job);
   return {
     id: job.id,
     jobNumber: job.jobNumber,
@@ -114,7 +128,7 @@ export function productionRow(job) {
     orderNumber: job.order?.orderNumber || null,
     customerName: job.order?.buyer?.name || plan?.customerName || null,
     locationId,
-    locationName: location?.name || null,
+    locationName,
     division: plan?.division || wcDivision(machine) || wcDivision(job.workCenter) || orderDivision(job.order?.notes) || null,
     workCenterId: machine?.id || null,
     workCenterName: machine?.name || null,

@@ -9,6 +9,7 @@ import {
   PlayArrow, Refresh, PriorityHigh,
 } from '@mui/icons-material';
 import { getJobs, updateJobStatus } from '../../api/jobs';
+import JobFacility from '../../components/jobs/JobFacility';
 import { moveProblem } from './shipText';
 import JobShipmentAction, { useJobShipmentPlans } from '../../components/shipping/JobShipmentAction';
 import { calendarDate } from '../../utils/calendarDate'
@@ -95,7 +96,7 @@ const PackagingQueue = () => {
   ).length;
 
   const renderJobCard = (job) => (
-    <Card
+    <Card data-testid="job-card"
       key={job.id}
       sx={{
         mb: 1.5,
@@ -107,9 +108,12 @@ const PackagingQueue = () => {
     >
       <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-          <Typography variant="subtitle2" fontWeight={700} color="primary.main">
-            {job.jobNumber}
-          </Typography>
+          <Box>
+            <Typography variant="subtitle2" fontWeight={700} color="primary.main">
+              {job.jobNumber}
+            </Typography>
+            <JobFacility job={job} />
+          </Box>
           {isHighPriority(job.priority) && (
             <Chip
               label={job.priority}

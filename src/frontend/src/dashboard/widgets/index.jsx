@@ -56,6 +56,7 @@ import {
 import { askOpsAssistant } from '../../services/aiConsoleApi';
 import { activateOnKey } from '../../utils/activateOnKey'
 import { slaRiskRows, transferRows } from '../widgetData';
+import JobFacility from '../../components/jobs/JobFacility';
 
 // What a widget shows when the server answered with nothing to list.
 function EmptyNote({ children }) {
@@ -174,6 +175,7 @@ export function FlowBoardWidget({ title = 'Job Flow', data, loading, error, onRe
                       <Typography variant="caption" fontWeight={600} noWrap>
                         {job.jobNumber}
                       </Typography>
+                      <JobFacility job={job} />
                       <Typography variant="caption" color="text.secondary" display="block" noWrap>
                         {job.customerName}
                       </Typography>

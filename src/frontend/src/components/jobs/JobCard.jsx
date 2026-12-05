@@ -50,6 +50,7 @@ import { PROCESSING_TYPES } from '../../constants/processingTypes'
 import { PRIORITY_LEVELS_CONFIG } from '../../constants/materials'
 import { activateOnKey } from '../../utils/activateOnKey'
 import { readableNotes } from '../../utils/readableNotes.js'
+import JobFacility from './JobFacility';
 
 const JobCard = ({
   job,
@@ -109,7 +110,7 @@ const JobCard = ({
   }
 
   return (
-    <Card role="button" tabIndex={0} onKeyDown={activateOnKey}
+    <Card data-testid="job-card" role="button" tabIndex={0} onKeyDown={activateOnKey}
       draggable={draggable && !editing}
       onDragStart={handleDragStart}
       onClick={(e) => {
@@ -168,6 +169,7 @@ const JobCard = ({
                 >
                   {job.jobNumber || job.id}
                 </Typography>
+                <JobFacility job={job} />
                 <Typography variant="caption" color="text.secondary" noWrap>
                   {job.customerName || job.instructions || 'Customer'}
                 </Typography>
@@ -394,7 +396,10 @@ const JobCard = ({
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <JobIcon color="primary" />
-            <Typography variant="h6">{job.jobNumber || job.id}</Typography>
+            <Box>
+              <Typography variant="h6">{job.jobNumber || job.id}</Typography>
+              <JobFacility job={job} />
+            </Box>
           </Box>
           <Chip
             label={statusConfig.label || job.status}

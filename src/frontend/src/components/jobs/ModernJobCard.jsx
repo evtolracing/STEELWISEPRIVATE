@@ -69,6 +69,7 @@ import { readableNotes } from '../../utils/readableNotes.js'
 // Modern gradient backgrounds based on priority
 import ChangePlanButton from './ChangePlanButton'
 import StepLights from './StepLights'
+import JobFacility from './JobFacility'
 const PRIORITY_GRADIENTS = {
   HOT: 'linear-gradient(135deg, rgba(244,67,54,0.15) 0%, rgba(255,138,128,0.1) 100%)',
   HIGH: 'linear-gradient(135deg, rgba(255,152,0,0.15) 0%, rgba(255,193,7,0.1) 100%)',
@@ -204,7 +205,7 @@ const ModernJobCard = ({
 
   return (
     <>
-      <Card role="button" tabIndex={0} onKeyDown={activateOnKey}
+      <Card data-testid="job-card" role="button" tabIndex={0} onKeyDown={activateOnKey}
         draggable={draggable && !editing}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
@@ -321,6 +322,7 @@ const ModernJobCard = ({
                       />
                     )}
                   </Box>
+                  <JobFacility job={job} />
                   <Typography 
                     variant="caption" 
                     sx={{ 
@@ -790,6 +792,7 @@ const ModernJobCard = ({
             </Avatar>
             <Box>
               <Typography variant="h6" fontWeight={700}>{job.jobNumber || job.id}</Typography>
+              <JobFacility job={job} />
               <Typography variant="caption" color="text.secondary">
                 {job.customerName || 'Customer'}
               </Typography>

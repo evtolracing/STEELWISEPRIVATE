@@ -1,0 +1,56 @@
+{
+  "when": "2026-12-05T02:03:08.220Z",
+  "checks": [
+    {
+      "name": "an administrator with branch 2 in the top bar gets the machines of branch 1 when Plan Job asks for them",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a regional manager with branch 1 in the top bar gets the machines of branch 2, one of their own",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a login held to branch 2 still gets none of the machines of branch 1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "with no branch asked for, the list is still the top bar branch only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Plan Job opens at the job's branch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the job's branch machines are offered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "with branch 2 in the top bar, picking branch 1 in the box offers branch 1's machines",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a job in Planned with no steps opens at its branch, not with none",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "and offers only that branch's machines",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "failed": 0
+}

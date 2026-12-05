@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { branchesOf, scopedArgs, BRANCH_OWNED, OutsideBranch, ALL_BRANCH_ROLES } from '../src/lib/branchScope.js';
+import { branchesOf, scopedArgs, BRANCH_OWNED, OutsideBranch, ALL_BRANCH_ROLES, mayWorkAt } from '../src/lib/branchScope.js';
 
 const A = 'branch-a', B = 'branch-b';
 const held = { branches: [A], home: A, bypass: 0 };
@@ -103,4 +103,19 @@ test('drop tags follow their order; packages follow their order or the branch th
   assert.deepEqual(pkg.OR[1], { currentLocationId: { in: [A] } });
   assert.deepEqual(pkg.OR[2], { orderId: null, currentLocationId: null }, 'a package with neither is seen by every branch');
   for (const model of ['DropTag', 'Package', 'Quote', 'RFQ', 'QuoteLine', 'RFQLine']) assert.ok(BRANCH_OWNED[model], `${model} is listed as branch-owned`);
+});
+
+test('Plan Job is answered for a branch the person works at, whichever branch the top bar shows (2026-12-05)', () => {
+  // Every branch: any branch named.
+  assert.equal(mayWorkAt({ role: 'SUPER_ADMIN' }, 'B2'), true);
+  // Held to some branches: those only.
+  const regional = { role: 'BRANCH_MANAGER', homeLocationId: 'B1', userLocations: [{ locationId: 'B2' }] };
+  assert.equal(mayWorkAt(regional, 'B2'), true);
+  assert.equal(mayWorkAt(regional, 'B1'), true);
+  assert.equal(mayWorkAt(regional, 'B9'), false);
+  assert.equal(mayWorkAt({ role: 'CSR', branchScope: 'OWN', homeLocationId: 'B1', userLocations: [{ locationId: 'B2' }] }, 'B2'), false);
+  // Nothing named, a customer login, or no login: not widened.
+  assert.equal(mayWorkAt({ role: 'SUPER_ADMIN' }, ''), false);
+  assert.equal(mayWorkAt(null, 'B1'), false);
+  assert.equal(mayWorkAt({ role: 'CUSTOMER_BUYER' }, 'B1'), false);
 });

@@ -12,6 +12,8 @@ const PRINT_STYLES = `
   .header { background: #1a1a1a; color: white; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; }
   .header-title { font-size: 14pt; font-weight: bold; letter-spacing: 1px; }
   .header-sub { font-size: 9pt; opacity: 0.85; }
+  .job-head { text-align: right; }
+  .job-facility { font-size: 9pt; font-weight: bold; margin-top: 2px; }
   .row { display: flex; border-bottom: 1px solid #ccc; }
   .cell { flex: 1; padding: 4px 8px; }
   .cell-label { font-size: 7pt; text-transform: uppercase; color: #555; font-weight: bold; }
@@ -49,6 +51,15 @@ ${body}
 </html>`;
 }
 
+/**
+ * The job number with its facility right below it (owner, 2026-12-05: the facility goes right below the job number on
+ * every job card, the shop floor's and the tags too). A tag queued before the facility was sent prints its branch.
+ */
+const FACILITY_MISSING = 'Facility not on file';
+function jobHead(p, numberHtml) {
+  return `<div class="job-head">${numberHtml}<div class="job-facility" data-facility>${p.facilityName || p.branchName || FACILITY_MISSING}</div></div>`;
+}
+
 // ── DTL Tag (Work Order Detail) ───────────────────────────────────────────────
 function renderDTLTag(p) {
   const priorityBadge = ['HOT', 'RUSH', 'URGENT', '5'].includes(String(p.priority))
@@ -62,9 +73,8 @@ function renderDTLTag(p) {
   <div class="header">
     <div>
       <div class="header-title">WORK ORDER — DTL TAG</div>
-      <div class="header-sub">${p.branchName || ''}</div>
     </div>
-    <div style="font-size:18pt;font-weight:bold;">${p.jobNumber}</div>
+    ${jobHead(p, `<div style="font-size:18pt;font-weight:bold;">${p.jobNumber}</div>`)}
   </div>
 
   <div class="row">
@@ -157,9 +167,8 @@ function renderBundleTag(p) {
   <div class="header">
     <div>
       <div class="header-title">BUNDLE TAG</div>
-      <div class="header-sub">${p.branchName || ''}</div>
     </div>
-    <div style="font-size:18pt;font-weight:bold;">${p.jobNumber}</div>
+    ${jobHead(p, `<div style="font-size:18pt;font-weight:bold;">${p.jobNumber}</div>`)}
   </div>
 
   <div class="row">
@@ -255,7 +264,7 @@ function renderShippingLabel(p) {
       <div class="header-title">SHIPPING LABEL</div>
       <div class="header-sub">${p.shipFromName}</div>
     </div>
-    <span class="badge badge-blue" style="font-size:10pt;padding:4px 8px;">JOB ${p.jobNumber}</span>
+    ${jobHead(p, `<span class="badge badge-blue" style="font-size:10pt;padding:4px 8px;">JOB ${p.jobNumber}</span>`)}
   </div>
 
   <div class="row">

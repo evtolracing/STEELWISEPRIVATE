@@ -12,6 +12,7 @@ import {
 import { getStagingData, shipJob } from '../../api/materialTracking';
 import JobShipmentAction, { useJobShipmentPlans } from '../../components/shipping/JobShipmentAction';
 import { calendarDate } from '../../utils/calendarDate'
+import JobFacility from '../../components/jobs/JobFacility';
 
 const StagingLoading = () => {
   const [jobs, setJobs] = useState([]);
@@ -157,6 +158,7 @@ const StagingLoading = () => {
                     <Typography variant="body2" fontWeight={700} color="primary.main">
                       {job.jobNumber}
                     </Typography>
+                    <JobFacility job={job} />
                   </TableCell>
                   <TableCell>{job.customerName}</TableCell>
                   <TableCell>{job.orderNumber || '-'}</TableCell>
@@ -213,6 +215,7 @@ const StagingLoading = () => {
                     <Typography variant="body2" fontWeight={700} color="primary.main">
                       {job.jobNumber}
                     </Typography>
+                    <JobFacility job={job} />
                   </TableCell>
                   <TableCell>{job.customerName}</TableCell>
                   <TableCell>{job.shippingCarrier || '-'}</TableCell>

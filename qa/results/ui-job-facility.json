@@ -1,7 +1,7 @@
 {
   "suite": "ui-job-facility",
-  "at": "2026-12-05T07:57:28.141Z",
-  "passed": 15,
+  "at": "2026-12-05T08:15:58.667Z",
+  "passed": 27,
   "failed": 0,
   "checks": [
     {
@@ -10,67 +10,127 @@
       "detail": ""
     },
     {
-      "name": "Order Board: every card has the facility line (3 of 3)",
+      "name": "Order Board: every card has the facility line (5 of 5)",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Order Board: JS-00019 shows QA Branch 1 (METALS)",
+      "name": "Order Board: JS-00036 shows QA Branch 1 (METALS)",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Order Board: JS-00019's facility is right below its job number",
+      "name": "Order Board: JS-00036's facility is right below its job number",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Order Board: JS-00020 shows QA Branch 2 (METALS)",
+      "name": "Order Board: JS-00037 shows QA Branch 2 (METALS)",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Order Board: JS-00020's facility is right below its job number",
+      "name": "Order Board: JS-00037's facility is right below its job number",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Production Workflow: every card has the facility line (35 of 35)",
+      "name": "Production Workflow: every card has the facility line (51 of 51)",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Production Workflow: JS-00019 shows QA Branch 1 (METALS)",
+      "name": "Production Workflow: JS-00036 shows QA Branch 1 (METALS)",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Production Workflow: JS-00019's facility is right below its job number",
+      "name": "Production Workflow: JS-00036's facility is right below its job number",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Production Workflow: JS-00020 shows QA Branch 2 (METALS)",
+      "name": "Production Workflow: JS-00037 shows QA Branch 2 (METALS)",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Production Workflow: JS-00020's facility is right below its job number",
+      "name": "Production Workflow: JS-00037's facility is right below its job number",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Packaging queue: every card has the facility line (100 of 100)",
+      "name": "Packaging queue: every card has the facility line (104 of 104)",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Packaging queue: JS-00021 shows QA Branch 2 (METALS)",
+      "name": "Packaging queue: JS-00038 shows QA Branch 2 (METALS)",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "Packaging queue: JS-00021's facility is right below its job number",
+      "name": "Packaging queue: JS-00038's facility is right below its job number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Staging: every card has the facility line (100 of 100)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Staging: JS-00040 shows QA Branch 2 (METALS)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Staging: JS-00040's facility is right below its job number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "QC queue: every card has the facility line (3 of 3)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "QC queue: JS-00039 shows QA Branch 2 (METALS)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "QC queue: JS-00039's facility is right below its job number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Shop Floor queue: the job shows its facility",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Shop Floor queue: the facility is right below the job number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Shop Floor queue: every job in the queue has the facility line (1 of 1)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Shop Floor job in hand: the facility is under the job number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Job page: the facility is shown under the job number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "DTL tag: the facility is printed right below the job number",
       "ok": true,
       "detail": ""
     },

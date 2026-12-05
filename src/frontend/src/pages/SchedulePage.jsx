@@ -33,6 +33,7 @@ import { JOB_STATUSES } from '../constants/jobStatuses'
 import { PRIORITY_LEVELS } from '../constants/materials'
 import { activateOnKey } from '../utils/activateOnKey'
 import { bookedShare, scheduleMachineId } from '../components/production/productionView'
+import JobFacility from '../components/jobs/JobFacility'
 
 
 const SchedulePage = () => {
@@ -312,6 +313,7 @@ const SchedulePage = () => {
                           onClick={() => handleJobClick(job)}
                         >
                           <Typography variant="caption" fontWeight={600} display="block">{job.jobNumber}</Typography>
+                          <JobFacility job={job} />
                           <StepLights steps={(job.planSteps || []).map((s) => ({ ...s, here: s.machineId === wc.id && s.status !== 'COMPLETE' }))} sx={{ mt: 0.5 }} />
                         </Box>
                       ))}

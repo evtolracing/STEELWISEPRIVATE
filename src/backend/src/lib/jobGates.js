@@ -8,6 +8,7 @@
 import prisma from './db.js';
 import { JOB_STATUSES, jobMoveError } from './workflowRules.js';
 import { recordJobMove, JOB_MOVED } from './jobHistory.js';
+import { placeStartedJob } from './dispatchRun.js';
 import { qualityReleaseError, openStepsError, planFirstError, NEEDS_PLAN, RELEASED_JOB_STATUSES, PAST_PRODUCTION } from './productionRules.js';
 
 export class JobMoveRefused extends Error {
@@ -100,10 +101,14 @@ export async function changeJobStatusTx(tx, id, to, { from, fromError, data = {}
     });
   }
   await recordJobMove(tx, { job, from: job.status, to: target, note, via, userId });
-  return { before: job, from: job.status, to: target };
+  // A job that is started goes on the floor: its waiting steps are put on machines now, so its next step is in a
+  // machine's queue on the Shop Floor without anyone pressing Run Dispatch. A step no machine can take stays
+  // waiting, and `placed.plan.unassigned` says why.
+  const placed = target === 'IN_PROCESS' && target !== job.status ? await placeStartedJob(tx, id) : null;
+  return { before: job, from: job.status, to: target, placed };
 }
 
-/** Move a job in its own transaction. Returns { before, from, to }. */
+/** Move a job in its own transaction. Returns { before, from, to, placed }. */
 export function changeJobStatus(id, to, options = {}) {
   return prisma.$transaction((tx) => changeJobStatusTx(tx, id, to, options));
 }

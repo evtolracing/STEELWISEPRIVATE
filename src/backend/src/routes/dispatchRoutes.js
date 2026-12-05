@@ -11,8 +11,9 @@ import express from 'express'
 import { v4 as uuidv4 } from 'uuid'
 import prisma from '../lib/db.js'
 import { divisions as DEFAULT_DIVISIONS } from '../data/dispatchData.js'
-import { changeError, lockedOut } from '../lib/workCenterGuard.js'
-import { planAssignments, SCHEDULABLE_JOB_STATUSES, PRIORITY_ORDER, SKILL_ORDER } from '../lib/dispatchPlan.js'
+import { changeError } from '../lib/workCenterGuard.js'
+import { SCHEDULABLE_JOB_STATUSES, PRIORITY_ORDER, SKILL_ORDER } from '../lib/dispatchPlan.js'
+import { placeWaitingSteps } from '../lib/dispatchRun.js'
 
 import { currentScope, acrossBranches, mayWorkAt } from '../lib/branchScope.js'
 import { branchWorkCenterCode, typedWorkCenterCode } from '../lib/workCenterCode.js'
@@ -640,62 +641,9 @@ router.post('/run', async (req, res) => {
     if (mine && !mine.includes(branch.id)) return res.status(403).json({ success: false, error: 'You can schedule only your own branch' })
 
     // One run at a time per branch (two planners pressing the button together would otherwise both place the same step).
+    // The placing itself is shared with starting a job (lib/dispatchRun.js).
     const result = await prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'dispatch-run:' + branch.id}))`
-      const [workCenters, operators, dispatchJobs, loadRows] = await Promise.all([
-        tx.workCenter.findMany({ where: { locationId: branch.id }, select: { id: true, code: true, name: true, type: true, capabilities: true, capacity: true, isActive: true } }),
-        tx.operator.findMany({
-          where: { homeLocationId: branch.id },
-          select: { id: true, isActive: true, status: true, homeLocationId: true, homeWorkCenterId: true, maxThicknessInches: true, skills: { select: { workCenterTypeId: true, skillLevel: true, expiresAt: true, isActive: true } } },
-        }),
-        tx.dispatchJob.findMany({ where: { locationId: branch.id, job: { status: { in: SCHEDULABLE_JOB_STATUSES } } }, include: { operations: true, job: { select: { status: true } } } }),
-        // What is already queued at each work center, counting only steps of jobs that are still open.
-        tx.dispatchOperation.groupBy({
-          by: ['assignedWorkCenterId'],
-          where: { status: { in: ['SCHEDULED', 'IN_PROCESS'] }, assignedWorkCenterId: { not: null }, dispatchJob: { locationId: branch.id, job: { status: { in: SCHEDULABLE_JOB_STATUSES } } } },
-          _count: true,
-        }),
-      ])
-      // A machine locked out for maintenance, or on a safety or quality hold, is given no work.
-      const locked = await lockedOut(tx, workCenters.map((wc) => wc.id))
-      const usable = workCenters.filter((wc) => !locked[wc.id])
-      const plan = planAssignments({
-        jobs: dispatchJobs.map((dj) => ({ id: dj.id, jobNumber: dj.jobNumber, priority: dj.priority, dueDate: dj.dueDate, jobStatus: dj.job?.status, operations: dj.operations.map((o) => ({ ...o, thickness: Number(o.thickness || 0) })) })),
-        workCenters: usable, operators, branchId: branch.id,
-        loads: Object.fromEntries(loadRows.map((r) => [r.assignedWorkCenterId, r._count])),
-      })
-      // Only a step that is still waiting is placed. A start time is written only when nothing is ahead of it:
-      // the engine does not know how long steps take, so it does not state a time for a queued step.
-      // Steps going to the same work center and operator are written together, so a branch with
-      // thousands of waiting steps is a handful of writes, not one per step.
-      const now = new Date()
-      const groups = new Map()
-      for (const a of plan.assignments) {
-        const key = `${a.workCenterId}|${a.operatorId || ''}|${a.queuedBehind === 0 ? 1 : 0}`
-        if (!groups.has(key)) groups.set(key, { workCenterId: a.workCenterId, operatorId: a.operatorId, first: a.queuedBehind === 0, ids: [] })
-        groups.get(key).ids.push(a.operationId)
-      }
-      for (const g of groups.values()) {
-        for (let i = 0; i < g.ids.length; i += 5000) {
-          await tx.dispatchOperation.updateMany({
-            where: { id: { in: g.ids.slice(i, i + 5000) }, status: 'PENDING', assignedWorkCenterId: null },
-            data: { assignedWorkCenterId: g.workCenterId, assignedOperatorId: g.operatorId, status: 'SCHEDULED', scheduledStart: g.first ? now : null },
-          })
-        }
-      }
-      // What was actually placed is read back: a step another screen took in the meantime is not reported as placed.
-      const behind = new Map(plan.assignments.map((a) => [a.operationId, a]))
-      const assigned = []
-      const ids = plan.assignments.map((a) => a.operationId)
-      for (let i = 0; i < ids.length; i += 5000) {
-        const rows = await tx.dispatchOperation.findMany({ where: { id: { in: ids.slice(i, i + 5000) }, status: 'SCHEDULED' } })
-        for (const row of rows) {
-          const a = behind.get(row.id)
-          if (row.assignedWorkCenterId !== a.workCenterId) continue
-          assigned.push({ ...row, thickness: Number(row.thickness || 0), queuedBehind: a.queuedBehind })
-        }
-      }
-      for (const reason of Object.values(locked)) plan.notChecked.push(`${reason}, so it was given no work`)
+      const { assigned, plan } = await placeWaitingSteps(tx, branch.id)
       // New jobs for this branch's orders that have no route yet: dispatch cannot place what was never planned.
       const notPlanned = await tx.job.count({ where: { status: 'ORDERED', order: { locationId: branch.id } } })
       return { assigned, plan, notPlanned }

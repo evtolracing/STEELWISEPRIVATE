@@ -94,3 +94,48 @@ export function planAssignments({ jobs, workCenters, operators, loads = {}, bran
   if (noPerson) notChecked.push(`${noPerson} step${noPerson === 1 ? ' was' : 's were'} given a work center but no operator: nobody at this branch holds a current certification for the type`);
   return { assignments, unassigned, notChecked };
 }
+
+/**
+ * Why a planner's chosen machine cannot take a step; null when it can. machine: the work center row (or null when
+ * the id is not one of the branch's). The same rules as Change plan: at the job's branch, online, of the step's kind.
+ * lockedReason: the machine's lockout, from workCenterGuard.lockedOut, when it has one.
+ */
+export function chosenMachineError({ machine, kind, at, lockedReason = null }) {
+  if (!machine) return `${at}: that machine is not at the branch this job is planned at`;
+  if (machine.isActive === false) return `${at}: ${machine.name} is offline`;
+  if (machine.type !== kind) return `${at}: ${machine.name} does not do ${kind}`;
+  if (lockedReason) return `${at}: ${lockedReason}`;
+  return null;
+}
+
+/** The status a new step is saved with: on a chosen machine it is in that machine's queue, otherwise it waits for one. */
+export function newStepPlacement(workCenterId) {
+  return workCenterId ? { assignedWorkCenterId: workCenterId, status: 'SCHEDULED' } : { status: 'PENDING' };
+}
+
+/**
+ * What a screen is told after a job is started: where its next step is now. placed: placeStartedJob's answer
+ * (null when nothing was placed because the job did not start). Returns {} or { placement: { ... , message } }.
+ */
+export function placementOf(placed) {
+  if (!placed) return {};
+  const steps = placed.steps || [];
+  const next = steps.find((s) => s.status !== 'COMPLETE') || null;
+  const waiting = (placed.plan?.unassigned || []).map((u) => ({ sequence: u.sequence, name: u.name, reason: u.reason }));
+  let message;
+  if (!next) message = 'Every step of this job is finished.';
+  else if (next.assignedWorkCenterId) message = `On the Shop Floor: step ${next.sequence}, ${next.name}, is in the queue at ${next.workCenterName || 'its machine'}.`;
+  else {
+    const why = waiting.find((w) => w.sequence === next.sequence)?.reason;
+    message = `Step ${next.sequence}, ${next.name}, is waiting for a machine${why ? `: ${why}` : ''}. The Shop Floor lists it under Waiting for a machine.`;
+  }
+  return {
+    placement: {
+      placed: (placed.assigned || []).map((a) => ({ sequence: a.sequence, name: a.name, workCenterId: a.assignedWorkCenterId, workCenterName: a.workCenterName || null })),
+      waiting,
+      notChecked: placed.plan?.notChecked || [],
+      nextStep: next ? { sequence: next.sequence, name: next.name, workCenterId: next.assignedWorkCenterId || null, workCenterName: next.workCenterName || null } : null,
+      message,
+    },
+  };
+}

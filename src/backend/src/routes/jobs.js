@@ -9,6 +9,9 @@ import { recordJobAssignment, jobHistory } from '../lib/jobHistory.js';
 import { changeJobStatusTx, sendRefusal, afterProduction } from '../lib/jobGates.js';
 import { jobMaterial, jobCost, publicMaterial } from '../lib/costing.js';
 import { can } from '../lib/roleStore.js';
+import { placementOf, chosenMachineError, newStepPlacement } from '../lib/dispatchPlan.js';
+import { lockedOut } from '../lib/workCenterGuard.js';
+import { placeStartedJob } from '../lib/dispatchRun.js';
 import { planChange, mayChangePlan, hasWork, PLAN_CHANGED, PLAN_OPEN_JOB_STATUSES } from '../lib/planChange.js';
 import { arrangeRows, boardOrderError, positionsFor } from '../lib/boardOrder.js';
 import { workOrderLines, productionRow, filterRows, unplacedRows, stageCounts, machineCounts, bookedMachineId, planLights, STAGES, CLOSED as PRODUCTION_CLOSED } from '../lib/productionView.js';
@@ -917,9 +920,22 @@ router.post('/:id/plan', async (req, res) => {
     if (worked) return res.status(409).json({ error: 'Work has been recorded against this plan, so it cannot be replaced. Finish the open steps instead.' });
     const branchId = locationId || planned?.workCenter?.locationId || planned?.order?.locationId || req.user?.homeLocationId;
     if (!branchId) return res.status(400).json({ error: 'Choose the branch this job will be worked at' });
+    // A machine the planner picked for a step is kept: the step goes into that machine's queue. Until 2026-12-05
+    // the pick was thrown away and every step waited for Run Dispatch, so a started job never reached the floor.
+    const chosenIds = [...new Set(operations.map((op) => (op.workCenterId ? String(op.workCenterId) : null)).filter(Boolean))];
+    if (chosenIds.length) {
+      const machines = await prisma.workCenter.findMany({ where: { id: { in: chosenIds }, locationId: String(branchId) }, select: { id: true, name: true, type: true, isActive: true } });
+      const byId = new Map(machines.map((m) => [m.id, m]));
+      const locked = await lockedOut(prisma, machines.map((m) => m.id));
+      for (const [i, op] of operations.entries()) {
+        if (!op.workCenterId) continue;
+        const why = chosenMachineError({ machine: byId.get(String(op.workCenterId)), kind: op.workCenterType, at: `Step ${i + 1}`, lockedReason: locked[String(op.workCenterId)] });
+        if (why) return res.status(400).json({ error: why });
+      }
+    }
 
     // One step (B-010): the job, the old plan and the new plan change together or not at all.
-    const { updatedJob, newDispatchJob } = await prisma.$transaction(async (tx) => {
+    const { updatedJob, newDispatchJob, placed } = await prisma.$transaction(async (tx) => {
     // The job is locked and must still be waiting to start: a plan cannot land on a job that started or was cancelled a moment ago.
     // The plan is written below in this same step, so the planned-steps gate is not asked here.
     const stays = unplannedStarted ? job.status : 'SCHEDULED';
@@ -971,7 +987,7 @@ router.post('/:id/plan', async (req, res) => {
             thickness: known.thickness,
             materialCode: known.material,
             details: stepDetails[idx] || undefined,
-            status: 'PENDING',
+            ...newStepPlacement(op.workCenterId ? String(op.workCenterId) : null),
           })),
         },
       },
@@ -979,7 +995,10 @@ router.post('/:id/plan', async (req, res) => {
         operations: { orderBy: { sequence: 'asc' } },
       },
     });
-    return { updatedJob, newDispatchJob };
+    // A job already in process that is planned now goes on the floor at once, as a job that is started does.
+    const placed = stays === 'IN_PROCESS' ? await placeStartedJob(tx, id) : null;
+    if (placed) newDispatchJob.operations = await tx.dispatchOperation.findMany({ where: { dispatchJobId: newDispatchJob.id }, orderBy: { sequence: 'asc' } });
+    return { updatedJob, newDispatchJob, placed };
     });
 
     console.log(`Job ${job.jobNumber} planned: ${newDispatchJob.operations.length} operations persisted to database`);
@@ -1005,6 +1024,7 @@ router.post('/:id/plan', async (req, res) => {
         scheduledStart: op.scheduledStart,
         scheduledEnd: op.scheduledEnd,
       })),
+      ...placementOf(placed),
     });
   } catch (error) {
     if (sendRefusal(res, error)) return;
@@ -1038,8 +1058,9 @@ router.post('/:id/status', async (req, res) => {
     // together with its history line. Two people moving the same job cannot both succeed (C-005).
     // Quality and planned-step gates are checked on the locked job (lib/jobGates.js).
     delete updateData.status;
+    let placed = null;
     const updatedJob = await prisma.$transaction(async (tx) => {
-      await changeJobStatusTx(tx, id, status, { from: [job.status], fromError: () => STALE, data: updateData, note, userId: req.user?.id });
+      ({ placed } = await changeJobStatusTx(tx, id, status, { from: [job.status], fromError: () => STALE, data: updateData, note, userId: req.user?.id }));
       return tx.job.findUnique({
         where: { id },
         include: {
@@ -1050,7 +1071,7 @@ router.post('/:id/status', async (req, res) => {
       });
     });
     if (!updatedJob) return res.status(409).json({ error: 'This job was changed by someone else a moment ago. Reload it and try again.' });
-    res.json(mapJobForFrontend(updatedJob));
+    res.json({ ...mapJobForFrontend(updatedJob), ...placementOf(placed) });
   } catch (error) {
     if (error?.refused) return res.status(error.status === 400 ? 409 : error.status).json({ error: error.message });
     console.error('Error updating job status:', error);
@@ -1075,8 +1096,9 @@ router.patch('/:id/status', async (req, res) => {
     const oldStatus = prevJob.status;
 
     // Same rule as POST /:id/status: only if the job is still where it was checked, with its history line and gates.
+    let placed = null;
     const job = await prisma.$transaction(async (tx) => {
-      await changeJobStatusTx(tx, id, status, { from: [oldStatus], fromError: () => STALE, note: req.body?.note, userId: req.user?.id });
+      ({ placed } = await changeJobStatusTx(tx, id, status, { from: [oldStatus], fromError: () => STALE, note: req.body?.note, userId: req.user?.id }));
       return tx.job.findUnique({
         where: { id },
         include: {
@@ -1094,7 +1116,7 @@ router.patch('/:id/status', async (req, res) => {
       );
     }
 
-    res.json(mapJobForFrontend(job));
+    res.json({ ...mapJobForFrontend(job), ...placementOf(placed) });
   } catch (error) {
     if (error?.refused) return res.status(error.status === 400 ? 409 : error.status).json({ error: error.message });
     console.error('Error updating job status:', error);
@@ -1150,10 +1172,11 @@ router.post('/:id/start', async (req, res) => {
     const { note } = req.body;
     
     // Decided on the locked job: two people pressing Start get one start, and a job that was cancelled a moment ago stays cancelled.
+    let placed = null;
     const updatedJob = await prisma.$transaction(async (tx) => {
-      await changeJobStatusTx(tx, id, 'IN_PROCESS', {
+      ({ placed } = await changeJobStatusTx(tx, id, 'IN_PROCESS', {
         from: ['SCHEDULED', 'ORDERED'], fromError: (j) => `Cannot start job with status ${j.status}`, note, via: 'start', userId: req.user?.id,
-      });
+      }));
       return tx.job.findUnique({
         where: { id },
         include: {
@@ -1164,7 +1187,7 @@ router.post('/:id/start', async (req, res) => {
       });
     });
 
-    res.json(updatedJob);
+    res.json({ ...updatedJob, ...placementOf(placed) });
   } catch (error) {
     if (sendRefusal(res, error)) return;
     console.error('Error starting job:', error);

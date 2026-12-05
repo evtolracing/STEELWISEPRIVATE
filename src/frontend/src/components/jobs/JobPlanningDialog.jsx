@@ -83,7 +83,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
     if (open) {
       loadData()
     }
-  }, [open])
+  }, [open, job?.id])
 
   // Pre-fill from job data when dialog opens
   useEffect(() => {
@@ -95,6 +95,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
       // Reset operations when opening a new job
       setOperations([])
       setError(null)
+      setLocationId('')
       setThickness(''); setWidthIn(''); setLengthIn(''); setGrade(''); setOnFile(null)
       // The material fills itself in from the order line or the stock the work order cuts; nobody retypes it.
       let current = true
@@ -169,20 +170,20 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
 
   const loadData = async () => {
     try {
-      const [types, locs, divs, wcs] = await Promise.all([
+      const [types, locs, divs] = await Promise.all([
         getWorkCenterTypes(true),
         getLocations(),
         getDivisions(),
-        getWorkCenters(),
       ])
       setWorkCenterTypes(types || [])
       setLocations(locs || [])
       setDivisions(divs || [])
-      setWorkCenters(wcs || [])
       // The branch the order was taken for, not simply the first one in the list: a job planned at
-      // another branch never reaches this branch's shop floor or its Run Dispatch.
-      if (locs && locs.length > 0 && job?.status !== 'SCHEDULED') {
-        setLocationId(defaultBranch(job, locs, user?.homeLocationId))
+      // another branch never reaches this branch's shop floor or its Run Dispatch. A plan already on
+      // file keeps its own branch (loadExistingPlan); a job in Planned with no steps gets the default too.
+      if (locs && locs.length > 0) {
+        const branch = defaultBranch(job, locs, user?.homeLocationId)
+        setLocationId((was) => was || branch)
       }
     } catch (err) {
       console.error('Failed to load planning data:', err)
@@ -190,13 +191,17 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
     }
   }
 
-  // Reload work centers when location changes
+  // The machines of the branch the job is planned at, asked for by that branch. Asking for every machine
+  // returned only the branch picked in the top bar, so planning at any other branch showed no machines
+  // (owner, 2026-12-05: "Plan Job isn't loading work centers in the dropdowns"). The server answers for any
+  // branch the person may work at, whichever branch the top bar shows.
   useEffect(() => {
-    if (open) {
-      // Always load ALL work centers so the type dropdown is never empty
-      // The location filter is applied visually, not as a hard filter
-      getWorkCenters().then(wcs => setWorkCenters(wcs || [])).catch(() => {})
-    }
+    if (!open) return undefined
+    let current = true
+    getWorkCenters(locationId || undefined)
+      .then((wcs) => { if (current) setWorkCenters(wcs || []) })
+      .catch(() => { if (current) { setWorkCenters([]); setError('The machines of this branch could not be loaded. Refresh and try again.') } })
+    return () => { current = false }
   }, [locationId, open])
 
   // The machines of a type at the branch the job is planned at. A machine at another branch is not offered.
@@ -522,6 +527,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
             onChange={(e) => setLocationId(e.target.value)}
             size="small"
             sx={{ minWidth: 160 }}
+            SelectProps={{ SelectDisplayProps: { 'data-testid': 'plan-branch' } }}
           >
             {locations.map((loc) => (
               <MenuItem key={loc.id} value={loc.id}>

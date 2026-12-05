@@ -14,7 +14,7 @@ import { divisions as DEFAULT_DIVISIONS } from '../data/dispatchData.js'
 import { changeError, lockedOut } from '../lib/workCenterGuard.js'
 import { planAssignments, SCHEDULABLE_JOB_STATUSES, PRIORITY_ORDER, SKILL_ORDER } from '../lib/dispatchPlan.js'
 
-import { currentScope, acrossBranches } from '../lib/branchScope.js'
+import { currentScope, acrossBranches, mayWorkAt } from '../lib/branchScope.js'
 import { branchWorkCenterCode, typedWorkCenterCode } from '../lib/workCenterCode.js'
 import { Prisma } from '@prisma/client'
 import { readKindRules } from '../lib/workCenterKindRules.js'
@@ -522,13 +522,17 @@ router.get('/work-centers', async (req, res) => {
     
     const where = {}
     if (includeInactive !== 'true') where.isActive = true
-    if (locationId) where.locationId = locationId
+    if (locationId) where.locationId = String(locationId)
     
-    const workCenters = await prisma.workCenter.findMany({
+    const list = () => prisma.workCenter.findMany({
       where,
       orderBy: { name: 'asc' },
       include: { location: { select: { id: true, code: true, name: true } } },
     })
+    // The machines of a branch the person works at, even when the top bar shows another branch: Plan Job
+    // asks for the branch a job is planned at, and the top bar's branch alone left it with no machines
+    // (owner, 2026-12-05). A branch outside the person's own is still answered with none of its machines.
+    const workCenters = locationId && mayWorkAt(req.user, locationId) ? await acrossBranches(list) : await list()
     
     res.json({
       success: true,

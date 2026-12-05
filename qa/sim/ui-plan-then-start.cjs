@@ -4,9 +4,11 @@
 // Floor could only count them as not planned. This drives the fix in a real browser against the QA server:
 //   1. the server refuses Planned for a job with no steps, and says why;
 //   2. on the board, such a job says it has no steps, and Start opens the planner, which plans and then starts it;
-//   3. the started job is under Waiting for a machine on the Shop Floor at its branch;
-//   4. a job that was started with no steps (older data) opens the planner, and once planned it is waiting for a machine;
-//   5. dragging a new order to Planned opens the planner instead of moving a job with no steps.
+//   3. the started job is on the Shop Floor at its branch: since 2026-12-05 (D-046) starting a job puts its step on a
+//      machine, so it is Queued at that machine, or under Waiting for a machine when no machine there can take it;
+//   4. a job that was started with no steps (older data) opens the planner, and once planned it is on the floor the same way;
+//   5. dragging a new order to Planned opens the planner instead of moving a job with no steps;
+//   6. Start on a planned job whose step a machine can take puts it in that machine's queue, and the board says which (D-046).
 //   node qa/sim/ui-plan-then-start.cjs --app http://localhost:5199 --api http://localhost:3001
 // Local QA database only: the fixtures are written through the QA guard in lib.mjs.
 const fs = require('node:fs');
@@ -84,14 +86,22 @@ const OUT = arg('out', 'qa/results/ui-plan-then-start.json');
     await dialog.getByRole('button', { name: 'Plan and start' }).click();
     const said = await page.getByText(/planned and started/).first().innerText({ timeout: 15000 }).catch(() => '');
     check('Plan and start plans the job and starts it', (await statusOf(J.planned)) === 'IN_PROCESS' && (await stepsOf(J.planned)).length === 1, `${await statusOf(J.planned)} ${said || await toast()}`);
-    check('the board says it is waiting for a machine on the Shop Floor', /Waiting for a machine/.test(said), said);
-    check('the started job counts under Waiting for a machine', (await stageOf(J.planned)) === 'NO_MACHINE', await stageOf(J.planned));
+    // Where the started job is: its step on a machine (Queued there) or, when no machine at its branch can take it, waiting for one.
+    const [step] = await stepsOf(J.planned);
+    const onMachine = Boolean(step?.assignedWorkCenterId);
+    const stage = onMachine ? 'QUEUED' : 'NO_MACHINE';
+    check('the board says where the job is on the Shop Floor', onMachine ? /in the queue at/.test(said) : /Waiting for a machine/.test(said), `${onMachine ? 'on a machine' : 'no machine'}: ${said}`);
+    check('the started job counts where its step is', (await stageOf(J.planned)) === stage, `${await stageOf(J.planned)} expected ${stage}`);
+    if (onMachine) {
+      const q = await api('GET', `/api/v1/dispatch/queue?workCenterId=${step.assignedWorkCenterId}`);
+      check('the step is in its machine\'s Shop Floor queue', JSON.stringify(q.body || {}).includes(step.id), q.status);
+    }
 
     // ── 3. The Shop Floor at the job's branch ──
     const branchId = (await prisma.dispatchJob.findUnique({ where: { jobId: J.planned.id } })).locationId;
     const branch = (await api('GET', '/api/v1/dispatch/locations')).body?.data?.find((l) => l.id === branchId);
     const ov = (await api('GET', `/api/jobs/overview?locationId=${branchId}`)).body;
-    check('the branch overview has the job under Waiting for a machine', ov?.jobs?.some((r) => r.id === J.planned.id && r.stage === 'NO_MACHINE'), branchId);
+    check('the branch overview has the job where its step is', ov?.jobs?.some((r) => r.id === J.planned.id && r.stage === stage), branchId);
     await page.goto(`${APP}/shopfloor`);
     await page.getByTestId('shopfloor-summary').waitFor({ timeout: 15000 }).catch(() => {});
     if (branch && !(await page.getByLabel('Location').first().innerText().catch(() => '')).includes(branch.name)) {
@@ -100,8 +110,9 @@ const OUT = arg('out', 'qa/results/ui-plan-then-start.json');
       await page.waitForTimeout(1500);
     }
     const tiles = await page.getByTestId('shopfloor-summary').innerText().catch(() => '');
-    const waiting = Number(/Waiting for a machine\s*\n\s*(\d+)/.exec(tiles)?.[1] ?? -1);
-    check('the Shop Floor shows it: Waiting for a machine is the branch\'s count, at least this job', waiting === ov.counts.NO_MACHINE && waiting >= 1, `${waiting} vs ${ov?.counts?.NO_MACHINE} at ${branch?.name}`);
+    const tile = (label) => Number(new RegExp(`${label}\\s*\\n\\s*(\\d+)`).exec(tiles)?.[1] ?? -1);
+    const shown = tile(onMachine ? 'Queued' : 'Waiting for a machine');
+    check('the Shop Floor shows it: the tile is the branch\'s count, at least this job', shown === ov.counts[stage] && shown >= 1, `${shown} vs ${ov?.counts?.[stage]} at ${branch?.name}`);
 
     // ── 4. A job started with no steps ──
     await openBoard();
@@ -112,7 +123,8 @@ const OUT = arg('out', 'qa/results/ui-plan-then-start.json');
     await addStep();
     await dialog.getByRole('button', { name: 'Plan Job' }).click();
     await page.waitForTimeout(1500);
-    check('once planned it stays running and is waiting for a machine', (await statusOf(J.started)) === 'IN_PROCESS' && (await stageOf(J.started)) === 'NO_MACHINE', `${await statusOf(J.started)} ${await stageOf(J.started)} ${await toast()}`);
+    const [started] = await stepsOf(J.started);
+    check('once planned it stays running and is on the floor where its step is', (await statusOf(J.started)) === 'IN_PROCESS' && (await stageOf(J.started)) === (started?.assignedWorkCenterId ? 'QUEUED' : 'NO_MACHINE'), `${await statusOf(J.started)} ${await stageOf(J.started)} ${await toast()}`);
 
     // ── 5. Drag a new order to Planned ──
     await openBoard();
@@ -121,6 +133,23 @@ const OUT = arg('out', 'qa/results/ui-plan-then-start.json');
     const dragOpened = await dialog.first().waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
     check('dragging a new order to Planned opens the planner instead of moving it with no steps', dragOpened && (await statusOf(fresh)) === 'ORDERED', `${await statusOf(fresh)} ${await toast()}`);
     await page.keyboard.press('Escape');
+
+    // ── 6. Start a planned job whose step a machine can take (D-046, owner 2026-12-05) ──
+    // Planned with its step on Auto-assign at a branch with an online machine of that kind: Start puts it in that machine's queue.
+    const machine = await prisma.workCenter.findFirst({ where: { isActive: true, type: { not: null }, location: { code: 'QA-L01' } }, orderBy: { code: 'asc' } });
+    const ready = await make('planned with a machine free', 'ORDERED');
+    const planned = await api('POST', `/api/jobs/${ready.id}/plan`, { operations: [{ workCenterType: machine.type, name: 'Cut' }], locationId: machine.locationId, thickness: 0.25 });
+    check('a job is planned with its step on Auto-assign', planned.status === 200, `${planned.status} ${planned.body?.error}`);
+    await page.goto(`${APP}/order-board?search=${tag}`, { waitUntil: 'domcontentloaded' });
+    await card(ready).waitFor({ timeout: 20000 });
+    await card(ready).hover();
+    await card(ready).getByRole('button', { name: 'Start Job' }).click();
+    const startedSaid = await page.getByText(/moved to IN_PROCESS/).first().innerText({ timeout: 15000 }).catch(() => '');
+    const [readyStep] = await stepsOf(ready);
+    check('Start puts the step on a machine of its branch', readyStep?.status === 'SCHEDULED' && Boolean(readyStep?.assignedWorkCenterId), JSON.stringify(readyStep && [readyStep.status, readyStep.assignedWorkCenterId]));
+    check('the board says which machine it is queued at', /On the Shop Floor: step 1, Cut, is in the queue at/.test(startedSaid), startedSaid);
+    const queue = readyStep?.assignedWorkCenterId ? await api('GET', `/api/v1/dispatch/queue?workCenterId=${readyStep.assignedWorkCenterId}`) : null;
+    check('the step is in that machine\'s Shop Floor queue', JSON.stringify(queue?.body || {}).includes(readyStep?.id), queue?.status);
     check('no page error', !errors.length, errors.join(' | '));
   } finally {
     await browser.close();

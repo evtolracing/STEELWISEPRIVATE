@@ -1,0 +1,106 @@
+{
+  "when": "2026-12-05T06:14:45.340Z",
+  "checks": [
+    {
+      "name": "the server refuses Planned for a job with no steps, and says why",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the refused job is still a new order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a job in Planned with no steps says so on its card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Start on a job with no steps opens the planner",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the board says why",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the job is not started before it is planned",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Plan and start plans the job and starts it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the board says where the job is on the Shop Floor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the started job counts where its step is",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the branch overview has the job where its step is",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the Shop Floor shows it: the tile is the branch's count, at least this job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a started job with no steps says so on its card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clicking it opens the planner, not its page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "once planned it stays running and is on the floor where its step is",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "dragging a new order to Planned opens the planner instead of moving it with no steps",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a job is planned with its step on Auto-assign",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Start puts the step on a machine of its branch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the board says which machine it is queued at",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the step is in that machine's Shop Floor queue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page error",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "failed": 0
+}

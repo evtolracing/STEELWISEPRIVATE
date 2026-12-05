@@ -1,0 +1,84 @@
+{
+  "suite": "start-to-floor",
+  "at": "2026-12-05T06:12:42.122Z",
+  "passed": 19,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "a job is planned with its steps on Auto-assign",
+      "ok": true
+    },
+    {
+      "name": "moving it to In Process is accepted",
+      "ok": true
+    },
+    {
+      "name": "its first step is put on a saw of its branch",
+      "ok": true
+    },
+    {
+      "name": "its next step is put on the deburr machine",
+      "ok": true
+    },
+    {
+      "name": "the first step is in that saw's Shop Floor queue",
+      "ok": true
+    },
+    {
+      "name": "the answer says which machine the next step is queued at",
+      "ok": true
+    },
+    {
+      "name": "a picked machine is kept on the plan",
+      "ok": true
+    },
+    {
+      "name": "a step left on Auto-assign still waits until the job starts",
+      "ok": true
+    },
+    {
+      "name": "Start keeps the picked machine and places the rest",
+      "ok": true
+    },
+    {
+      "name": "Start says the next step is queued at saw 2",
+      "ok": true
+    },
+    {
+      "name": "a machine of another kind is refused when planning",
+      "ok": true
+    },
+    {
+      "name": "an offline machine is refused when planning",
+      "ok": true
+    },
+    {
+      "name": "a machine at another branch is refused when planning",
+      "ok": true
+    },
+    {
+      "name": "nothing was planned by the refused requests",
+      "ok": true
+    },
+    {
+      "name": "the job still starts",
+      "ok": true
+    },
+    {
+      "name": "its step stays waiting for a machine",
+      "ok": true
+    },
+    {
+      "name": "the answer says why it waits",
+      "ok": true
+    },
+    {
+      "name": "Run Dispatch still answers",
+      "ok": true
+    },
+    {
+      "name": "Run Dispatch places a job that was started before",
+      "ok": true
+    }
+  ]
+}

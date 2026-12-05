@@ -127,10 +127,10 @@ const ModernOrderBoardPage = () => {
       setPlanningJob(null)
       setStartAfterPlan(null)
       if (start) {
-        // Started once planned: its first step has no machine yet, so the Shop Floor shows it under Waiting for a machine.
+        // Started once planned: the server puts its waiting steps on machines and says where its next step is.
         try {
-          await updateJobStatus(jobId, { status: JOB_STATUSES.IN_PROCESS })
-          setSnackbar({ open: true, message: `${planningJob?.jobNumber || 'The job'} is planned and started. The Shop Floor shows it under Waiting for a machine until Dispatch puts its step on a machine.`, severity: 'success' })
+          const started = await updateJobStatus(jobId, { status: JOB_STATUSES.IN_PROCESS })
+          setSnackbar({ open: true, message: `${planningJob?.jobNumber || 'The job'} is planned and started. ${started?.placement?.message || ''}`.trim(), severity: started?.placement?.nextStep && !started.placement.nextStep.workCenterId ? 'warning' : 'success' })
         } catch (error) {
           setSnackbar({ open: true, message: `The job is planned but was not started: ${error.message}`, severity: 'error' })
         }
@@ -167,17 +167,20 @@ const ModernOrderBoardPage = () => {
     }
 
     try {
-      await updateJobStatus(jobId, { status: newStatus })
+      const moved = await updateJobStatus(jobId, { status: newStatus })
       setJobs((prev) =>
         prev.map((j) =>
           j.id === jobId ? { ...j, status: newStatus } : j
         )
       )
+      // A started job goes on the floor: the server says which machine its next step is queued at, or why it waits.
+      const where = moved?.placement
       setSnackbar({
         open: true,
-        message: `Job ${job.jobNumber} moved to ${newStatus}`,
-        severity: 'success',
+        message: `Job ${job.jobNumber} moved to ${newStatus}${where?.message ? `. ${where.message}` : ''}`,
+        severity: where?.nextStep && !where.nextStep.workCenterId ? 'warning' : 'success',
       })
+      if (where) loadJobs()
     } catch (error) {
       console.error('Failed to update status:', error)
       setSnackbar({ open: true, message: `${job.jobNumber} was not moved: ${error.message}`, severity: 'error' })

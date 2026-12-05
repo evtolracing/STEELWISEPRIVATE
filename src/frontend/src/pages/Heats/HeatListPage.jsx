@@ -13,6 +13,7 @@ import {
 import { Search as SearchIcon, Whatshot as HeatIcon, Add as AddIcon, Refresh as RefreshIcon } from '@mui/icons-material'
 import { StatusChip } from '../../components/common'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const PAGE = 25
 export const HEAT_STATUSES = [['ACTIVE', 'Active'], ['CONSUMED', 'Consumed'], ['ARCHIVED', 'Archived']]
@@ -67,14 +68,14 @@ function AddHeatDialog({ open, onClose, onAdded }) {
           <Grid item xs={12} sm={6}><TextField label="Heat number" value={form.heatNumber} onChange={set('heatNumber')} fullWidth required autoFocus helperText="As printed on the mill certificate" inputProps={{ maxLength: 60 }} /></Grid>
           <Grid item xs={12} sm={6}><TextField label="Cast date" type="date" value={form.castDate} onChange={set('castDate')} fullWidth required InputLabelProps={{ shrink: true }} /></Grid>
           <Grid item xs={12} sm={6}>
-            <TextField select label="Mill" value={form.millId} onChange={set('millId')} fullWidth required helperText={mills.length ? '' : 'No mills are on file yet'}>
+            <SearchableTextField label="Mill" value={form.millId} onChange={set('millId')} fullWidth required helperText={mills.length ? '' : 'No mills are on file yet'}>
               {mills.map((m) => <MenuItem key={m.id} value={m.id}>{m.name}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField select label="Grade" value={form.gradeId} onChange={set('gradeId')} fullWidth required>
+            <SearchableTextField label="Grade" value={form.gradeId} onChange={set('gradeId')} fullWidth required>
               {grades.map((g) => <MenuItem key={g.id} value={g.id}>{g.code}: {g.name}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           </Grid>
           <Grid item xs={12} sm={4}>
             <TextField select label="Melt type" value={form.meltType} onChange={set('meltType')} fullWidth>

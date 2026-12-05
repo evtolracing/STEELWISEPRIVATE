@@ -13,7 +13,6 @@ import {
   Grid,
   FormControl,
   InputLabel,
-  Select,
   MenuItem,
   Avatar,
   Chip,
@@ -65,6 +64,7 @@ import { jobTitle, customerOf, orderOf, thicknessOf, branchLabel } from './queue
 import ChangePlanButton from '../../components/jobs/ChangePlanButton'
 import StepLights from '../../components/jobs/StepLights'
 import JobFacility from '../../components/jobs/JobFacility'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 // Priority config
 const PRIORITY_CONFIG = {
@@ -286,7 +286,7 @@ function WorkCenterQueuePage() {
           {/* Operator Select */}
           <FormControl size="small" sx={{ minWidth: 180 }}>
             <InputLabel>Operator</InputLabel>
-            <Select
+            <SearchableSelect
               value={selectedOperator}
               label="Operator"
               onChange={(e) => setSelectedOperator(e.target.value)}
@@ -299,7 +299,7 @@ function WorkCenterQueuePage() {
                   </Stack>
                 </MenuItem>
               ))}
-            </Select>
+            </SearchableSelect>
           </FormControl>
           
           <Button

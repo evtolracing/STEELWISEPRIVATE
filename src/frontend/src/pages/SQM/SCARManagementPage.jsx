@@ -11,6 +11,7 @@ import {
 } from '@mui/material'
 import { AssignmentLate as SCARIcon, Refresh as RefreshIcon, Add as AddIcon, Close as CloseIcon } from '@mui/icons-material'
 import { SQ, call, query, fmtDate, dayValue, words, StatusChip, useLoad, useDebounced, useToast, PageHeader, StatusTabs, EmptyRow, Pager, Field, ReasonDialog, EightDSteps } from './qualityKit'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const LIMIT = 25
 const STATUSES = ['DRAFT', 'ISSUED', 'RESPONDED', 'VERIFYING', 'CLOSED', 'CANCELLED']
@@ -35,19 +36,19 @@ function NewDialog({ open, options, onClose, onSaved }) {
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>For a SCAR about a recorded nonconformance, open the nonconformance and raise it from there: the problem is filled in for you.</Typography>
         <Stack spacing={2}>
-          <TextField select label="Supplier" value={form.supplierId} onChange={set('supplierId')} fullWidth required SelectProps={{ SelectDisplayProps: { 'data-field': 'scar-supplier' } }}>
+          <SearchableTextField label="Supplier" value={form.supplierId} onChange={set('supplierId')} fullWidth required SelectProps={{ SelectDisplayProps: { 'data-field': 'scar-supplier' } }}>
             {(options?.suppliers || []).map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
-          </TextField>
+          </SearchableTextField>
           <TextField label="Title" value={form.title} onChange={set('title')} fullWidth required inputProps={{ 'data-field': 'scar-title' }} />
           <TextField label="The problem" value={form.problemStatement} onChange={set('problemStatement')} fullWidth required multiline minRows={3} helperText="What is wrong, how much, and where it was found" inputProps={{ 'data-field': 'scar-problem' }} />
           <Stack direction="row" spacing={2}>
             <TextField select label="Severity" value={form.severity} onChange={set('severity')} fullWidth helperText={options?.responseDays ? `Response due in ${options.responseDays[form.severity]} days once issued` : undefined}>
               {(options?.severities || ['MAJOR']).map((d) => <MenuItem key={d} value={d}>{words(d)}</MenuItem>)}
             </TextField>
-            <TextField select label="Owner" value={form.ownerId} onChange={set('ownerId')} fullWidth>
+            <SearchableTextField label="Owner" value={form.ownerId} onChange={set('ownerId')} fullWidth>
               <MenuItem value="">Me</MenuItem>
               {(options?.staff || []).map((u) => <MenuItem key={u.id} value={u.id}>{u.name}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           </Stack>
         </Stack>
       </DialogContent>
@@ -227,9 +228,9 @@ function RecordDialog({ id, options, onClose, onChanged, say }) {
                   {(options?.severities || [edit.severity]).map((d) => <MenuItem key={d} value={d}>{words(d)}</MenuItem>)}
                 </TextField>
               )}
-              <TextField select label="Owner" value={edit.ownerId} onChange={(e) => setEdit({ ...edit, ownerId: e.target.value })} fullWidth>
+              <SearchableTextField label="Owner" value={edit.ownerId} onChange={(e) => setEdit({ ...edit, ownerId: e.target.value })} fullWidth>
                 {(options?.staff || []).map((u) => <MenuItem key={u.id} value={u.id}>{u.name}</MenuItem>)}
-              </TextField>
+              </SearchableTextField>
               {!draft && <TextField label="Response due" type="date" value={edit.responseDueDate} onChange={(e) => setEdit({ ...edit, responseDueDate: e.target.value })} fullWidth InputLabelProps={{ shrink: true }} />}
             </Stack>
           </Stack>
@@ -272,10 +273,10 @@ export default function SCARManagementPage() {
       <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
           <TextField size="small" label="Search number or title" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ minWidth: 280 }} inputProps={{ 'data-field': 'search' }} />
-          <TextField size="small" select label="Supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} sx={{ minWidth: 260 }}>
+          <SearchableTextField size="small" label="Supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} sx={{ minWidth: 260 }}>
             <MenuItem value="">Any</MenuItem>
             {(options.data?.suppliers || []).map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
-          </TextField>
+          </SearchableTextField>
         </Stack>
       </Paper>
       <TableContainer component={Paper} variant="outlined">

@@ -10,6 +10,7 @@ import {
 import { Add } from '@mui/icons-material'
 import { contractors } from '../../api/peopleAssets'
 import { dateTime, EmptyRow, ErrorLine, errorText, Loading, PageHeader, Status, useLoad, useNotice, words } from '../../components/peopleAssets/kit'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const local = (d) => { if (!d) return ''; const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16) }
 const tomorrowAt = (h) => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(h, 0, 0, 0); return local(d) }
@@ -57,9 +58,9 @@ function InviteDialog({ open, invite, onClose, onSaved, locations: loaded }) {
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
-            <TextField select fullWidth label="Branch" value={form.locationId} onChange={set('locationId')}>
+            <SearchableTextField fullWidth label="Branch" value={form.locationId} onChange={set('locationId')}>
               {locations.map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           </Grid>
           <Grid item xs={12} sm={6}>
             <TextField select fullWidth label="Visitor type" value={form.visitorType} onChange={set('visitorType')}>
@@ -120,9 +121,9 @@ export default function PreRegistrationPage() {
           <TextField select size="small" label="When" value={when} onChange={(e) => setWhen(e.target.value)} sx={{ minWidth: 160 }}>
             <MenuItem value="today">Today</MenuItem><MenuItem value="upcoming">Today and later</MenuItem><MenuItem value="">Any day</MenuItem>
           </TextField>
-          <TextField select size="small" label="Branch" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
+          <SearchableTextField size="small" label="Branch" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
             <MenuItem value="">All my branches</MenuItem>{(locations.data || []).map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
-          </TextField>
+          </SearchableTextField>
         </Stack>
       </Paper>
       <Loading on={loading} /><ErrorLine error={error || actionError} />

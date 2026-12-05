@@ -1,0 +1,352 @@
+{
+ "at": "2026-12-05T08:50:15.860Z",
+ "app": "http://localhost:5199",
+ "results": [
+  {
+   "name": "Purchase order supplier",
+   "path": "/purchase-orders",
+   "label": "Supplier",
+   "checks": {
+    "searchBoxAtTop": true,
+    "searchHasCursor": true,
+    "listShowsBeforeTyping": true,
+    "listScrolls": true,
+    "typingNarrows": true,
+    "enterPicks": true
+   },
+   "optionsBeforeTyping": 32,
+   "typed": "WIELAND-CHAS",
+   "optionsAfterTyping": 1,
+   "picked": "Wieland Chase, Montpelier (WIELAND-CHASE)"
+  },
+  {
+   "name": "Purchase order grade",
+   "path": "/purchase-orders",
+   "label": "Grade",
+   "checks": {
+    "searchBoxAtTop": true,
+    "searchHasCursor": true,
+    "listShowsBeforeTyping": true,
+    "listScrolls": true,
+    "typingNarrows": true,
+    "enterPicks": true
+   },
+   "optionsBeforeTyping": 69,
+   "typed": "UHMW",
+   "optionsAfterTyping": 2,
+   "picked": "UHMW"
+  },
+  {
+   "name": "Customer claim customer",
+   "path": "/customer-quality/claims",
+   "label": "Customer",
+   "checks": {
+    "searchBoxAtTop": true,
+    "searchHasCursor": true,
+    "listShowsBeforeTyping": true,
+    "listScrolls": true,
+    "typingNarrows": true,
+    "enterPicks": true
+   },
+   "optionsBeforeTyping": 22,
+   "typed": "Fabricators",
+   "optionsAfterTyping": 1,
+   "picked": "Riverbend Steel Fabricators"
+  },
+  {
+   "name": "Receiving grade",
+   "path": "/receiving",
+   "label": "Grade",
+   "checks": {
+    "searchBoxAtTop": true,
+    "searchHasCursor": true,
+    "listShowsBeforeTyping": true,
+    "listScrolls": true,
+    "typingNarrows": true,
+    "enterPicks": true
+   },
+   "optionsBeforeTyping": 68,
+   "typed": "Polyethylene",
+   "optionsAfterTyping": 1,
+   "picked": "UHMW: UHMW Polyethylene, Virgin"
+  },
+  {
+   "name": "Receiving location",
+   "path": "/receiving",
+   "label": "Location",
+   "checks": {
+    "searchBoxAtTop": true,
+    "searchHasCursor": true,
+    "listShowsBeforeTyping": true,
+    "listScrolls": true,
+    "typingNarrows": true,
+    "enterPicks": true
+   },
+   "optionsBeforeTyping": 85,
+   "typed": "Warehouse",
+   "optionsAfterTyping": 1,
+   "picked": "WH-MAIN: Main Warehouse"
+  },
+  {
+   "name": "Staff location filter (Select inside a form control)",
+   "path": "/admin/staff",
+   "label": "Location",
+   "checks": {
+    "searchBoxAtTop": true,
+    "searchHasCursor": true,
+    "listShowsBeforeTyping": true,
+    "listScrolls": true,
+    "typingNarrows": true,
+    "enterPicks": true
+   },
+   "optionsBeforeTyping": 86,
+   "typed": "Branch",
+   "optionsAfterTyping": 81,
+   "picked": "QA Branch 1 (METALS)"
+  },
+  {
+   "name": "Order entry customer look up",
+   "path": "/orders/intake",
+   "checks": {
+    "listShowsBeforeTyping": true,
+    "typingNarrows": true
+   },
+   "accountsBeforeTyping": 57,
+   "typed": "Finkl",
+   "accountsAfterTyping": 1
+  }
+ ],
+ "swept": [
+  {
+   "route": "/inventory",
+   "label": "Grade",
+   "options": 68
+  },
+  {
+   "route": "/units",
+   "label": "Grade",
+   "options": 68
+  },
+  {
+   "route": "/sqm/receiving",
+   "label": "Supplier",
+   "options": 32
+  },
+  {
+   "route": "/sqm/inspections",
+   "label": "Supplier",
+   "options": 32
+  },
+  {
+   "route": "/sqm/snc",
+   "label": "Supplier",
+   "options": 32
+  },
+  {
+   "route": "/sqm/scar",
+   "label": "Supplier",
+   "options": 32
+  },
+  {
+   "route": "/contractors/active",
+   "label": "Branch",
+   "options": 85
+  },
+  {
+   "route": "/contractors/invitations",
+   "label": "Branch",
+   "options": 85
+  },
+  {
+   "route": "/contractors/kiosk",
+   "label": "Kiosk branch",
+   "options": 85
+  },
+  {
+   "route": "/training/matrix",
+   "label": "Branch",
+   "options": 0
+  },
+  {
+   "route": "/production-quality/ncr",
+   "label": "Defect",
+   "options": 16
+  },
+  {
+   "route": "/production-quality/ncr",
+   "label": "Work center",
+   "options": 200
+  },
+  {
+   "route": "/maintenance/assets",
+   "label": "Type",
+   "options": 0
+  },
+  {
+   "route": "/maintenance/parts",
+   "label": "Category",
+   "options": 0
+  },
+  {
+   "route": "/safety",
+   "label": "Branch",
+   "options": 85
+  },
+  {
+   "route": "/safety/incidents",
+   "label": "Branch",
+   "options": 85
+  },
+  {
+   "route": "/safety/inspections",
+   "label": "Branch",
+   "options": 85
+  },
+  {
+   "route": "/safety/permits",
+   "label": "Branch",
+   "options": 85
+  },
+  {
+   "route": "/safety/training",
+   "label": "Person",
+   "options": 2
+  },
+  {
+   "route": "/safety/observations",
+   "label": "Branch",
+   "options": 85
+  },
+  {
+   "route": "/safety/capa",
+   "label": "Owner",
+   "options": 2
+  },
+  {
+   "route": "/safety/capa",
+   "label": "Branch",
+   "options": 85
+  },
+  {
+   "route": "/safety/assistant",
+   "label": "Branch",
+   "options": 85
+  },
+  {
+   "route": "/material-tracking/traceability",
+   "label": "Select Job",
+   "options": 47
+  },
+  {
+   "route": "/freight/planner",
+   "label": "Selling branch",
+   "options": 0
+  },
+  {
+   "route": "/executive/simulation",
+   "label": "Branch",
+   "options": 85
+  },
+  {
+   "route": "/executive/digital-twin",
+   "label": "Branch",
+   "options": 85
+  },
+  {
+   "route": "/executive/compression-metrics",
+   "label": "Branch",
+   "options": 5
+  },
+  {
+   "route": "/executive/compression-metrics",
+   "label": "Division",
+   "options": 4
+  },
+  {
+   "route": "/executive/compression-metrics",
+   "label": "CSR",
+   "options": 5
+  },
+  {
+   "route": "/time-tracking",
+   "label": "Location",
+   "options": 0
+  },
+  {
+   "route": "/time-tracking",
+   "label": "Work Center",
+   "options": 0
+  },
+  {
+   "route": "/time-tracking",
+   "label": "Operator",
+   "options": 0
+  },
+  {
+   "route": "/shopfloor",
+   "label": "Location",
+   "options": 85
+  },
+  {
+   "route": "/shopfloor",
+   "label": "Division",
+   "options": 2
+  },
+  {
+   "route": "/planning",
+   "label": "Branch",
+   "options": 85
+  },
+  {
+   "route": "/planning",
+   "label": "Division",
+   "options": 2
+  },
+  {
+   "route": "/planning/workflow",
+   "label": "Branch",
+   "options": 85
+  },
+  {
+   "route": "/planning/workflow",
+   "label": "Division",
+   "options": 2
+  },
+  {
+   "route": "/orders/intake",
+   "label": "Location",
+   "options": 85
+  },
+  {
+   "route": "/admin/users",
+   "label": "Role",
+   "options": 42
+  },
+  {
+   "route": "/admin/staff",
+   "label": "Location",
+   "options": 85
+  },
+  {
+   "route": "/account/dashboard",
+   "label": "Location",
+   "options": 3
+  },
+  {
+   "route": "/account/shipments",
+   "label": "Branch",
+   "options": 3
+  },
+  {
+   "route": "/account/documents",
+   "label": "Branch",
+   "options": 3
+  },
+  {
+   "route": "/admin/online-settings",
+   "label": "Select Location",
+   "options": 85
+  }
+ ],
+ "pageErrors": []
+}

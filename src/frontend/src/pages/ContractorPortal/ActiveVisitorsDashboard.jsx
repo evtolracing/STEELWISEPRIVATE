@@ -11,6 +11,7 @@ import {
 import { HowToReg, Logout, Refresh } from '@mui/icons-material'
 import { contractors } from '../../api/peopleAssets'
 import { dateTime, day, daysFromNow, EmptyRow, ErrorLine, errorText, Loading, PageHeader, Stat, Status, time, useLoad, useNotice, words } from '../../components/peopleAssets/kit'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 function VisitLog({ locationId }) {
   const [search, setSearch] = useState('')
@@ -76,10 +77,10 @@ export default function ActiveVisitorsDashboard() {
     <Box sx={{ p: 3 }}>
       <PageHeader title="Visitors and Contractors on Site" subtitle="Who is in the building right now, and who is expected"
         actions={<>
-          <TextField select size="small" label="Branch" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
+          <SearchableTextField size="small" label="Branch" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
             <MenuItem value="">All my branches</MenuItem>
             {(locations.data || []).map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
-          </TextField>
+          </SearchableTextField>
           <Button startIcon={<Refresh />} onClick={reload}>Refresh</Button>
           <Button variant="contained" startIcon={<HowToReg />} onClick={() => navigate('/contractors/kiosk')}>Open check-in kiosk</Button>
         </>} />

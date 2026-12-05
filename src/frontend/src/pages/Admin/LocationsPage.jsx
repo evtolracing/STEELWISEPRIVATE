@@ -14,6 +14,7 @@ import client from '../../api/client'
 import { useAuth } from '../../hooks/useAuth'
 import { getDivisions } from '../../services/dispatchApi'
 import { addressLine, blankLocation, formFromLocation, locationPayload, LOCATION_TYPES, TIME_ZONES } from './locationForm'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 const errorText = (e, fallback) => e?.response?.data?.error || fallback
 
@@ -182,10 +183,10 @@ export default function LocationsPage() {
                   {!form.isBranch && (
                     <FormControl fullWidth size="small">
                       <InputLabel id="location-parent-label">Inside of</InputLabel>
-                      <Select labelId="location-parent-label" label="Inside of" value={form.parentId} onChange={set('parentId')}>
+                      <SearchableSelect labelId="location-parent-label" label="Inside of" value={form.parentId} onChange={set('parentId')}>
                         <MenuItem value="">None</MenuItem>
                         {branches.filter((b) => b.id !== form.id).map((b) => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
-                      </Select>
+                      </SearchableSelect>
                     </FormControl>
                   )}
                 </Grid>
@@ -205,9 +206,9 @@ export default function LocationsPage() {
                 <Grid item xs={12} sm={6}>
                   <FormControl fullWidth size="small">
                     <InputLabel id="location-zone-label">Time zone</InputLabel>
-                    <Select labelId="location-zone-label" label="Time zone" value={form.timezone} onChange={set('timezone')}>
+                    <SearchableSelect labelId="location-zone-label" label="Time zone" value={form.timezone} onChange={set('timezone')}>
                       {[...new Set([form.timezone, ...TIME_ZONES.map((z) => z.id)])].filter(Boolean).map((z) => <MenuItem key={z} value={z}>{TIME_ZONES.find((x) => x.id === z)?.label || z}</MenuItem>)}
-                    </Select>
+                    </SearchableSelect>
                   </FormControl>
                 </Grid>
 
@@ -266,10 +267,10 @@ export default function LocationsPage() {
               {onlyUsersBlock && (
                 <FormControl fullWidth size="small" sx={{ mt: 2 }}>
                   <InputLabel id="location-move-label">Move its people to</InputLabel>
-                  <Select labelId="location-move-label" label="Move its people to" value={off.moveUsersTo} onChange={(e) => setOff((o) => ({ ...o, moveUsersTo: e.target.value }))}>
+                  <SearchableSelect labelId="location-move-label" label="Move its people to" value={off.moveUsersTo} onChange={(e) => setOff((o) => ({ ...o, moveUsersTo: e.target.value }))}>
                     <MenuItem value="">Do not move them</MenuItem>
                     {branches.filter((b) => b.id !== off.location.id).map((b) => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
-                  </Select>
+                  </SearchableSelect>
                 </FormControl>
               )}
               <TextField label="Reason (kept in the audit log)" fullWidth size="small" sx={{ mt: 2 }} value={off.reason} onChange={(e) => setOff((o) => ({ ...o, reason: e.target.value }))} />

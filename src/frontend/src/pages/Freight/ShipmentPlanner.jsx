@@ -7,10 +7,11 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Alert, Box, Button, Chip, CircularProgress, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Chip, CircularProgress, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material'
 import { Refresh as RefreshIcon, LocalShipping as ShipIcon, CompareArrows as CompareIcon, Route as RouteIcon } from '@mui/icons-material'
 import client from '../../api/client'
 import { daysToPromise } from './freightView'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const day = (d) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Not set')
 const usd = (n) => `$${(Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -97,11 +98,11 @@ export default function ShipmentPlanner() {
           <Typography variant="body2" color="text.secondary">Confirmed orders with work ready to ship and no shipment on the dock yet. A job is marked shipped when its shipment is dispatched on the Shipping screen.</Typography>
         </Box>
         <Stack direction="row" spacing={1} alignItems="center">
-          <TextField select size="small" label="Selling branch" value={branch} onChange={(e) => setBranch(e.target.value)} sx={{ minWidth: 220 }}>
+          <SearchableTextField size="small" label="Selling branch" value={branch} onChange={(e) => setBranch(e.target.value)} sx={{ minWidth: 220 }}>
             <MenuItem value="ALL">All branches</MenuItem>
             {branches.map((b) => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
             {orders.some((o) => !o.location) && <MenuItem value="NONE">No branch on file</MenuItem>}
-          </TextField>
+          </SearchableTextField>
           <Button variant="outlined" startIcon={<RefreshIcon />} onClick={load} disabled={loading}>Refresh</Button>
         </Stack>
       </Stack>

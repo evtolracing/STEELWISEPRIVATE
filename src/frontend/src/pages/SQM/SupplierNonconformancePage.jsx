@@ -12,6 +12,7 @@ import {
 } from '@mui/material'
 import { ReportProblem as SNCIcon, Refresh as RefreshIcon, Add as AddIcon, Close as CloseIcon } from '@mui/icons-material'
 import { SQ, call, query, fmtDate, fmtDateTime, fmtQty, money, words, StatusChip, useLoad, useDebounced, useToast, PageHeader, StatusTabs, EmptyRow, Pager, Field } from './qualityKit'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const LIMIT = 25
 const STATUSES = ['OPEN', 'DISPOSITIONED', 'CLOSED']
@@ -49,10 +50,10 @@ function NewDialog({ open, options, onClose, onSaved }) {
         <Grid container spacing={2} sx={{ mt: 0 }}>
           <Grid item xs={12} md={5}><TextField label="Stock item (tag number)" value={form.coilNumber} onChange={set('coilNumber')} fullWidth required inputProps={{ 'data-field': 'snc-item' }} /></Grid>
           <Grid item xs={12} md={7}>
-            <TextField select label="Supplier" value={form.supplierId} onChange={set('supplierId')} fullWidth helperText="Leave empty to use the mill of the item's heat">
+            <SearchableTextField label="Supplier" value={form.supplierId} onChange={set('supplierId')} fullWidth helperText="Leave empty to use the mill of the item's heat">
               <MenuItem value="">From the heat</MenuItem>
               {(options?.suppliers || []).map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           </Grid>
           <Grid item xs={12} md={6}>
             <TextField select label="What is wrong" value={form.defectType} onChange={set('defectType')} fullWidth>
@@ -232,10 +233,10 @@ export default function SupplierNonconformancePage() {
       <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
           <TextField size="small" label="Search number, tag or description" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ minWidth: 280 }} inputProps={{ 'data-field': 'search' }} />
-          <TextField size="small" select label="Supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} sx={{ minWidth: 260 }}>
+          <SearchableTextField size="small" label="Supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} sx={{ minWidth: 260 }}>
             <MenuItem value="">Any</MenuItem>
             {(options.data?.suppliers || []).map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
-          </TextField>
+          </SearchableTextField>
         </Stack>
       </Paper>
       <TableContainer component={Paper} variant="outlined">

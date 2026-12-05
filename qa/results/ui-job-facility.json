@@ -1,0 +1,83 @@
+{
+  "suite": "ui-job-facility",
+  "at": "2026-12-05T07:57:28.141Z",
+  "passed": 15,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "the job list sends each job's facility",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Order Board: every card has the facility line (3 of 3)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Order Board: JS-00019 shows QA Branch 1 (METALS)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Order Board: JS-00019's facility is right below its job number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Order Board: JS-00020 shows QA Branch 2 (METALS)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Order Board: JS-00020's facility is right below its job number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Production Workflow: every card has the facility line (35 of 35)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Production Workflow: JS-00019 shows QA Branch 1 (METALS)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Production Workflow: JS-00019's facility is right below its job number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Production Workflow: JS-00020 shows QA Branch 2 (METALS)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Production Workflow: JS-00020's facility is right below its job number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Packaging queue: every card has the facility line (100 of 100)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Packaging queue: JS-00021 shows QA Branch 2 (METALS)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Packaging queue: JS-00021's facility is right below its job number",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page error",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

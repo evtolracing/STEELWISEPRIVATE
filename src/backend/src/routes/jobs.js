@@ -14,7 +14,7 @@ import { lockedOut } from '../lib/workCenterGuard.js';
 import { placeStartedJob } from '../lib/dispatchRun.js';
 import { planChange, mayChangePlan, hasWork, PLAN_CHANGED, PLAN_OPEN_JOB_STATUSES } from '../lib/planChange.js';
 import { arrangeRows, boardOrderError, positionsFor } from '../lib/boardOrder.js';
-import { workOrderLines, productionRow, filterRows, unplacedRows, stageCounts, machineCounts, bookedMachineId, planLights, STAGES, CLOSED as PRODUCTION_CLOSED } from '../lib/productionView.js';
+import { workOrderLines, jobFacility, productionRow, filterRows, unplacedRows, stageCounts, machineCounts, bookedMachineId, planLights, STAGES, CLOSED as PRODUCTION_CLOSED } from '../lib/productionView.js';
 
 const router = Router();
 const STALE = 'This job was changed by someone else a moment ago. Reload it and try again.';
@@ -188,12 +188,15 @@ router.get('/', async (req, res) => {
     const scheduled = Object.keys(window).length > 0;
     if (scheduled) where.scheduledStart = window;
 
+    // Every card shows the job's facility under its number, worked out as the production screens do (jobFacility).
+    const place = { select: { id: true, name: true } };
     const include = {
       order: {
-        select: { id: true, orderNumber: true, locationId: true, buyerId: true, buyer: { select: { name: true } } },
+        select: { id: true, orderNumber: true, locationId: true, buyerId: true, buyer: { select: { name: true } }, location: place, createdBy: { select: { homeLocation: place } } },
       },
+      createdBy: { select: { homeLocation: place } },
       workCenter: {
-        select: { id: true, code: true, name: true, locationId: true },
+        select: { id: true, code: true, name: true, locationId: true, location: place },
       },
       assignedTo: {
         select: { id: true, firstName: true, lastName: true },
@@ -202,7 +205,7 @@ router.get('/', async (req, res) => {
     // A job's card lights one light per plan step, and the Schedule books a job on the machine of the step it is on,
     // so every list carries the steps.
     include.coilWorkOrders = JOB_WORK_ORDERS;
-    include.dispatchJob = { select: { operations: { select: { sequence: true, status: true, name: true, details: true, assignedWorkCenterId: true, assignedWorkCenter: { select: { name: true } } } } } };
+    include.dispatchJob = { select: { locationId: true, location: place, operations: { select: { sequence: true, status: true, name: true, details: true, assignedWorkCenterId: true, assignedWorkCenter: { select: { name: true, locationId: true, location: place } } } } } };
     const orderBy = [{ priority: 'desc' }, { scheduledStart: 'asc' }, { id: 'asc' }];
     // The reply is capped so a board never downloads the whole job history.
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || JOB_LIST_DEFAULT, 1), JOB_LIST_MAX);
@@ -235,11 +238,12 @@ router.get('/', async (req, res) => {
     if (jobs.length < total) res.setHeader('X-Result-Limited', 'true');
 
     const mapped = jobs.map((job) => {
-      const { dispatchJob, coilWorkOrders, ...rest } = job;
+      const { dispatchJob, coilWorkOrders, createdBy: _createdBy, ...rest } = job;
       const planSteps = planLights(dispatchJob?.operations || []);
       const workOrders = workOrderLines(coilWorkOrders);
-      if (!scheduled) return { ...mapJobForFrontend(rest), planSteps, workOrders };
-      return { ...mapJobForFrontend(rest), planSteps, workOrders, bookedWorkCenterId: bookedMachineId(job, dispatchJob?.operations || []) };
+      const facility = jobFacility(job);
+      if (!scheduled) return { ...mapJobForFrontend(rest), ...facility, planSteps, workOrders };
+      return { ...mapJobForFrontend(rest), ...facility, planSteps, workOrders, bookedWorkCenterId: bookedMachineId(job, dispatchJob?.operations || []) };
     });
     res.json(mapped);
   } catch (error) {

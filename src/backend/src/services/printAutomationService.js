@@ -6,6 +6,7 @@
  * not recorded prints as a blank to be written in by hand, never as "1 piece", a made-up number
  * or an address that is not this branch's (N-014).
  */
+import { jobFacility } from '../lib/productionView.js';
 import prisma from '../lib/db.js';
 import crypto from 'crypto';
 import { acrossBranches } from '../lib/branchScope.js';
@@ -108,10 +109,19 @@ export async function getPrintJob(printJobId) {
 async function jobForPrint(job) {
   const full = await prisma.job.findUnique({
     where: { id: job.id },
-    include: { order: { include: { buyer: { select: { name: true } } } }, workCenter: { select: { name: true, code: true, locationId: true } }, orderLine: { include: { grade: { select: { code: true } } } } },
+    include: {
+      order: { include: { buyer: { select: { name: true } }, createdBy: { select: { homeLocationId: true } } } },
+      workCenter: { select: { name: true, code: true, locationId: true } }, orderLine: { include: { grade: { select: { code: true } } } },
+      createdBy: { select: { homeLocationId: true } },
+      dispatchJob: { select: { locationId: true, operations: { select: { sequence: true, status: true, assignedWorkCenter: { select: { locationId: true } } } } } },
+      coilWorkOrders: { select: { sourceCoil: { select: { locationId: true } } } },
+    },
   });
   if (!full) return null;
-  const locationId = full.workCenter?.locationId || full.order?.locationId || null;
+  // The facility the job is at, by the rule every job card uses (jobFacility): its plan first, then its machine, order, stock.
+  // (It used to be the job's machine or order only, so a planned job's tag could name another branch or none.)
+  const enteredAt = (u) => (u?.homeLocationId ? { id: u.homeLocationId } : null);
+  const { locationId } = jobFacility({ ...full, order: full.order && { ...full.order, createdBy: { homeLocation: enteredAt(full.order.createdBy) } }, createdBy: { homeLocation: enteredAt(full.createdBy) } });
   const [branch, workOrders] = await Promise.all([
     locationId ? prisma.location.findUnique({ where: { id: locationId }, select: { id: true, name: true, code: true, addressLine1: true, city: true, state: true, postalCode: true } }) : null,
     prisma.workOrder.findMany({ where: { OR: [{ jobId: full.id }, ...(full.workOrderId ? [{ id: full.workOrderId }] : [])] }, select: { sourceCoil: { select: { coilNumber: true, heat: { select: { heatNumber: true } } } } } }),
@@ -185,7 +195,7 @@ const addressOf = (b) => [b?.addressLine1, [b?.city, b?.state].filter(Boolean).j
 function common(job) {
   return {
     jobId: job.id, jobNumber: job.jobNumber, locationId: job.branch?.id || null,
-    branchName: job.branch?.name || '', branchCode: job.branch?.code || '',
+    branchName: job.branch?.name || '', branchCode: job.branch?.code || '', facilityName: job.branch?.name || '',
     customerName: job.order?.buyer?.name || '', orderNumber: job.order?.orderNumber || '', customerPO: job.order?.poReference || '',
     heatNumber: job.heats.join(', '), coilNumber: job.sourceTags.join(', '),
     grade: job.gradeOverride || job.orderLine?.grade?.code || '',

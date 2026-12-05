@@ -457,15 +457,20 @@ router.get('/:id', async (req, res) => {
           include: {
             buyer: true,
             lines: true,
+            location: { select: { id: true, name: true } },
+            createdBy: { select: { homeLocation: { select: { id: true, name: true } } } },
           },
         },
-        workCenter: true,
+        workCenter: { include: { location: { select: { id: true, name: true } } } },
         assignedTo: {
           select: { id: true, firstName: true, lastName: true, email: true },
         },
         createdBy: {
-          select: { id: true, firstName: true, lastName: true },
+          select: { id: true, firstName: true, lastName: true, homeLocation: { select: { id: true, name: true } } },
         },
+        // Where the job is, for the facility under its number (jobFacility).
+        dispatchJob: { select: { locationId: true, location: { select: { id: true, name: true } }, operations: { select: { sequence: true, status: true, assignedWorkCenter: { select: { locationId: true, location: { select: { id: true, name: true } } } } } } } },
+        coilWorkOrders: JOB_WORK_ORDERS,
       },
     });
     
@@ -473,7 +478,8 @@ router.get('/:id', async (req, res) => {
       return res.status(404).json({ error: 'Job not found' });
     }
     
-    res.json(mapJobForFrontend(job));
+    const { dispatchJob: _plan, coilWorkOrders: _wos, ...rest } = job;
+    res.json({ ...mapJobForFrontend(rest), ...jobFacility(job) });
   } catch (error) {
     console.error('Error fetching job:', error);
     res.status(500).json({ error: 'Failed to fetch job' });

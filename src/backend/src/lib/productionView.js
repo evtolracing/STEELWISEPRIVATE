@@ -93,6 +93,17 @@ const wcDivision = (wc) => (wc?.capabilities && typeof wc.capabilities === 'obje
  * than at none (owner, 2026-12-02: the shop floor missed not-planned jobs). `job` carries what productionRow's does.
  * Returns { locationId, locationName }, each null when nothing places the job.
  */
+const PLACE = { select: { id: true, name: true } };
+/** What a job read must carry for jobFacility, for a route that has no other use for these relations. */
+export const FACILITY_INCLUDE = {
+  workCenter: { select: { locationId: true, location: PLACE } },
+  createdBy: { select: { homeLocation: PLACE } },
+  dispatchJob: { select: { locationId: true, location: PLACE, operations: { select: { sequence: true, status: true, assignedWorkCenter: { select: { locationId: true, location: PLACE } } } } } },
+  coilWorkOrders: { select: { sourceCoil: { select: { locationId: true, location: PLACE } } } },
+};
+/** The order's fields jobFacility reads, to add to a route's own order select. */
+export const FACILITY_ORDER_FIELDS = { locationId: true, location: PLACE, createdBy: { select: { homeLocation: PLACE } } };
+
 export function jobFacility(job) {
   const plan = job?.dispatchJob || null;
   const steps = plan?.operations || [];

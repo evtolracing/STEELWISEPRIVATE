@@ -8,6 +8,7 @@
  * - Dashboard stats
  */
 
+import { jobFacility } from '../lib/productionView.js'
 import express from 'express'
 import { checklistFor } from '../lib/workCenterKindRules.js'
 import prisma from '../lib/db.js'
@@ -20,6 +21,7 @@ const router = express.Router()
 // ── GET /queue ── Jobs waiting for QC inspection ────────────────────────────
 const QUEUE_DEFAULT = 200
 const QUEUE_MAX = 500
+const PLACE = { select: { id: true, name: true } }
 router.get('/queue', async (req, res) => {
   try {
     // The queue is the oldest and most urgent jobs first. It is capped so that a branch with a long
@@ -30,17 +32,23 @@ router.get('/queue', async (req, res) => {
       where: { status: 'WAITING_QC' },
       take: limit,
       include: {
-        order: { select: { orderNumber: true, buyerId: true } },
-        workCenter: { select: { id: true, name: true, code: true } },
+        // Where the job is, for the facility under its number (jobFacility).
+        order: { select: { orderNumber: true, buyerId: true, locationId: true, location: PLACE, createdBy: { select: { homeLocation: PLACE } } } },
+        workCenter: { select: { id: true, name: true, code: true, locationId: true, location: PLACE } },
+        createdBy: { select: { homeLocation: PLACE } },
+        coilWorkOrders: { select: { sourceCoil: { select: { locationId: true, location: PLACE } } } },
         dispatchJob: {
           include: {
+            location: PLACE,
             operations: {
               orderBy: { sequence: 'asc' },
               select: {
                 id: true,
                 name: true,
+                sequence: true,
                 status: true,
                 assignedWorkCenterId: true,
+                assignedWorkCenter: { select: { locationId: true, location: PLACE } },
                 actualStart: true,
                 actualEnd: true,
               },
@@ -56,7 +64,8 @@ router.get('/queue', async (req, res) => {
       orderBy: [{ priority: 'desc' }, { updatedAt: 'asc' }, { id: 'asc' }],
     })
     res.setHeader('X-Total-Count', String(total))
-    res.json({ success: true, data: jobs, total, limited: jobs.length < total })
+    const data = jobs.map(({ createdBy: _by, coilWorkOrders: _wos, ...job }) => ({ ...job, ...jobFacility({ ...job, createdBy: _by, coilWorkOrders: _wos }) }))
+    res.json({ success: true, data, total, limited: jobs.length < total })
   } catch (err) {
     console.error('[QC] Error fetching queue:', err)
     res.status(500).json({ success: false, error: 'Failed to fetch QC queue' })

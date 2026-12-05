@@ -13,6 +13,7 @@ import ChangePlanButton from '../jobs/ChangePlanButton'
 import { stepLight, stepText, jobForText } from './productionView'
 import { moveChoices, boardMove } from './boardMoves'
 import { calendarDate } from '../../utils/calendarDate'
+import JobFacility from '../jobs/JobFacility'
 
 const MOVE_WORDS = { plan: 'Plan this job', machine: 'Put on a machine', unmachine: 'Take off its machine' }
 
@@ -38,6 +39,7 @@ export default function BoardJobPanel({ job, stages = [], open, onClose, onMove,
           {stage && <Chip size="small" label={stage.label} color="primary" variant="outlined" />}
           {job.priority >= 4 && <Chip size="small" color="error" label="Hot" />}
         </Stack>
+        <JobFacility job={job} variant="body2" />
       </DialogTitle>
       <DialogContent dividers>
         <Typography variant="body2">{[jobForText(job), job.customerName].filter(Boolean).join(' · ')}</Typography>

@@ -4,6 +4,7 @@
  * Combines Packaging Queue + Drop Tag Engine + Chain of Custody
  */
 
+import { jobFacility, FACILITY_INCLUDE, FACILITY_ORDER_FIELDS } from '../lib/productionView.js';
 import express from 'express';
 import { shipForJob } from './shipments.js';
 import { createTraceEvent } from '../services/dropTagService.js';
@@ -371,8 +372,11 @@ router.get('/staging', async (req, res) => {
             shipToCity: true,
             shipToState: true,
             requiredDate: true,
+            ...FACILITY_ORDER_FIELDS,
           },
         },
+        // Where the job is, for the facility under its number.
+        ...FACILITY_INCLUDE,
         packages: {
           select: {
             id: true,
@@ -394,6 +398,7 @@ router.get('/staging', async (req, res) => {
     const staged = jobs.map((job) => ({
       id: job.id,
       jobNumber: job.jobNumber,
+      ...jobFacility(job),
       status: job.status,
       customerName: job.order?.buyer?.name || 'Unknown',
       orderNumber: job.order?.orderNumber,

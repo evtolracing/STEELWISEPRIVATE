@@ -45,6 +45,7 @@ import {
 import { useNavigate } from 'react-router-dom'
 import { getQCQueue, getQCStats, getInspections, createInspection, getInspectors } from '../../api/qc'
 import { isOpenInspection, openInspectionOf, inspectionStatusLabel } from './qcRules'
+import JobFacility from '../../components/jobs/JobFacility'
 
 const statusColors = {
   PENDING: 'default',
@@ -348,6 +349,7 @@ function QueueTab({ queue, onStart, onOpen }) {
               <TableRow key={job.id} hover>
                 <TableCell>
                   <Typography fontWeight={600}>{job.jobNumber}</Typography>
+                  <JobFacility job={job} />
                 </TableCell>
                 <TableCell>{job.operationType || '—'}</TableCell>
                 <TableCell>{job.order?.orderNumber || '—'}</TableCell>

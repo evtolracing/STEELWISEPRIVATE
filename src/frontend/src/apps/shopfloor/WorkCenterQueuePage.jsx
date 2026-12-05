@@ -64,6 +64,7 @@ import { clockSeconds } from '../../pages/timeTrackingRules'
 import { jobTitle, customerOf, orderOf, thicknessOf, branchLabel } from './queueLabels'
 import ChangePlanButton from '../../components/jobs/ChangePlanButton'
 import StepLights from '../../components/jobs/StepLights'
+import JobFacility from '../../components/jobs/JobFacility'
 
 // Priority config
 const PRIORITY_CONFIG = {
@@ -384,6 +385,7 @@ function WorkCenterQueuePage() {
                                   <priority.icon sx={{ fontSize: 14, color: priority.color }} />
                                 )}
                               </Stack>
+                              <JobFacility job={op.job} />
                               <Typography variant="caption" color="text.secondary">
                                 {[customerOf(op), op.name].filter(Boolean).join(' · ')}
                               </Typography>
@@ -462,6 +464,7 @@ function WorkCenterQueuePage() {
                           />
                         )}
                       </Stack>
+                      <JobFacility job={selectedOperation.job} variant="subtitle1" sx={{ color: 'white' }} />
                       <Typography variant="h6" sx={{ opacity: 0.9, mt: 0.5 }}>
                         {[customerOf(selectedOperation), selectedOperation.name].filter(Boolean).join(' · ')}
                       </Typography>

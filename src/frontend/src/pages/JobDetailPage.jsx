@@ -15,6 +15,7 @@ import { JOB_STATUS_CONFIG } from '../constants/jobStatuses'
 import { readableNotes } from '../utils/readableNotes.js'
 import StepLights from '../components/jobs/StepLights'
 import PlanChangeDialog, { stepStatusLabel } from '../components/jobs/PlanChangeDialog'
+import JobFacility from '../components/jobs/JobFacility'
 
 export const jobStatusLabel = (status) => JOB_STATUS_CONFIG[status]?.label || String(status || '').replace(/_/g, ' ').toLowerCase()
 const when = (v) => (v ? new Date(v).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '')
@@ -136,6 +137,7 @@ export default function JobDetailPage() {
             <JobStatusChip status={job.status} />
             <Chip label={`${PRIORITY_LABELS[job.priority] || job.priority} priority`} size="small" variant="outlined" color={job.priority === 'HOT' ? 'error' : job.priority === 'HIGH' ? 'warning' : 'default'} />
           </Box>
+          <JobFacility job={job} variant="body2" />
           <Typography variant="body2" color="text.secondary">
             {job.order ? <>For order <Link component={RouterLink} to={`/orders/${job.order.id}`}>{job.order.orderNumber}</Link>{job.order.buyer?.name ? `, ${job.order.buyer.name}` : ''}</> : 'Not tied to a customer order'}
           </Typography>

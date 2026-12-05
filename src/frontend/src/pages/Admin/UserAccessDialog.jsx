@@ -13,6 +13,7 @@ import {
 } from '@mui/material'
 import { Block as DenyIcon, Check as YesIcon, Delete as RemoveIcon, WarningAmber as SensitiveIcon } from '@mui/icons-material'
 import client from '../../api/client'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 const errorText = (e, fallback) => e?.response?.data?.error || fallback
 const SCOPES = { ALL: 'Every branch', ASSIGNED: 'Home branch and assigned branches', OWN: 'Home branch only' }
@@ -113,10 +114,10 @@ export default function UserAccessDialog({ open, userId, onClose }) {
                   {!fixed && data.customMainRoleReady && (
                     <FormControl size="small" sx={{ minWidth: 320 }} disabled={!data.canChange || customRoles.length === 0}>
                       <InputLabel id="main-custom">Use a custom role as the main role</InputLabel>
-                      <Select labelId="main-custom" label="Use a custom role as the main role" value={currentMain} onChange={(e) => setMainRole(e.target.value)} inputProps={{ 'data-testid': 'main-role-select' }}>
+                      <SearchableSelect labelId="main-custom" label="Use a custom role as the main role" value={currentMain} onChange={(e) => setMainRole(e.target.value)} inputProps={{ 'data-testid': 'main-role-select' }}>
                         {!data.mainRole.custom && <MenuItem value=""><em>None: keep the built-in role</em></MenuItem>}
                         {customRoles.map((r) => <MenuItem key={r.id} value={r.id} disabled={Boolean(r.cannotGive)}>{r.displayName}{r.cannotGive ? ' (holds more than you do)' : ''}</MenuItem>)}
-                      </Select>
+                      </SearchableSelect>
                     </FormControl>
                   )}
                   <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
@@ -145,11 +146,11 @@ export default function UserAccessDialog({ open, userId, onClose }) {
                     </Table>
                     <FormControl size="small" sx={{ minWidth: 320, mt: 1.5 }} disabled={!data.canChange}>
                       <InputLabel id="add-extra">Add a role</InputLabel>
-                      <Select labelId="add-extra" label="Add a role" value="" onChange={(e) => { const r = data.roles.find((x) => x.id === e.target.value); if (r) setExtras([...shownExtras, { roleId: r.id, displayName: r.displayName, expiresAt: null }]) }} inputProps={{ 'data-testid': 'add-extra-role' }}>
+                      <SearchableSelect labelId="add-extra" label="Add a role" value="" onChange={(e) => { const r = data.roles.find((x) => x.id === e.target.value); if (r) setExtras([...shownExtras, { roleId: r.id, displayName: r.displayName, expiresAt: null }]) }} inputProps={{ 'data-testid': 'add-extra-role' }}>
                         {data.roles.filter((r) => r.isActive && r.id !== data.mainRole.id && !shownExtras.some((e) => e.roleId === r.id)).map((r) => (
                           <MenuItem key={r.id} value={r.id} disabled={Boolean(r.cannotGive)}>{r.displayName}{r.custom ? ' (custom)' : ''}{r.cannotGive ? ' : you cannot give this' : ''}</MenuItem>
                         ))}
-                      </Select>
+                      </SearchableSelect>
                     </FormControl>
                   </Box>
                 )}
@@ -259,9 +260,9 @@ function NewException({ words, taken, mine, onAdd }) {
       </FormControl>
       <FormControl size="small" sx={{ minWidth: 260 }}>
         <InputLabel id="ex-permission">Permission</InputLabel>
-        <Select labelId="ex-permission" label="Permission" value={permission} onChange={(e) => setPermission(e.target.value)} inputProps={{ 'data-testid': 'exception-permission' }} MenuProps={{ PaperProps: { sx: { maxHeight: 360 } } }}>
+        <SearchableSelect labelId="ex-permission" label="Permission" value={permission} onChange={(e) => setPermission(e.target.value)} inputProps={{ 'data-testid': 'exception-permission' }} MenuProps={{ PaperProps: { sx: { maxHeight: 360 } } }}>
           {keys.map((k) => <MenuItem key={k} value={k} disabled={effect === 'GRANT' && !mine.has(k)}>{words[k].label}</MenuItem>)}
-        </Select>
+        </SearchableSelect>
       </FormControl>
       <TextField size="small" label="Why (required)" value={reason} onChange={(e) => setReason(e.target.value.slice(0, 300))} sx={{ flex: 1, minWidth: 180 }} inputProps={{ 'data-testid': 'exception-reason' }} />
       <TextField size="small" type="date" label="Until (optional)" InputLabelProps={{ shrink: true }} inputProps={{ min: tomorrow() }} value={until} onChange={(e) => setUntil(e.target.value)} />

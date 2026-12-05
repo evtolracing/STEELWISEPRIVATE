@@ -38,6 +38,7 @@ import {
 import { getWorkCenters } from '../../api/workCenters'
 import { activateOnKey } from '../../utils/activateOnKey'
 import { ask } from '../../utils/ask'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
@@ -47,19 +48,13 @@ async function fetchWorkCenterTypes() {
   return json.data || []
 }
 
+// Every active branch, A to Z. The list used to be pieced together from the work centers' answer, read as { data }
+// when it is a plain list, so the Location and Home Location dropdowns came up empty (owner, 2026-12-05).
 async function fetchLocations() {
-  const res = await fetch(`${API_BASE}/work-centers`)
+  const res = await fetch(`${API_BASE}/v1/dispatch/locations`)
+  if (!res.ok) throw new Error('The branches could not be loaded')
   const json = await res.json()
-  // Extract unique locations from work centers
-  const locs = new Map()
-  if (json.data) {
-    json.data.forEach((wc) => {
-      if (wc.location) {
-        locs.set(wc.location.id, wc.location)
-      }
-    })
-  }
-  return Array.from(locs.values())
+  return (Array.isArray(json) ? json : json.data || []).map((l) => ({ id: l.id, name: l.name, code: l.code }))
 }
 
 // ============================================================================
@@ -136,6 +131,7 @@ export default function StaffManagementPage() {
       setWorkCenters(Array.isArray(wcs) ? wcs : [])
     } catch (err) {
       console.error('Failed to load ref data:', err)
+      setError('The branches, machines and machine kinds could not be loaded, so some dropdowns are empty. Reload the page to try again.')
     }
   }, [])
 
@@ -462,10 +458,10 @@ function OperatorsTab({
         </FormControl>
         <FormControl size="small" sx={{ minWidth: 150 }}>
           <InputLabel>Location</InputLabel>
-          <Select value={locationFilter} onChange={(e) => onLocationFilterChange(e.target.value)} label="Location">
+          <SearchableSelect value={locationFilter} onChange={(e) => onLocationFilterChange(e.target.value)} label="Location">
             <MenuItem value="">All Locations</MenuItem>
             {locations.map((loc) => <MenuItem key={loc.id} value={loc.id}>{loc.name}</MenuItem>)}
-          </Select>
+          </SearchableSelect>
         </FormControl>
         <Typography variant="body2" color="text.secondary" sx={{ ml: 'auto' }}>
           {operators.length} operator{operators.length !== 1 ? 's' : ''}
@@ -815,19 +811,19 @@ function OperatorDialog({ open, onClose, onSave, operator, locations, workCenter
           <Grid item xs={12} sm={6}>
             <FormControl fullWidth size="small">
               <InputLabel>Home Location</InputLabel>
-              <Select value={form.homeLocationId || ''} onChange={handleChange('homeLocationId')} label="Home Location">
+              <SearchableSelect value={form.homeLocationId || ''} onChange={handleChange('homeLocationId')} label="Home Location">
                 <MenuItem value="">— None —</MenuItem>
                 {locations.map((loc) => <MenuItem key={loc.id} value={loc.id}>{loc.name}</MenuItem>)}
-              </Select>
+              </SearchableSelect>
             </FormControl>
           </Grid>
           <Grid item xs={12} sm={6}>
             <FormControl fullWidth size="small">
               <InputLabel>Home Work Center</InputLabel>
-              <Select value={form.homeWorkCenterId || ''} onChange={handleChange('homeWorkCenterId')} label="Home Work Center">
+              <SearchableSelect value={form.homeWorkCenterId || ''} onChange={handleChange('homeWorkCenterId')} label="Home Work Center">
                 <MenuItem value="">— None —</MenuItem>
                 {filteredWC.map((wc) => <MenuItem key={wc.id} value={wc.id}>{wc.name}</MenuItem>)}
-              </Select>
+              </SearchableSelect>
             </FormControl>
           </Grid>
           <Grid item xs={12} sm={4}>
@@ -886,13 +882,13 @@ function OperatorDialog({ open, onClose, onSave, operator, locations, workCenter
                 <Grid item xs={6}>
                   <FormControl fullWidth size="small">
                     <InputLabel>Work Center Type</InputLabel>
-                    <Select
+                    <SearchableSelect
                       value={skill.workCenterTypeId}
                       onChange={(e) => updateSkillRow(idx, 'workCenterTypeId', e.target.value)}
                       label="Work Center Type"
                     >
                       {wcTypes.map((t) => <MenuItem key={t.id} value={t.id}>{t.label}</MenuItem>)}
-                    </Select>
+                    </SearchableSelect>
                   </FormControl>
                 </Grid>
                 <Grid item xs={4}>
@@ -1028,13 +1024,13 @@ function SkillDialog({ open, onClose, operator, wcTypes, onSave, onRemove }) {
               <Grid item xs={5}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Work Center Type</InputLabel>
-                  <Select
+                  <SearchableSelect
                     value={newSkill.workCenterTypeId}
                     onChange={(e) => setNewSkill((prev) => ({ ...prev, workCenterTypeId: e.target.value }))}
                     label="Work Center Type"
                   >
                     {availableTypes.map((t) => <MenuItem key={t.id} value={t.id}>{t.label}</MenuItem>)}
-                  </Select>
+                  </SearchableSelect>
                 </FormControl>
               </Grid>
               <Grid item xs={4}>
@@ -1156,13 +1152,13 @@ function ShiftDialog({ open, onClose, onSave, shift, operators, locations, workC
           <Grid item xs={12}>
             <FormControl fullWidth size="small" required>
               <InputLabel>Operator</InputLabel>
-              <Select value={form.operatorId || ''} onChange={handleChange('operatorId')} label="Operator">
+              <SearchableSelect value={form.operatorId || ''} onChange={handleChange('operatorId')} label="Operator">
                 {operators.filter((o) => o.isActive).map((op) => (
                   <MenuItem key={op.id} value={op.id}>
                     {op.employeeCode} — {op.firstName} {op.lastName}
                   </MenuItem>
                 ))}
-              </Select>
+              </SearchableSelect>
             </FormControl>
           </Grid>
           <Grid item xs={6}>
@@ -1195,21 +1191,21 @@ function ShiftDialog({ open, onClose, onSave, shift, operators, locations, workC
           <Grid item xs={6}>
             <FormControl fullWidth size="small">
               <InputLabel>Location</InputLabel>
-              <Select value={form.locationId || ''} onChange={handleChange('locationId')} label="Location">
+              <SearchableSelect value={form.locationId || ''} onChange={handleChange('locationId')} label="Location">
                 <MenuItem value="">— None —</MenuItem>
                 {locations.map((loc) => <MenuItem key={loc.id} value={loc.id}>{loc.name}</MenuItem>)}
-              </Select>
+              </SearchableSelect>
             </FormControl>
           </Grid>
           <Grid item xs={6}>
             <FormControl fullWidth size="small">
               <InputLabel>Work Center</InputLabel>
-              <Select value={form.workCenterId || ''} onChange={handleChange('workCenterId')} label="Work Center">
+              <SearchableSelect value={form.workCenterId || ''} onChange={handleChange('workCenterId')} label="Work Center">
                 <MenuItem value="">— None —</MenuItem>
                 {workCenters.filter((wc) => !form.locationId || wc.locationId === form.locationId).map((wc) => (
                   <MenuItem key={wc.id} value={wc.id}>{wc.name}</MenuItem>
                 ))}
-              </Select>
+              </SearchableSelect>
             </FormControl>
           </Grid>
           <Grid item xs={12}>

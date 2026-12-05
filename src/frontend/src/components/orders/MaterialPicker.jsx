@@ -21,8 +21,10 @@ import {
 import { searchProducts } from '../../services/intakeProductsApi'
 import { searchInventory } from '../../services/intakeInventoryApi'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableSelect } from '../common/SearchableSelect'
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api'
+const LIVE_LIMIT = 300
 
 const FORM_OPTIONS = [
   { value: '', label: 'All Forms' },
@@ -101,27 +103,14 @@ export default function MaterialPicker({ open, onClose, onSelect, division: init
       if (formFilter) params.set('form', formFilter)
       if (statusFilter) params.set('status', statusFilter)
       if (gradeFilter) params.set('gradeId', gradeFilter)
-      params.set('limit', '300')
+      // The words typed are searched on the server, so stock beyond the first page is found too (owner, 2026-12-05).
+      if (query.trim()) params.set('search', query.trim())
+      params.set('limit', String(LIVE_LIMIT))
       const url = `${API_BASE}/coils?${params.toString()}`
       const res = await fetch(url)
       if (!res.ok) throw new Error('Failed to load inventory')
-      let data = await res.json()
-
-      // Client-side text search
-      if (query && query.length >= 2) {
-        const q = query.toLowerCase()
-        data = data.filter(c =>
-          c.coilNumber?.toLowerCase().includes(q) ||
-          c.grade?.name?.toLowerCase().includes(q) ||
-          c.grade?.code?.toLowerCase().includes(q) ||
-          c.heat?.heatNumber?.toLowerCase().includes(q) ||
-          c.finish?.toLowerCase().includes(q) ||
-          c.form?.toLowerCase().includes(q) ||
-          c.location?.name?.toLowerCase().includes(q) ||
-          c.location?.code?.toLowerCase().includes(q) ||
-          c.binLocation?.toLowerCase().includes(q)
-        )
-      }
+      const body = await res.json()
+      const data = Array.isArray(body) ? body : (body?.data || body?.coils || [])
 
       setLiveResults(data)
     } catch (err) {
@@ -141,14 +130,14 @@ export default function MaterialPicker({ open, onClose, onSelect, division: init
 
   // ─── Catalog / stock search (legacy mock) ───
   const doSearch = useCallback(async () => {
-    if (!query || query.length < 2) { setResults([]); return }
+    // Opens with the list showing; typing narrows it (owner, 2026-12-05).
     setLoading(true)
     try {
       if (tab === 1) {
-        const { data } = await searchProducts(query, { division: division || undefined })
+        const { data } = await searchProducts(query.trim(), { division: division || undefined, limit: 100 })
         setResults(data || [])
       } else if (tab === 2) {
-        const { data } = await searchInventory(query, { division: division || undefined })
+        const { data } = await searchInventory(query.trim(), { division: division || undefined, limit: 100 })
         setResults(data || [])
       }
     } catch { setResults([]) }
@@ -246,10 +235,10 @@ export default function MaterialPicker({ open, onClose, onSelect, division: init
             </FormControl>
             <FormControl size="small" sx={{ minWidth: 130 }}>
               <InputLabel>Grade</InputLabel>
-              <Select value={gradeFilter} label="Grade" onChange={e => setGradeFilter(e.target.value)}>
+              <SearchableSelect value={gradeFilter} label="Grade" onChange={e => setGradeFilter(e.target.value)}>
                 <MenuItem value="">All Grades</MenuItem>
                 {grades.map(g => <MenuItem key={g.id} value={g.id}>{g.code} — {g.name}</MenuItem>)}
-              </Select>
+              </SearchableSelect>
             </FormControl>
             <FormControl size="small" sx={{ minWidth: 120 }}>
               <InputLabel>Status</InputLabel>
@@ -387,12 +376,12 @@ export default function MaterialPicker({ open, onClose, onSelect, division: init
 
         {tab === 0 && liveResults.length > 0 && (
           <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
-            Showing {liveResults.length} item{liveResults.length !== 1 ? 's' : ''} from database
+            Showing {liveResults.length} item{liveResults.length !== 1 ? 's' : ''} from database{liveResults.length >= LIVE_LIMIT ? '. Type to narrow the list.' : ''}
           </Typography>
         )}
 
         {/* ─── CATALOG TAB (legacy mock) ─── */}
-        {tab === 1 && results.length === 0 && query.length >= 2 && !loading && (
+        {tab === 1 && results.length === 0 && !loading && (
           <Typography variant="body2" color="text.secondary" sx={{ mt: 4, textAlign: 'center' }}>No results found.</Typography>
         )}
 
@@ -428,7 +417,7 @@ export default function MaterialPicker({ open, onClose, onSelect, division: init
         )}
 
         {/* ─── STOCK SEARCH TAB (legacy mock) ─── */}
-        {tab === 2 && results.length === 0 && query.length >= 2 && !loading && (
+        {tab === 2 && results.length === 0 && !loading && (
           <Typography variant="body2" color="text.secondary" sx={{ mt: 4, textAlign: 'center' }}>No results found.</Typography>
         )}
 

@@ -10,6 +10,7 @@ import {
 import { Badge, Login, Logout, PersonAdd } from '@mui/icons-material'
 import { contractors } from '../../api/peopleAssets'
 import { errorText, time, useLoad, words } from '../../components/peopleAssets/kit'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const SITE_KEY = 'sw.kioskLocationId'
 const readSite = () => { try { return localStorage.getItem(SITE_KEY) || '' } catch { return '' } }
@@ -98,9 +99,9 @@ export default function CheckInKiosk() {
           <Typography variant="h4" component="h1" fontWeight={600}>Visitor Check-In</Typography>
           <Typography color="text.secondary">{site ? site.name : 'Pick this kiosk\'s branch'}</Typography>
         </Box>
-        <TextField select size="small" label="Kiosk branch" value={locationId} onChange={(e) => { setLocationId(e.target.value); reset() }} sx={{ minWidth: 240 }}>
+        <SearchableTextField size="small" label="Kiosk branch" value={locationId} onChange={(e) => { setLocationId(e.target.value); reset() }} sx={{ minWidth: 240 }}>
           {(locations.data || []).map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
-        </TextField>
+        </SearchableTextField>
       </Stack>
       <ToggleButtonGroup exclusive fullWidth value={mode} onChange={(_, v) => { if (v) { setMode(v); reset() } }} sx={{ mb: 3 }}>
         <ToggleButton value="in" sx={{ py: 2, fontSize: 18 }}><Login sx={{ mr: 1 }} /> I am arriving</ToggleButton>

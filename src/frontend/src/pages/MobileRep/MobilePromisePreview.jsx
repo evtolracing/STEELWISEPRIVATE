@@ -41,6 +41,7 @@ import {
 import { evaluatePromise } from '../../services/promiseApi'
 import { getStoreBranches } from '../../services/cutoffRulesApi'
 import useMobileMode from '../../hooks/useMobileMode'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 const DIVISIONS = ['METALS', 'PLASTICS', 'SUPPLIES']
 
@@ -113,9 +114,9 @@ export default function MobilePromisePreview() {
           <Grid item xs={6}>
             <FormControl fullWidth>
               <InputLabel id="promise-branch-label">Branch</InputLabel>
-              <Select labelId="promise-branch-label" value={locationId} onChange={e => setLocationId(e.target.value)} label="Branch" sx={{ minHeight: 52 }}>
+              <SearchableSelect labelId="promise-branch-label" value={locationId} onChange={e => setLocationId(e.target.value)} label="Branch" sx={{ minHeight: 52 }}>
                 {branches.map(l => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
-              </Select>
+              </SearchableSelect>
             </FormControl>
           </Grid>
           <Grid item xs={6}>

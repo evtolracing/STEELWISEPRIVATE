@@ -5,6 +5,7 @@ import {
 } from '@mui/material'
 import { training } from '../../api/peopleAssets'
 import { dayStamp, daysFromNow, errorText, localDay, words } from './kit'
+import { SearchableTextField } from '../common/SearchableSelect'
 
 export const CATEGORIES = ['ONBOARDING', 'LOTO', 'FORKLIFT', 'CRANE_RIGGING', 'HOT_WORK', 'ELECTRICAL', 'CONFINED_SPACE', 'CHEMICAL_HAZMAT', 'PPE', 'ERGONOMICS', 'FALL_PROTECTION', 'MACHINE_GUARDING', 'EMERGENCY_RESPONSE', 'FIRST_AID', 'SUPERVISOR', 'ANNUAL_REFRESHER', 'OTHER']
 export const METHODS = ['IN_PERSON', 'VIRTUAL_LIVE', 'E_LEARNING', 'ON_THE_JOB', 'BLENDED', 'SELF_STUDY', 'EXTERNAL']
@@ -40,9 +41,9 @@ export function AssignDialog({ open, onClose, onSaved, course: fixedCourse, pers
       <DialogContent dividers>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         <Stack spacing={2}>
-          <TextField select label="Course" value={courseId} onChange={(e) => setCourseId(e.target.value)} disabled={Boolean(fixedCourse)} inputProps={{ 'aria-label': 'Course' }}>
+          <SearchableTextField label="Course" value={courseId} onChange={(e) => setCourseId(e.target.value)} disabled={Boolean(fixedCourse)} inputProps={{ 'aria-label': 'Course' }}>
             {(fixedCourse && !courses.length ? [fixedCourse] : courses).map((c) => <MenuItem key={c.id} value={c.id}>{c.title} ({c.code})</MenuItem>)}
-          </TextField>
+          </SearchableTextField>
           <Autocomplete multiple options={people} value={picked} onChange={(_, v) => setPicked(v)} getOptionLabel={(p) => `${p.name}${p.employeeCode ? ` · ${p.employeeCode}` : ''} · ${words(p.role)}`}
             isOptionEqualToValue={(a, b) => a.id === b.id} renderInput={(params) => <TextField {...params} label="People" />} />
           <Autocomplete multiple options={roleNames} value={roles} onChange={(_, v) => setRoles(v)} getOptionLabel={words}
@@ -133,9 +134,9 @@ export function CourseDialog({ open, onClose, onSaved, course }) {
           <Grid item xs={12} sm={8}><TextField fullWidth label="Title" value={form.title} onChange={set('title')} required /></Grid>
           <Grid item xs={12}><TextField fullWidth label="Description" value={form.description} onChange={set('description')} multiline minRows={2} /></Grid>
           <Grid item xs={12} sm={6}>
-            <TextField select fullWidth label="Category" value={form.category} onChange={set('category')}>
+            <SearchableTextField fullWidth label="Category" value={form.category} onChange={set('category')}>
               {CATEGORIES.map((c) => <MenuItem key={c} value={c}>{categoryLabel(c)}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           </Grid>
           <Grid item xs={12} sm={6}>
             <TextField select fullWidth label="Delivery" value={form.deliveryMethod} onChange={set('deliveryMethod')}>

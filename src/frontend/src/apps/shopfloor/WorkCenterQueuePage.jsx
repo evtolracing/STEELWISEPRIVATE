@@ -122,7 +122,8 @@ function WorkCenterQueuePage() {
   const { workCenterId } = useParams()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const locationId = searchParams.get('locationId') || 'FWA'
+  // A machine belongs to one branch, so its queue needs no branch in the address; one that is given narrows it.
+  const locationId = searchParams.get('locationId') || ''
   
   const [queueData, setQueueData] = useState(null)
   const [operators, setOperatorsState] = useState([])
@@ -160,11 +161,9 @@ function WorkCenterQueuePage() {
   useEffect(() => {
     async function loadOperators() {
       try {
-        let data = await getOperators(workCenterId)
-        // If no qualified operators found, load all operators as fallback
-        if (!data || data.length === 0) {
-          data = await getOperators()
-        }
+        // The server lists the people of this machine's branch: those certified for it, or failing that everyone
+        // at the branch, marked. Nobody from another branch is offered, because a start under their name is refused.
+        const data = await getOperators(workCenterId)
         setOperatorsState(data || [])
         if (data?.length > 0 && !selectedOperator) {
           setSelectedOperator(data[0].id)

@@ -1,0 +1,397 @@
+{
+  "at": "2026-12-06T22:15:01.721Z",
+  "app": "http://localhost:5198",
+  "api": "http://localhost:3002",
+  "passed": 7,
+  "failed": 0,
+  "results": [
+    {
+      "id": 1,
+      "name": "Cockpit shows live figures from the records and logs a decision from an action",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "the cockpit API answers with tiles and a risk score",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "tile Bookings is shown",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "tile Gross Margin is shown",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "tile On-Time Delivery is shown",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "tile Backlog is shown",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "tile Inventory is shown",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "tile Receivables is shown",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "tile Throughput is shown",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "tile Safety is shown",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the backlog figure is the one the server worked out",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the risk score is shown",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "there is a suggested action to log a decision from",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the decision is saved on the server",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the cockpit comes back after a reload",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "cockpit: no sample, demo or mock wording",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "cockpit: no page or console error",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 4694
+    },
+    {
+      "id": 2,
+      "name": "Forecast by branch in pounds shows its method, and a saved forecast survives a reload",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "the method rules are explained",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "a forecast method is named for the series",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the P10 to P90 band is shown",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the saved forecast is listed after a reload",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the saved forecast is by branch, in pounds, 26 weeks",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the saved forecast opens against what was ordered",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "forecast: no sample, demo or mock wording",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "forecast: no page or console error",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 6188
+    },
+    {
+      "id": 3,
+      "name": "A decision is logged, edited, approved, carried out and measured, and stays so after a reload",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "the new decision is saved and opens",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "after a reload the edited decision is listed as executed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the server has the edit, the status and both outcomes",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the status filter keeps it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the board summary opens",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "decision log: no sample, demo or mock wording",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "decision log: no page or console error",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 11044
+    },
+    {
+      "id": 4,
+      "name": "An RMA is authorized, received for inspection, failed at inspection and credited",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "the data pack has a shipped order with something left to return, and free stock to take it into",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the stage cards are shown",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the RMA is authorized and numbered",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "received for inspection, the RMA waits in inspection with the material on hold",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "after the failed inspection the material is scrapped and the hold is off",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the RMA is credited or closed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "after a reload the list shows the RMA at its stage",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "clicking a stage card lists that stage only",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "RMA: no sample, demo or mock wording",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "RMA: no page or console error",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 9535
+    },
+    {
+      "id": 5,
+      "name": "An authorized RMA can be cancelled, and stays cancelled after a reload",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "an RMA is authorized for this run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the RMA is cancelled on the server",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "RMA cancel: no sample, demo or mock wording",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "RMA cancel: no page or console error",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 5052
+    },
+    {
+      "id": 6,
+      "name": "A CSR raises a credit request; a manager approves it and the credit memo posts to the invoice",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "the CSR can see an invoice with room to credit",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the approval levels are explained",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the request is raised and numbered",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "after a reload the request is waiting",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "credits (CSR): no sample, demo or mock wording",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "credits (CSR): no page or console error",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the approval posts a credit memo",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the request is approved with its credit memo and decision",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the invoice shows the credit",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "credits (manager): no sample, demo or mock wording",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "credits (manager): no page or console error",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 10854
+    },
+    {
+      "id": 7,
+      "name": "A credit request is rejected with a reason; the requester can neither approve nor reject their own",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "a request is raised through the API",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the requester is refused approval of their own request",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the requester is refused rejection of their own request",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the requester withdraws their own request",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "reject stays off until a reason is given",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "after a reload it is listed as rejected",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the rejection keeps its reason",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "credits reject: no sample, demo or mock wording",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "credits reject: no page or console error",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 7045
+    }
+  ]
+}

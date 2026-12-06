@@ -50,7 +50,7 @@ UPDATE "Operator" SET "homeLocationId" = (SELECT id FROM t_old WHERE code = 'WH-
 SQL
 CODES="'CT','PV','L2','JX','BC','DEMO-JAX','JAX-WH','DET-A','DEMO-DET','DEMO-KZO','DET-B','GR-YARD','DEMO-GR','WH-MAIN'"
 WHERE_() { $P -c "SELECT string_agg(l.code||'='||n, ' ' ORDER BY l.code) FROM (SELECT l.code, (SELECT count(*) FROM \"WorkCenter\" x WHERE x.\"locationId\" = l.id AND x.id LIKE 'qamm-%') n FROM \"Location\" l WHERE l.code IN ($CODES)) l WHERE n > 0"; }
-PLAN() { $P -c "SELECT string_agg(CASE WHEN t.status IN ('SHIPPED','COMPLETED') THEN 'finished' ELSE 'open' END || '@' || l.code, ' ' ORDER BY 1) FROM t_jobs t JOIN \"DispatchJob\" d ON d.\"jobId\" = t.id JOIN \"Location\" l ON l.id = d.\"locationId\""; }
+PLAN() { $P -c "SELECT string_agg(x, ' ' ORDER BY x) FROM (SELECT CASE WHEN t.status IN ('SHIPPED','COMPLETED') THEN 'finished' ELSE 'open' END || '@' || l.code AS x FROM t_jobs t JOIN \"DispatchJob\" d ON d.\"jobId\" = t.id JOIN \"Location\" l ON l.id = d.\"locationId\") q"; }
 OTHERS() { $P -c "SELECT md5(
   (SELECT string_agg(id||code||name||coalesce(type,'')||capabilities::text||\"isActive\", ',' ORDER BY id) FROM \"WorkCenter\") ||
   (SELECT coalesce(string_agg(id||\"locationId\", ',' ORDER BY id), '') FROM \"WorkCenter\" WHERE id NOT LIKE 'qamm-%') ||

@@ -8,7 +8,7 @@ import {
   Alert, Box, Button, DialogActions, DialogContent, DialogTitle, IconButton, Paper, Stack, Tab, Table, TableBody, TableCell,
   TableHead, TableRow, Tabs, TextField, Typography,
 } from '@mui/material'
-import DeleteIcon from '@mui/icons-material/DeleteOutline'
+import { DeleteOutline as DeleteIcon } from '@mui/icons-material'
 import {
   safetyApi, useLookups, forgetLookups, useRequestKey, errorText, label, day, dateInput, lines, SafetyPage, Empty, StatusChip, BranchField,
   PersonField, EnumField, WorkCenterField,

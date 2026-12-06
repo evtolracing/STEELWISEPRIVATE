@@ -20,16 +20,16 @@ import {
   FormControlLabel,
   Checkbox,
 } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import SaveIcon from '@mui/icons-material/Save';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import SmartToyIcon from '@mui/icons-material/SmartToy';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import SearchIcon from '@mui/icons-material/Search';
+import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
+import { Save as SaveIcon } from '@mui/icons-material';
+import { CheckCircle as CheckCircleIcon } from '@mui/icons-material';
+import { ContentCopy as ContentCopyIcon } from '@mui/icons-material';
+import { Add as AddIcon } from '@mui/icons-material';
+import { Delete as DeleteIcon } from '@mui/icons-material';
+import { SmartToy as SmartToyIcon } from '@mui/icons-material';
+import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
+import { ExpandLess as ExpandLessIcon } from '@mui/icons-material';
+import { Search as SearchIcon } from '@mui/icons-material';
 import { bomApi } from '../../services/bomApi';
 import { activateOnKey } from '../../utils/activateOnKey'
 

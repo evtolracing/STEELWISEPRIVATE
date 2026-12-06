@@ -6,7 +6,7 @@ import {
   Chip,
   Typography,
 } from '@mui/material'
-import SearchIcon from '@mui/icons-material/Search'
+import { Search as SearchIcon } from '@mui/icons-material'
 
 /**
  * Quick-filter chips — one per module so the user can jump straight to it.

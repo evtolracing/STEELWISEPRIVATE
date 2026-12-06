@@ -23,14 +23,14 @@ import {
   ListItemIcon,
   ListItemText,
 } from '@mui/material'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
-import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined'
-import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord'
-import TipsAndUpdatesIcon from '@mui/icons-material/TipsAndUpdates'
-import WarningAmberIcon from '@mui/icons-material/WarningAmber'
-import BuildIcon from '@mui/icons-material/Build'
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
+import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material'
+import { CheckCircleOutline as CheckCircleOutlineIcon } from '@mui/icons-material'
+import { CancelOutlined as CancelOutlinedIcon } from '@mui/icons-material'
+import { FiberManualRecord as FiberManualRecordIcon } from '@mui/icons-material'
+import { TipsAndUpdates as TipsAndUpdatesIcon } from '@mui/icons-material'
+import { WarningAmber as WarningAmberIcon } from '@mui/icons-material'
+import { Build as BuildIcon } from '@mui/icons-material'
+import { ErrorOutline as ErrorOutlineIcon } from '@mui/icons-material'
 
 /**
  * Renders a single content block based on its type.

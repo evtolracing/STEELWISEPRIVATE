@@ -70,7 +70,7 @@ if [ -z "$QUICK" ]; then
   step build-fixtures bash -c 'qa/tools/rebuild-qa-db.sh && for f in safety people-assets exec-cq supplier-quality production-quality; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f src/backend/prisma/data-pack/$f.sql >/dev/null || exit 1; done && echo "fixtures and module packs loaded"'
   (PORT=3001 nohup qa/tools/start-qa-server.sh > "$OUT/server-3001-fixtures.log" 2>&1 &)
   wait_for $API/api/health || { echo "fixture server did not start"; tail -20 "$OUT/server-3001-fixtures.log"; }
-  for t in ui-order-flow ui-view-controls ui-floor-to-ship ui-safety ui-people-assets ui-supplier-quality ui-production-quality ui-freight-sim ui-exec-cq; do
+  for t in ui-order-flow ui-view-controls ui-readiness-tickets ui-floor-to-ship ui-safety ui-people-assets ui-supplier-quality ui-production-quality ui-freight-sim ui-exec-cq; do
     step "flow-$t" node qa/sim/$t.cjs --app $APP --api $API
   done
 fi

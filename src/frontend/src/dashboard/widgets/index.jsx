@@ -4,6 +4,7 @@
  * Reusable widgets for role-based dashboards with loading/error states
  */
 
+import { useNavigate } from 'react-router-dom';
 import React, { useState } from 'react';
 import {
   Box,
@@ -116,6 +117,9 @@ function WidgetWrapper({ title, loading, error, onRetry, children, minHeight = 1
 // W1: FlowBoardWidget
 // ============================================
 export function FlowBoardWidget({ title = 'Job Flow', data, loading, error, onRetry, onJobClick }) {
+  // A card opens its job unless the page hands in its own handler (D-005).
+  const navigate = useNavigate();
+  const openJob = onJobClick || ((job) => navigate(`/jobs/${job.id}`));
   const jobs = Array.isArray(data) ? data : (data?.jobs || []);
   
   const statusGroups = {
@@ -159,17 +163,17 @@ export function FlowBoardWidget({ title = 'Job Flow', data, loading, error, onRe
                 </Stack>
                 <Stack spacing={0.5}>
                   {groupedJobs[status].slice(0, 3).map((job) => (
-                    <Box role="button" tabIndex={0} onKeyDown={activateOnKey}
+                    <Box role="button" tabIndex={0} onKeyDown={activateOnKey} data-testid="flow-board-job" data-job-id={job.id}
                       key={job.id}
-                      onClick={() => onJobClick?.(job)}
+                      onClick={() => openJob(job)}
                       sx={{
                         p: 0.75,
                         bgcolor: 'background.paper',
                         borderRadius: 0.5,
                         border: '1px solid',
                         borderColor: job.priority === 'HOT' ? 'error.main' : 'divider',
-                        cursor: onJobClick ? 'pointer' : 'default',
-                        '&:hover': onJobClick ? { bgcolor: 'action.hover' } : {},
+                        cursor: 'pointer',
+                        '&:hover': { bgcolor: 'action.hover' },
                       }}
                     >
                       <Typography variant="caption" fontWeight={600} noWrap>

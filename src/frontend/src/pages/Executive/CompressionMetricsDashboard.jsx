@@ -407,7 +407,8 @@ const CompressionMetricsDashboard = () => {
                         left: 8,
                         top: '50%',
                         transform: 'translateY(-50%)',
-                        color: pct > 20 ? '#fff' : 'text.primary',
+                        // Dark text on its own light ground: white text ran off the end of a short bar and could not be read.
+                        color: 'text.primary', bgcolor: 'rgba(255,255,255,0.88)', px: 0.5, borderRadius: 0.5, lineHeight: 1.4,
                       }}
                     >
                       {formatHours(s.avg)}

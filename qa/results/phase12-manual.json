@@ -1,10 +1,10 @@
 {
- "ranAt": "2026-12-06T21:55:12.566Z",
+ "ranAt": "2026-12-06T22:26:20.762Z",
  "chapters": 48,
  "sampleChapters": [],
  "partSampleChapters": [],
  "realScreensOnMenu": 99,
- "checks": 163,
+ "checks": 166,
  "failed": 0,
  "results": [
   {
@@ -799,6 +799,21 @@
   },
   {
    "what": "demand shaping: how busy a branch is, is explained",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "what": "shop floor: the chapter describes the real buttons and the operator list",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "what": "stock items: finding and entering a missing cost is described",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "what": "no chapter describes clocking in, issue reports, time edits or other controls that do not exist",
    "ok": true,
    "detail": ""
   },

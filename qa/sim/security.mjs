@@ -1524,6 +1524,55 @@ section('Error replies do not expose internals', { pass: leaks.size === 0, summa
   section('Shipping and money records: web order tax, shipments and who did what', { pass: findings.length === 0, summary: `${checks} checks, ${findings.length} problems`, findings });
 }
 
+// 21. Contractor registry (readiness 2026-12-06): /api/contractors has no department rule in
+// lib/roleAccess.js because its rights are checked inside each handler. Changing the registry
+// (companies, workers, approval, orientation) needs the Contractors pages; anyone on staff may
+// announce a visit and run the kiosk at their own branches.
+{
+  const findings = []; let checks = 0;
+  const check = (name, ok, detail) => { checks++; if (!ok) findings.push(`${name}: ${detail}`); };
+  const [adminT, operatorT] = await Promise.all(['admin', 'operator'].map(tokenFor));
+  const send = async (method, url, token, body) => {
+    const res = await fetch(BASE + url, { method, headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000) });
+    return { status: res.status, body: await res.json().catch(() => null) };
+  };
+  const name = `QA21 Contractor ${Date.now().toString(36).toUpperCase()}`;
+  let companyId = null; let workerId = null;
+  try {
+    const refused = await send('POST', '/api/contractors/companies', operatorT, { companyName: `${name} X` });
+    check('a machine operator cannot add a contractor company', refused.status === 403, `status ${refused.status}`);
+    check('the refused company was not saved', (await prisma.safetyContractorCompany.count({ where: { companyName: `${name} X` } })) === 0, 'a row exists');
+    const made = await send('POST', '/api/contractors/companies', adminT, { companyName: name });
+    companyId = made.body?.id || null;
+    check('an administrator can add a contractor company', made.status === 201 && !!companyId, `status ${made.status} ${made.body?.error || ''}`);
+    if (companyId) {
+      const w = await send('POST', '/api/contractors/workers', adminT, { companyId, firstName: 'Quinn', lastName: 'Tester' });
+      workerId = w.body?.id || null;
+      check('an administrator can add a contractor worker', w.status === 201 && !!workerId, `status ${w.status} ${w.body?.error || ''}`);
+      const tries = [
+        ['change a company', 'PATCH', `/api/contractors/companies/${companyId}`, { contactName: 'Changed by an operator' }],
+        ['approve a company', 'POST', `/api/contractors/companies/${companyId}/status`, { status: 'APPROVED' }],
+        ['add a worker', 'POST', '/api/contractors/workers', { companyId, firstName: 'No', lastName: 'Entry' }],
+        ...(workerId ? [['change a worker', 'PATCH', `/api/contractors/workers/${workerId}`, { lastName: 'Changed' }], ['record a worker orientation', 'POST', `/api/contractors/workers/${workerId}/orientation`, {}]] : []),
+      ];
+      for (const [what, method, url, body] of tries) {
+        const r = await send(method, url, operatorT, body);
+        check(`a machine operator cannot ${what}`, r.status === 403, `status ${r.status}`);
+      }
+      const after = await prisma.safetyContractorCompany.findUnique({ where: { id: companyId }, include: { workers: true } });
+      check('nothing changed after the refusals', after.approvalStatus === 'PENDING' && !after.contactName && after.workers.length === (workerId ? 1 : 0) && (!workerId || (after.workers[0].lastName === 'Tester' && !after.workers[0].orientationCompletedAt)), JSON.stringify({ status: after.approvalStatus, contact: after.contactName, workers: after.workers.length }));
+    }
+    const noBranch = await send('POST', '/api/contractors/sign-ins', operatorT, { visitorName: 'QA21 Visitor' });
+    check('a check-in with no branch is refused', noBranch.status === 400, `status ${noBranch.status}`);
+  } finally {
+    if (companyId) {
+      await prisma.safetyContractorWorker.deleteMany({ where: { companyId } }).catch(() => {});
+      await prisma.safetyContractorCompany.deleteMany({ where: { id: companyId } }).catch(() => {});
+    }
+  }
+  section('Contractor registry: changed only by the people who manage contractors', { pass: findings.length === 0, summary: `${checks} checks, ${findings.length} problems`, findings });
+}
+
 report.pass = Object.values(report.sections).every((s) => s.pass);
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(report, null, 1));

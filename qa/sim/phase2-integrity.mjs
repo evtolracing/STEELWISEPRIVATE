@@ -184,11 +184,17 @@ check('a sales login cannot create a login', csrTry.r.status === 403 && !csrTry.
 // ── Empty saves (B-008) ──
 const counts = async () => ({ jobs: await prisma.job.count(), orders: await prisma.order.count() });
 const before = await counts();
-const empties = [['/api/jobs', {}], ['/api/v1/contacts', {}], ['/api/v1/contacts', { name: '  ' }], ['/api/v1/orders', {}], ['/api/orders/intake', {}]];
+const empties = [['/api/jobs', {}], ['/api/orders/intake', {}]];
 for (const [url, body] of empties) {
   const r = await A.post(url, body, 'admin');
   check(`${url}: a save with nothing in it is refused`, r.status === 400, `${r.status} ${JSON.stringify(body)}`);
 }
+// B-009, 2026-12-06: the Order Hub (a second request-to-order record) takes nothing any more, empty or filled.
+for (const [method, url, body] of [['post', '/api/v1/contacts', { name: 'QA Hub contact', email: 'hub@qa.test' }], ['post', '/api/v1/rfq', { contactId: 'x', lines: [{ description: 'QA', quantity: 1 }] }], ['post', '/api/v1/quotes', { rfqId: 'x' }], ['post', '/api/v1/orders', { contactId: 'x' }], ['get', '/api/v1/orders', undefined], ['get', '/api/v1/rfq/x', undefined]]) {
+  const r = method === 'get' ? await A.get(url, 'admin') : await A.post(url, body, 'admin');
+  check(`${method.toUpperCase()} ${url}: the Order Hub is closed and says where the real record is`, r.status === 410 && r.body?.code === 'RETIRED' && /\/api\//.test(r.body?.error || ''), `${r.status} ${JSON.stringify(r.body).slice(0, 120)}`);
+}
+check('the routes mounted beside it still answer', (await A.get('/api/v1/jobs/sla-risk', 'admin')).status === 200 && (await A.get('/api/v1/dispatch/work-centers', 'admin')).status === 200);
 const afterEmpty = await counts();
 check('and no record was created by them', afterEmpty.jobs === before.jobs && afterEmpty.orders === before.orders, JSON.stringify(afterEmpty));
 

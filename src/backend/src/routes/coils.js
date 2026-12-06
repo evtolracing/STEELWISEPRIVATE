@@ -81,6 +81,11 @@ router.get('/', handle('list stock items', async (req, res) => {
   if (status && !STATUSES.includes(status)) refuse(400, 'Unknown status');
   if (qcStatus && !QC_STATUSES.includes(qcStatus)) refuse(400, 'Unknown quality status');
   if (form && !FORMS.includes(form)) refuse(400, 'Unknown form');
+  // cost=missing: stock on hand with no cost on file (K-007). Only those who may see cost may ask, so the answer
+  // never tells anyone else which items have a cost.
+  const cost = req.query.cost;
+  if (cost !== undefined && cost !== 'missing') refuse(400, 'Unknown cost filter');
+  if (cost === 'missing' && !canSeeCost(req)) refuse(403, 'Listing stock by cost needs a manager, the inventory manager or a buyer.');
   const search = String(req.query.search || '').trim().slice(0, 80);
   const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || LIST_DEFAULT, 1), LIST_MAX);
   const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
@@ -92,6 +97,7 @@ router.get('/', handle('list stock items', async (req, res) => {
     ...(locationId && { locationId: String(locationId) }),
     ...(heatId && { heatId: String(heatId) }),
     ...(form && { form }),
+    ...(cost === 'missing' && { unitCost: null, inventory: { is: { qtyOnHand: { gt: 0 } } } }),
     ...(search && { AND: searchWords(search).map(wordMatch) }),
   };
   const [coils, total] = await Promise.all([

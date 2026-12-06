@@ -1105,6 +1105,14 @@ const manualModules = [
         title: 'Who Sees Cost',
         blocks: [
           { type: 'text', value: 'What an item cost the company is shown only to managers, the inventory manager and buyers. Sales staff see the list price instead. When a rep picks stock for an order line, the line is priced at the list price, never at cost.' },
+          { type: 'text', value: 'Stock received against a purchase order takes its cost from the order line. Stock that was on hand before, or was received without an order, has no cost on file until someone enters one. Margin and stock value cannot be worked out for those items, so they are worth clearing.' },
+          { type: 'steps', items: [
+            'Open Inventory and set the cost filter to On hand with no cost on file. The number in brackets is how many items are waiting',
+            'Open an item and press Set cost',
+            'Enter the unit cost. The screen shows what the stock on hand is worth at that cost',
+            'Press Save cost. The change is kept in the item history with your name',
+          ]},
+          { type: 'tip', value: 'The cost filter and the Set cost button are shown only to the roles that may see cost.' },
         ],
       },
       {

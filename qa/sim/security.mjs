@@ -832,6 +832,12 @@ section('Error replies do not expose internals', { pass: leaks.size === 0, summa
       check('an unknown item answers not found', (await send('PUT', '/api/coils/no-such-item', adminT, { finish: 'x' })).status === 404, 'not a 404');
       const shipUser = await send('PUT', `/api/coils/${a.coilId}`, shipT, { unitCost: 9 });
       check('cost cannot be changed by a role that cannot see it', shipUser.status === 403 && Number((await prisma.coil.findUnique({ where: { id: a.coilId } })).unitCost) === 0.4321, `status ${shipUser.status}`);
+      // K-007 the list of stock with no cost is for the roles that may see cost
+      check('a sales login may not list stock by cost', (await send('GET', '/api/coils?cost=missing', csrT)).status === 403, 'allowed');
+      const noCost = await send('GET', '/api/coils?cost=missing&limit=500', adminT);
+      const trueNoCost = await prisma.coil.count({ where: { unitCost: null, inventory: { is: { qtyOnHand: { gt: 0 } } } } });
+      check('a manager gets stock on hand with no cost, and the true total', noCost.status === 200 && noCost.body.every((c) => c.unitCost == null) && !noCost.body.some((c) => c.id === a.coilId) && Number(noCost.headers.get('x-total-count')) === trueNoCost, `status ${noCost.status}, total header ${noCost.headers.get('x-total-count')} vs ${trueNoCost}`);
+      check('an unknown cost filter is refused', (await send('GET', '/api/coils?cost=NOPE', adminT)).status === 400, 'accepted');
       check('a new item needs a number, heat, grade, form and weight', (await send('POST', '/api/coils', adminT, { coilNumber: 'QA-SWEEP-NEW' })).status === 400, 'accepted');
       check('an item number cannot be used twice', (await send('POST', '/api/coils', adminT, { coilNumber: a.coil.coilNumber, heatId: original.heatId, gradeId: original.gradeId, form: 'COIL', netWeightLb: 100 })).status === 409, 'accepted');
 

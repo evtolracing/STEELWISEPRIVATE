@@ -247,7 +247,7 @@ module.exports = async (s) => {
   // Until 2026-12-01 this form was a sample that saved nothing. It is real now: what is entered is sent and kept.
   await sc('FORM', 'a preventive maintenance template entered on the screen is saved and still there after a reload', async (t) => {
     const c = await ctx(boss); const page = await open(c, '/maintenance/pm-schedules'); let native = 0; page.on('dialog', (d) => { native += 1; d.dismiss().catch(() => {}); });
-    const code = `P9-${run}`.slice(0, 18);
+    const code = `P9-${run}`.slice(0, 18).toUpperCase(); // the server keeps codes in capitals
     await page.getByRole('tab', { name: /Templates/ }).click();
     await page.getByRole('button', { name: 'New template' }).click(); const dialog = page.getByRole('dialog'); await dialog.waitFor();
     await dialog.getByLabel('Code').fill(code); await dialog.getByLabel('Name').fill(`Phase 9 check ${run}`);

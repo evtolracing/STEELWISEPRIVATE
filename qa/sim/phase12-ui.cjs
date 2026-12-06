@@ -73,10 +73,11 @@ const PASSWORD = 'qa-password-1';
     for (const id of ['safety-ehs', 'supplier-quality', 'production-quality', 'maintenance', 'executive', 'finance-ledger']) {
       const panel = await chapter(page, id);
       t.check(`the chapter ${id} opens with no sample notice`, (await panel.getByTestId('manual-sample-notice').count()) === 0);
-      t.check(`the chapter ${id} does not say its screens are design samples`, !/design sample/i.test(await panel.innerText().catch(() => '')));
+      const words = await panel.innerText().catch(() => '');
+      t.check(`the chapter ${id} does not say its screens are design samples`, !/design sample/i.test(words));
+      // Read while the chapter is open: opening it a second time closes it.
+      if (id === 'safety-ehs') t.check('the safety chapter describes the live screens', /Safety records: incidents, inspections, permits to work/.test(words), words.slice(0, 200));
     }
-    const safety = await chapter(page, 'safety-ehs');
-    t.check('the safety chapter describes the live screens', /Clear: work may resume/.test(await safety.innerText().catch(() => '')));
     t.check('no page error', page.errors.length === 0, page.errors.join(' | '));
   });
 

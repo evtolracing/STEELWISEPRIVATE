@@ -102,7 +102,7 @@ echo "== module walk-throughs"
   for f in safety people-assets exec-cq supplier-quality production-quality; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "src/backend/prisma/data-pack/$f.sql" >/dev/null 2>>"$LOGS/rebuild-modules.log" || echo "✗ data pack $f did not load"; done
   (PORT=3001 nohup qa/tools/start-qa-server.sh > "$LOGS/server-3001-modules.log" 2>&1 &); wait_for http://localhost:3001/api/health || exit 0
   for t in ui-order-flow ui-view-controls ui-readiness-tickets ui-floor-to-ship ui-safety ui-people-assets ui-supplier-quality ui-production-quality ui-freight-sim ui-exec-cq; do
-    node "qa/sim/$t.cjs" > "$LOGS/$t.log" 2>&1 && echo "✓ $t: $(tail -1 "$LOGS/$t.log")" || { echo "✗ $t:"; grep "✗\|FAIL" "$LOGS/$t.log" | head -5; tail -2 "$LOGS/$t.log"; }
+    node "qa/sim/$t.cjs" --app http://localhost:5199 --api http://localhost:3001 > "$LOGS/$t.log" 2>&1 && echo "✓ $t: $(tail -1 "$LOGS/$t.log")" || { echo "✗ $t:"; grep "✗\|FAIL" "$LOGS/$t.log" | head -5; tail -2 "$LOGS/$t.log"; }
   done
   fuser -k 3001/tcp >/dev/null 2>&1 || true
 )

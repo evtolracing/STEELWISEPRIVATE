@@ -91,6 +91,7 @@ echo "== phase 12 manual check"; node qa/tools/phase12-manual.mjs | tail -3
 echo "== calls the tests made"; node qa/tools/exercised.mjs "$LOGS/server-3011.log" "$LOGS/server-3001.log" | sed -n '/"distinct"/,$p'
 echo "== baseline probe"; node qa/tools/discover.mjs > /dev/null; node qa/sim/baseline-probe.mjs --base http://localhost:3011 --max-crash 0 2>&1 | tail -12
 echo "== department rule coverage"; node qa/tools/access-coverage.mjs
+echo "== screen calls with no server route"; node qa/tools/api-contract.mjs --strict | tail -1
 echo "== screen audit"; node qa/tools/screen-audit.mjs | head -2
 echo "== lint, frontend"; (cd src/frontend && npx eslint src && echo LINT-OK)
 echo "== screen ratchets"; node qa/tools/frontend-checks.mjs

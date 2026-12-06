@@ -54,6 +54,7 @@ step handoffs node qa/tools/handoff-checks.mjs --strict --out "$OUT/handoff-chec
 step db-checks bash -c "node qa/tools/db-facts.mjs | sed -n '/\"checks\"/,\$p'"
 step unit bash -c "cd src/backend && npm test 2>&1 | grep -E '^not ok|^# (tests|pass|fail)'; exit \${PIPESTATUS[0]}"
 step lint bash -c "cd src/frontend && npx eslint src && echo LINT-OK"
+step api-contract bash -c "node qa/tools/api-contract.mjs --strict | tail -1"
 step build bash -c "cd src/frontend && npx vite build --outDir /tmp/steelwise-daily-build 2>&1 | tail -3"
 step controls-selftest node qa/sim/ui-controls-sweep.cjs --self-test
 step screens node qa/sim/ui-demo-sweep.cjs --app $APP --api $API --out "$OUT/ui-demo-sweep.json"

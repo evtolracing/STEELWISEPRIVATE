@@ -13,6 +13,7 @@ import {
 } from '@mui/icons-material'
 import { useNavigate } from 'react-router-dom'
 import client from '../../api/client'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const usd = (n, compact = true) => {
   const v = Number(n) || 0
@@ -292,7 +293,7 @@ export default function ExecutiveCockpit() {
                 <TableHead><TableRow><TableCell>Order</TableCell><TableCell>Customer</TableCell><TableCell>Promised</TableCell><TableCell align="right">Days late</TableCell><TableCell align="right">Still to ship</TableCell></TableRow></TableHead>
                 <TableBody>
                   {service.late.map((o) => (
-                    <TableRow key={o.orderId} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/orders/${o.orderId}`)}>
+                    <TableRow tabIndex={0} onKeyDown={activateOnKey} key={o.orderId} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/orders/${o.orderId}`)}>
                       <TableCell>{o.orderNumber}</TableCell><TableCell>{o.customer || ''}</TableCell><TableCell>{o.due}</TableCell>
                       <TableCell align="right">{o.daysLate}</TableCell><TableCell align="right">{usd(o.openValue, false)}</TableCell>
                     </TableRow>
@@ -307,7 +308,7 @@ export default function ExecutiveCockpit() {
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}><Speed color="primary" /><Typography variant="h6" fontWeight={600}>What makes the risk score</Typography></Stack>
             {!risk.risks.length && <Typography color="text.secondary">No risk rule fired.</Typography>}
             {risk.risks.map((r) => (
-              <Stack key={r.description} direction="row" spacing={1} alignItems="flex-start" sx={{ py: 0.75, borderBottom: 1, borderColor: 'divider', cursor: 'pointer' }} onClick={() => navigate(r.link)}>
+              <Stack role="button" tabIndex={0} onKeyDown={activateOnKey} key={r.description} direction="row" spacing={1} alignItems="flex-start" sx={{ py: 0.75, borderBottom: 1, borderColor: 'divider', cursor: 'pointer' }} onClick={() => navigate(r.link)}>
                 <Chip size="small" color={r.impact === 'HIGH' ? 'error' : r.impact === 'MEDIUM' ? 'warning' : 'default'} label={`+${r.points}`} />
                 <Typography variant="body2">{r.description}</Typography>
               </Stack>

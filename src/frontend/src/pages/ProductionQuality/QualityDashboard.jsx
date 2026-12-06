@@ -9,6 +9,7 @@ import {
   Alert, Box, Button, Chip, Grid, LinearProgress, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography,
 } from '@mui/material'
 import { BarList, useAddressParams, GRADE, Stat, day, errorText, fmt, pct, pq, shortDay, usd, usd0 } from './shared'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const Panel = ({ title, note, children, action }) => (
   <Paper variant="outlined" sx={{ p: 2, height: '100%' }}>
@@ -123,7 +124,7 @@ export default function QualityDashboard() {
                       <TableHead><TableRow><TableCell>NCR</TableCell><TableCell>What is wrong</TableCell><TableCell>Proposed</TableCell><TableCell align="right">Cost</TableCell><TableCell align="right">Age</TableCell></TableRow></TableHead>
                       <TableBody>
                         {data.openMrb.map((n) => (
-                          <TableRow key={n.id} hover sx={{ cursor: 'pointer' }} onClick={() => openNcr(n)}>
+                          <TableRow tabIndex={0} onKeyDown={activateOnKey} key={n.id} hover sx={{ cursor: 'pointer' }} onClick={() => openNcr(n)}>
                             <TableCell sx={{ whiteSpace: 'nowrap' }}>{n.ncrNumber}</TableCell>
                             <TableCell>{n.title}</TableCell>
                             <TableCell sx={{ whiteSpace: 'nowrap' }}>{String(n.disposition || '').toLowerCase().replace(/_/g, ' ')}</TableCell>
@@ -145,7 +146,7 @@ export default function QualityDashboard() {
                       <TableHead><TableRow><TableCell>Characteristic</TableCell><TableCell>Work center</TableCell><TableCell>Rules</TableCell><TableCell align="right">Cpk</TableCell><TableCell>Last flagged</TableCell></TableRow></TableHead>
                       <TableBody>
                         {data.outOfControl.map((s) => (
-                          <TableRow key={`${s.characteristicId}|${s.workCenterId}`} hover sx={{ cursor: 'pointer' }} onClick={() => openChart(s)}>
+                          <TableRow tabIndex={0} onKeyDown={activateOnKey} key={`${s.characteristicId}|${s.workCenterId}`} hover sx={{ cursor: 'pointer' }} onClick={() => openChart(s)}>
                             <TableCell>{s.characteristic}<Typography variant="caption" color="text.secondary" display="block">{s.plan?.name}</Typography></TableCell>
                             <TableCell>{s.workCenter ? `${s.workCenter.code}` : 'None'}</TableCell>
                             <TableCell sx={{ whiteSpace: 'nowrap' }}>{s.rulesBroken.join(', ')}</TableCell>
@@ -168,7 +169,7 @@ export default function QualityDashboard() {
                       <TableHead><TableRow><TableCell>Characteristic</TableCell><TableCell>Work center</TableCell><TableCell align="right">Cpk</TableCell><TableCell align="right">Ppk</TableCell><TableCell>Rating</TableCell></TableRow></TableHead>
                       <TableBody>
                         {data.leastCapable.map((s) => (
-                          <TableRow key={`${s.characteristicId}|${s.workCenterId}`} hover sx={{ cursor: 'pointer' }} onClick={() => openChart(s)}>
+                          <TableRow tabIndex={0} onKeyDown={activateOnKey} key={`${s.characteristicId}|${s.workCenterId}`} hover sx={{ cursor: 'pointer' }} onClick={() => openChart(s)}>
                             <TableCell>{s.characteristic}</TableCell>
                             <TableCell>{s.workCenter?.code || 'None'}</TableCell>
                             <TableCell align="right">{fmt(s.cpk, 2)}</TableCell>
@@ -190,7 +191,7 @@ export default function QualityDashboard() {
                       <TableHead><TableRow><TableCell>NCR</TableCell><TableCell>What is wrong</TableCell><TableCell>Where</TableCell><TableCell align="right">Age</TableCell></TableRow></TableHead>
                       <TableBody>
                         {data.oldestOpen.map((n) => (
-                          <TableRow key={n.id} hover sx={{ cursor: 'pointer' }} onClick={() => openNcr(n)}>
+                          <TableRow tabIndex={0} onKeyDown={activateOnKey} key={n.id} hover sx={{ cursor: 'pointer' }} onClick={() => openNcr(n)}>
                             <TableCell sx={{ whiteSpace: 'nowrap' }}>{n.ncrNumber}</TableCell>
                             <TableCell>{n.title}</TableCell>
                             <TableCell>{n.workCenter?.code || n.customer?.name || ''}</TableCell>

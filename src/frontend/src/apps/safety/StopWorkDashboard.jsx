@@ -10,6 +10,7 @@ import {
 } from '@mui/material'
 import client from '../../api/client'
 import { FormDialog, useLookups, useRequestKey, errorText, label, dateTime, SafetyPage, Empty, StatusChip, BranchField, EnumField, Figure } from './safetyCommon'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 export const SWA_ACTIVE = ['ACTIVE', 'UNDER_INVESTIGATION', 'MITIGATION_IN_PROGRESS', 'PENDING_VERIFICATION', 'PENDING_APPROVAL', 'ESCALATED']
 export const REASONS = [
@@ -112,7 +113,7 @@ export default function StopWorkDashboard() {
           <TableHead><TableRow><TableCell>Number</TableCell><TableCell>What is stopped</TableCell><TableCell>Why</TableCell><TableCell>Severity</TableCell><TableCell>Raised</TableCell><TableCell>By</TableCell><TableCell>Status</TableCell></TableRow></TableHead>
           <TableBody>
             {shown.map((e) => (
-              <TableRow key={e.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/safety/stop-work/${e.id}`)}>
+              <TableRow tabIndex={0} onKeyDown={activateOnKey} key={e.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/safety/stop-work/${e.id}`)}>
                 <TableCell><b>{e.eventNumber}</b></TableCell>
                 <TableCell>{e.scopeDescription}</TableCell>
                 <TableCell>{reasonLabel(e.reasonCode)}</TableCell>

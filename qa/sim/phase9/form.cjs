@@ -176,15 +176,15 @@ module.exports = async (s) => {
     t.check('staying keeps the entry', (await page.getByLabel('PO Number').inputValue().catch(() => '')) === 'P9-RELOAD');
   });
 
-  await sc('FORM', 'a button on a sample screen says it is not built and sends nothing', async (t) => {
-    const c = await ctx(boss); const page = await open(c, '/qaqc');
-    const all = await page.locator('main button:visible').all(); let pressed = '';
-    for (const b of all) { const name = ((await b.innerText()) || '').trim(); if (!name || /Refresh|Go to|rows per page/i.test(name)) continue; await b.click({ trial: false }).catch(() => {}); if (await page.locator('[data-testid="not-built-notice"]').isVisible().catch(() => false)) { pressed = name; break; } if (await page.getByRole('dialog').count()) await page.keyboard.press('Escape'); }
-    t.check('a button answered with the notice', Boolean(pressed), `${all.length} buttons tried`);
-    const said = await text(page, '[data-testid="not-built-notice"]');
-    t.check('the notice names the button and says nothing was saved', said.includes(pressed.split('\n')[0]) && /not built yet/.test(said) && /Nothing was saved/.test(said), said);
-    t.check('the screen says it is a sample', /Sample screen|sample/i.test(await text(page, 'main')));
-    t.check('nothing was sent', page.writes.length === 0, JSON.stringify(page.writes));
+  // Until 2026-12-01 /qaqc was a sample screen whose buttons said "not built". Every screen now reads real records
+  // (qa/screen-audit.md), so the old address must land on the real inspection screen, with no sample wording.
+  await sc('FORM', 'the old sample quality address opens the real inspection screen', async (t) => {
+    const c = await ctx(boss); const page = await open(c, '/qaqc'); await settle(page, 1200);
+    t.check('it lands on the real screen', pathOf(page) === '/qc', pathOf(page));
+    t.check('the screen has its heading', (await page.locator('main h1').count()) === 1);
+    t.check('nothing on it says sample or not built', !/Sample screen|not built yet|example figures/i.test(await text(page, 'main')), (await text(page, 'main')).slice(0, 160));
+    t.check('no "not built" notice is on the page', (await page.locator('[data-testid="not-built-notice"]').count()) === 0);
+    t.check('the page did not crash', page.errors.length === 0, page.errors[0]);
   });
 
   await sc('FORM', 'Print on an order sends the order to the printer and the menu is left off the paper', async (t) => {
@@ -244,14 +244,20 @@ module.exports = async (s) => {
     await c.close();
   });
 
-  await sc('FORM', 'a sample form that used to announce a save now says nothing was saved', async (t) => {
+  // Until 2026-12-01 this form was a sample that saved nothing. It is real now: what is entered is sent and kept.
+  await sc('FORM', 'a preventive maintenance template entered on the screen is saved and still there after a reload', async (t) => {
     const c = await ctx(boss); const page = await open(c, '/maintenance/pm-schedules'); let native = 0; page.on('dialog', (d) => { native += 1; d.dismiss().catch(() => {}); });
-    await page.getByRole('button', { name: 'New PM Schedule' }).click(); const dialog = page.getByRole('dialog'); await dialog.waitFor();
-    const before = page.writes.length; await dialog.getByRole('button', { name: 'Create Schedule' }).click(); await settle(page, 700);
-    const notice = await page.getByTestId('not-built-notice').innerText().catch(() => '');
-    t.check('no browser box claims a schedule was created', native === 0, `${native} browser boxes`);
-    t.check('the notice says it is not built and nothing was saved', /not built/i.test(notice) && /nothing was saved/i.test(notice), notice);
-    t.check('nothing was sent to the server', page.writes.length === before);
+    const code = `P9-${run}`.slice(0, 18);
+    await page.getByRole('tab', { name: /Templates/ }).click();
+    await page.getByRole('button', { name: 'New template' }).click(); const dialog = page.getByRole('dialog'); await dialog.waitFor();
+    await dialog.getByLabel('Code').fill(code); await dialog.getByLabel('Name').fill(`Phase 9 check ${run}`);
+    await dialog.getByLabel('Checklist (one step per line)').fill('Check the guard\nGrease the bearings');
+    const before = page.writes.length; await dialog.getByRole('button', { name: 'Save' }).click(); await settle(page, 1200);
+    t.check('no browser box is used to say it saved', native === 0, `${native} browser boxes`);
+    t.check('the template was sent to the server', page.writes.length > before, JSON.stringify(page.writes.slice(before)));
+    t.check('nothing says it is not built', (await page.getByTestId('not-built-notice').count()) === 0);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await settle(page, 1500); await page.getByRole('tab', { name: /Templates/ }).click(); await settle(page, 600);
+    t.check('after a reload the template is listed', await until(async () => (await text(page, 'main')).includes(code), 8000), (await text(page, 'main')).slice(0, 200));
     await c.close();
   });
 };

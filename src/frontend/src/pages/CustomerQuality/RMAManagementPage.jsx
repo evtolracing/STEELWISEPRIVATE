@@ -11,6 +11,7 @@ import {
 import { Add } from '@mui/icons-material'
 import { useNavigate } from 'react-router-dom'
 import client from '../../api/client'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const usd = (n) => `$${(Number(n) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const day = (d) => (d ? new Date(d).toLocaleDateString() : '')
@@ -343,7 +344,7 @@ export default function RMAManagementPage() {
             {shown.map((r) => {
               const [t, c] = STAGES[r.stage] || [r.stage, 'default']
               return (
-                <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => setOpen(r)}>
+                <TableRow tabIndex={0} onKeyDown={activateOnKey} key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => setOpen(r)}>
                   <TableCell>{r.returnNumber}{r.claim ? <Typography variant="caption" display="block" color="text.secondary">claim {r.claim.claimNumber || ''}</Typography> : null}</TableCell>
                   <TableCell>{day(r.createdAt)}</TableCell>
                   <TableCell>{r.customer?.name || ''}</TableCell>

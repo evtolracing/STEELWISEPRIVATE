@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Phase 12: the corrections a person can see, driven in a real browser against the QA server and database.
-//   AA-006  the manual says which chapters are design samples, and has the chapters real screens lacked
+//   AA-006  the manual calls no live screen a sample, and has the chapters real screens lacked
 //   AA-002  the executive cockpit's question box gives no invented answer
 //   M-009   when time records cannot be loaded the screen says so and shows no hours
 //   node qa/sim/phase12-ui.cjs --app http://localhost:5199 --api http://localhost:3001
@@ -65,24 +65,19 @@ const PASSWORD = 'qa-password-1';
     return acc;
   };
 
-  await sc('The manual says a sample chapter is a sample before anything else', async (t) => {
+  // 2026-12-06: every screen reads real records (qa/screen-audit.md: no sample screen left), so no chapter may still
+  // call its screens samples. The notice stays in the page for any screen that is added as a sample later
+  // (qa/tools/phase12-manual.mjs checks the flags against the screen audit).
+  await sc('No chapter of the manual calls a live screen a sample', async (t) => {
     const page = await open(admin, '/help/manual');
-    const panel = await chapter(page, 'safety-ehs');
-    const notice = panel.getByTestId('manual-sample-notice');
-    t.check('the chapter on safety opens with a notice', await notice.waitFor({ timeout: 8000 }).then(() => true).catch(() => false));
-    t.check('the notice says the screens are design samples and nothing is saved', /design samples/.test(await notice.innerText().catch(() => '')) && /nothing you enter is saved/.test(await notice.innerText().catch(() => '')), await notice.innerText().catch(() => ''));
+    for (const id of ['safety-ehs', 'supplier-quality', 'production-quality', 'maintenance', 'executive', 'finance-ledger']) {
+      const panel = await chapter(page, id);
+      t.check(`the chapter ${id} opens with no sample notice`, (await panel.getByTestId('manual-sample-notice').count()) === 0);
+      t.check(`the chapter ${id} does not say its screens are design samples`, !/design sample/i.test(await panel.innerText().catch(() => '')));
+    }
+    const safety = await chapter(page, 'safety-ehs');
+    t.check('the safety chapter describes the live screens', /Clear: work may resume/.test(await safety.innerText().catch(() => '')));
     t.check('no page error', page.errors.length === 0, page.errors.join(' | '));
-  });
-
-  await sc('A chapter with some sample screens names them, and a chapter of real screens has no notice', async (t) => {
-    const page = await open(admin, '/help/manual');
-    const exec = await chapter(page, 'executive');
-    const text = await exec.getByTestId('manual-sample-notice').innerText().catch(() => '');
-    // 2026-12-01 (exec-cq): the cockpit, forecasts and decision log are live; simulation and digital twin are still samples.
-    t.check('the executive chapter names its sample screens', /\/executive\/simulation/.test(text) && /\/executive\/digital-twin/.test(text), text);
-    t.check('the executive chapter does not call the live screens samples', !/\/executive\/(cockpit|forecast|decisions)\b/.test(text), text);
-    const ship = await chapter(page, 'finance-ledger');
-    t.check('the finance chapter has no sample notice', (await ship.getByTestId('manual-sample-notice').count()) === 0);
   });
 
   await sc('The manual has the chapters the real screens lacked, and they open', async (t) => {

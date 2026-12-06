@@ -9,6 +9,7 @@ import {
 } from '@mui/material'
 import { Add, Assessment, Download, Edit } from '@mui/icons-material'
 import client from '../../api/client'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const errorText = (e, fallback) => e?.response?.data?.error || fallback
 const day = (d) => (d ? new Date(d).toLocaleDateString() : '')
@@ -267,7 +268,7 @@ export default function DecisionLog() {
           </TableHead>
           <TableBody>
             {rows.map((d) => (
-              <TableRow key={d.id} hover sx={{ cursor: 'pointer' }} onClick={() => setOpen(d)}>
+              <TableRow tabIndex={0} onKeyDown={activateOnKey} key={d.id} hover sx={{ cursor: 'pointer' }} onClick={() => setOpen(d)}>
                 <TableCell>{d.id}</TableCell>
                 <TableCell>{day(d.timestamp)}</TableCell>
                 <TableCell><Typography variant="body2" fontWeight={600}>{d.title}</Typography></TableCell>

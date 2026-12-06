@@ -5988,6 +5988,8 @@ model ContractorInvitation {
 
   @@index([locationId, expectedArrival])
   @@index([status])
+  @@index([companyId])
+  @@index([workerId])
 }
 
 // ============================================================================

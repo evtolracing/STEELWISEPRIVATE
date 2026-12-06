@@ -5,7 +5,6 @@ import { Box, CircularProgress } from '@mui/material'
 import { AppLayout } from '../components/layout'
 import { RouteErrorPage } from '../components/common'
 import NotFoundPage from '../components/common/NotFoundPage'
-import SampleScreen from '../components/common/SampleScreen'
 import { useAuth } from '../hooks/useAuth'
 
 // Lazy load pages for code splitting

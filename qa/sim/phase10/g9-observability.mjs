@@ -181,10 +181,10 @@ export default async function obs(ctx) {
     } finally { ctx.setMode('alerts', { status: 200 }); }
   });
 
-  await S(g, 'Infrastructure settings: the API runs with a 30 second limit and 1 GB, and the frontend is static', m('vercel.json as documented'), async (ok) => {
+  await S(g, 'Infrastructure settings: the API runs with a 60 second limit and 1 GB, and the frontend is static', m('vercel.json as documented'), async (ok) => {
     const v = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
     ok('one API function', Boolean(v.functions?.['api/index.js']));
-    ok('time limit set', v.functions['api/index.js'].maxDuration === 30);
+    ok('time limit set', v.functions['api/index.js'].maxDuration === 60);
     ok('static frontend output', v.outputDirectory === 'src/frontend/dist');
   });
   void err;

@@ -107,10 +107,11 @@ module.exports = async (s) => {
   });
 
   await sc('FIT', 'messages that appear by themselves are announced, and the page can be zoomed', async (t) => {
-    const c = await ctx(boss); const page = await open(c, '/qaqc'); const buttons = await page.locator('main button:visible').all();
-    for (const b of buttons) { const n = ((await b.innerText()) || '').trim(); if (!n || /Refresh/.test(n)) continue; await b.click().catch(() => {}); if (await page.locator('[data-testid="not-built-notice"]').isVisible().catch(() => false)) break; }
-    const role = await page.locator('[data-testid="not-built-notice"]').evaluate((e) => (e.getAttribute('role') || (e.querySelector('[role]') || { getAttribute: () => '' }).getAttribute('role') || e.getAttribute('aria-live'))).catch(() => '');
-    t.check('the notice is a status or an alert', /alert|status|polite|assertive/.test(String(role)), role);
+    // A message that appears by itself: the list fails to load, and the screen says so.
+    const c = await ctx(boss); await c.route(/\/api\/customers\?/, (r) => (r.request().method() === 'GET' ? r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"The server had a problem"}' }) : r.continue()));
+    const page = await open(c, '/customers'); await settle(page, 1500);
+    const roles = await page.locator('main [role="alert"], main [role="status"], main [aria-live], .MuiSnackbar-root [role="alert"], .MuiSnackbar-root [role="status"]').evaluateAll((els) => els.filter((e) => (e.innerText || '').trim()).map((e) => e.getAttribute('role') || e.getAttribute('aria-live')));
+    t.check('the message is a status or an alert', roles.some((r) => /alert|status|polite|assertive/.test(String(r))), JSON.stringify(roles));
     const vp = await page.evaluate(() => (document.querySelector('meta[name="viewport"]') || { content: '' }).content); t.check('zooming is not switched off', !/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0)?\b/.test(vp), vp);
   });
 

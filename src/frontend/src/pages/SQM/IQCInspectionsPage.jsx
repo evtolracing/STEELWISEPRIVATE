@@ -14,6 +14,7 @@ import {
 import { FactCheck as IQCIcon, Refresh as RefreshIcon, Add as AddIcon, Close as CloseIcon } from '@mui/icons-material'
 import { SQ, call, query, fmtDate, fmtDateTime, fmtQty, fmtSize, words, StatusChip, useLoad, useDebounced, useToast, PageHeader, StatusTabs, EmptyRow, Pager, Field } from './qualityKit'
 import { StartInspectionDialog } from './InboundReceivingPage'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const LIMIT = 25
 const STATUSES = ['PENDING', 'IN_PROGRESS', 'PASSED', 'CONDITIONAL', 'FAILED']
@@ -302,7 +303,7 @@ export default function IQCInspectionsPage() {
               </EmptyRow>
             )}
             {rows.map((r) => (
-              <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(r.id)} data-row={r.inspectionNumber}>
+              <TableRow tabIndex={0} onKeyDown={activateOnKey} key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(r.id)} data-row={r.inspectionNumber}>
                 <TableCell><Typography variant="body2" fontWeight={600}>{r.inspectionNumber}</Typography></TableCell>
                 <TableCell>{r.supplier?.name}</TableCell>
                 <TableCell>{r.item?.coilNumber}</TableCell>

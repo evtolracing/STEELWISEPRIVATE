@@ -81,7 +81,9 @@ const done1 = await complete(op1);
 check('completing one of two operations leaves the job in process', done1.status === 200 && (await jobOf(j1.id)).status === 'IN_PROCESS', `${done1.status}`);
 // Phase 7: a step is finished only after it was started (so its time is on record); it used to be accepted unstarted.
 const unstarted = await complete(op2);
-check('a step that was never started cannot be finished', unstarted.status === 409 && (await opsOf(j1.id))[1].status === 'PENDING', `${unstarted.status}`);
+// Since 2026-12-04 a job that goes In Process has its waiting steps placed on machines, so step 2 is SCHEDULED (placed), not PENDING.
+const step2 = (await opsOf(j1.id))[1];
+check('a step that was never started cannot be finished', unstarted.status === 409 && ['PENDING', 'SCHEDULED'].includes(step2.status) && !step2.actualStart && !step2.actualEnd, `${unstarted.status} ${step2.status}`);
 await start(op2, 1);
 const done2 = await complete(op2);
 const toQc = async (id) => (await moves(id)).filter((m) => m.to === 'WAITING_QC').length;

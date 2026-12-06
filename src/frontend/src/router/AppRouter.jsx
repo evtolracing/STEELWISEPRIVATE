@@ -1516,13 +1516,8 @@ const router = createBrowserRouter([
       },
     ],
   },
-], {
-  future: {
-    v7_startTransition: true,
-    v7_relativeSplatPath: true,
-  },
-})
+])
 
 export default function AppRouter() {
-  return <RouterProvider router={router} future={{ v7_startTransition: true }} />
+  return <RouterProvider router={router} />
 }

@@ -1,8 +1,9 @@
 /**
- * Database store for the v1 inventory routes. Each table keeps the full API
- * record in `data`, plus the columns the routes filter on.
+ * Writes the demo rows of the retired second stock list (the v1 inventory tables). Used only by the demo seed,
+ * which the QA database is built from; no route reads or writes these tables any more (routes/inventoryV1.js).
+ * Each table keeps the full record in `data`, plus a few plain columns.
  */
-import prisma from '../lib/db.js';
+import prisma from '../../lib/db.js';
 
 const dataOf = (rows) => rows.map((r) => r.data);
 

@@ -423,9 +423,8 @@ export function TransfersWidget({ title = 'Transfers', data, loading, error, onR
 
   const getStatusIcon = (status) => {
     switch (status) {
-      case 'DELIVERED':
-      case 'COMPLETED': return <DoneIcon color="success" fontSize="small" />;
-      case 'IN_TRANSIT': return <ShippingIcon color="primary" fontSize="small" />;
+      case 'RECEIVED': return <DoneIcon color="success" fontSize="small" />;
+      case 'SHIPPED': return <ShippingIcon color="primary" fontSize="small" />;
       default: return <PendingIcon color="warning" fontSize="small" />;
     }
   };
@@ -450,7 +449,7 @@ export function TransfersWidget({ title = 'Transfers', data, loading, error, onR
                       <Typography variant="caption">{transfer.to}</Typography>
                     </Stack>
                   }
-                  secondary={`${transfer.amount} • ${transfer.status}${transfer.eta ? ` • ETA: ${new Date(transfer.eta).toLocaleDateString()}` : ''}`}
+                  secondary={`${transfer.amount} • ${transfer.statusLabel}`}
                   secondaryTypographyProps={{ variant: 'caption' }}
                 />
               </ListItem>

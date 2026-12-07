@@ -49,9 +49,10 @@ import {
   listRecipes, getRecipe, createRecipe, updateRecipe, deleteRecipe,
   activateRecipe, listRoutingTemplates,
   OPERATION_TYPE, OPERATION_TYPE_LABELS, RECIPE_STATUS,
-  TOLERANCE_CLASS, MATERIAL_MODIFIERS, THICKNESS_BANDS,
+  TOLERANCE_CLASS, getTimeFactors, refreshTimeFactors,
   estimateRecipeTime, formatMinutes,
 } from '../../services/processingRecipesApi'
+import TimeFactorsPanel from '../../components/processing/TimeFactorsPanel'
 
 // ─── CONSTANTS ───────────────────────────────────────────────────────────────
 
@@ -91,9 +92,9 @@ const EMPTY_RECIPE = {
   operationType: OPERATION_TYPE.CUT,
   division: 'METALS',
   workCenter: 'SAW',
-  setupMinutes: 10,
-  runMinutesPerUnit: 5,
-  minRunMinutes: 3,
+  setupMinutes: 5,
+  runMinutesPerUnit: 1,
+  minRunMinutes: 2,
   applicableMaterials: [],
   applicableForms: [],
   thicknessMin: 0,
@@ -108,7 +109,11 @@ const EMPTY_RECIPE = {
 
 export default function RecipeEditorPage() {
   const navigate = useNavigate()
-  const [tab, setTab] = useState(0) // 0 = Recipes, 1 = Routing Templates
+  const [tab, setTab] = useState(0) // 0 = Recipes, 1 = Routing Templates, 2 = Time factors
+  const [, setFactorsVersion] = useState(0)
+  useEffect(() => { refreshTimeFactors().then(() => setFactorsVersion(v => v + 1)) }, [])
+  const MATERIAL_MODIFIERS = getTimeFactors().material
+  const THICKNESS_BANDS = getTimeFactors().thicknessBands
   const [recipes, setRecipes] = useState([])
   const [templates, setTemplates] = useState([])
   const [loading, setLoading] = useState(true)
@@ -273,7 +278,11 @@ export default function RecipeEditorPage() {
       <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2 }}>
         <Tab label={`Recipes (${recipes.length})`} icon={<TimerIcon />} iconPosition="start" />
         <Tab label={`Routing Templates (${templates.length})`} icon={<SpeedIcon />} iconPosition="start" />
+        <Tab label="Time factors" icon={<TimerIcon />} iconPosition="start" />
       </Tabs>
+
+      {/* Tab 2: Time factors and minutes per process */}
+      {tab === 2 && <TimeFactorsPanel onSaved={() => setFactorsVersion(v => v + 1)} />}
 
       {/* Tab 0: Recipes list */}
       {tab === 0 && (
@@ -548,7 +557,7 @@ export default function RecipeEditorPage() {
                     <TextField fullWidth size="small" type="number" label="Setup (min)" value={formData.setupMinutes} onChange={e => updateField('setupMinutes', +e.target.value)} InputProps={{ inputProps: { min: 0 } }} />
                   </Grid>
                   <Grid item xs={4}>
-                    <TextField fullWidth size="small" type="number" label="Run/Unit (min)" value={formData.runMinutesPerUnit} onChange={e => updateField('runMinutesPerUnit', +e.target.value)} InputProps={{ inputProps: { min: 0, step: 0.5 } }} />
+                    <TextField fullWidth size="small" type="number" label="Run/Unit (min)" value={formData.runMinutesPerUnit} onChange={e => updateField('runMinutesPerUnit', +e.target.value)} InputProps={{ inputProps: { min: 0, step: 0.05 } }} />
                   </Grid>
                   <Grid item xs={4}>
                     <TextField fullWidth size="small" type="number" label="Min Run (min)" value={formData.minRunMinutes} onChange={e => updateField('minRunMinutes', +e.target.value)} InputProps={{ inputProps: { min: 0 } }} />

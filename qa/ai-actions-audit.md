@@ -5,9 +5,9 @@ STEELWISE was found in the code, run end to end on the local QA database (`steel
 for: does it do what its label says, does it follow the real workflow, does it change the right records and nothing
 else, are permissions respected, and does the result show where it should.
 
-Evidence: `qa/sim/ai-actions.mjs` (55 checks, run by `qa/tools/run-gates.sh`), `qa/sim/assistant-lookups.mjs`
+Evidence: `qa/sim/ai-actions.mjs` (53 checks, run by `qa/tools/run-gates.sh`), `qa/sim/assistant-lookups.mjs`
 (35 checks), `qa/sim/start-to-floor.mjs` (19 checks), `src/backend/test/aiActions.test.js` (5 tests).
-Before the fixes, 13 of the AI action checks failed; after them all pass.
+Run against the code before the fixes, 13 of the checks failed; after them all 53 pass. The full gate (`qa/tools/run-gates.sh`) ran in a cloud session on 2026-12-07: unit tests 803/803, build passes, every other step as before; two assistant checks that picked their test order from the first page of orders were repaired and pass on a fresh database and after three cycles.
 
 ## Each action and where it stands
 
@@ -26,7 +26,7 @@ Before the fixes, 13 of the AI action checks failed; after them all pass.
 | 11 | AI schedule optimizer: Apply Schedule | **Fixed** | Any login could apply it, auditors and sales clerks included (AI-06). It changed only the job's machine and times, not the Shop Floor queue (AI-07). It ignored machines out of service (AI-09). It left no audit row. All fixed. |
 | 12 | Run Dispatch (auto-placing waiting steps) | Works | Planners only, own branch only, online machines only, no job status changed. |
 | 13 | Starting a job places its steps | Works | start-to-floor 19/19. |
-| 14 | Daily background run | Works | Refuses a caller without the secret; does its work (partner events, clean-up, system checks and alerts); records when it ran; changes no job or step. The host still needs `CRON_SECRET` set (Eli's setting). |
+| 14 | Daily background run | Works | Refuses a caller without the secret; does its work (partner events, clean-up, system checks and alerts); records when it ran; changes no job or step. `CRON_SECRET` is set on the production host (2026-12-07); the live run itself is NOT VERIFIED here. |
 | 15 | Automatic tags on job moves | **Fixed** | Moves through the job route (the assistant, the job screens) queued no tag; the boards did (AI-08). One waiting tag per kind per job. |
 | 16 | Routing suggestion (BOM "AI suggest") | Works, label note | Saves nothing. It is keyword rules, not an AI model. |
 | 17 | Executive cockpit, forecast, digital twin, simulation | Works (light check) | Leadership only; answers from records. |
@@ -52,6 +52,12 @@ Before the fixes, 13 of the AI action checks failed; after them all pass.
 | AI-10 | P3 | Anyone could reset the AI usage figures. | System administrators only. | ai-actions; unit test |
 | AI-11 | P2 | Price override recorded as whoever the form named. | The signed-in person. | ai-actions |
 
+## Limits found, not changed
+
+- The assistant counts at most 2,000 records when it groups (for example "top customers by orders"). With more orders than
+  that its answer covers the first 2,000; the lookup result carries both numbers (`totalRecords`, `counted`). Seen on the QA
+  database after the load runs (4,121 orders). Worth widening before a large branch goes live.
+
 ## Decisions for the owner
 
 1. **Ops Cockpit figures.** "Utilization %" is the number of queued steps squeezed into a percentage (9 steps reads as 90%,
@@ -60,4 +66,3 @@ Before the fixes, 13 of the AI action checks failed; after them all pass.
    alternative is a real load figure from step time estimates and each machine's hours.
 2. **Expedite wording** "assign dedicated operator": nothing assigns an operator. For the expedite thread.
 3. **Price recommendation and override API**: no screen uses them. Keep for a future screen, or retire.
-4. **Daily run on the host**: set `CRON_SECRET` on Vercel so the 09:17 UTC run happens.

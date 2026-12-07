@@ -12,6 +12,7 @@ import {
 } from '@mui/icons-material';
 import { getCustodyLog, getJobTimeline, createCustodyEntry } from '../../api/materialTracking';
 import { getJobs } from '../../api/jobs';
+import { SearchableSelect } from '../../components/common/SearchableSelect';
 
 const eventIcons = {
   JOB_CREATED: <Schedule color="info" />,
@@ -141,7 +142,7 @@ const TraceabilityPage = () => {
         </Typography>
         <FormControl fullWidth size="small">
           <InputLabel>Select Job</InputLabel>
-          <Select label="Select Job" value={selectedJobId}
+          <SearchableSelect label="Select Job" value={selectedJobId}
             onChange={(e) => setSelectedJobId(e.target.value)}>
             <MenuItem value="">All Events (Global Log)</MenuItem>
             {jobs.map((job) => (
@@ -149,7 +150,7 @@ const TraceabilityPage = () => {
                 {job.jobNumber} - {job.customerName || 'Unknown'} ({job.status})
               </MenuItem>
             ))}
-          </Select>
+          </SearchableSelect>
         </FormControl>
       </Paper>
 

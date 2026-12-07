@@ -15,6 +15,7 @@ import { FactCheck as IQCIcon, Refresh as RefreshIcon, Add as AddIcon, Close as 
 import { SQ, call, query, fmtDate, fmtDateTime, fmtQty, fmtSize, words, StatusChip, useLoad, useDebounced, useToast, PageHeader, StatusTabs, EmptyRow, Pager, Field } from './qualityKit'
 import { StartInspectionDialog } from './InboundReceivingPage'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const LIMIT = 25
 const STATUSES = ['PENDING', 'IN_PROGRESS', 'PASSED', 'CONDITIONAL', 'FAILED']
@@ -282,10 +283,10 @@ export default function IQCInspectionsPage() {
       <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
           <TextField size="small" label="Search inspection, tag or heat" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ minWidth: 280 }} inputProps={{ 'data-field': 'search' }} />
-          <TextField size="small" select label="Supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} sx={{ minWidth: 260 }}>
+          <SearchableTextField size="small" label="Supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} sx={{ minWidth: 260 }}>
             <MenuItem value="">Any</MenuItem>
             {(options.data?.suppliers || []).map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
-          </TextField>
+          </SearchableTextField>
         </Stack>
       </Paper>
       <TableContainer component={Paper} variant="outlined">

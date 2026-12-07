@@ -10,6 +10,7 @@ import {
 import { training } from '../../api/peopleAssets'
 import { day, EmptyRow, ErrorLine, errorText, isoDay, Loading, PageHeader, useLoad, useNotice, words } from '../../components/peopleAssets/kit'
 import { AssignDialog, CATEGORIES, categoryLabel, CompleteDialog } from '../../components/peopleAssets/trainingDialogs'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const CELL = {
   VALID: { color: 'success', text: 'OK' }, EXPIRING: { color: 'warning', text: 'Soon' }, EXPIRED: { color: 'error', text: 'Exp' },
@@ -79,10 +80,10 @@ export default function CompetencyMatrixPage() {
             <ToggleButton value="courses">Safety courses</ToggleButton>
             <ToggleButton value="skills">Machine skills</ToggleButton>
           </ToggleButtonGroup>
-          <TextField select size="small" label="Branch" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
+          <SearchableTextField size="small" label="Branch" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
             <MenuItem value="">All branches</MenuItem>
             {(data?.locations || []).map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
-          </TextField>
+          </SearchableTextField>
           {view === 'courses' && (
             <TextField select size="small" label="Category" value={category} onChange={(e) => setCategory(e.target.value)} sx={{ minWidth: 200 }}>
               <MenuItem value="">All categories</MenuItem>

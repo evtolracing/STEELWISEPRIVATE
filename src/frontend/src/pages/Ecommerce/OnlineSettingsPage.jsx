@@ -24,6 +24,7 @@ import {
 import {
   getAllLocationCutoffRules, updateLocationCutoffRules,
 } from '../../services/cutoffRulesApi'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 export default function OnlineSettingsPage() {
   const [rules, setRules] = useState(null)
@@ -217,15 +218,15 @@ export default function OnlineSettingsPage() {
             </Typography>
 
             {/* Location picker */}
-            <TextField
-              select size="small" label="Select Location" value={selectedLocId}
+            <SearchableTextField
+size="small" label="Select Location" value={selectedLocId}
               onChange={e => setSelectedLocId(e.target.value)}
               sx={{ minWidth: 250, mb: 2 }}
             >
               {cutoffRules.map(r => (
                 <MenuItem key={r.locationId} value={r.locationId}>{r.locationName} ({r.timezone}){r.isSet ? '' : ', not set yet'}</MenuItem>
               ))}
-            </TextField>
+            </SearchableTextField>
 
             {!loadError && cutoffRules.length === 0 && (
               <Alert severity="info" data-testid="cutoff-no-branches">No branch is set up to sell from yet. Add one under Admin, Locations.</Alert>

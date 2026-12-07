@@ -13,6 +13,7 @@ import {
 } from '@mui/material'
 import { ShoppingCart as PoIcon, Add as AddIcon, Delete as DeleteIcon, Refresh as RefreshIcon } from '@mui/icons-material'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 // A list answer is the rows themselves, or { data } when a page of them was asked for.
 const listOf = (b) => (Array.isArray(b) ? b : b?.data || [])
@@ -75,13 +76,13 @@ function NewPoDialog({ open, onClose, onSaved }) {
       <DialogContent>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         <Grid container spacing={2} sx={{ mt: 0, mb: 2 }}>
-          <Grid item xs={12} md={5}><TextField select fullWidth required label="Supplier" value={sellerId} onChange={(e) => setSellerId(e.target.value)}>{suppliers.map((s) => <MenuItem key={s.id} value={s.id}>{s.name} ({s.code})</MenuItem>)}</TextField></Grid>
+          <Grid item xs={12} md={5}><SearchableTextField fullWidth required label="Supplier" value={sellerId} onChange={(e) => setSellerId(e.target.value)}>{suppliers.map((s) => <MenuItem key={s.id} value={s.id}>{s.name} ({s.code})</MenuItem>)}</SearchableTextField></Grid>
           <Grid item xs={12} md={3}><TextField fullWidth type="date" label="Wanted by" InputLabelProps={{ shrink: true }} value={requiredDate} onChange={(e) => setRequiredDate(e.target.value)} /></Grid>
           <Grid item xs={12} md={4}><TextField fullWidth label="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} inputProps={{ maxLength: 500 }} /></Grid>
         </Grid>
         {lines.map((l, i) => (
           <Grid container spacing={1} key={i} sx={{ mb: 1 }} alignItems="center">
-            <Grid item xs={12} md={2}><TextField select fullWidth size="small" label="Grade" value={l.gradeId} onChange={set(i, 'gradeId')}><MenuItem value="">Any</MenuItem>{grades.map((g) => <MenuItem key={g.id} value={g.id}>{g.code}</MenuItem>)}</TextField></Grid>
+            <Grid item xs={12} md={2}><SearchableTextField fullWidth size="small" label="Grade" value={l.gradeId} onChange={set(i, 'gradeId')}><MenuItem value="">Any</MenuItem>{grades.map((g) => <MenuItem key={g.id} value={g.id}>{g.code}</MenuItem>)}</SearchableTextField></Grid>
             <Grid item xs={12} md={2}><TextField fullWidth size="small" required label="Description" value={l.description} onChange={set(i, 'description')} inputProps={{ maxLength: 200 }} /></Grid>
             <Grid item xs={4} md={1}><TextField fullWidth size="small" type="number" label="Thick (in)" value={l.thicknessIn} onChange={set(i, 'thicknessIn')} /></Grid>
             <Grid item xs={4} md={1}><TextField fullWidth size="small" type="number" label="Width (in)" value={l.widthIn} onChange={set(i, 'widthIn')} /></Grid>

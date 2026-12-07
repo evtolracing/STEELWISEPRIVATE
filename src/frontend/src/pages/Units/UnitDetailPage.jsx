@@ -14,6 +14,7 @@ import {
 import { ArrowBack as BackIcon, Inventory as InventoryIcon, Edit as EditIcon, AttachMoney as CostIcon, Block as HoldIcon, LockOpen as ReleaseIcon, SwapHoriz as MoveIcon, FactCheck as CountIcon } from '@mui/icons-material'
 import { StatusChip } from '../../components/common'
 import { unitSize } from './UnitListPage'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const HOLD_TYPES = [
   ['QUALITY', 'Quality'], ['PENDING_TEST', 'Waiting for a test'], ['DAMAGE', 'Damage'],
@@ -264,9 +265,9 @@ export default function UnitDetailPage() {
           {dialog === 'move' && (
             <Stack spacing={2} sx={{ mt: 1 }}>
               <Typography variant="body2">The whole item is sent, with anything reserved on it. It is now at {unit?.location?.name || unit?.location?.code || 'no recorded location'}. Once sent it is in transit: it cannot be sold, reserved, cut or shipped until the receiving branch receives it on the Transfers screen.</Typography>
-              <TextField select fullWidth label="Send to" required {...field('toLocationId')}>
+              <SearchableTextField fullWidth label="Send to" required {...field('toLocationId')}>
                 {locations.filter((l) => l.id !== unit?.locationId).map((l) => <MenuItem key={l.id} value={l.id}>{l.code}{l.name && l.name !== l.code ? `: ${l.name}` : ''}</MenuItem>)}
-              </TextField>
+              </SearchableTextField>
               <TextField fullWidth label="Carrier or truck (optional)" {...field('carrier')} inputProps={{ maxLength: 120 }} />
               <TextField fullWidth label="Reference (optional)" {...field('reference')} inputProps={{ maxLength: 120 }} />
             </Stack>

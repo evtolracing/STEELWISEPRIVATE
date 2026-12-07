@@ -1,6 +1,6 @@
 # Module dependency map
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 1abe382. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 0288328. Do not edit by hand: change the source and rerun.
 
 Two views. The first is the business flow, written by hand in the module map. The second is measured: which tables more than one module touches, and which shared code files the route files import. A change to a shared table or a shared file needs the tests of every module listed beside it.
 
@@ -209,6 +209,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | services/tagRenderer.js | printQueue.js | 1 |
 | lib/processingTimeFactors.js | processingRecipes.js | 1 |
 | lib/spc.js | productionQuality.js | 1 |
+| services/spcWatch.js | productionQuality.js | 1 |
 | lib/qualityRules.js | productionQuality.js | 1 |
 | services/remnantService.js | remnants.js | 1 |
 | services/rmaService.js | returns.js | 1 |

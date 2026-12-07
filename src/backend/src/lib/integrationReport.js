@@ -116,7 +116,11 @@ export async function runTasks({ by = 'schedule' } = {}) {
   const health = await systemChecks();
   const alerts = [];
   for (const c of health.checks.filter((x) => !x.ok && x.key !== 'scheduled run on time')) alerts.push(await raiseAlert(c.alert, { check: c.key, count: c.count, detail: c.detail }, { key: c.key }));
-  const result = { at: new Date().toISOString(), by, ms: Date.now() - started, webhooks, requestKeysCleared: oldKeys.count, rateWindowsCleared: oldWindows, checksFailing: health.checks.filter((x) => !x.ok).map((x) => x.key), alertsRaised: alerts.filter((a) => a.stored).length };
+  // Every machine's SPC chart: a rule broken by readings that did not come in through the Inspections screen
+  // (an import, a data pack, a chart whose locked limits changed) is stored and alerted on here (2026-12-07).
+  const { scanCharts } = await import('../services/spcWatch.js');
+  const spc = await scanCharts().catch((error) => ({ error: String(error?.message || error).slice(0, 200) }));
+  const result = { at: new Date().toISOString(), by, ms: Date.now() - started, webhooks, requestKeysCleared: oldKeys.count, rateWindowsCleared: oldWindows, checksFailing: health.checks.filter((x) => !x.ok).map((x) => x.key), alertsRaised: alerts.filter((a) => a.stored).length, spc };
   await putSetting('tasks.lastRun', result).catch(() => {});
   return result;
 }

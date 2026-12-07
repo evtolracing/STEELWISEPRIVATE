@@ -16,7 +16,12 @@
  *   POST /ncrs/:id/close     POST /ncrs/:id/cancel
  *
  *   GET  /spc/series         every characteristic on every machine, with its state of control and Cpk
- *   GET  /spc/chart          one chart: points, limits, rule violations, capability
+ *   GET  /spc/chart          one chart: points, limits (locked or from the baseline), rule violations, capability
+ *   GET  /spc/limits/preview what locking would store   POST /spc/limits   lock them; again to recalculate   DELETE /spc/limits/:id
+ *   GET  /spc/alerts         the stored rule violations, one row per machine's chart
+ *   POST /spc/alerts/acknowledge                        with a note of what was found or done
+ *   POST /spc/violations/:id/maintenance-order          a work order for the machine (POST /ncrs takes spcViolationId)
+ *   POST /spc/scan           check every machine's chart now (the scheduled run does it each day)
  *   GET  /trace/search       GET /trace     everything that happened to a heat, stock item, job, order or customer
  *   GET  /dashboard
  *
@@ -29,7 +34,8 @@ import prisma from '../lib/db.js';
 import { createNumbered, padded } from '../lib/numbering.js';
 import { placeHold, releaseHold } from '../lib/holds.js';
 import { can } from '../lib/roleStore.js';
-import { controlChart, DEFAULT_BASELINE } from '../lib/spc.js';
+import { DEFAULT_BASELINE, lockFrom } from '../lib/spc.js';
+import { chartKey, chartOf, checkRecord, clearFeed, isDemoRecord, loadSeries, lockApi, locksFor, scanCharts } from '../services/spcWatch.js';
 import {
   FREQUENCIES, STAGES, PLAN_STATUSES, DEFECT_CODES, NCR_SOURCES, SEVERITIES, NCR_STATUSES, DISPOSITIONS, COST_FIELDS,
   cleanPlan, judgeReading, sampleProblem, cleanCosts, costTotal, ncrMove, ncrEditable, holdEffect, releaseScope, firstPassYield,
@@ -270,7 +276,7 @@ async function recordsApi(rows) {
     }
     const job = jobs.get(r.jobId);
     return {
-      id: r.id, recordNumber: r.recordNumber, stage: r.stage, result: r.result, inspectedAt: r.inspectedAt, pieceNumber: r.pieceNumber, notes: r.notes,
+      id: r.id, recordNumber: r.recordNumber, demo: isDemoRecord(r.id), stage: r.stage, result: r.result, inspectedAt: r.inspectedAt, pieceNumber: r.pieceNumber, notes: r.notes,
       plan: r.plan, planRevision: r.planRevision,
       job: job ? { id: job.id, jobNumber: job.jobNumber, orderNumber: job.order?.orderNumber || null, customer: job.order?.buyer?.name || null } : null,
       workCenter: centers.get(r.workCenterId) || null, coil: coils.get(r.coilId) || null, heat: heats.get(r.heatId) || null,
@@ -367,7 +373,14 @@ router.post('/records', handle('save inspection', async (req, res) => {
     }),
   });
   await audit(req, 'INSPECTION_RECORDED', 'InspectionRecord', row.id, { recordNumber: row.recordNumber, result: row.result, plan: plan.planNumber, job: job?.jobNumber || null, outOfSpec: failures.length });
-  res.status(201).json({ ...(await recordsApi([row]))[0], failures });
+  // The readings go on their machine's control chart at once: a rule they break is stored and alerted on.
+  // The inspection is saved whatever happens here, so a failure is logged and not passed on.
+  const spc = await checkRecord(row.id).catch((error) => { console.error('Production quality: SPC check failed:', error?.message); return null; });
+  const chars = new Map(plan.characteristics.map((c) => [c.id, c.name]));
+  res.status(201).json({
+    ...(await recordsApi([row]))[0], failures,
+    spcViolations: spc ? spc.stored.map((v) => ({ characteristicId: v.characteristicId, characteristic: chars.get(v.characteristicId) || null, chart: v.chart, rule: v.rule, value: Number(v.value) })) : null,
+  });
 }));
 
 // ── Mill and lab test results (TestResult) ───────────────────────────────────────────────────────
@@ -582,6 +595,10 @@ router.post('/ncrs', handle('raise NCR', async (req, res) => {
   const customerId = body.customerId || order?.buyerId || job?.order?.buyerId || null;
   if (body.customerId && !(await prisma.organization.findUnique({ where: { id: String(body.customerId) }, select: { id: true } }))) refuse(404, 'Customer not found');
   if (source === 'CUSTOMER' && !customerId) refuse(400, 'A customer NCR names the customer or the order');
+  // Raised from an SPC alert: the NCR answers every unanswered violation of that machine's chart.
+  const violation = body.spcViolationId ? await prisma.spcViolation.findUnique({ where: { id: String(body.spcViolationId) } }) : null;
+  if (body.spcViolationId && !violation) refuse(404, 'Alert not found');
+  if (violation?.ncrId) refuse(409, 'That alert already has an NCR');
 
   const data = {
     source, severity, defectCode, title, description: cleanText(body.description, 4000), qtyAffected, unit: cleanText(body.unit, 10) || 'EA',
@@ -600,13 +617,17 @@ router.post('/ncrs', handle('raise NCR', async (req, res) => {
     create: (ncrNumber) => prisma.$transaction(async (tx) => {
       const made = await tx.nonconformance.create({ data: { ...data, ncrNumber } });
       if (record) await tx.inspectionRecord.update({ where: { id: record.id }, data: { ncrId: made.id } });
+      if (violation) {
+        await tx.spcViolation.updateMany({ where: { OR: [{ id: violation.id }, { characteristicId: violation.characteristicId, workCenterKey: violation.workCenterKey, status: { in: ['OPEN', 'ACKNOWLEDGED'] }, ncrId: null, maintenanceOrderId: null }] }, data: { ncrId: made.id, status: 'ACTIONED' } });
+      }
       if (!wantsHold) return made;
       const hold = await holdFor(tx, made, coil.id, req.user.id);
       held = Boolean(hold);
       return hold ? tx.nonconformance.update({ where: { id: made.id }, data: { qcHoldId: hold.id } }) : made;
     }),
   });
-  await audit(req, 'NCR_RAISED', 'Nonconformance', ncr.id, { ncrNumber: ncr.ncrNumber, source, defectCode, held });
+  if (violation) await clearFeed(violation.characteristicId, violation.workCenterId, req.user.id).catch(() => 0);
+  await audit(req, 'NCR_RAISED', 'Nonconformance', ncr.id, { ncrNumber: ncr.ncrNumber, source, defectCode, held, spcViolationId: violation?.id || null });
   res.status(201).json({ ...(await ncrsApi([ncr], { detail: true }))[0], held });
 }));
 
@@ -714,34 +735,25 @@ router.post('/ncrs/:id/cancel', handle('cancel NCR', async (req, res) => {
 }));
 
 // ── SPC ──────────────────────────────────────────────────────────────────────────────────────────
-/** Readings since a date as chart series: one per characteristic per work center, one subgroup per inspection. */
-async function loadSeries({ since, characteristicId, workCenterId }) {
-  const rows = await prisma.inspectionMeasurement.findMany({
-    where: { ...(characteristicId && { characteristicId }), record: { inspectedAt: { gte: since }, ...(workCenterId && { workCenterId }) } },
-    select: { characteristicId: true, sampleNo: true, value: true, record: { select: { id: true, recordNumber: true, inspectedAt: true, workCenterId: true, jobId: true } } },
-    orderBy: [{ sampleNo: 'asc' }],
-  });
-  const series = new Map();
-  for (const m of rows) {
-    const key = `${m.characteristicId}|${m.record.workCenterId || ''}`;
-    if (!series.has(key)) series.set(key, { characteristicId: m.characteristicId, workCenterId: m.record.workCenterId, groups: new Map() });
-    const groups = series.get(key).groups;
-    if (!groups.has(m.record.id)) groups.set(m.record.id, { key: m.record.id, at: m.record.inspectedAt, label: m.record.recordNumber, jobId: m.record.jobId, values: [] });
-    groups.get(m.record.id).values.push(Number(m.value));
-  }
-  return [...series.values()].map((s) => ({ ...s, subgroups: [...s.groups.values()].sort((a, b) => a.at - b.at || a.label.localeCompare(b.label)) }));
-}
+// Readings come from services/spcWatch.js. A chart with locked limits (SpcControlLimit) is judged against
+// them whatever the period; otherwise its limits come from the first `baseline` inspections of the period.
+// A machine's violations are stored (SpcViolation): they raise an alert when found, and are acknowledged or
+// answered by an NCR or a maintenance work order here. Inspections from the data pack are marked `demo`.
 const baselineOf = (req) => (req.query.baseline === 'all' ? 0 : Math.min(Math.max(parseInt(req.query.baseline, 10) || DEFAULT_BASELINE, 5), 200));
+const VIOLATION_STATUSES = ['OPEN', 'ACKNOWLEDGED', 'ACTIONED'];
+const CHART_CHARACTERISTIC = { name: true, unit: true, basis: true, lsl: true, usl: true, nominal: true, sequence: true, plan: { select: { planNumber: true, name: true, operationType: true } } };
 
 async function seriesSummary({ since, baseline }) {
   const series = await loadSeries({ since });
-  const [chars, centers] = await Promise.all([
-    byId('inspectionCharacteristic', series.map((s) => s.characteristicId), { name: true, unit: true, basis: true, lsl: true, usl: true, nominal: true, sequence: true, plan: { select: { planNumber: true, name: true, operationType: true } } }),
+  const [chars, centers, locks] = await Promise.all([
+    byId('inspectionCharacteristic', series.map((s) => s.characteristicId), CHART_CHARACTERISTIC),
     byId('workCenter', series.map((s) => s.workCenterId), { code: true, name: true }),
+    locksFor(series),
   ]);
   return series.map((s) => {
     const c = chars.get(s.characteristicId);
-    const chart = controlChart(s.subgroups, { baseline, lsl: num(c?.lsl), usl: num(c?.usl) });
+    const lock = locks.get(chartKey(s.characteristicId, s.workCenterId));
+    const chart = chartOf(s.subgroups, c, { baseline, lock });
     return {
       characteristicId: s.characteristicId, workCenterId: s.workCenterId,
       characteristic: c?.name || 'Characteristic', unit: c?.unit || '', plan: c?.plan || null,
@@ -751,6 +763,7 @@ async function seriesSummary({ since, baseline }) {
       rulesBroken: [...new Set(chart.violations.map((v) => v.rule))].sort(),
       cp: chart.capability.cp, cpk: chart.capability.cpk, pp: chart.capability.pp, ppk: chart.capability.ppk, grade: chart.capability.grade || 'NOT_RATED',
       outOfSpec: chart.capability.outOfSpec, lastAt: s.subgroups[s.subgroups.length - 1]?.at || null,
+      locked: Boolean(chart.locked), demoInspections: s.subgroups.filter((g) => g.demo).length, inspections: s.subgroups.length,
     };
   }).sort((a, b) => Number(a.inControl !== false) - Number(b.inControl !== false) || (a.cpk ?? 99) - (b.cpk ?? 99) || a.characteristic.localeCompare(b.characteristic));
 }
@@ -758,29 +771,205 @@ async function seriesSummary({ since, baseline }) {
 router.get('/spc/series', handle('work out the SPC list', async (req, res) => {
   const window = days(req, 90);
   const data = await seriesSummary({ since: new Date(Date.now() - window * DAY), baseline: baselineOf(req) });
-  res.json({ data, meta: { days: window, outOfControl: data.filter((s) => s.inControl === false).length, notCapable: data.filter((s) => s.grade === 'NOT_CAPABLE').length } });
+  const openAlerts = await prisma.spcViolation.count({ where: { status: 'OPEN' } });
+  res.json({ data, meta: {
+    days: window, outOfControl: data.filter((s) => s.inControl === false).length, notCapable: data.filter((s) => s.grade === 'NOT_CAPABLE').length,
+    inspections: data.reduce((t, s) => t + s.inspections, 0), demoInspections: data.reduce((t, s) => t + s.demoInspections, 0), openAlerts,
+  } });
 }));
 
-router.get('/spc/chart', handle('work out the chart', async (req, res) => {
-  const characteristicId = String(req.query.characteristicId || '');
+async function chartRequest(req) {
+  const characteristicId = String(req.query.characteristicId || req.body?.characteristicId || '');
   if (!characteristicId) refuse(400, 'Choose a characteristic');
   const c = await prisma.inspectionCharacteristic.findUnique({ where: { id: characteristicId }, include: { plan: { select: { id: true, planNumber: true, name: true, operationType: true } } } });
   if (!c) refuse(404, 'Characteristic not found');
-  const window = days(req, 90);
-  const workCenterId = req.query.workCenterId ? String(req.query.workCenterId) : null;
+  const rawCenter = req.query.workCenterId ?? req.body?.workCenterId;
+  const workCenterId = rawCenter ? String(rawCenter) : null;
+  const center = workCenterId ? await prisma.workCenter.findUnique({ where: { id: workCenterId }, select: { id: true, code: true, name: true } }) : null;
+  if (workCenterId && !center) refuse(404, 'Work center not found');
+  return { c, workCenterId, center };
+}
+
+/** The readings of one chart over the period, every machine's together in time order when none is chosen. */
+async function chartSubgroups(characteristicId, workCenterId, window) {
   const all = await loadSeries({ since: new Date(Date.now() - window * DAY), characteristicId, workCenterId });
-  // With no machine chosen, every machine's inspections are charted together in time order.
-  const subgroups = all.flatMap((s) => s.subgroups).sort((a, b) => a.at - b.at || a.label.localeCompare(b.label));
-  const chart = controlChart(subgroups, { baseline: baselineOf(req), lsl: num(c.lsl), usl: num(c.usl) });
-  const [jobs, center] = await Promise.all([
+  return all.flatMap((s) => s.subgroups).sort((a, b) => a.at - b.at || a.label.localeCompare(b.label));
+}
+
+router.get('/spc/chart', handle('work out the chart', async (req, res) => {
+  const { c, workCenterId, center } = await chartRequest(req);
+  const window = days(req, 90);
+  const subgroups = await chartSubgroups(c.id, workCenterId, window);
+  const lock = await prisma.spcControlLimit.findUnique({ where: { characteristicId_workCenterKey: { characteristicId: c.id, workCenterKey: workCenterId || '' } } });
+  const chart = chartOf(subgroups, c, { baseline: baselineOf(req), lock });
+  const [jobs, lockedBy, alerts] = await Promise.all([
     byId('job', subgroups.map((g) => g.jobId), { jobNumber: true }),
-    workCenterId ? prisma.workCenter.findUnique({ where: { id: workCenterId }, select: { id: true, code: true, name: true } }) : null,
+    people([lock?.lockedById]),
+    prisma.spcViolation.findMany({ where: { characteristicId: c.id, ...(workCenterId && { workCenterKey: workCenterId }) }, select: { inspectionRecordId: true, chart: true, rule: true, status: true, ncrId: true, maintenanceOrderId: true } }),
   ]);
   const jobOf = new Map(subgroups.map((g) => [g.key, jobs.get(g.jobId)?.jobNumber || null]));
+  const demoOf = new Map(subgroups.map((g) => [g.key, g.demo]));
+  const stored = new Map(alerts.map((a) => [`${a.inspectionRecordId}|${a.chart}|${a.rule}`, a]));
   res.json({
     characteristic: { ...characteristicApi(c), plan: c.plan }, workCenter: center, days: window,
-    ...chart, points: chart.points.map((p) => ({ ...p, job: jobOf.get(p.key) })),
+    ...chart,
+    points: chart.points.map((p) => ({ ...p, job: jobOf.get(p.key), demo: demoOf.get(p.key) || false })),
+    violations: chart.violations.map((v) => ({ ...v, alert: stored.get(`${v.key}|${v.chart}|${v.rule}`) || null })),
+    lock: lock ? { ...lockApi(lock), lockedBy: lockedBy.get(lock.lockedById) || null } : null,
+    demoInspections: subgroups.filter((g) => g.demo).length,
+    canChange: can(req, 'quality:create') && can(req, 'quality:edit'),
   });
+}));
+
+/**
+ * Locks a chart's limits from its baseline (the first 25 or 50 inspections of the period, or all of them).
+ * Locking again recalculates and replaces them; the audit log keeps what was replaced. A baseline whose own
+ * points break a rule is not a stable process: it is refused unless the person says they mean it.
+ */
+async function proposedLock(c, workCenterId, input) {
+  const window = Math.min(Math.max(parseInt(input.days, 10) || 90, 1), 366);
+  const baseline = input.baseline === 'all' ? 0 : Math.min(Math.max(parseInt(input.baseline, 10) || DEFAULT_BASELINE, 5), 200);
+  return lockFrom(chartOf(await chartSubgroups(c.id, workCenterId, window), c, { baseline }));
+}
+
+/** What locking would store, before anything is stored: the limits and how many baseline points break a rule. */
+router.get('/spc/limits/preview', handle('work out the limits', async (req, res) => {
+  const { c, workCenterId } = await chartRequest(req);
+  const lock = await proposedLock(c, workCenterId, req.query);
+  if (lock.error) return res.json({ error: lock.error, flagged: 0 });
+  res.json({ ...lock.value, flagged: lock.flagged });
+}));
+
+router.post('/spc/limits', handle('lock the control limits', async (req, res) => {
+  const body = req.body || {};
+  const { c, workCenterId, center } = await chartRequest(req);
+  const reason = cleanText(body.reason, 500);
+  const lock = await proposedLock(c, workCenterId, body);
+  if (lock.error) refuse(409, lock.error);
+  if (lock.flagged && body.override !== true) {
+    return res.status(409).json({ error: `${lock.flagged} point${lock.flagged === 1 ? '' : 's'} in the baseline break${lock.flagged === 1 ? 's' : ''} a rule, so the process was not stable then. Pick a calmer period, or lock anyway and say why.`, flagged: lock.flagged });
+  }
+  if (lock.flagged && !reason) refuse(400, 'Say why these limits are locked although the baseline has flagged points');
+  const key = { characteristicId: c.id, workCenterKey: workCenterId || '' };
+  const before = await prisma.spcControlLimit.findUnique({ where: { characteristicId_workCenterKey: key } });
+  const data = { ...lock.value, workCenterId, reason, lockedById: req.user.id, lockedAt: new Date() };
+  const row = await prisma.spcControlLimit.upsert({ where: { characteristicId_workCenterKey: key }, create: { ...key, ...data }, update: data });
+  await audit(req, before ? 'SPC_LIMITS_RECALCULATED' : 'SPC_LIMITS_LOCKED', 'SpcControlLimit', row.id, {
+    characteristic: c.name, workCenter: center?.code || 'every machine', baseline: lock.value.baselineCount, flaggedInBaseline: lock.flagged, reason,
+    limits: lockApi(row), replaced: before ? lockApi(before) : null,
+  });
+  res.status(before ? 200 : 201).json({ lock: lockApi(row), replaced: Boolean(before), flaggedInBaseline: lock.flagged });
+}));
+
+router.delete('/spc/limits/:id', handle('unlock the control limits', async (req, res) => {
+  const row = await prisma.spcControlLimit.findUnique({ where: { id: req.params.id } });
+  if (!row) refuse(404, 'Those limits are not locked');
+  await prisma.spcControlLimit.delete({ where: { id: row.id } });
+  await audit(req, 'SPC_LIMITS_UNLOCKED', 'SpcControlLimit', row.id, { characteristicId: row.characteristicId, workCenterId: row.workCenterId, limits: lockApi(row) });
+  res.json({ unlocked: true });
+}));
+
+/** Open (or all) violations grouped by chart: one row per machine and characteristic, newest first. */
+router.get('/spc/alerts', handle('load the SPC alerts', async (req, res) => {
+  const status = req.query.status === 'ALL' ? null : req.query.status ? oneOf(req.query.status, VIOLATION_STATUSES, 'status') : 'OPEN';
+  const rows = await prisma.spcViolation.findMany({
+    where: { ...(status && { status }), ...(req.query.characteristicId && { characteristicId: String(req.query.characteristicId) }), ...(req.query.workCenterId && { workCenterKey: String(req.query.workCenterId) }) },
+    orderBy: [{ pointAt: 'desc' }], take: 2000,
+    select: { id: true, characteristicId: true, workCenterId: true, inspectionRecordId: true, chart: true, rule: true, value: true, pointAt: true, detectedAt: true, detectedBy: true, status: true, demo: true, note: true, acknowledgedById: true, acknowledgedAt: true, ncrId: true, maintenanceOrderId: true, limitsLocked: true, record: { select: { recordNumber: true, jobId: true } } },
+  });
+  const groups = new Map();
+  for (const v of rows) {
+    const key = chartKey(v.characteristicId, v.workCenterId);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(v);
+  }
+  const list = [...groups.values()];
+  const [chars, centers, ncrs, orders, names, assets, jobs] = await Promise.all([
+    byId('inspectionCharacteristic', list.map((g) => g[0].characteristicId), { name: true, unit: true, plan: { select: { planNumber: true, name: true } } }),
+    byId('workCenter', list.map((g) => g[0].workCenterId), { code: true, name: true }),
+    byId('nonconformance', rows.map((v) => v.ncrId), { ncrNumber: true, status: true }),
+    byId('maintenanceOrder', rows.map((v) => v.maintenanceOrderId), { woNumber: true, status: true }),
+    people(rows.map((v) => v.acknowledgedById)),
+    prisma.asset.findMany({ where: { workCenterId: { in: [...new Set(list.map((g) => g[0].workCenterId).filter(Boolean))] } }, select: { id: true, assetNumber: true, name: true, workCenterId: true, status: true }, orderBy: { assetNumber: 'asc' } }),
+    byId('job', rows.map((v) => v.record?.jobId), { jobNumber: true }),
+  ]);
+  const data = list.map((g) => {
+    const latest = g[0];
+    const ncr = g.map((v) => ncrs.get(v.ncrId)).find(Boolean) || null;
+    const order = g.map((v) => orders.get(v.maintenanceOrderId)).find(Boolean) || null;
+    const acked = g.find((v) => v.acknowledgedAt);
+    return {
+      key: chartKey(latest.characteristicId, latest.workCenterId), latestViolationId: latest.id,
+      characteristicId: latest.characteristicId, workCenterId: latest.workCenterId,
+      characteristic: chars.get(latest.characteristicId)?.name || 'Characteristic', unit: chars.get(latest.characteristicId)?.unit || '', plan: chars.get(latest.characteristicId)?.plan || null,
+      workCenter: centers.get(latest.workCenterId) || null,
+      count: g.length, inspections: new Set(g.map((v) => v.inspectionRecordId)).size, rules: [...new Set(g.map((v) => v.rule))].sort(),
+      firstAt: g[g.length - 1].pointAt, lastAt: latest.pointAt, detectedAt: latest.detectedAt,
+      status: g.some((v) => v.status === 'OPEN') ? 'OPEN' : g.some((v) => v.status === 'ACKNOWLEDGED') ? 'ACKNOWLEDGED' : 'ACTIONED',
+      demo: g.every((v) => v.demo), limitsLocked: latest.limitsLocked,
+      inspection: latest.record?.recordNumber || null, job: jobs.get(latest.record?.jobId)?.jobNumber || null, jobId: latest.record?.jobId || null,
+      note: acked?.note || null, acknowledgedBy: names.get(acked?.acknowledgedById) || null, acknowledgedAt: acked?.acknowledgedAt || null,
+      ncr: ncr ? { id: g.find((v) => ncrs.get(v.ncrId)).ncrId, ...ncr } : null,
+      maintenanceOrder: order ? { id: g.find((v) => orders.get(v.maintenanceOrderId)).maintenanceOrderId, ...order } : null,
+      assets: assets.filter((a) => a.workCenterId === latest.workCenterId).map((a) => ({ id: a.id, assetNumber: a.assetNumber, name: a.name, status: a.status })),
+      violations: g.slice(0, 50).map((v) => ({ id: v.id, chart: v.chart, rule: v.rule, value: num(v.value), at: v.pointAt, inspection: v.record?.recordNumber || null, status: v.status })),
+    };
+  }).sort((a, b) => Number(a.demo) - Number(b.demo) || new Date(b.lastAt) - new Date(a.lastAt));
+  res.json({ data, meta: { status: status || 'ALL', charts: data.length, violations: rows.length, demoCharts: data.filter((d) => d.demo).length } });
+}));
+
+/** The open violations of one machine's chart: what an acknowledgement, an NCR or a work order answers. */
+const unanswered = (characteristicId, workCenterId) => ({ characteristicId, workCenterKey: workCenterId || '', status: { in: ['OPEN', 'ACKNOWLEDGED'] }, ncrId: null, maintenanceOrderId: null });
+
+router.post('/spc/alerts/acknowledge', handle('acknowledge the alert', async (req, res) => {
+  const body = req.body || {};
+  const characteristicId = String(body.characteristicId || '');
+  if (!characteristicId) refuse(400, 'Choose a chart');
+  const workCenterId = body.workCenterId ? String(body.workCenterId) : null;
+  const note = cleanText(body.note, 1000);
+  if (!note) refuse(400, 'Say what was found or done, so the next person knows');
+  const done = await prisma.spcViolation.updateMany({ where: { characteristicId, workCenterKey: workCenterId || '', status: 'OPEN' }, data: { status: 'ACKNOWLEDGED', acknowledgedById: req.user.id, acknowledgedAt: new Date(), note } });
+  if (!done.count) refuse(409, 'There is no open alert on that chart');
+  await clearFeed(characteristicId, workCenterId, req.user.id);
+  await audit(req, 'SPC_ALERT_ACKNOWLEDGED', 'InspectionCharacteristic', characteristicId, { workCenterId, violations: done.count, note });
+  res.json({ acknowledged: done.count });
+}));
+
+const MO_PRIORITIES = ['EMERGENCY', 'HIGH', 'NORMAL', 'LOW'];
+/** A maintenance work order for the machine whose chart broke a rule (QUALITY_RELATED, linked to the violation). */
+router.post('/spc/violations/:id/maintenance-order', handle('raise the maintenance work order', async (req, res) => {
+  if (!can(req, 'maintenance:create')) refuse(403, 'Raising a maintenance work order needs the right to create maintenance orders');
+  const body = req.body || {};
+  const v = await prisma.spcViolation.findUnique({ where: { id: req.params.id }, include: { characteristic: { select: { name: true } }, record: { select: { recordNumber: true } } } });
+  if (!v) refuse(404, 'Alert not found');
+  if (!v.workCenterId) refuse(409, 'This chart is not for one machine');
+  if (v.maintenanceOrderId) refuse(409, 'This alert already has a maintenance work order');
+  const center = await prisma.workCenter.findUnique({ where: { id: v.workCenterId }, select: { code: true, name: true } });
+  const assets = await prisma.asset.findMany({ where: { workCenterId: v.workCenterId }, select: { id: true, assetNumber: true, name: true } });
+  if (!assets.length) refuse(409, `No asset is registered for ${center?.code || 'this machine'}. Add it under Maintenance > Assets, then raise the work order.`);
+  const asset = body.assetId ? assets.find((a) => a.id === String(body.assetId)) : assets.length === 1 ? assets[0] : null;
+  if (!asset) refuse(400, body.assetId ? 'That asset is not on this machine' : 'Choose which asset on this machine needs the work');
+  const priority = oneOf(body.priority || (v.rule === 1 ? 'HIGH' : 'NORMAL'), MO_PRIORITIES, 'priority');
+  const title = cleanText(body.title, 200) || `SPC: ${v.characteristic?.name || 'measurement'} out of control on ${center?.code || 'machine'}`.slice(0, 200);
+  const description = cleanText(body.description, 4000) || `Raised from the SPC chart. Inspection ${v.record?.recordNumber || ''} broke rule ${v.rule} on the ${v.chart} chart.`;
+  const { woNumberFormat } = await import('../services/peopleAssets.js');
+  const order = await createNumbered({
+    count: () => prisma.maintenanceOrder.count(),
+    format: woNumberFormat,
+    create: (woNumber) => prisma.$transaction(async (tx) => {
+      const made = await tx.maintenanceOrder.create({ data: { woNumber, assetId: asset.id, type: 'QUALITY_RELATED', priority, title, description, status: 'PENDING_APPROVAL', spcViolationId: v.id, ncrId: v.ncrId || null, createdBy: req.user.id } });
+      await tx.spcViolation.updateMany({ where: { OR: [{ id: v.id }, unanswered(v.characteristicId, v.workCenterId)] }, data: { maintenanceOrderId: made.id, status: 'ACTIONED' } });
+      return made;
+    }),
+  });
+  await clearFeed(v.characteristicId, v.workCenterId, req.user.id).catch(() => 0);
+  await audit(req, 'SPC_MAINTENANCE_ORDER_RAISED', 'MaintenanceOrder', order.id, { woNumber: order.woNumber, spcViolationId: v.id, asset: asset.assetNumber, priority });
+  res.status(201).json({ id: order.id, woNumber: order.woNumber, status: order.status, priority: order.priority, asset });
+}));
+
+/** Checks every machine's chart now (the scheduled run does the same each day). */
+router.post('/spc/scan', handle('check the charts', async (req, res) => {
+  res.json(await scanCharts());
 }));
 
 // ── Dashboard ────────────────────────────────────────────────────────────────────────────────────
@@ -797,6 +986,10 @@ router.get('/dashboard', handle('load the quality dashboard', async (req, res) =
     prisma.qCHold.count({ where: { status: 'ACTIVE', ncrId: { not: null } } }),
     prisma.inspectionMeasurement.groupBy({ by: ['inSpec'], where: { record: { inspectedAt: { gte: since } } }, _count: { _all: true } }),
     seriesSummary({ since: new Date(Date.now() - Math.max(window, 90) * DAY), baseline: DEFAULT_BASELINE }),
+  ]);
+  const [spcAlertsOpen, spcAlertsOpenDemo] = await Promise.all([
+    prisma.spcViolation.count({ where: { status: 'OPEN', demo: false } }),
+    prisma.spcViolation.count({ where: { status: 'OPEN', demo: true } }),
   ]);
   const passed = records.filter((r) => r.result === 'PASS').length;
   const centers = await byId('workCenter', [...records.map((r) => r.workCenterId), ...ncrs.map((n) => n.workCenterId)], { code: true, name: true });
@@ -836,6 +1029,7 @@ router.get('/dashboard', handle('load the quality dashboard', async (req, res) =
       ncrsRaised: ncrs.length, costOfPoorQuality: Math.round(ncrs.reduce((s, n) => s + (Number(n.costTotal) || 0), 0) * 100) / 100,
       openNcrs: openNcrs.length, openMrb: mrb.length, materialOnHold: activeHolds,
       outOfControl: series.filter((s) => s.inControl === false).length, chartsWatched: series.filter((s) => s.inControl !== null).length,
+      spcAlertsOpen, spcAlertsOpenDemo,
     },
     yieldByWeek: [...weeks.values()].sort((a, b) => a.week.localeCompare(b.week)).map((w) => ({ ...w, firstPassYield: firstPassYield(w.passed, w.inspected) })),
     yieldByWorkCenter: [...byCenter.values()].map((c) => ({ ...c, firstPassYield: firstPassYield(c.passed, c.inspected) })).sort((a, b) => (a.firstPassYield ?? 101) - (b.firstPassYield ?? 101)),

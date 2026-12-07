@@ -1,6 +1,6 @@
 # Database inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 1abe382. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 0288328. Do not edit by hand: change the source and rerun.
 
 Schema: `src/backend/prisma/schema.prisma`. Row counts and enforced rules are read from the local QA database after a full gate run (2026-12-07 05:55 UTC); they describe test data, not the live database, which was not touched.
 
@@ -8,7 +8,7 @@ Schema: `src/backend/prisma/schema.prisma`. Row counts and enforced rules are re
 
 | Item | Count |
 |---|---:|
-| Tables | 196 |
+| Tables | 198 |
 | Tables no server code reads or writes | 24 |
 | Tables empty after a full test run | 99 of 198 |
 | Rows in the QA database | 78,257 |
@@ -22,8 +22,8 @@ Schema: `src/backend/prisma/schema.prisma`. Row counts and enforced rules are re
 | Tables with a branch or location column | 44 |
 | Tables with an organization or tenant column | 44 |
 | Tables with a status column backed by an enumeration | 38 |
-| Tables with no updatedAt | 67 |
-| Foreign keys that delete children with the parent (cascade) | 52 |
+| Tables with no updatedAt | 69 |
+| Foreign keys that delete children with the parent (cascade) | 55 |
 | Money or quantity columns stored as floating point | 10 (JobBoardPosition, Remnant, ProcessingRecipe) |
 
 ## Read from the database catalogues (Phase 3)
@@ -303,8 +303,9 @@ Run by `qa/tools/db-facts.mjs`. Each number is how many rows break the rule. The
 | 20261207150000_retire_pipeline | 12 | 0 | 1 | 0 |
 | 20261207160000_realistic_processing_times | 84 | 0 | 0 | 0 |
 | 20261207170000_demand_shaping_discounts | 10 | 0 | 0 | 1 |
+| 20261207180000_spc_alerts_and_limits | 85 | 2 | 0 | 6 |
 
-SQL Editor files for the owner to apply are under `src/backend/prisma/upgrades/` (79 files). Phase 1 made no database change.
+SQL Editor files for the owner to apply are under `src/backend/prisma/upgrades/` (80 files). Phase 1 made no database change.
 
 ## Tables no server code reads or writes (B-017)
 
@@ -376,7 +377,7 @@ InventoryCatalogItem, InventorySite, InventoryUnit, InventoryTransfer, RfidScanE
 | AssetType | 12 | 0 | 1 | 1 |  |  |  | 2 | assets | assets |
 | AssetComponent | 14 | 1 | 0 | 1 | ComponentStatus |  |  | 0 | (with its parent) | (with its parent) |
 | MeterReading | 9 | 1 | 0 | 2 |  |  |  | 0 | nothing | maintenance |
-| MaintenanceOrder | 47 | 4 | 1 | 8 | MaintenanceOrderStatus |  |  | 2 | aiAssistant, maintenance, maintenanceOrders, peopleAssets | maintenanceOrders, peopleAssets |
+| MaintenanceOrder | 47 | 4 | 1 | 8 | MaintenanceOrderStatus |  |  | 2 | aiAssistant, maintenance, maintenanceOrders, productionQuality, … | maintenanceOrders, productionQuality, peopleAssets |
 | MaintenanceTask | 12 | 1 | 0 | 1 | TaskStatus |  |  | 0 | (with its parent) | (with its parent) |
 | MaintenanceOrderPart | 12 | 2 | 0 | 2 |  |  |  | 0 | maintenance | maintenance |
 | MaintenanceOrderLabor | 11 | 1 | 0 | 1 |  |  |  | 0 | nothing | nothing |
@@ -458,7 +459,7 @@ InventoryCatalogItem, InventorySite, InventoryUnit, InventoryTransfer, RfidScanE
 | StopWorkStep | 7 | 0 | 0 | 1 |  |  |  | 0 | stopWorkStore | stopWorkStore |
 | StopWorkEvidence | 4 | 0 | 0 | 1 |  |  |  | 0 | stopWorkStore | stopWorkStore |
 | DispatchDivision | 6 | 0 | 0 | 0 |  |  |  | 3 | dispatchRoutes | dispatchRoutes |
-| ExceptionEvent | 11 | 0 | 0 | 2 |  | yes |  | 8 | eventsV1 | eventsV1, index |
+| ExceptionEvent | 11 | 0 | 0 | 2 |  | yes |  | 8 | eventsV1, spcWatch | eventsV1, index, spcWatch |
 | InventoryCatalogItem | 3 | 0 | 0 | 0 |  |  |  | 8 | inventoryV1Store | inventoryV1Store |
 | InventorySite | 5 | 0 | 0 | 0 |  |  |  | 13 | inventoryV1Store | inventoryV1Store |
 | InventoryUnit | 9 | 0 | 0 | 3 |  | yes |  | 15 | inventoryV1Store | inventoryV1Store |
@@ -496,9 +497,11 @@ InventoryCatalogItem, InventorySite, InventoryUnit, InventoryTransfer, RfidScanE
 | FreightCarrierRate | 26 | 1 | 0 | 1 |  |  |  | 0 | freight | freight |
 | SafetyWorkHours | 10 | 0 | 1 | 1 |  | yes | yes | 0 | safety | safety |
 | InspectionPlan | 12 | 0 | 1 | 1 |  |  |  | 0 | productionQuality | productionQuality |
-| InspectionCharacteristic | 15 | 1 | 0 | 1 |  |  |  | 0 | productionQuality | productionQuality |
-| InspectionRecord | 17 | 1 | 1 | 7 |  | yes |  | 0 | productionQuality | productionQuality |
-| InspectionMeasurement | 8 | 2 | 0 | 2 |  |  |  | 0 | productionQuality | nothing |
+| InspectionCharacteristic | 15 | 1 | 0 | 1 |  |  |  | 0 | productionQuality, spcWatch | productionQuality |
+| InspectionRecord | 17 | 1 | 1 | 7 |  | yes |  | 0 | productionQuality, spcWatch | productionQuality |
+| InspectionMeasurement | 8 | 2 | 0 | 2 |  |  |  | 0 | productionQuality, spcWatch | nothing |
+| SpcControlLimit | 18 | 1 | 1 | 0 |  |  |  |  | productionQuality, spcWatch | productionQuality |
+| SpcViolation | 22 | 2 | 1 | 4 |  |  |  |  | productionQuality, spcWatch | productionQuality, spcWatch |
 | Nonconformance | 41 | 0 | 1 | 9 |  | yes |  | 0 | customerQuality, productionQuality | productionQuality |
 | ContractorInvitation | 22 | 3 | 1 | 4 |  | yes | yes | 0 | contractors | contractors |
 | SupplierProfile | 13 | 0 | 1 | 1 |  |  | yes | 32 | supplierQuality | supplierQuality |

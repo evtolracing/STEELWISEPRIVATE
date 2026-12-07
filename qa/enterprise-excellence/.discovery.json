@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-07T19:22:57.866Z",
- "commit": "ref: refs/heads/claude/project-thread-1ooqc4",
+ "generated": "2026-12-07T19:30:20.194Z",
+ "commit": "ref: refs/heads/claude/project-thread-2wpfjr",
  "schema": {
   "models": [
    {
@@ -6487,6 +6487,81 @@
     }
    },
    {
+    "name": "SpcControlLimit",
+    "table": "SpcControlLimit",
+    "fields": 18,
+    "fk": [
+     {
+      "field": "characteristicId",
+      "to": "InspectionCharacteristic",
+      "onDelete": "Cascade",
+      "optional": false
+     }
+    ],
+    "unique": [
+     "characteristicId,workCenterKey"
+    ],
+    "indexes": [],
+    "status": null,
+    "scope": {
+     "organization": false,
+     "location": false,
+     "division": false,
+     "customer": false
+    },
+    "money": [],
+    "quantity": [],
+    "floats": [],
+    "audit": {
+     "createdAt": false,
+     "updatedAt": false,
+     "createdBy": false
+    }
+   },
+   {
+    "name": "SpcViolation",
+    "table": "SpcViolation",
+    "fields": 22,
+    "fk": [
+     {
+      "field": "inspectionRecordId",
+      "to": "InspectionRecord",
+      "onDelete": "Cascade",
+      "optional": false
+     },
+     {
+      "field": "characteristicId",
+      "to": "InspectionCharacteristic",
+      "onDelete": "Cascade",
+      "optional": false
+     }
+    ],
+    "unique": [
+     "inspectionRecordId,characteristicId,chart,rule"
+    ],
+    "indexes": [
+     "status,detectedAt",
+     "characteristicId,workCenterKey",
+     "ncrId",
+     "maintenanceOrderId"
+    ],
+    "status": null,
+    "scope": {
+     "organization": false,
+     "location": false,
+     "division": false,
+     "customer": false
+    },
+    "money": [],
+    "quantity": [],
+    "floats": [],
+    "audit": {
+     "createdAt": false,
+     "updatedAt": false,
+     "createdBy": false
+    }
+   },
+   {
     "name": "Nonconformance",
     "table": "Nonconformance",
     "fields": 41,
@@ -8415,6 +8490,15 @@
     "alters": 4,
     "checks": 0,
     "indexes": 1
+   },
+   {
+    "name": "20261207180000_spc_alerts_and_limits",
+    "lines": 85,
+    "creates": 2,
+    "drops": 0,
+    "alters": 3,
+    "checks": 0,
+    "indexes": 6
    }
   ],
   "sqlEditor": [
@@ -8491,6 +8575,7 @@
    "src/backend/prisma/upgrades/sql-editor/20261207150000_retire_pipeline.sql",
    "src/backend/prisma/upgrades/sql-editor/20261207160000_realistic_processing_times.sql",
    "src/backend/prisma/upgrades/sql-editor/20261207170000_demand_shaping_discounts.sql",
+   "src/backend/prisma/upgrades/sql-editor/20261207180000_spc_alerts_and_limits.sql",
    "src/backend/prisma/upgrades/sql-editor/fix-rls-app-access.sql",
    "src/backend/prisma/upgrades/supabase-sql-editor-upgrade.sql",
    "src/backend/prisma/upgrades/working-inventory/check-before.sql",
@@ -23655,7 +23740,7 @@
     "mock": 0
    },
    "src/backend/src/routes/productionQuality.js": {
-    "lines": 996,
+    "lines": 1190,
     "routers": [
      "router"
     ],
@@ -23664,7 +23749,7 @@
       "router": "router",
       "method": "GET",
       "path": "/options",
-      "line": 64,
+      "line": 65,
       "lines": 56,
       "guards": [],
       "models": [
@@ -23696,7 +23781,7 @@
       "router": "router",
       "method": "GET",
       "path": "/lookup",
-      "line": 119,
+      "line": 120,
       "lines": 18,
       "guards": [],
       "models": [],
@@ -23719,7 +23804,7 @@
       "router": "router",
       "method": "GET",
       "path": "/plans",
-      "line": 136,
+      "line": 137,
       "lines": 10,
       "guards": [],
       "models": [
@@ -23744,7 +23829,7 @@
       "router": "router",
       "method": "GET",
       "path": "/plans/:id",
-      "line": 145,
+      "line": 146,
       "lines": 9,
       "guards": [],
       "models": [
@@ -23769,7 +23854,7 @@
       "router": "router",
       "method": "POST",
       "path": "/plans",
-      "line": 153,
+      "line": 154,
       "lines": 17,
       "guards": [],
       "models": [
@@ -23794,7 +23879,7 @@
       "router": "router",
       "method": "PUT",
       "path": "/plans/:id",
-      "line": 169,
+      "line": 170,
       "lines": 37,
       "guards": [],
       "models": [
@@ -23820,7 +23905,7 @@
       "router": "router",
       "method": "POST",
       "path": "/plans/:id/status",
-      "line": 205,
+      "line": 206,
       "lines": 10,
       "guards": [],
       "models": [
@@ -23845,7 +23930,7 @@
       "router": "router",
       "method": "DELETE",
       "path": "/plans/:id",
-      "line": 214,
+      "line": 215,
       "lines": 43,
       "guards": [],
       "models": [
@@ -23870,7 +23955,7 @@
       "router": "router",
       "method": "GET",
       "path": "/records",
-      "line": 256,
+      "line": 257,
       "lines": 22,
       "guards": [],
       "models": [
@@ -23896,7 +23981,7 @@
       "router": "router",
       "method": "GET",
       "path": "/records/:id",
-      "line": 277,
+      "line": 278,
       "lines": 7,
       "guards": [],
       "models": [
@@ -23921,8 +24006,8 @@
       "router": "router",
       "method": "POST",
       "path": "/records",
-      "line": 283,
-      "lines": 73,
+      "line": 284,
+      "lines": 80,
       "guards": [],
       "models": [
        "InspectionPlan",
@@ -23950,7 +24035,7 @@
       "router": "router",
       "method": "GET",
       "path": "/test-results",
-      "line": 355,
+      "line": 363,
       "lines": 16,
       "guards": [],
       "models": [
@@ -23975,7 +24060,7 @@
       "router": "router",
       "method": "POST",
       "path": "/test-results",
-      "line": 370,
+      "line": 378,
       "lines": 81,
       "guards": [],
       "models": [
@@ -24003,7 +24088,7 @@
       "router": "router",
       "method": "GET",
       "path": "/ncrs",
-      "line": 450,
+      "line": 458,
       "lines": 36,
       "guards": [],
       "models": [
@@ -24031,7 +24116,7 @@
       "router": "router",
       "method": "GET",
       "path": "/ncrs/:id",
-      "line": 485,
+      "line": 493,
       "lines": 40,
       "guards": [],
       "models": [
@@ -24058,8 +24143,8 @@
       "router": "router",
       "method": "POST",
       "path": "/ncrs",
-      "line": 524,
-      "lines": 60,
+      "line": 532,
+      "lines": 68,
       "guards": [],
       "models": [
        "InspectionRecord",
@@ -24069,9 +24154,10 @@
        "WorkCenter",
        "Heat",
        "Organization",
+       "SpcViolation",
        "Nonconformance"
       ],
-      "writes": 3,
+      "writes": 4,
       "transaction": true,
       "findMany": 0,
       "bounded": 0,
@@ -24090,7 +24176,7 @@
       "router": "router",
       "method": "PATCH",
       "path": "/ncrs/:id",
-      "line": 583,
+      "line": 599,
       "lines": 43,
       "guards": [],
       "models": [
@@ -24115,7 +24201,7 @@
       "router": "router",
       "method": "POST",
       "path": "/ncrs/:id/propose",
-      "line": 625,
+      "line": 641,
       "lines": 15,
       "guards": [],
       "models": [],
@@ -24138,7 +24224,7 @@
       "router": "router",
       "method": "POST",
       "path": "/ncrs/:id/mrb",
-      "line": 639,
+      "line": 655,
       "lines": 22,
       "guards": [],
       "models": [
@@ -24163,7 +24249,7 @@
       "router": "router",
       "method": "POST",
       "path": "/ncrs/:id/close",
-      "line": 660,
+      "line": 676,
       "lines": 16,
       "guards": [],
       "models": [],
@@ -24186,17 +24272,15 @@
       "router": "router",
       "method": "POST",
       "path": "/ncrs/:id/cancel",
-      "line": 675,
-      "lines": 53,
+      "line": 691,
+      "lines": 45,
       "guards": [],
-      "models": [
-       "InspectionMeasurement"
-      ],
+      "models": [],
       "writes": 0,
       "transaction": false,
-      "findMany": 1,
+      "findMany": 0,
       "bounded": 0,
-      "listsNoTake": 1,
+      "listsNoTake": 0,
       "validates": false,
       "tryCatch": false,
       "raw": false,
@@ -24211,33 +24295,11 @@
       "router": "router",
       "method": "GET",
       "path": "/spc/series",
-      "line": 727,
-      "lines": 7,
-      "guards": [],
-      "models": [],
-      "writes": 0,
-      "transaction": false,
-      "findMany": 0,
-      "bounded": 0,
-      "listsNoTake": 0,
-      "validates": false,
-      "tryCatch": false,
-      "raw": false,
-      "usesUser": false,
-      "scopesOrg": false,
-      "scopesLocation": false,
-      "scopesCustomer": false,
-      "audit": false,
-      "inMemory": false
-     },
-     {
-      "router": "router",
-      "method": "GET",
-      "path": "/spc/chart",
-      "line": 733,
-      "lines": 25,
+      "line": 735,
+      "lines": 29,
       "guards": [],
       "models": [
+       "SpcViolation",
        "InspectionCharacteristic",
        "WorkCenter"
       ],
@@ -24259,16 +24321,218 @@
      {
       "router": "router",
       "method": "GET",
+      "path": "/spc/chart",
+      "line": 763,
+      "lines": 34,
+      "guards": [],
+      "models": [
+       "SpcControlLimit",
+       "SpcViolation"
+      ],
+      "writes": 0,
+      "transaction": false,
+      "findMany": 1,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": false,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "GET",
+      "path": "/spc/limits/preview",
+      "line": 796,
+      "lines": 8,
+      "guards": [],
+      "models": [],
+      "writes": 0,
+      "transaction": false,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": false,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "POST",
+      "path": "/spc/limits",
+      "line": 803,
+      "lines": 22,
+      "guards": [],
+      "models": [
+       "SpcControlLimit"
+      ],
+      "writes": 1,
+      "transaction": false,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": true,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "DELETE",
+      "path": "/spc/limits/:id",
+      "line": 824,
+      "lines": 10,
+      "guards": [],
+      "models": [
+       "SpcControlLimit"
+      ],
+      "writes": 1,
+      "transaction": false,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": false,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "GET",
+      "path": "/spc/alerts",
+      "line": 833,
+      "lines": 52,
+      "guards": [],
+      "models": [
+       "SpcViolation",
+       "Asset"
+      ],
+      "writes": 0,
+      "transaction": false,
+      "findMany": 2,
+      "bounded": 1,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": false,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "POST",
+      "path": "/spc/alerts/acknowledge",
+      "line": 884,
+      "lines": 17,
+      "guards": [],
+      "models": [
+       "SpcViolation"
+      ],
+      "writes": 1,
+      "transaction": false,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": true,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "POST",
+      "path": "/spc/violations/:id/maintenance-order",
+      "line": 900,
+      "lines": 32,
+      "guards": [],
+      "models": [
+       "SpcViolation",
+       "WorkCenter",
+       "Asset",
+       "MaintenanceOrder"
+      ],
+      "writes": 2,
+      "transaction": true,
+      "findMany": 1,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": true,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "POST",
+      "path": "/spc/scan",
+      "line": 931,
+      "lines": 7,
+      "guards": [],
+      "models": [],
+      "writes": 0,
+      "transaction": false,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": false,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "GET",
       "path": "/dashboard",
-      "line": 757,
-      "lines": 64,
+      "line": 937,
+      "lines": 69,
       "guards": [],
       "models": [
        "InspectionRecord",
        "Nonconformance",
        "JobInspection",
        "QCHold",
-       "InspectionMeasurement"
+       "InspectionMeasurement",
+       "SpcViolation"
       ],
       "writes": 0,
       "transaction": false,
@@ -24289,7 +24553,7 @@
       "router": "router",
       "method": "GET",
       "path": "/trace/search",
-      "line": 820,
+      "line": 1005,
       "lines": 13,
       "guards": [],
       "models": [],
@@ -24312,7 +24576,7 @@
       "router": "router",
       "method": "GET",
       "path": "/trace",
-      "line": 832,
+      "line": 1017,
       "lines": 131,
       "guards": [],
       "models": [
@@ -24354,6 +24618,7 @@
      "src/backend/src/lib/holds.js",
      "src/backend/src/lib/roleStore.js",
      "src/backend/src/lib/spc.js",
+     "src/backend/src/services/spcWatch.js",
      "src/backend/src/lib/qualityRules.js"
     ],
     "moduleLevelState": [],
@@ -55279,7 +55544,7 @@
     "router": "router",
     "method": "GET",
     "path": "/options",
-    "line": 64,
+    "line": 65,
     "lines": 56,
     "guards": [],
     "models": [
@@ -55320,7 +55585,7 @@
     "router": "router",
     "method": "GET",
     "path": "/lookup",
-    "line": 119,
+    "line": 120,
     "lines": 18,
     "guards": [],
     "models": [],
@@ -55352,7 +55617,7 @@
     "router": "router",
     "method": "GET",
     "path": "/plans",
-    "line": 136,
+    "line": 137,
     "lines": 10,
     "guards": [],
     "models": [
@@ -55386,7 +55651,7 @@
     "router": "router",
     "method": "GET",
     "path": "/plans/:id",
-    "line": 145,
+    "line": 146,
     "lines": 9,
     "guards": [],
     "models": [
@@ -55420,7 +55685,7 @@
     "router": "router",
     "method": "POST",
     "path": "/plans",
-    "line": 153,
+    "line": 154,
     "lines": 17,
     "guards": [],
     "models": [
@@ -55454,7 +55719,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/plans/:id",
-    "line": 169,
+    "line": 170,
     "lines": 37,
     "guards": [],
     "models": [
@@ -55489,7 +55754,7 @@
     "router": "router",
     "method": "POST",
     "path": "/plans/:id/status",
-    "line": 205,
+    "line": 206,
     "lines": 10,
     "guards": [],
     "models": [
@@ -55523,7 +55788,7 @@
     "router": "router",
     "method": "DELETE",
     "path": "/plans/:id",
-    "line": 214,
+    "line": 215,
     "lines": 43,
     "guards": [],
     "models": [
@@ -55557,7 +55822,7 @@
     "router": "router",
     "method": "GET",
     "path": "/records",
-    "line": 256,
+    "line": 257,
     "lines": 22,
     "guards": [],
     "models": [
@@ -55592,7 +55857,7 @@
     "router": "router",
     "method": "GET",
     "path": "/records/:id",
-    "line": 277,
+    "line": 278,
     "lines": 7,
     "guards": [],
     "models": [
@@ -55626,8 +55891,8 @@
     "router": "router",
     "method": "POST",
     "path": "/records",
-    "line": 283,
-    "lines": 73,
+    "line": 284,
+    "lines": 80,
     "guards": [],
     "models": [
      "InspectionPlan",
@@ -55664,7 +55929,7 @@
     "router": "router",
     "method": "GET",
     "path": "/test-results",
-    "line": 355,
+    "line": 363,
     "lines": 16,
     "guards": [],
     "models": [
@@ -55698,7 +55963,7 @@
     "router": "router",
     "method": "POST",
     "path": "/test-results",
-    "line": 370,
+    "line": 378,
     "lines": 81,
     "guards": [],
     "models": [
@@ -55735,7 +56000,7 @@
     "router": "router",
     "method": "GET",
     "path": "/ncrs",
-    "line": 450,
+    "line": 458,
     "lines": 36,
     "guards": [],
     "models": [
@@ -55772,7 +56037,7 @@
     "router": "router",
     "method": "GET",
     "path": "/ncrs/:id",
-    "line": 485,
+    "line": 493,
     "lines": 40,
     "guards": [],
     "models": [
@@ -55808,8 +56073,8 @@
     "router": "router",
     "method": "POST",
     "path": "/ncrs",
-    "line": 524,
-    "lines": 60,
+    "line": 532,
+    "lines": 68,
     "guards": [],
     "models": [
      "InspectionRecord",
@@ -55819,9 +56084,10 @@
      "WorkCenter",
      "Heat",
      "Organization",
+     "SpcViolation",
      "Nonconformance"
     ],
-    "writes": 3,
+    "writes": 4,
     "transaction": true,
     "findMany": 0,
     "bounded": 0,
@@ -55849,7 +56115,7 @@
     "router": "router",
     "method": "PATCH",
     "path": "/ncrs/:id",
-    "line": 583,
+    "line": 599,
     "lines": 43,
     "guards": [],
     "models": [
@@ -55883,7 +56149,7 @@
     "router": "router",
     "method": "POST",
     "path": "/ncrs/:id/propose",
-    "line": 625,
+    "line": 641,
     "lines": 15,
     "guards": [],
     "models": [],
@@ -55915,7 +56181,7 @@
     "router": "router",
     "method": "POST",
     "path": "/ncrs/:id/mrb",
-    "line": 639,
+    "line": 655,
     "lines": 22,
     "guards": [],
     "models": [
@@ -55949,7 +56215,7 @@
     "router": "router",
     "method": "POST",
     "path": "/ncrs/:id/close",
-    "line": 660,
+    "line": 676,
     "lines": 16,
     "guards": [],
     "models": [],
@@ -55981,17 +56247,15 @@
     "router": "router",
     "method": "POST",
     "path": "/ncrs/:id/cancel",
-    "line": 675,
-    "lines": 53,
+    "line": 691,
+    "lines": 45,
     "guards": [],
-    "models": [
-     "InspectionMeasurement"
-    ],
+    "models": [],
     "writes": 0,
     "transaction": false,
-    "findMany": 1,
+    "findMany": 0,
     "bounded": 0,
-    "listsNoTake": 1,
+    "listsNoTake": 0,
     "validates": false,
     "tryCatch": false,
     "raw": false,
@@ -56015,10 +56279,14 @@
     "router": "router",
     "method": "GET",
     "path": "/spc/series",
-    "line": 727,
-    "lines": 7,
+    "line": 735,
+    "lines": 29,
     "guards": [],
-    "models": [],
+    "models": [
+     "SpcViolation",
+     "InspectionCharacteristic",
+     "WorkCenter"
+    ],
     "writes": 0,
     "transaction": false,
     "findMany": 0,
@@ -56047,16 +56315,16 @@
     "router": "router",
     "method": "GET",
     "path": "/spc/chart",
-    "line": 733,
-    "lines": 25,
+    "line": 763,
+    "lines": 34,
     "guards": [],
     "models": [
-     "InspectionCharacteristic",
-     "WorkCenter"
+     "SpcControlLimit",
+     "SpcViolation"
     ],
     "writes": 0,
     "transaction": false,
-    "findMany": 0,
+    "findMany": 1,
     "bounded": 0,
     "listsNoTake": 0,
     "validates": false,
@@ -56081,16 +56349,227 @@
    {
     "router": "router",
     "method": "GET",
+    "path": "/spc/limits/preview",
+    "line": 796,
+    "lines": 8,
+    "guards": [],
+    "models": [],
+    "writes": 0,
+    "transaction": false,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": false,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": false,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/production-quality/spc/limits/preview",
+    "key": "GET /api/production-quality/spc/limits/preview",
+    "file": "src/backend/src/routes/productionQuality.js",
+    "mount": "/api/production-quality",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "POST",
+    "path": "/spc/limits",
+    "line": 803,
+    "lines": 22,
+    "guards": [],
+    "models": [
+     "SpcControlLimit"
+    ],
+    "writes": 1,
+    "transaction": false,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": false,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": true,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/production-quality/spc/limits",
+    "key": "POST /api/production-quality/spc/limits",
+    "file": "src/backend/src/routes/productionQuality.js",
+    "mount": "/api/production-quality",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "DELETE",
+    "path": "/spc/limits/:id",
+    "line": 824,
+    "lines": 10,
+    "guards": [],
+    "models": [
+     "SpcControlLimit"
+    ],
+    "writes": 1,
+    "transaction": false,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": false,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": false,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/production-quality/spc/limits/:id",
+    "key": "DELETE /api/production-quality/spc/limits/:id",
+    "file": "src/backend/src/routes/productionQuality.js",
+    "mount": "/api/production-quality",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "GET",
+    "path": "/spc/alerts",
+    "line": 833,
+    "lines": 52,
+    "guards": [],
+    "models": [
+     "SpcViolation",
+     "Asset"
+    ],
+    "writes": 0,
+    "transaction": false,
+    "findMany": 2,
+    "bounded": 1,
+    "listsNoTake": 0,
+    "validates": false,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": false,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/production-quality/spc/alerts",
+    "key": "GET /api/production-quality/spc/alerts",
+    "file": "src/backend/src/routes/productionQuality.js",
+    "mount": "/api/production-quality",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "POST",
+    "path": "/spc/alerts/acknowledge",
+    "line": 884,
+    "lines": 17,
+    "guards": [],
+    "models": [
+     "SpcViolation"
+    ],
+    "writes": 1,
+    "transaction": false,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": false,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": true,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/production-quality/spc/alerts/acknowledge",
+    "key": "POST /api/production-quality/spc/alerts/acknowledge",
+    "file": "src/backend/src/routes/productionQuality.js",
+    "mount": "/api/production-quality",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "POST",
+    "path": "/spc/violations/:id/maintenance-order",
+    "line": 900,
+    "lines": 32,
+    "guards": [],
+    "models": [
+     "SpcViolation",
+     "WorkCenter",
+     "Asset",
+     "MaintenanceOrder"
+    ],
+    "writes": 2,
+    "transaction": true,
+    "findMany": 1,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": false,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": true,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/production-quality/spc/violations/:id/maintenance-order",
+    "key": "POST /api/production-quality/spc/violations/:id/maintenance-order",
+    "file": "src/backend/src/routes/productionQuality.js",
+    "mount": "/api/production-quality",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "POST",
+    "path": "/spc/scan",
+    "line": 931,
+    "lines": 7,
+    "guards": [],
+    "models": [],
+    "writes": 0,
+    "transaction": false,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": false,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": false,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/production-quality/spc/scan",
+    "key": "POST /api/production-quality/spc/scan",
+    "file": "src/backend/src/routes/productionQuality.js",
+    "mount": "/api/production-quality",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "GET",
     "path": "/dashboard",
-    "line": 757,
-    "lines": 64,
+    "line": 937,
+    "lines": 69,
     "guards": [],
     "models": [
      "InspectionRecord",
      "Nonconformance",
      "JobInspection",
      "QCHold",
-     "InspectionMeasurement"
+     "InspectionMeasurement",
+     "SpcViolation"
     ],
     "writes": 0,
     "transaction": false,
@@ -56120,7 +56599,7 @@
     "router": "router",
     "method": "GET",
     "path": "/trace/search",
-    "line": 820,
+    "line": 1005,
     "lines": 13,
     "guards": [],
     "models": [],
@@ -56152,7 +56631,7 @@
     "router": "router",
     "method": "GET",
     "path": "/trace",
-    "line": 832,
+    "line": 1017,
     "lines": 131,
     "guards": [],
     "models": [
@@ -61893,7 +62372,8 @@
      "src/backend/src/routes/workCenters.js",
      "src/backend/src/services/cockpitService.js",
      "src/backend/src/services/digitalTwinService.js",
-     "src/backend/src/services/simulationService.js"
+     "src/backend/src/services/simulationService.js",
+     "src/backend/src/services/spcWatch.js"
     ],
     "write": [
      "src/backend/src/routes/dispatchRoutes.js",
@@ -62221,6 +62701,7 @@
      "src/backend/src/routes/assets.js",
      "src/backend/src/routes/maintenance.js",
      "src/backend/src/routes/maintenanceOrders.js",
+     "src/backend/src/routes/productionQuality.js",
      "src/backend/src/services/digitalTwinService.js"
     ],
     "write": [
@@ -62255,10 +62736,12 @@
      "src/backend/src/routes/aiAssistant.js",
      "src/backend/src/routes/maintenance.js",
      "src/backend/src/routes/maintenanceOrders.js",
+     "src/backend/src/routes/productionQuality.js",
      "src/backend/src/services/peopleAssets.js"
     ],
     "write": [
      "src/backend/src/routes/maintenanceOrders.js",
+     "src/backend/src/routes/productionQuality.js",
      "src/backend/src/services/peopleAssets.js"
     ]
    },
@@ -62860,11 +63343,13 @@
    },
    "ExceptionEvent": {
     "read": [
-     "src/backend/src/routes/eventsV1.js"
+     "src/backend/src/routes/eventsV1.js",
+     "src/backend/src/services/spcWatch.js"
     ],
     "write": [
      "src/backend/src/routes/eventsV1.js",
-     "src/backend/src/seeds/demo/index.js"
+     "src/backend/src/seeds/demo/index.js",
+     "src/backend/src/services/spcWatch.js"
     ]
    },
    "InventoryCatalogItem": {
@@ -63193,7 +63678,8 @@
    },
    "InspectionCharacteristic": {
     "read": [
-     "src/backend/src/routes/productionQuality.js"
+     "src/backend/src/routes/productionQuality.js",
+     "src/backend/src/services/spcWatch.js"
     ],
     "write": [
      "src/backend/src/routes/productionQuality.js"
@@ -63201,7 +63687,8 @@
    },
    "InspectionRecord": {
     "read": [
-     "src/backend/src/routes/productionQuality.js"
+     "src/backend/src/routes/productionQuality.js",
+     "src/backend/src/services/spcWatch.js"
     ],
     "write": [
      "src/backend/src/routes/productionQuality.js"
@@ -63209,9 +63696,29 @@
    },
    "InspectionMeasurement": {
     "read": [
-     "src/backend/src/routes/productionQuality.js"
+     "src/backend/src/routes/productionQuality.js",
+     "src/backend/src/services/spcWatch.js"
     ],
     "write": []
+   },
+   "SpcControlLimit": {
+    "read": [
+     "src/backend/src/routes/productionQuality.js",
+     "src/backend/src/services/spcWatch.js"
+    ],
+    "write": [
+     "src/backend/src/routes/productionQuality.js"
+    ]
+   },
+   "SpcViolation": {
+    "read": [
+     "src/backend/src/routes/productionQuality.js",
+     "src/backend/src/services/spcWatch.js"
+    ],
+    "write": [
+     "src/backend/src/routes/productionQuality.js",
+     "src/backend/src/services/spcWatch.js"
+    ]
    },
    "Nonconformance": {
     "read": [
@@ -66270,7 +66777,7 @@
    },
    {
     "file": "help/manualContent.js",
-    "lines": 3550,
+    "lines": 3559,
     "reachable": true,
     "useState": 0,
     "useEffect": 0,
@@ -68160,7 +68667,7 @@
    },
    {
     "file": "pages/ProductionQuality/InspectionExecution.jsx",
-    "lines": 646,
+    "lines": 652,
     "reachable": true,
     "useState": 45,
     "useEffect": 5,
@@ -68178,7 +68685,7 @@
    },
    {
     "file": "pages/ProductionQuality/NCRManagement.jsx",
-    "lines": 439,
+    "lines": 440,
     "reachable": true,
     "useState": 23,
     "useEffect": 2,
@@ -68214,14 +68721,32 @@
    },
    {
     "file": "pages/ProductionQuality/SPCChartsPage.jsx",
-    "lines": 208,
+    "lines": 251,
     "reachable": true,
-    "useState": 7,
-    "useEffect": 3,
+    "useState": 11,
+    "useEffect": 4,
     "ts": false,
     "dialogs": 0,
     "tables": 2,
     "forms": 3,
+    "ariaLabels": 3,
+    "iconButtons": 0,
+    "consoleLog": 0,
+    "todo": 0,
+    "alerts": 0,
+    "timers": 0,
+    "clears": 0
+   },
+   {
+    "file": "pages/ProductionQuality/SpcAlerts.jsx",
+    "lines": 258,
+    "reachable": true,
+    "useState": 19,
+    "useEffect": 1,
+    "ts": false,
+    "dialogs": 3,
+    "tables": 1,
+    "forms": 6,
     "ariaLabels": 3,
     "iconButtons": 0,
     "consoleLog": 0,
@@ -70337,6 +70862,12 @@
     "mocks": 0
    },
    {
+    "file": "src/backend/test/spc-watch.test.js",
+    "tests": 10,
+    "importsDb": false,
+    "mocks": 0
+   },
+   {
     "file": "src/backend/test/startToFloor.test.js",
     "tests": 6,
     "importsDb": false,
@@ -71157,6 +71688,11 @@
     "file": "qa/sim/ui-smoke.cjs",
     "lines": 63,
     "checks": 0
+   },
+   {
+    "file": "qa/sim/ui-spc.cjs",
+    "lines": 225,
+    "checks": 41
    },
    {
     "file": "qa/sim/ui-staff-no-branch.cjs",

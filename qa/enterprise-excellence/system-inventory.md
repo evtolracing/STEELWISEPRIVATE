@@ -1,6 +1,6 @@
 # System inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 1abe382. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 0288328. Do not edit by hand: change the source and rerun.
 
 Every figure here is counted from the code or measured in a test run. The module map itself (which files make a module, and its classification) is written by hand in `qa/tools/excellence-modules.mjs`.
 
@@ -10,14 +10,14 @@ Every figure here is counted from the code or measured in a test run. The module
 |---|---:|
 | Modules | 51 |
 | Server route files | 86 |
-| API routes (each address counted; two route files are mounted twice) | 869 |
-| API routes that change data | 478 |
-| Database tables in the schema | 196 |
+| API routes (each address counted; two route files are mounted twice) | 876 |
+| API routes that change data | 483 |
+| Database tables in the schema | 198 |
 | Enumerations | 96 |
-| Migrations | 68 |
+| Migrations | 69 |
 | Screens (routes in the browser) | 139 |
-| Frontend source files | 361 (82,361 lines) |
-| Server route code | 30,240 lines |
+| Frontend source files | 362 (82,678 lines) |
+| Server route code | 30,434 lines |
 | Background jobs, queues, schedules, event bus | 0 |
 | Email or text providers | 0 |
 | Outside services called | 4 (three AI providers, one voice provider) plus partner webhooks |
@@ -856,7 +856,7 @@ Finding B-014.
 
 | File | Lines | Pieces of state (useState) |
 |---|---:|---:|
-| src/frontend/src/help/manualContent.js | 3550 | 0 |
+| src/frontend/src/help/manualContent.js | 3559 | 0 |
 | src/frontend/src/router/AppRouter.jsx | 1523 | 0 |
 | src/frontend/src/pages/Admin/StaffManagementPage.jsx | 1333 | 35 |
 | src/frontend/src/pages/OpsCockpit/OpsCockpitPage.jsx | 1093 | 14 |
@@ -878,7 +878,7 @@ Finding B-014.
 | src/frontend/src/pages/Maintenance/AssetRegistry.jsx | 654 | 19 |
 | src/backend/src/routes/jobs.js | 1379 | |
 | src/backend/src/routes/safety.js | 1222 | |
-| src/backend/src/routes/productionQuality.js | 996 | |
+| src/backend/src/routes/productionQuality.js | 1190 | |
 | src/backend/src/routes/stopWork.js | 991 | |
 | src/backend/src/routes/supplierQuality.js | 960 | |
 | src/backend/src/routes/dispatchRoutes.js | 872 | |
@@ -897,12 +897,12 @@ Finding B-014.
 | Files over 1,000 lines | 5 |
 | TypeScript files | 0 |
 | Icon-only buttons | 220 |
-| aria-label attributes | 273 |
+| aria-label attributes | 276 |
 | Browser alert or confirm calls | 0 in 0 files |
 | Timers started (setInterval, setTimeout) | 51 |
 | Timers cleared | 41 |
 | console.log calls | 3 |
-| Dialogs | 166 |
+| Dialogs | 169 |
 | Frontend unit test files | 0 |
 
 ## Not yet placed in a module

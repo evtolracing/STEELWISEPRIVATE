@@ -37,7 +37,7 @@ function CostFields({ value, onChange, disabled }) {
 }
 
 export function NewNcrDialog({ options, preset, onClose, onSaved }) {
-  const [form, setForm] = useState({ source: preset?.source || 'IN_PROCESS', severity: 'MINOR', defectCode: '', title: '', description: '', qtyAffected: '', unit: 'EA', workCenterId: preset?.workCenterId || '', placeHold: true, carReference: '' })
+  const [form, setForm] = useState({ source: preset?.source || 'IN_PROCESS', severity: preset?.severity || 'MINOR', defectCode: preset?.defectCode || '', title: preset?.title || '', description: preset?.description || '', qtyAffected: '', unit: 'EA', workCenterId: preset?.workCenterId || '', placeHold: true, carReference: '' })
   const [job, setJob] = useState(preset?.job || null)
   const [coil, setCoil] = useState(preset?.coil || null)
   const [order, setOrder] = useState(null)
@@ -54,7 +54,7 @@ export function NewNcrDialog({ options, preset, onClose, onSaved }) {
     try {
       const saved = await pq.post('/ncrs', {
         ...form, ...costs, jobId: job?.id, coilId: coil?.id, orderId: order?.id, customerId: customer?.id || order?.customerId || undefined,
-        workCenterId: form.workCenterId || undefined, inspectionRecordId: preset?.inspectionRecordId,
+        workCenterId: form.workCenterId || undefined, inspectionRecordId: preset?.inspectionRecordId, spcViolationId: preset?.spcViolationId,
       }, key.current)
       onSaved(saved)
     } catch (e) { setError(errorText(e, 'The NCR did not save')) } finally { setBusy(false) }
@@ -66,6 +66,7 @@ export function NewNcrDialog({ options, preset, onClose, onSaved }) {
       <DialogContent dividers>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         {preset?.recordNumber && <Alert severity="info" sx={{ mb: 2 }}>Raised from failed inspection {preset.recordNumber}.</Alert>}
+        {preset?.spcViolationId && <Alert severity="info" sx={{ mb: 2 }}>Raised from the SPC alert on {preset.chartName}. The NCR answers every open flag on that chart.</Alert>}
         <Grid container spacing={2}>
           <Grid item xs={12} sm={4}>
             <TextField select fullWidth size="small" label="Found at" value={form.source} onChange={(e) => set({ source: e.target.value })}>

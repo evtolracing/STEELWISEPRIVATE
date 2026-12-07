@@ -11,6 +11,8 @@
  * Control limits come from history: the first `baseline` subgroups of the period (25 by default,
  * the usual minimum for a trial chart). Later points are judged against those limits, so a shift or
  * a drift after the baseline shows as a violation instead of widening the limits that should catch it.
+ * Limits can also be locked (SpcControlLimit, 2026-12-07): once a quality manager judges a process
+ * stable, its limits are stored and every later chart is judged against them, whatever period is shown.
  * Every violation of the period is returned and marked on the chart. `inControl` is about the present:
  * true when none of the latest 25 inspections breaks a rule, so a shift that was found and corrected
  * weeks ago stays in the chart's history without keeping the process on today's trouble list.
@@ -142,23 +144,38 @@ function judged(values, line) {
  *   options    { baseline, lsl, usl }
  * Returns { type: 'XBAR_R' | 'I_MR' | 'NONE', n, points, primary, secondary, violations, capability, ... }.
  */
-export function controlChart(subgroups, { baseline = DEFAULT_BASELINE, lsl = null, usl = null } = {}) {
+export function controlChart(subgroups, { baseline = DEFAULT_BASELINE, lsl = null, usl = null, locked = null } = {}) {
   const clean = subgroups
     .map((g) => ({ ...g, values: (g.values || []).map(Number).filter(finite) }))
     .filter((g) => g.values.length);
-  const n = Math.min(usualSize(clean), 10);
+  const fixed = usableLock(locked);
+  const n = fixed ? fixed.n : Math.min(usualSize(clean), 10);
   const used = clean.filter((g) => g.values.length === n);
   const skipped = clean.length - used.length;
   const all = used.flatMap((g) => g.values);
-  const base = { n, subgroupCount: used.length, skipped, baselineCount: 0, rules: RULES };
-  if (used.length < MIN_POINTS) {
-    return { ...base, type: 'NONE', reason: `At least ${MIN_POINTS} inspections are needed before control limits mean anything (there ${used.length === 1 ? 'is' : 'are'} ${used.length}).`, points: [], violations: [], inControl: null, capability: capability({ values: all, lsl, usl, sigmaWithin: null }) };
+  const base = { n, subgroupCount: used.length, skipped, baselineCount: 0, rules: RULES, locked: Boolean(fixed) };
+  const needed = fixed ? 1 : MIN_POINTS;
+  if (used.length < needed) {
+    const reason = fixed
+      ? `The limits are locked for inspections of ${n} reading${n === 1 ? '' : 's'}, and there is none in this period.`
+      : `At least ${MIN_POINTS} inspections are needed before control limits mean anything (there ${used.length === 1 ? 'is' : 'are'} ${used.length}).`;
+    return { ...base, type: 'NONE', reason, points: [], violations: [], inControl: null, capability: capability({ values: all, lsl, usl, sigmaWithin: null }) };
   }
-  const baseN = Math.max(Math.min(Number(baseline) > 0 ? Math.floor(Number(baseline)) : used.length, used.length), Math.min(MIN_POINTS, used.length));
+  const baseN = fixed ? 0 : Math.max(Math.min(Number(baseline) > 0 ? Math.floor(Number(baseline)) : used.length, used.length), Math.min(MIN_POINTS, used.length));
   const head = used.slice(0, baseN);
   let type; let primaryValues; let secondaryValues; let primary; let secondary; let sigmaWithin;
 
-  if (n === 1) {
+  if (fixed) {
+    type = fixed.type;
+    primaryValues = type === 'I_MR' ? used.map((g) => g.values[0]) : used.map((g) => mean(g.values));
+    secondaryValues = type === 'I_MR'
+      ? primaryValues.map((v, i) => (i === 0 ? null : Math.abs(v - primaryValues[i - 1])))
+      : used.map((g) => Math.max(...g.values) - Math.min(...g.values));
+    primary = limits(fixed.primary.center, fixed.primary.lcl, fixed.primary.ucl);
+    secondary = limits(fixed.secondary.center, fixed.secondary.lcl, fixed.secondary.ucl);
+    const ranges = type === 'I_MR' ? secondaryValues.slice(1) : secondaryValues;
+    sigmaWithin = ranges.length ? mean(ranges) / (type === 'I_MR' ? 1.128 : CONSTANTS[n].d2) : 0;
+  } else if (n === 1) {
     type = 'I_MR';
     primaryValues = used.map((g) => g.values[0]);
     secondaryValues = primaryValues.map((v, i) => (i === 0 ? null : Math.abs(v - primaryValues[i - 1])));
@@ -186,8 +203,9 @@ export function controlChart(subgroups, { baseline = DEFAULT_BASELINE, lsl = nul
   // The range chart is judged from its first real point (a moving range has none for the first reading).
   const offset = type === 'I_MR' ? 1 : 0;
   const sFlags = westernElectric(secondaryValues.slice(offset), secondary.center, secondary.sigma);
+  const inLockedBaseline = (g) => Boolean(fixed?.baselineFrom && fixed?.baselineTo && g.at >= new Date(fixed.baselineFrom) && g.at <= new Date(fixed.baselineTo));
   const points = used.map((g, i) => ({
-    key: g.key, at: g.at, label: g.label || null, inBaseline: i < baseN,
+    key: g.key, at: g.at, label: g.label || null, inBaseline: fixed ? inLockedBaseline(g) : i < baseN,
     value: p[i].value, rules: p[i].rules,
     range: round(secondaryValues[i]), rangeRules: i >= offset ? sFlags[i - offset].filter((r) => r === 1) : [],
     readings: g.values.map((v) => round(v)),
@@ -199,11 +217,58 @@ export function controlChart(subgroups, { baseline = DEFAULT_BASELINE, lsl = nul
   const cap = capability({ values: all, lsl, usl, sigmaWithin });
   const recent = violations.filter((v) => v.index >= points.length - RECENT_POINTS);
   return {
-    ...base, type, baselineCount: head.length,
-    baselineFrom: head[0]?.at || null, baselineTo: head[head.length - 1]?.at || null,
+    ...base, type, baselineCount: fixed ? fixed.baselineCount : head.length,
+    baselineFrom: fixed ? fixed.baselineFrom : head[0]?.at || null, baselineTo: fixed ? fixed.baselineTo : head[head.length - 1]?.at || null,
     primary, secondary, points, violations,
     inControl: recent.length === 0, recentViolations: recent.length,
     lastViolationAt: violations.length ? violations[violations.length - 1].at : null,
     capability: { ...cap, grade: capabilityGrade(cap.cpk) },
   };
 }
+
+/**
+ * Locked limits as controlChart uses them, or null when they cannot be used: a lock names its chart
+ * type, its subgroup size and both lines' center and limits. A malformed row is ignored rather than
+ * trusted, so the chart falls back to limits from the period instead of judging against nonsense.
+ */
+export function usableLock(locked) {
+  if (!locked) return null;
+  const n = Number(locked.n);
+  const type = locked.type || locked.chartType;
+  if (!Number.isInteger(n) || n < 1 || n > 10) return null;
+  if (!((type === 'I_MR' && n === 1) || (type === 'XBAR_R' && n >= 2))) return null;
+  const line = (l) => (l && [l.center, l.lcl, l.ucl].map(Number).every(finite) && Number(l.ucl) >= Number(l.center) && Number(l.center) >= Number(l.lcl)
+    ? { center: Number(l.center), lcl: Number(l.lcl), ucl: Number(l.ucl) } : null);
+  const primary = line(locked.primary || { center: locked.centerLine, lcl: locked.lcl, ucl: locked.ucl });
+  const secondary = line(locked.secondary || { center: locked.rangeCenter, lcl: locked.rangeLcl, ucl: locked.rangeUcl });
+  if (!primary || !secondary) return null;
+  return { type, n, primary, secondary, baselineFrom: locked.baselineFrom || null, baselineTo: locked.baselineTo || null, baselineCount: Number(locked.baselineCount) || 0 };
+}
+
+/**
+ * What would be locked from a chart worked out from its baseline: the limits, the subgroup size and
+ * the baseline's span. `flagged` counts the baseline's own points that break a rule: a baseline with
+ * flags is not a stable process, so locking it needs the person to say they mean it.
+ */
+export function lockFrom(chart) {
+  if (!chart || chart.type === 'NONE') return { error: chart?.reason || 'There is no chart to lock' };
+  const flagged = chart.violations.filter((v) => chart.points[v.index]?.inBaseline);
+  return {
+    value: {
+      chartType: chart.type, n: chart.n,
+      centerLine: chart.primary.center, lcl: chart.primary.lcl, ucl: chart.primary.ucl,
+      rangeCenter: chart.secondary.center, rangeLcl: chart.secondary.lcl, rangeUcl: chart.secondary.ucl,
+      baselineCount: chart.baselineCount, baselineFrom: chart.baselineFrom, baselineTo: chart.baselineTo,
+    },
+    flagged: flagged.length,
+  };
+}
+
+/** The violations a chart shows on the points named (the inspections just recorded, or the latest few). */
+export function violationsAt(chart, keys) {
+  const wanted = new Set(keys);
+  return (chart?.violations || []).filter((v) => wanted.has(v.key));
+}
+
+/** The keys of the latest `count` points of a chart: the inspections that decide whether it is in control now. */
+export const recentKeys = (chart, count = RECENT_POINTS) => (chart?.points || []).slice(-count).map((p) => p.key);

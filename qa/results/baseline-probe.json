@@ -1,11 +1,11 @@
 {
- "base": "http://localhost:3011",
- "at": "2026-12-07T00:07:14.157Z",
+ "base": "http://localhost:3002",
+ "at": "2026-12-07T00:29:22.426Z",
  "sections": {
   "Read-only roles cannot change anything": {
    "pass": true,
-   "summary": "920 write calls as auditor and data analyst, 0 not refused",
-   "tested": 920,
+   "summary": "866 write calls as auditor and data analyst, 0 not refused",
+   "tested": 866,
    "findings": []
   },
   "A second address follows the same department rules": {
@@ -15,33 +15,32 @@
   },
   "Write routes sent an empty body do not crash": {
    "pass": true,
-   "summary": "465 write routes, 0 answered with a server error (allowed: 0), 6 saved a record from nothing",
-   "tested": 465,
+   "summary": "431 write routes, 0 answered with a server error (allowed: 0), 4 saved a record from nothing",
+   "tested": 431,
    "byStatus": {
-    "200": 20,
-    "201": 4,
-    "400": 225,
+    "200": 17,
+    "201": 2,
+    "400": 198,
     "403": 1,
-    "404": 207,
+    "404": 205,
     "405": 2,
-    "410": 2,
-    "501": 4
+    "409": 2,
+    "410": 3,
+    "501": 1
    },
    "findings": [],
    "savedFromNothing": [
     "POST /api/demand-shaping/suggestions → 200",
     "POST /api/work-orders/make-missing-jobs → 200",
     "POST /api/ledger/chart/load-proposed → 201",
-    "POST /api/ledger/reconciliations → 201",
-    "POST /api/pos/sessions → 201",
     "POST /api/executive/forecast/snapshot → 201"
    ]
   },
   "Branch to branch access (reported, not judged)": {
    "pass": true,
-   "summary": "a login whose home branch is DTW read 0 stock rows of another branch → 200; the same login listed orders of every branch → 200; it opened one order by id → 404; it placed a hold on a stock item at the other branch → 400; rows that assign users to branches (UserLocation): 246; to divisions (UserDivision): 0",
+   "summary": "a login whose home branch is GRR read 0 stock rows of another branch → 200; the same login listed orders of every branch → 200; it opened one order by id → 404; it placed a hold on a stock item at the other branch → 400; rows that assign users to branches (UserLocation): 246; to divisions (UserDivision): 0",
    "observations": [
-    "a login whose home branch is DTW read 0 stock rows of another branch → 200",
+    "a login whose home branch is GRR read 0 stock rows of another branch → 200",
     "the same login listed orders of every branch → 200",
     "it opened one order by id → 404",
     "it placed a hold on a stock item at the other branch → 400",

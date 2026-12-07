@@ -6,10 +6,29 @@
  * the same unit cost (cost follows weight). A job's cost is the material its coil work orders used,
  * at that unit cost, plus the time clocked on its steps at the rate on file for each kind of work center.
  *
- * Nothing is assumed. Where a price cannot be turned into a unit cost, or no rate is on file, the
- * figure is left empty and the answer says what is missing. There is no overhead: none is on file.
+ * Material is never assumed: where a price cannot be turned into a unit cost the figure is left empty and the
+ * answer says what is missing. Labor (owner's decision of 2026-12-06, "use industry standard for now"): where a
+ * kind of work center has no rate on file, its time is costed at the standard shop rate in STANDARD_SHOP_RATES,
+ * the answer marks that labor as an estimate and names the kinds, and a rate entered on the kind replaces it at
+ * once. There is no overhead: none is on file.
  * The first functions are pure; jobCost reads the database.
  */
+
+/**
+ * Standard shop rates (operator and machine together) in US dollars an hour, by kind of work center. They are typical job-shop figures for
+ * a metals service center, chosen by engineering as a starting point (2026-12-06); they are not the owner's
+ * figures and not from a published rate card. Used only while a kind has no rate on file.
+ */
+export const STANDARD_SHOP_RATES = Object.freeze({
+  SAW: 65, PLASTIC_SAW: 60, SHEAR: 75, ROUTER: 95, CNC: 100, PLASMA: 110, WATERJET: 130, LASER: 140, PACKOUT: 50,
+});
+export const STANDARD_SHOP_RATE_OTHER = 75;
+/** The rate to cost a kind's time at: the one on file, or the standard one. */
+export function laborRateFor(kindId, rateOnFile) {
+  const onFile = num(rateOnFile);
+  if (onFile != null) return { rate: onFile, standard: false };
+  return { rate: STANDARD_SHOP_RATES[String(kindId || '').toUpperCase()] ?? STANDARD_SHOP_RATE_OTHER, standard: true };
+}
 const num = (v) => (v == null || v === '' ? null : Number(v));
 const round = (v, places) => { const f = 10 ** places; return Math.round((v + Number.EPSILON) * f) / f; };
 const WEIGHT_UNITS = ['LB', 'LBS'];
@@ -45,8 +64,10 @@ export function hoursOf(entry, now = new Date()) {
 /**
  * Adds up a job's cost from facts already read.
  * workOrders: [{ woNumber, status, usedLb, unitCost }] (usedLb: output plus scrap of a completed work order).
- * labor: [{ kind, hours, rate }] one row per kind of work center.
- * Returns amounts (2 places), and `missing`: what stops the total from being complete.
+ * labor: [{ kind, hours, rate, standard }] one row per kind of work center; standard: the rate is the standard
+ * shop rate, not one on file.
+ * Returns amounts (2 places), `missing`: what stops the total from being complete, and `estimates`: what in the
+ * total is costed at a standard rate.
  */
 export function addUpJobCost({ workOrders = [], labor = [] }) {
   const missing = [];
@@ -56,18 +77,20 @@ export function addUpJobCost({ workOrders = [], labor = [] }) {
     if (w.unitCost == null) { materialKnown = false; missing.push(`No cost is on file for the material used on ${w.woNumber}`); continue; }
     material += (Number(w.usedLb) || 0) * Number(w.unitCost);
   }
-  let labour = 0; let laborKnown = true;
+  let labour = 0; let laborKnown = true; const estimates = [];
   for (const l of labor) {
     if (!(l.hours > 0)) continue;
     if (l.rate == null) { laborKnown = false; missing.push(`No labor rate is on file for ${l.kind}`); continue; }
     labour += l.hours * Number(l.rate);
+    if (l.standard) estimates.push(`${l.kind} time is costed at the standard shop rate of $${Number(l.rate).toFixed(2)} an hour because no rate is on file for it`);
   }
   const anything = workOrders.some((w) => w.status === 'COMPLETE') || labor.some((l) => l.hours > 0);
   return {
     materialCost: round(material, 2), materialComplete: materialKnown,
     laborCost: round(labour, 2), laborComplete: laborKnown,
     totalCost: round(material + labour, 2), complete: materialKnown && laborKnown && anything,
-    missing, basis: 'Actual cost per item from the purchase order at receipt; labor at the rate on file for each kind of work center. No overhead is included.',
+    laborEstimated: estimates.length > 0, estimates,
+    missing, basis: 'Actual cost per item from the purchase order at receipt; labor at the rate on file for each kind of work center, or at the standard shop rate where none is on file. No overhead is included.',
   };
 }
 
@@ -110,7 +133,7 @@ export async function jobCost(db, job, material = null, now = new Date()) {
   const byKind = new Map();
   for (const l of logs) { const k = l.dispatchOperation?.requiredWorkCenterType || 'UNKNOWN'; byKind.set(k, (byKind.get(k) || 0) + hoursOf(l, now)); }
   const kinds = byKind.size ? await db.workCenterType.findMany({ where: { id: { in: [...byKind.keys()] } }, select: { id: true, label: true, hourlyRate: true } }) : [];
-  const labor = [...byKind.entries()].map(([kind, hours]) => { const t = kinds.find((x) => x.id === kind); return { kind: t?.label || kind, hours: round(hours, 4), rate: num(t?.hourlyRate) }; });
+  const labor = [...byKind.entries()].map(([kind, hours]) => { const t = kinds.find((x) => x.id === kind); const r = laborRateFor(kind, t?.hourlyRate); return { kind: t?.label || kind, hours: round(hours, 4), rate: r.rate, standard: r.standard }; });
   const cost = addUpJobCost({ workOrders: mat.workOrders.map((w) => ({ woNumber: w.woNumber, status: w.status, usedLb: w._usedLb, unitCost: w._unitCost })), labor });
   return { ...cost, labor: labor.map((l) => ({ ...l, cost: l.rate == null ? null : round(l.hours * l.rate, 2) })) };
 }

@@ -1,13 +1,13 @@
 {
  "base": "http://localhost:3002",
- "at": "2026-12-07T00:06:38.520Z",
- "endpointsInInventory": 920,
- "endpointsSwept": 920,
+ "at": "2026-12-07T00:27:53.917Z",
+ "endpointsInInventory": 906,
+ "endpointsSwept": 906,
  "sections": {
   "No access without signing in": {
    "pass": true,
-   "summary": "880 routes tried with no token, 0 did not refuse (40 documented public or partner routes skipped)",
-   "tested": 880,
+   "summary": "866 routes tried with no token, 0 did not refuse (40 documented public or partner routes skipped)",
+   "tested": 866,
    "findings": []
   },
   "Partner API needs a partner token": {
@@ -23,8 +23,8 @@
   },
   "Customer logins are held to the store": {
    "pass": true,
-   "summary": "855 staff routes tried as a customer, 0 not refused",
-   "tested": 855,
+   "summary": "841 staff routes tried as a customer, 0 not refused",
+   "tested": 841,
    "findings": []
   },
   "Customers and divisions cannot see each other": {
@@ -40,8 +40,8 @@
   },
   "Read routes do not crash on bad input": {
    "pass": true,
-   "summary": "1164 reads, 0 server errors",
-   "tested": 1164,
+   "summary": "1140 reads, 0 server errors",
+   "tested": 1140,
    "byFile": {},
    "findings": []
   },
@@ -73,7 +73,7 @@
   },
   "One customer, one price in every sales channel": {
    "pass": true,
-   "summary": "47 checks, 0 problems",
+   "summary": "43 checks, 0 problems",
    "findings": []
   },
   "Order entry screen follows the order rules": {

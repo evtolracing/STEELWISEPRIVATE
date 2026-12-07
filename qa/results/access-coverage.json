@@ -1,7 +1,7 @@
 {
- "at": "2026-12-07T00:09:32.779Z",
- "changingRoutes": 514,
- "withRule": 407,
+ "at": "2026-12-07T00:29:26.791Z",
+ "changingRoutes": 478,
+ "withRule": 371,
  "guardedInRoute": 16,
  "otherwiseCovered": 91,
  "noRule": 0,

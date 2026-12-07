@@ -1087,6 +1087,7 @@ const manualModules = [
         blocks: [
           { type: 'text', value: 'What an item cost the company is shown only to managers, the inventory manager and buyers. Sales staff see the list price instead. When a rep picks stock for an order line, the line is priced at the list price, never at cost.' },
           { type: 'text', value: 'Stock received against a purchase order takes its cost from the order line. Stock that was on hand before, or was received without an order, has no cost on file until someone enters one. Margin and stock value cannot be worked out for those items, so they are worth clearing.' },
+          { type: 'text', value: 'A job\'s cost is its material plus the time clocked on its steps. Time is costed at the hourly rate on file for each kind of work center. Where a kind has no rate on file, a standard shop rate is used (for example $65 an hour for a saw and $140 for a laser) and the job and the order closeout say that labor is an estimate. To use your own figure, open the Shop Floor, press Manage Types, open the kind and enter its labor rate. Only cost roles see and set rates.' },
           { type: 'steps', items: [
             'Open Inventory and set the cost filter to On hand with no cost on file. The number in brackets is how many items are waiting',
             'Open an item and press Set cost',

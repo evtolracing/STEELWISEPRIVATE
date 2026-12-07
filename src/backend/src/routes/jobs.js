@@ -3,7 +3,8 @@ import prisma from '../lib/db.js';
 import { onJobStatusChange } from '../services/printAutomationService.js';
 import { createJobNumbered } from '../lib/jobNumbers.js';
 import { readStepDetails, stepDetailText, planDefaults } from '../lib/planDetails.js';
-import { JOB_STATUSES, UNFINISHED_JOB_STATUSES, jobMoveError } from '../lib/workflowRules.js';
+import { JOB_STATUSES, UNFINISHED_JOB_STATUSES, handMoveError } from '../lib/workflowRules.js';
+import { setJobPriority, dispatchPriorityFor, expediteJobTx } from '../lib/jobPriority.js';
 import { shipForJob } from './shipments.js';
 import { recordJobAssignment, jobHistory } from '../lib/jobHistory.js';
 import { changeJobStatusTx, sendRefusal, afterProduction } from '../lib/jobGates.js';
@@ -110,7 +111,7 @@ async function editJob(req, res) {
     }
     const moving = body.status !== undefined && body.status !== job.status;
     if (moving) {
-      const why = jobMoveError(job.status, body.status) || await shippedByHandError(job, body.status);
+      const why = handMoveError(job.status, body.status) || await shippedByHandError(job, body.status);
       if (why) return res.status(JOB_STATUSES.includes(body.status) ? 409 : 400).json({ error: why });
     } else if (['COMPLETED', 'CANCELLED'].includes(job.status) && Object.keys(data).length) {
       return res.status(409).json({ error: `A ${job.status.toLowerCase()} job cannot be changed` });
@@ -124,6 +125,8 @@ async function editJob(req, res) {
         from: [job.status], fromError: () => 'This job was changed by someone else a moment ago. Reload it and try again.',
         data, via: 'edit', userId: req.user?.id,
       });
+      // The Shop Floor queues by the plan's priority, so a new priority goes on the plan too (lib/jobPriority.js).
+      if (data.priority !== undefined && data.priority !== before.priority) await setJobPriority(tx, job.id, data.priority);
       if (data.assignedToId !== undefined) await recordJobAssignment(tx, { job: before, fromUserId: before.assignedToId, toUserId: data.assignedToId, userId: req.user?.id });
       return tx.job.findUnique({ where: { id: job.id }, include: JOB_INCLUDE });
     });
@@ -966,7 +969,6 @@ router.post('/:id/plan', async (req, res) => {
       },
     });
 
-    const priorityMap = { 1: 'NORMAL', 2: 'NORMAL', 3: 'NORMAL', 4: 'RUSH', 5: 'HOT' };
 
     // 2. Upsert dispatch job in database (delete old one if re-planning)
     await tx.dispatchJob.deleteMany({ where: { jobId: id } });
@@ -984,7 +986,7 @@ router.post('/:id/plan', async (req, res) => {
         division: division || 'METALS',
         locationId: branchId,
         dueDate: dueDate ? new Date(dueDate) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-        priority: priorityMap[job.priority] || 'NORMAL',
+        priority: dispatchPriorityFor(job.priority),
         customerName: job.order?.buyer?.name || (job.instructions ? job.instructions.split(' - ')[0] : 'Customer'),
         operations: {
           create: operations.map((op, idx) => ({
@@ -1052,7 +1054,7 @@ router.post('/:id/status', async (req, res) => {
 
     const job = await prisma.job.findUnique({ where: { id } });
     if (!job) return res.status(404).json({ error: 'Job not found' });
-    const why = jobMoveError(job.status, status) || await shippedByHandError(job, status);
+    const why = handMoveError(job.status, status) || await shippedByHandError(job, status);
     if (why) return res.status(JOB_STATUSES.includes(status) ? 409 : 400).json({ error: why });
 
     const updateData = {};
@@ -1101,7 +1103,7 @@ router.patch('/:id/status', async (req, res) => {
 
     const prevJob = await prisma.job.findUnique({ where: { id } });
     if (!prevJob) return res.status(404).json({ error: 'Job not found' });
-    const why = jobMoveError(prevJob.status, status) || await shippedByHandError(prevJob, status);
+    const why = handMoveError(prevJob.status, status) || await shippedByHandError(prevJob, status);
     if (why) return res.status(JOB_STATUSES.includes(status) ? 409 : 400).json({ error: why });
     const oldStatus = prevJob.status;
 
@@ -1202,6 +1204,25 @@ router.post('/:id/start', async (req, res) => {
     if (sendRefusal(res, error)) return;
     console.error('Error starting job:', error);
     res.status(500).json({ error: 'Failed to start job' });
+  }
+});
+
+// POST /jobs/:id/expedite - Raise a job's priority one step (at most hot), on the job and on its plan, so the Shop
+// Floor works it sooner. Its stage never changes (owner, 2026-12-07: an expedited job skipped to Waiting QC).
+router.post('/:id/expedite', async (req, res) => {
+  try {
+    const result = await prisma.$transaction((tx) => expediteJobTx(tx, req.params.id));
+    if (result.action !== 'expedited') return res.status(result.jobNumber ? 409 : 404).json({ error: `Job ${result.jobNumber || ''} was not expedited: ${result.reason}.`.replace('Job  ', 'The job ') });
+    await prisma.auditLog.create({
+      data: {
+        category: 'WORKFLOW', eventType: 'JOB_EXPEDITED', severity: 'INFO', action: 'UPDATE', userId: req.user?.id || null,
+        resourceType: 'Job', resourceId: req.params.id, details: { jobNumber: result.jobNumber, priority: result.newPriority, status: result.status },
+      },
+    });
+    res.json({ ...result, message: `Job ${result.jobNumber} is now ${dispatchPriorityFor(result.newPriority).toLowerCase()} priority. It stays ${result.status.toLowerCase().replace(/_/g, ' ')}.` });
+  } catch (error) {
+    console.error('Error expediting job:', error);
+    res.status(500).json({ error: 'Failed to expedite job' });
   }
 });
 

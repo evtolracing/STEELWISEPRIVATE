@@ -1,6 +1,6 @@
 # Module dependency map
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e8352cf. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 1abe382. Do not edit by hand: change the source and rerun.
 
 Two views. The first is the business flow, written by hand in the module map. The second is measured: which tables more than one module touches, and which shared code files the route files import. A change to a shared table or a shared file needs the tests of every module listed beside it.
 
@@ -156,6 +156,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | lib/planDetails.js | dispatchRoutes.js, jobs.js | 2 |
 | lib/listing.js | inventory.js, orders.js | 2 |
 | services/printAutomationService.js | jobs.js, printQueue.js | 2 |
+| lib/jobPriority.js | jobs.js, opsCockpit.js | 2 |
 | lib/jobHistory.js | jobs.js, shipments.js | 2 |
 | lib/productionRules.js | operationsRoutes.js, qcRoutes.js | 2 |
 | lib/orderCloseout.js | orders.js, returns.js | 2 |

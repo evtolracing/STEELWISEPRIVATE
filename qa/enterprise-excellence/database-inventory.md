@@ -1,6 +1,6 @@
 # Database inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e8352cf. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 1abe382. Do not edit by hand: change the source and rerun.
 
 Schema: `src/backend/prisma/schema.prisma`. Row counts and enforced rules are read from the local QA database after a full gate run (2026-12-07 05:55 UTC); they describe test data, not the live database, which was not touched.
 
@@ -347,13 +347,13 @@ InventoryCatalogItem, InventorySite, InventoryUnit, InventoryTransfer, RfidScanE
 | Operator | 21 | 3 | 2 | 3 | OperatorStatus | yes |  | 129 | dispatchRun, adminLocations, dispatchRoutes, operationsRoutes, … | adminLocations, staff |
 | OperatorSkill | 10 | 1 | 1 | 1 |  |  |  | 132 | staff | staff, training |
 | Shift | 13 | 1 | 0 | 2 | ShiftStatus | yes |  | 0 | staff | staff |
-| DispatchJob | 16 | 3 | 1 | 3 |  | yes |  | 311 | dispatchRun, jobGates, adminLocations, jobs, … | jobs |
+| DispatchJob | 16 | 3 | 1 | 3 |  | yes |  | 311 | dispatchRun, jobGates, adminLocations, jobs, … | jobPriority, jobs |
 | DispatchOperation | 21 | 3 | 1 | 4 |  |  |  | 466 | dispatchRun, workCenterGuard, demandShaping, dispatchRoutes, … | dispatchRun, jobs, operationsRoutes, qcRoutes |
 | DispatchTimeLog | 11 | 1 | 0 | 3 |  |  |  | 389 | costing, jobs, operationsRoutes, staff, … | jobGates, jobs, operationsRoutes |
 | JobInspection | 18 | 2 | 1 | 3 |  |  |  | 335 | jobGates, materialTrackingRoutes, productionQuality, qcRoutes | qcRoutes |
 | WorkCenterType | 13 | 0 | 0 | 0 |  |  |  | 58 | costing, workCenterGuard, bomV1, dispatchRoutes, … | dispatchRoutes |
 | WorkCenter | 10 | 1 | 1 | 1 |  | yes |  | 405 | dispatchRun, adminLocations, aiAssistant, analyticsV1, … | dispatchRoutes, workCenters, index |
-| Job | 44 | 7 | 1 | 7 | JobStatus |  |  | 809 | jobGates, jobHistory, jobNumbers, orderCloseout, … | jobGates, jobHistory, documents, intakeOrders, … |
+| Job | 44 | 7 | 1 | 7 | JobStatus |  |  | 809 | jobGates, jobHistory, jobNumbers, jobPriority, … | jobGates, jobHistory, jobPriority, documents, … |
 | JobBoardPosition | 5 | 1 | 0 | 0 |  |  |  | 6 | jobs | jobs |
 | Order | 28 | 5 | 1 | 5 | OrderStatus | yes |  | 2902 | creditControl, orderCloseout, shippingDocuments, adminLocations, … | creditControl, documents, intakeOrders, onlineOrders, … |
 | OrderLine | 37 | 4 | 0 | 4 |  |  |  | 2931 | jobNumbers, orderCloseout, receiving, stockChanges, … | receiving, intakeOrders, orders, purchaseOrders, … |

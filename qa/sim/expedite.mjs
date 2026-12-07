@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+// Expediting a job raises its priority and keeps it in production (owner, 2026-12-07: "WHEN I USE AI ACTIONS FROM THE
+// OPS COCKPIT THE JOB THAT I EXPEDITED SKIPPED TO WAITING QC AND NEVER WENT TO THE SHOP FLOOR").
+// Asked on the QA server, checked in the QA database.
+//   node qa/sim/expedite.mjs [--base http://localhost:3011] [--out qa/results/expedite.json] [--keep]
+// --keep leaves the jobs behind (used to try the repair SQL on a copy of the QA database).
+import { writeFileSync } from 'node:fs';
+import { QA_USERS, prismaClient, assertSafeDatabase } from './lib.mjs';
+
+assertSafeDatabase(); const prisma = prismaClient();
+const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > -1 ? process.argv[i + 1] : d; };
+const BASE = arg('base', 'http://localhost:3011');
+const OUT = arg('out', null);
+const KEEP = process.argv.includes('--keep');
+let pass = 0; const failed = []; const checks = [];
+const check = (name, ok, detail = '') => { checks.push({ name, ok: Boolean(ok), ...(ok ? {} : { detail: String(detail) }) }); if (ok) pass += 1; else failed.push(`${name}${detail === '' ? '' : `: ${detail}`}`); };
+const token = (await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: QA_USERS.admin, password: 'qa-password-1' }) }).then((r) => r.json())).token;
+if (!token) throw new Error('QA sign-in failed for admin');
+const call = async (method, url, body) => { const r = await fetch(BASE + url, { method, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); return { status: r.status, body: await r.json().catch(() => null) }; };
+
+const N = String(Date.now() % 1e6).padStart(6, '0'); const SAW = `QAEX-SAW-${N}`;
+const a = await prisma.location.findFirst({ where: { code: 'QA-L01' } });
+if (!a) throw new Error('The QA branch QA-L01 is not on file');
+const made = { jobs: [], wcs: [] };
+const admin = await prisma.user.findFirst({ where: { email: QA_USERS.admin }, select: { id: true } });
+const mkJob = async (priority = 3) => { const job = await prisma.job.create({ data: { jobNumber: `JOB-QAEX-${N}${made.jobs.length}`, status: 'ORDERED', priority, operationType: 'SAW', createdById: admin.id } }); made.jobs.push(job.id); return job; };
+const jobOf = (id) => prisma.job.findUnique({ where: { id }, select: { status: true, priority: true, dispatchJob: { select: { priority: true } } } });
+const cockpitExpedite = (job) => call('POST', '/api/ops-cockpit/recommendations/accept', { recommendation: { id: 1, title: `Expedite ${job.jobNumber} (QA customer)`, action: 'Prioritize in queue, assign dedicated operator' } });
+try {
+  await prisma.workCenterType.create({ data: { id: SAW, label: `QA ${SAW}`, divisions: [], isActive: true } });
+  const saw = await prisma.workCenter.create({ data: { code: `QAEX-${N}`, name: 'QA expedite saw', type: SAW, locationId: a.id, isActive: true } }); made.wcs.push(saw.id);
+  const plan = (job) => call('POST', `/api/jobs/${job.id}/plan`, { operations: [{ workCenterType: SAW, name: 'Cut' }], locationId: a.id, thickness: 0.25 });
+
+  // 1. The owner's case: a job that has not started is not sent past production by hand (the assistant's "move job" and the boards use this route).
+  const j1 = await mkJob();
+  const r1 = await call('POST', `/api/jobs/${j1.id}/status`, { status: 'WAITING_QC', note: 'expedite' });
+  check('a job that has not started cannot be sent to Waiting QC', r1.status === 409 && (await jobOf(j1.id)).status === 'ORDERED', `${r1.status} ${r1.body?.error || ''} now ${(await jobOf(j1.id)).status}`);
+  const r1b = await call('PATCH', `/api/jobs/${j1.id}/status`, { status: 'PACKAGING' });
+  check('nor to packaging', r1b.status === 409 && (await jobOf(j1.id)).status === 'ORDERED', `${r1b.status} ${r1b.body?.error || ''}`);
+  const r1c = await call('PATCH', `/api/jobs/${j1.id}`, { status: 'READY_TO_SHIP' });
+  check('nor to ready to ship through a job edit', r1c.status === 409 && (await jobOf(j1.id)).status === 'ORDERED', `${r1c.status} ${r1c.body?.error || ''}`);
+
+  // 2. The Ops Cockpit expedite: a planned job keeps its stage, and its plan (what the Shop Floor queues by) gets the priority.
+  const j2 = await mkJob(3);
+  const p2 = await plan(j2);
+  check('a job is planned', p2.status === 200 && (await jobOf(j2.id)).status === 'SCHEDULED', `${p2.status} ${p2.body?.error || ''}`);
+  const e2 = await cockpitExpedite(j2);
+  const after2 = await jobOf(j2.id);
+  check('the Ops Cockpit expedite keeps the job planned', e2.status === 200 && after2.status === 'SCHEDULED', `${e2.status} now ${after2.status}`);
+  check('the Ops Cockpit expedite raises the job and its Shop Floor plan', after2.priority === 4 && after2.dispatchJob?.priority === 'RUSH', JSON.stringify(after2));
+  const e2b = await cockpitExpedite(j2);
+  const again = await jobOf(j2.id);
+  check('expediting again makes it hot on the job and on the Shop Floor', e2b.status === 200 && again.priority === 5 && again.dispatchJob?.priority === 'HOT' && again.status === 'SCHEDULED', JSON.stringify(again));
+
+  // 3. Started work stays started, and its step stays on the floor.
+  const j3 = await mkJob(3); await plan(j3);
+  const s3 = await call('POST', `/api/jobs/${j3.id}/status`, { status: 'IN_PROCESS' });
+  const e3 = await cockpitExpedite(j3);
+  const after3 = await jobOf(j3.id);
+  const steps3 = await prisma.dispatchOperation.findMany({ where: { dispatchJob: { jobId: j3.id } }, select: { status: true, assignedWorkCenterId: true } });
+  check('a started job that is expedited stays in process with its step on a machine', s3.status === 200 && e3.status === 200 && after3.status === 'IN_PROCESS' && after3.dispatchJob?.priority === 'RUSH' && steps3.every((s) => s.status !== 'COMPLETE' && s.assignedWorkCenterId), `${s3.status} ${e3.status} ${JSON.stringify(after3)} ${JSON.stringify(steps3)}`);
+
+  // 4. The expedite route the assistant's Confirm uses.
+  const j4 = await mkJob(4); await plan(j4);
+  const r4 = await call('POST', `/api/jobs/${j4.id}/expedite`);
+  const after4 = await jobOf(j4.id);
+  check('the expedite route raises the priority and keeps the stage', r4.status === 200 && after4.priority === 5 && after4.dispatchJob?.priority === 'HOT' && after4.status === 'SCHEDULED', `${r4.status} ${r4.body?.error || ''} ${JSON.stringify(after4)}`);
+  const audit = await prisma.auditLog.findFirst({ where: { eventType: 'JOB_EXPEDITED', resourceId: j4.id } });
+  check('the expedite is in the audit log', Boolean(audit));
+  await prisma.job.update({ where: { id: j4.id }, data: { status: 'COMPLETED' } });
+  const r4b = await call('POST', `/api/jobs/${j4.id}/expedite`);
+  check('a completed job is not expedited', r4b.status === 409, `${r4b.status} ${r4b.body?.error || ''}`);
+
+  // 5. A priority edit on the job reaches the Shop Floor too.
+  const j5 = await mkJob(3); await plan(j5);
+  const r5 = await call('PATCH', `/api/jobs/${j5.id}`, { priority: 'HOT' });
+  const after5 = await jobOf(j5.id);
+  check('a priority edit reaches the plan', r5.status === 200 && after5.dispatchJob?.priority === 'HOT', `${r5.status} ${JSON.stringify(after5)}`);
+} finally {
+  if (!KEEP) {
+    await prisma.job.deleteMany({ where: { id: { in: made.jobs } } }).catch((e) => console.log('cleanup jobs', e.message.slice(-120)));
+    await prisma.workCenter.deleteMany({ where: { id: { in: made.wcs } } }).catch((e) => console.log('cleanup machines', e.message.slice(-120)));
+    await prisma.workCenterType.deleteMany({ where: { id: SAW } }).catch(() => {});
+  }
+  await prisma.$disconnect();
+}
+for (const f of failed) console.log(`✗ ${f}`);
+console.log(`expedite: ${pass} passed, ${failed.length} failed`);
+if (OUT) writeFileSync(OUT, JSON.stringify({ suite: 'expedite', at: new Date().toISOString(), passed: pass, failed: failed.length, checks }, null, 2));
+process.exit(failed.length ? 1 : 0);

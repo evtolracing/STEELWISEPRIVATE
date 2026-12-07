@@ -95,9 +95,11 @@ router.post('/pricing/override', async (req, res) => {
       overrideMargin,
       reason,
       justification,
-      requestedById,
       customerTier,
     } = req.body;
+    // The request is the signed-in person's: a name in the form is not trusted (AI audit, 2026-12-07).
+    const requestedById = req.user?.id;
+    if (!requestedById) return res.status(401).json({ error: 'Sign in to request a price override' });
 
     // Check if approval is required
     const approvalCheck = pricingService.checkOverrideApproval(

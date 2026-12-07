@@ -1,0 +1,236 @@
+{
+  "suite": "ai-actions",
+  "at": "2026-12-07T18:37:35.068Z",
+  "passed": 57,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "Ops Cockpit answers the scheduler",
+      "ok": true
+    },
+    {
+      "name": "Ops Cockpit recommends moving work off the busy saw to the idle saw",
+      "ok": true
+    },
+    {
+      "name": "a saw with a step being cut shows one step running",
+      "ok": true
+    },
+    {
+      "name": "the busy saw shows its real counts: 9 steps waiting, 1 running",
+      "ok": true
+    },
+    {
+      "name": "machine load carries no made-up percentage, queue hours or confidence (owner, 2026-12-07: show honest counts)",
+      "ok": true
+    },
+    {
+      "name": "today's jobs are counts with no made-up probability or scenarios (owner, 2026-12-07)",
+      "ok": true
+    },
+    {
+      "name": "the rebalance says why in counts",
+      "ok": true
+    },
+    {
+      "name": "the scheduler at QA-L01 is not shown QA-L02 machines",
+      "ok": true
+    },
+    {
+      "name": "a sales clerk cannot accept a rebalance",
+      "ok": true
+    },
+    {
+      "name": "an auditor cannot accept a rebalance",
+      "ok": true
+    },
+    {
+      "name": "a refused accept moved nothing",
+      "ok": true
+    },
+    {
+      "name": "accepting the rebalance answers with the jobs moved",
+      "ok": true
+    },
+    {
+      "name": "the moved jobs' queued steps are now in the idle saw's Shop Floor queue",
+      "ok": true
+    },
+    {
+      "name": "the moved jobs show the idle saw as their machine",
+      "ok": true
+    },
+    {
+      "name": "the hottest queued job is among those moved",
+      "ok": true
+    },
+    {
+      "name": "the step already being cut stays on the busy saw",
+      "ok": true
+    },
+    {
+      "name": "no job changed status",
+      "ok": true
+    },
+    {
+      "name": "the QA-L02 job was not touched",
+      "ok": true
+    },
+    {
+      "name": "the accept is in the audit log with who did it and what moved",
+      "ok": true
+    },
+    {
+      "name": "a rebalance to an offline saw moves nothing and says why",
+      "ok": true
+    },
+    {
+      "name": "a rebalance to an another branch's saw moves nothing and says why",
+      "ok": true
+    },
+    {
+      "name": "accept with modifications moves the work to the saw the person typed",
+      "ok": true
+    },
+    {
+      "name": "expediting raises the job's priority",
+      "ok": true
+    },
+    {
+      "name": "expediting does not move the job along the workflow",
+      "ok": true
+    },
+    {
+      "name": "expediting does not skip the job's shop-floor step",
+      "ok": true
+    },
+    {
+      "name": "\"Review allocated material\" lists coils and changes none",
+      "ok": true
+    },
+    {
+      "name": "dismissing is recorded with who and why",
+      "ok": true
+    },
+    {
+      "name": "an auditor may ask for an explanation, which changes nothing",
+      "ok": true
+    },
+    {
+      "name": "the history lists the accept and the dismiss",
+      "ok": true
+    },
+    {
+      "name": "the optimizer preview answers and saves nothing",
+      "ok": true
+    },
+    {
+      "name": "an auditor cannot apply an optimized schedule",
+      "ok": true
+    },
+    {
+      "name": "a sales clerk cannot apply an optimized schedule",
+      "ok": true
+    },
+    {
+      "name": "a refused apply changed nothing",
+      "ok": true
+    },
+    {
+      "name": "applying the schedule moves the waiting job to the chosen saw with its times",
+      "ok": true
+    },
+    {
+      "name": "the job's not-started steps follow it to the chosen saw on the Shop Floor",
+      "ok": true
+    },
+    {
+      "name": "a job being cut is skipped, not moved",
+      "ok": true
+    },
+    {
+      "name": "the AI schedule cannot put work on a saw that is out of service",
+      "ok": true
+    },
+    {
+      "name": "a QA-L01 scheduler cannot schedule a QA-L02 job",
+      "ok": true
+    },
+    {
+      "name": "a sales clerk cannot run dispatch",
+      "ok": true
+    },
+    {
+      "name": "an auditor cannot run dispatch",
+      "ok": true
+    },
+    {
+      "name": "a QA-L02 scheduler cannot run dispatch for QA-L01",
+      "ok": true
+    },
+    {
+      "name": "the waiting step is still waiting after the refusals",
+      "ok": true
+    },
+    {
+      "name": "Run Dispatch puts the started job's waiting step on an online saw of its branch",
+      "ok": true
+    },
+    {
+      "name": "Run Dispatch puts nothing on the offline saw",
+      "ok": true
+    },
+    {
+      "name": "Run Dispatch changed no job status",
+      "ok": true
+    },
+    {
+      "name": "the scheduled run refuses a caller without the secret",
+      "ok": true
+    },
+    {
+      "name": "the scheduled run does its work and records when it ran",
+      "ok": true
+    },
+    {
+      "name": "a sales clerk cannot start the periodic run by hand",
+      "ok": true
+    },
+    {
+      "name": "the run changed no shop-floor step",
+      "ok": true
+    },
+    {
+      "name": "starting a job through the job route queues its job tag, as the boards do",
+      "ok": true
+    },
+    {
+      "name": "moving it again does not queue a second copy of the same tag",
+      "ok": true
+    },
+    {
+      "name": "an auditor cannot reset the AI usage figures",
+      "ok": true
+    },
+    {
+      "name": "an administrator can reset the AI usage figures",
+      "ok": true
+    },
+    {
+      "name": "the routing suggestion suggests a saw step and saves nothing",
+      "ok": true
+    },
+    {
+      "name": "the executive question box says it is not built and gives no figures",
+      "ok": true
+    },
+    {
+      "name": "a price override request is recorded as the person who sent it, not whoever the form names",
+      "ok": true
+    },
+    {
+      "name": "a machine operator cannot request a price override",
+      "ok": true
+    }
+  ]
+}

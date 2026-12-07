@@ -1574,6 +1574,7 @@ const manualModules = [
         title: 'Ops Cockpit',
         blocks: [
           { type: 'text', value: 'The Ops Cockpit is the main operational overview. It displays live tiles for orders in progress, jobs on the shop floor, packages staged, shipments out for delivery, and any bottlenecks or alerts.' },
+          { type: 'text', value: 'Work Center Load lists, for each machine, how many planned steps are waiting and how many are being worked. It shows counts, not percentages, because steps do not carry time estimates yet. A machine is marked Long queue only when a machine of the same kind at the same branch has at least three fewer steps waiting; the Rebalance recommendation then offers to move up to two jobs\' waiting steps across.' },
           { type: 'steps', items: [
             'Click "Ops Cockpit" in the sidebar under Command Center.',
             'The cockpit loads with real-time tiles. Each tile shows a count and status color (green = on track, yellow = warning, red = behind).',

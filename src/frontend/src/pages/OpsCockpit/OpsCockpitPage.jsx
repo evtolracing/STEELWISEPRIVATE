@@ -14,7 +14,6 @@ import {
   Chip,
   IconButton,
   Button,
-  LinearProgress,
   Tooltip,
   Badge,
   Alert,
@@ -203,27 +202,23 @@ function PromiseRiskPanel({ hotJobs = [], atRiskJobs = [], safeCount = 0 }) {
 // WORK CENTER UTILIZATION STRIP
 // ============================================
 function UtilizationStrip({ workCenters = [] }) {
-  const getUtilizationColor = (util, status) => {
-    if (status === 'bottleneck') return 'error';
-    if (util >= 90) return 'error';
-    if (util >= 80) return 'warning';
-    if (util < 40 && util > 0) return 'info';
-    return 'success';
-  };
-
+  // Counts, not percentages (owner, 2026-12-07): steps carry no time estimates yet, so a load % would be made up.
   const getStatusLabel = (status) => {
     switch (status) {
-      case 'bottleneck': return '🔴 BOTTLENECK';
-      case 'filling': return '⚠️ Filling';
-      case 'under': return '⬇️ Under';
+      case 'bottleneck': return 'Long queue';
+      case 'under': return 'Shorter queue';
+      case 'offline': return 'Offline';
       default: return '';
     }
   };
 
   return (
     <Paper sx={{ p: 2 }}>
-      <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>
-        Work Center Utilization
+      <Typography variant="h6" fontWeight={600} sx={{ mb: 0.5 }}>
+        Work Center Load
+      </Typography>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
+        Steps waiting and running at each machine. A long queue is flagged only when a machine of the same kind at the same branch has a shorter one.
       </Typography>
       {workCenters.length === 0 ? (
         <Typography variant="body2" color="text.secondary">No work centers found.</Typography>
@@ -233,28 +228,23 @@ function UtilizationStrip({ workCenters = [] }) {
             <Box
               key={wc.id}
               sx={{
-                display: 'flex', alignItems: 'center', gap: 2, p: 1, borderRadius: 1,
+                display: 'flex', alignItems: 'center', gap: 2, p: 1, borderRadius: 1, flexWrap: 'wrap',
                 bgcolor: wc.status === 'bottleneck' ? 'error.tint' : 'grey.50',
               }}
             >
-              <Tooltip title={`${wc.type} — ${(wc.capabilities || []).join(', ')}`}>
-                <Typography variant="body2" fontWeight={500} sx={{ minWidth: 90 }}>{wc.name}</Typography>
+              <Tooltip title={`${wc.type || 'No kind on file'}${(wc.capabilities || []).length ? ` — ${wc.capabilities.join(', ')}` : ''}`}>
+                <Typography variant="body2" fontWeight={500} sx={{ minWidth: 90, flex: 1 }}>{wc.name}</Typography>
               </Tooltip>
-              <Box sx={{ flex: 1 }}>
-                <LinearProgress
-                  variant="determinate"
-                  value={wc.utilization}
-                  color={getUtilizationColor(wc.utilization, wc.status)}
-                  sx={{ height: 12, borderRadius: 6 }}
-                />
-              </Box>
-              <Typography variant="body2" fontWeight={600} sx={{ minWidth: 45 }}>{wc.utilization}%</Typography>
-              <Tooltip title="Queue depth • Active jobs">
-                <Typography variant="caption" color="text.secondary" sx={{ minWidth: 90 }}>
-                  Queue: {wc.queue}h • {wc.activeJobs} jobs
-                </Typography>
-              </Tooltip>
-              {wc.hotJobs > 0 && <Chip label={`⚠️ Hot: ${wc.hotJobs}`} size="small" color="warning" />}
+              <Typography variant="body2" fontWeight={600} sx={{ minWidth: 110 }}>
+                {wc.stepsQueued ?? 0} waiting
+              </Typography>
+              <Typography variant="body2" sx={{ minWidth: 90 }}>
+                {wc.stepsRunning ?? 0} running
+              </Typography>
+              <Typography variant="caption" color="text.secondary" sx={{ minWidth: 70 }}>
+                {wc.activeJobs} job{wc.activeJobs === 1 ? '' : 's'}
+              </Typography>
+              {wc.hotJobs > 0 && <Chip label={`Due within 3 h: ${wc.hotJobs}`} size="small" color="warning" />}
               {wc.status !== 'normal' && (
                 <Typography variant="caption" fontWeight={600} color={wc.status === 'bottleneck' ? 'error.main' : 'text.secondary'}>
                   {getStatusLabel(wc.status)}
@@ -312,58 +302,50 @@ function ExceptionFeed({ exceptions = [] }) {
 // DAY COMPLETION FORECAST
 // ============================================
 function DayCompletionForecast({ forecast = {} }) {
-  const probability = forecast.probability ?? 0;
-  const totalJobs = forecast.totalJobs ?? 0;
-  const completedToday = forecast.completedToday ?? 0;
-  const scenarios = forecast.scenarios || {
-    best: { jobs: 0, percent: 0, label: '-' },
-    expected: { jobs: 0, percent: 0, label: '-' },
-    worst: { jobs: 0, percent: 0, label: '-' },
-  };
+  // Counts, not a probability (owner, 2026-12-07): no part of the old percentage was measured.
+  const n = (v) => v ?? 0;
+  const rows = [
+    ['Not started', n(forecast.notStarted)],
+    ['On the shop floor', n(forecast.inProcess)],
+    ['In inspection or packing', n(forecast.inQualityOrPacking)],
+    ['Ready to ship', n(forecast.readyToShip)],
+    ['On hold', n(forecast.onHold)],
+  ];
   const risks = forecast.risks || [];
 
   return (
     <Paper sx={{ p: 2 }}>
-      <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>Day Completion Forecast</Typography>
+      <Typography variant="h6" fontWeight={600} sx={{ mb: 0.5 }}>Today's Jobs</Typography>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
+        Open jobs due by the end of today, by where they are now. Jobs finished today are counted separately.
+      </Typography>
 
-      <Box sx={{ textAlign: 'center', mb: 3 }}>
-        <Typography variant="body2" color="text.secondary" gutterBottom>
-          TODAY'S TARGET: {totalJobs} jobs • {completedToday} completed so far
-        </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'center' }}>
-          <Box sx={{ flex: 1, maxWidth: 400 }}>
-            <LinearProgress
-              variant="determinate"
-              value={probability}
-              sx={{ height: 24, borderRadius: 12 }}
-              color={probability >= 80 ? 'success' : probability >= 60 ? 'warning' : 'error'}
-            />
-          </Box>
-          <Typography variant="h4" fontWeight={700} color={probability >= 80 ? 'success.main' : probability >= 60 ? 'warning.main' : 'error.main'}>
-            {probability}%
-          </Typography>
+      <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', mb: 2 }}>
+        <Box>
+          <Typography variant="h4" fontWeight={700}>{n(forecast.dueToday)}</Typography>
+          <Typography variant="body2" color="text.secondary">still open, due today</Typography>
         </Box>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-          Confidence: {probability}% likely to complete all {totalJobs} jobs by EOD
-        </Typography>
+        <Box>
+          <Typography variant="h4" fontWeight={700} color={n(forecast.overdue) ? 'error.main' : 'text.primary'}>{n(forecast.overdue)}</Typography>
+          <Typography variant="body2" color="text.secondary">of them past due</Typography>
+        </Box>
+        <Box>
+          <Typography variant="h4" fontWeight={700} color="success.main">{n(forecast.completedToday)}</Typography>
+          <Typography variant="body2" color="text.secondary">finished today</Typography>
+        </Box>
       </Box>
 
-      <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>Scenario Breakdown</Typography>
+      <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>Where today's open jobs are</Typography>
       <Stack spacing={0.5} sx={{ mb: 2 }}>
-        {[
-          { key: 'best', label: 'Best case:', chipColor: 'success' },
-          { key: 'expected', label: 'Expected:', chipColor: 'warning' },
-          { key: 'worst', label: 'Worst case:', chipColor: 'error' },
-        ].map(({ key, label, chipColor }) => (
-          <Box key={key} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        {rows.map(([label, count]) => (
+          <Box key={label} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Typography variant="body2">{label}</Typography>
-            <Chip label={`${scenarios[key].jobs}/${totalJobs} — ${scenarios[key].percent}%`} size="small" color={chipColor} />
-            <Typography variant="caption" color="text.secondary">[{scenarios[key].label}]</Typography>
+            <Typography variant="body2" fontWeight={600}>{count}</Typography>
           </Box>
         ))}
       </Stack>
 
-      <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>Risk Factors</Typography>
+      <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>What stands in the way</Typography>
       <Stack spacing={0.5}>
         {risks.map((risk, idx) => (
           <Typography key={idx} variant="body2" color="text.secondary">• {risk}</Typography>
@@ -401,10 +383,8 @@ function AIRecommendationsPanel({ recommendations = [], onRecommendationAction }
     try {
       const result = await acceptRecommendation(rec);
       setDismissedIds((prev) => new Set(prev).add(rec.id));
-      showSnackbar(
-        `✅ "${rec.title}" accepted${result.results?.length ? ` — ${result.results.length} action(s) executed` : ''}`,
-        'success'
-      );
+      // The server says what really changed; a recommendation that changed nothing is shown as a warning.
+      showSnackbar(result.message || `"${rec.title}" accepted`, result.changedCount === 0 ? 'warning' : 'success');
       if (onRecommendationAction) onRecommendationAction('accept', rec, result);
     } catch (err) {
       showSnackbar(`Failed to accept: ${err.message}`, 'error');
@@ -467,10 +447,8 @@ function AIRecommendationsPanel({ recommendations = [], onRecommendationAction }
         why: modifyValues.why,
       });
       setDismissedIds((prev) => new Set(prev).add(rec.id));
-      showSnackbar(
-        `✅ "${rec.title}" accepted with modifications${result.results?.length ? ` — ${result.results.length} action(s) executed` : ''}`,
-        'success'
-      );
+      // The server says what really changed; a recommendation that changed nothing is shown as a warning.
+      showSnackbar(result.message || `"${rec.title}" accepted`, result.changedCount === 0 ? 'warning' : 'success');
       if (onRecommendationAction) onRecommendationAction('modify', rec, result);
     } catch (err) {
       showSnackbar(`Failed to modify & accept: ${err.message}`, 'error');
@@ -552,7 +530,6 @@ function AIRecommendationsPanel({ recommendations = [], onRecommendationAction }
                       <Chip label={`#${rec.priority}`} size="small" color="primary" />
                       <Typography variant="subtitle1" fontWeight={600}>{rec.title}</Typography>
                     </Box>
-                    <Chip label={`${rec.confidence}% confident`} size="small" variant="outlined" />
                   </Box>
 
                   <Typography variant="body2" fontWeight={500} color="primary.dark" sx={{ mb: 1 }}>
@@ -676,7 +653,6 @@ function AIRecommendationsPanel({ recommendations = [], onRecommendationAction }
               </Box>
               <Box>
                 <Typography variant="subtitle2" fontWeight={600}>Confidence:</Typography>
-                <Chip label={`${confirmDialog.rec.confidence}%`} size="small" color="primary" />
               </Box>
             </Stack>
           )}

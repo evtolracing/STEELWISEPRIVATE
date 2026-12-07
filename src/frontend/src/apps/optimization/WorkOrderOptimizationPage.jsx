@@ -80,7 +80,7 @@ export default function WorkOrderOptimizationPage() {
       // Says what the server saved, not what was sent: a job that started in the meantime is not rescheduled.
       const result = await applyOptimization(preview.optimizedJobs);
       const skipped = result?.skipped || [];
-      tell(`Schedule saved for ${result?.appliedCount ?? 0} of ${preview.optimizedJobs.length} jobs.${skipped.length ? ` ${skipped.length} not saved: ${skipped[0].reason}${skipped.length > 1 ? ' (and others)' : ''}.` : ''}`, skipped.length ? 'warning' : 'success');
+      tell(`Schedule saved for ${result?.appliedCount ?? 0} of ${preview.optimizedJobs.length} jobs.${result?.stepsMoved ? ` ${result.stepsMoved} waiting step${result.stepsMoved === 1 ? '' : 's'} moved to the chosen machines on the Shop Floor.` : ''}${skipped.length ? ` ${skipped.length} not saved: ${skipped[0].reason}${skipped.length > 1 ? ' (and others)' : ''}.` : ''}`, skipped.length ? 'warning' : 'success');
       setPreview(null);
       loadAnalysis();
     } catch (error) {

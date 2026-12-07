@@ -194,9 +194,15 @@ try {
   ok('open orders asked as several statuses at once give the sum of each status screen, not every order', open.totalRecords === openScreen && openScreen < allScreen, `${JSON.stringify(open).slice(0, 300)} vs ${openScreen} of ${allScreen}`);
 
   // 10d. Opening screens: a record page opens only for someone who may read it; a module screen by name.
+  // An order at another branch than the branch-limited seller's, read from the database: the first page of the
+  // order list can be all the seller's own branch once the simulation cycles have added orders (gate, 2026-12-07).
   const adminList = (await direct('admin', '/api/orders?limit=100')).body || [];
+  const odb = prismaClient();
+  const sellerBranch = (await odb.user.findFirst({ where: { email: QA_USERS.branchA }, select: { userLocations: { select: { locationId: true } }, homeLocationId: true } })) || {};
+  const sellerBranches = [...(sellerBranch.userLocations || []).map((l) => l.locationId), sellerBranch.homeLocationId].filter(Boolean);
   const branchIds = new Set(((await direct('branchA', '/api/orders?limit=100')).body || []).map((o) => o.id));
-  const otherBranch = adminList.find((o) => !branchIds.has(o.id));
+  const otherBranch = adminList.find((o) => !branchIds.has(o.id)) || await odb.order.findFirst({ where: { locationId: { notIn: sellerBranches, not: null } }, orderBy: { createdAt: 'desc' }, select: { id: true } });
+  await odb.$disconnect();
   const openAdmin = await ask('admin', `OPEN ${JSON.stringify({ record: 'order', id: otherBranch?.id })}`);
   ok('"pull up" an order opens its page for someone who may read it', openAdmin.body?.action?.path === `/orders/${otherBranch?.id}`, JSON.stringify(openAdmin.body).slice(0, 300));
   const openBranch = await ask('branchA', `OPEN ${JSON.stringify({ record: 'order', id: otherBranch?.id })}`);

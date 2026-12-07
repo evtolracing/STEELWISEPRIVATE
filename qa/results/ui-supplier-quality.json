@@ -1,9 +1,9 @@
 {
-  "ranAt": "2026-12-07T09:17:29.958Z",
+  "ranAt": "2026-12-07T06:24:26.610Z",
   "app": "http://localhost:5199",
   "api": "http://localhost:3001",
-  "passed": 127,
-  "failed": 0,
+  "passed": 117,
+  "failed": 1,
   "checks": [
     {
       "what": "suppliers: the sample banner is gone",
@@ -586,54 +586,9 @@
       "detail": ""
     },
     {
-      "what": "CARs: the action is marked done",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "what": "CARs: after a reload the root cause, the action, the step and the SCAR are still there",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "what": "CARs: the In progress tab shows the server's count",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "what": "CARs: one can be opened from an audit with no claim",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "what": "CARs: a claim is linked afterwards",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "what": "CARs: a CAR is cancelled with its reason",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "what": "CARs: the search finds it by title",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "what": "CARs: no sample, demo or mock wording",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "what": "CARs: the browser logged no error",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "what": "CARs: no failed call to the server",
-      "ok": true,
-      "detail": ""
+      "what": "the run finished",
+      "ok": false,
+      "detail": "locator.check: Clicking the checkbox did not change its state Call log: \u001b[2m - waiting for locator('[data-dialog=\"car\"]').first().locator('[data-action-row=\"Measure every plate of the heat still in stock\"]').getByRole('checkbox')\u001b[22m \u001b[2m - locator resolved to <input type=\"checkbox\" data-indeterminate=\"false\" class=\"PrivateSwitchBase-input css-1p3z7et-MuiSwitchBase-root\" aria-label=\"Done: Measure"
     },
     {
       "what": "tidy up: the return opened by this run is cancelled",

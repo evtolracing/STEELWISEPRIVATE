@@ -1,6 +1,6 @@
 # Test execution results
 
-Generated 2026-12-07T09:09:31.406Z by `qa/tools/report.mjs` from the files in `qa/results/`. Nothing here is typed by hand.
+Generated 2026-12-07T19:02:48.902Z by `qa/tools/report.mjs` from the files in `qa/results/`. Nothing here is typed by hand.
 
 All runs were against the local QA database `steelwise_qa` (80 test branches, 280 work centers, 323 stock items, 16 test customers). No production system was touched.
 
@@ -76,7 +76,7 @@ The reconciliation also found 52 inconsistencies in the demo seed orders (create
 
 ## Security, isolation and robustness sweep
 
-Run 2026-12-07T07:59:13.525Z. 849 of 849 routes swept.
+Run 2026-12-07T04:09:46.101Z. 849 of 849 routes swept.
 
 | Check | Result | Detail |
 |---|---|---|
@@ -105,7 +105,7 @@ Run 2026-12-07T07:59:13.525Z. 849 of 849 routes swept.
 
 ## Screen check
 
-Run 2026-12-07T08:37:29.541Z as qa-admin@qa.test. Every route in the app's router was opened in a real browser (Chromium).
+Run 2026-12-07T05:41:50.300Z as qa-admin@qa.test. Every route in the app's router was opened in a real browser (Chromium).
 
 - Screens opened: 133
 - OK: 133
@@ -117,12 +117,12 @@ Run 2026-12-07T08:37:29.541Z as qa-admin@qa.test. Every route in the app's route
 |---|---|
 | `GET /api/shipments/:id → 404` | `/logistics/shipments/:id`, `/freight/pod/:shipmentId`, `/shipping/:id` |
 | `GET /api/heats/:id → 404` | `/heats/:id` |
-| `GET /api/coils/:id → 404` | `/units/:id` |
 | `GET /api/coils/:id/history → 404` | `/units/:id` |
+| `GET /api/coils/:id → 404` | `/units/:id` |
 | `GET /api/work-orders/:id → 404` | `/work-orders/:id` |
 | `GET /api/qc/inspections/:id → 404` | `/qc/inspect/:id` |
-| `GET /api/jobs/:id/history → 404` | `/jobs/:id` |
 | `GET /api/jobs/:id → 404` | `/jobs/:id` |
+| `GET /api/jobs/:id/history → 404` | `/jobs/:id` |
 | `GET /api/shipments/freight/shipments/:id/quote → 404` | `/freight/comparison/:shipmentId` |
 | `GET /api/shipments/freight/shipments/:id/route → 404` | `/freight/route/:shipmentId` |
 | `GET /api/orders/intake/:id → 404` | `/orders/:id` |
@@ -133,7 +133,7 @@ Screens with an id in the address were opened with an id that does not exist, so
 
 ## Sales screens operated in a browser
 
-Run 2026-12-07T08:04:14.224Z with `qa/sim/ui-sales.cjs`: Sales Rep Mobile, Sales Dashboard, Pricing and Credit Holds were used as a clerk and as a manager, and what they showed was compared with the database.
+Run 2026-12-07T04:15:43.586Z with `qa/sim/ui-sales.cjs`: Sales Rep Mobile, Sales Dashboard, Pricing and Credit Holds were used as a clerk and as a manager, and what they showed was compared with the database.
 
 - Checks: 24
 - Failed: 0
@@ -200,7 +200,7 @@ Run 2026-11-20T11:20:49.321Z with `qa/sim/ui-inventory.cjs`: stock items, heats 
 
 ## Shop screens operated in a browser
 
-Run 2026-12-07T08:03:55.378Z with `qa/sim/ui-shop.cjs`: the job, schedule, time tracking and work order screens were used as an operator and as a manager, and what they showed was compared with the server.
+Run 2026-12-07T04:15:23.289Z with `qa/sim/ui-shop.cjs`: the job, schedule, time tracking and work order screens were used as an operator and as a manager, and what they showed was compared with the server.
 
 - Checks: 30
 - Failed: 0
@@ -240,7 +240,7 @@ Run 2026-12-07T08:03:55.378Z with `qa/sim/ui-shop.cjs`: the job, schedule, time 
 
 ## Shipping and invoice screens operated in a browser
 
-Run 2026-12-07T08:03:28.416Z with `qa/sim/ui-shipping.cjs`: a shipment was created, dispatched, delivered and cancelled as shipping staff, and a payment recorded as a manager; what the screens showed was compared with the server.
+Run 2026-12-07T04:14:53.388Z with `qa/sim/ui-shipping.cjs`: a shipment was created, dispatched, delivered and cancelled as shipping staff, and a payment recorded as a manager; what the screens showed was compared with the server.
 
 - Checks: 27
 - Failed: 0
@@ -277,7 +277,7 @@ Run 2026-12-07T08:03:28.416Z with `qa/sim/ui-shipping.cjs`: a shipment was creat
 
 ## Sample notices and invented figures checked in a browser
 
-Run 2026-12-07T08:03:11.618Z with `qa/sim/ui-experience.cjs`.
+Run 2026-12-07T04:14:35.240Z with `qa/sim/ui-experience.cjs`.
 
 - Checks: 26
 - Failed: 0

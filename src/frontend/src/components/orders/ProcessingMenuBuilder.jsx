@@ -122,7 +122,7 @@ export default function ProcessingMenuBuilder({ open, onClose, onSave, division,
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                   <DragIcon fontSize="small" color="disabled" />
                   <Chip icon={<Icon />} label={step.name} size="small" color={TYPE_COLOR[step.type] || 'default'} variant="outlined" />
-                  <Typography variant="caption" color="text.secondary" sx={{ ml: 'auto' }}>~{step.estimatedMinutes} min</Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ ml: 'auto' }}>~{step.estimatedMinutes} min each</Typography>
                   <IconButton aria-label="Delete" size="small" color="error" onClick={() => removeStep(idx)}><DeleteIcon fontSize="small" /></IconButton>
                 </Box>
                 {proc?.params?.length > 0 && (

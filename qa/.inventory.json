@@ -417,6 +417,22 @@
    "file": "src/backend/src/routes/processingRecipes.js"
   },
   {
+   "ep": "GET /api/processing-recipes/time-factors",
+   "file": "src/backend/src/routes/processingRecipes.js"
+  },
+  {
+   "ep": "PUT /api/processing-recipes/time-factors",
+   "file": "src/backend/src/routes/processingRecipes.js"
+  },
+  {
+   "ep": "GET /api/processing-recipes/operations",
+   "file": "src/backend/src/routes/processingRecipes.js"
+  },
+  {
+   "ep": "PUT /api/processing-recipes/operations/:id",
+   "file": "src/backend/src/routes/processingRecipes.js"
+  },
+  {
    "ep": "GET /api/processing-recipes/:id",
    "file": "src/backend/src/routes/processingRecipes.js"
   },
@@ -1695,46 +1711,6 @@
   {
    "ep": "POST /api/v1/ingest/email-rfq",
    "file": "src/backend/src/routes/ingestRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/pipeline/stages",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/pipeline/simulate",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/pipeline",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/pipeline/:id",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/pipeline/:id/advance",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/pipeline/:id/auto-advance",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/pipeline",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/pipeline/:id/approve",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/pipeline/:id/analysis",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/pipeline/:id/pricing-recommendation",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
   },
   {
    "ep": "GET /api/safety/stop-work",
@@ -4234,12 +4210,6 @@
   },
   {
    "name": "DispatchDivision",
-   "fields": 6,
-   "fks": 0,
-   "status": null
-  },
-  {
-   "name": "PipelineRun",
    "fields": 6,
    "fks": 0,
    "status": null

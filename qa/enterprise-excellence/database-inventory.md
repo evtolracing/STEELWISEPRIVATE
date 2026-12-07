@@ -1,18 +1,18 @@
 # Database inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 90f83fa. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e8352cf. Do not edit by hand: change the source and rerun.
 
-Schema: `src/backend/prisma/schema.prisma`. Row counts and enforced rules are read from the local QA database after a full gate run (2026-12-07 08:50 UTC); they describe test data, not the live database, which was not touched.
+Schema: `src/backend/prisma/schema.prisma`. Row counts and enforced rules are read from the local QA database after a full gate run (2026-12-07 05:55 UTC); they describe test data, not the live database, which was not touched.
 
 ## Totals
 
 | Item | Count |
 |---|---:|
-| Tables | 197 |
+| Tables | 196 |
 | Tables no server code reads or writes | 24 |
 | Tables empty after a full test run | 99 of 198 |
-| Rows in the QA database | 78,191 |
-| Indexes | 743 |
+| Rows in the QA database | 78,257 |
+| Indexes | 742 |
 | Foreign keys | 225 |
 | Foreign keys with no index | 0 |
 | Value rules the database enforces (CHECK) | 92 |
@@ -33,13 +33,13 @@ Schema: `src/backend/prisma/schema.prisma`. Row counts and enforced rules are re
 | Item | Count |
 |---|---:|
 | Tables | 198 |
-| Columns | 3070 |
+| Columns | 3066 |
 | Primary keys | 198 |
 | Foreign keys | 225 (cascade 52, restrict 90, set null 83) |
 | Foreign keys not validated | 0 |
 | Unique indexes | 112 |
 | Value checks | 92 |
-| Indexes | 743 |
+| Indexes | 742 |
 | Exact duplicate indexes | 0 |
 | Views, materialized views, triggers, functions, partitioned tables | 0, 0, 4, 3, 0 |
 | Row-level security policies in the QA database | 0 (the SQL Editor files add one per table on the host; see phase-03-schema-audit.md) |
@@ -209,15 +209,15 @@ Run by `qa/tools/db-facts.mjs`. Each number is how many rows break the rule. The
 | quotes or requests whose branch does not exist | 0 |
 | orders with no branch | 64 |
 | order lines shipped more than ordered | 0 |
-| order line shipped quantity differs from its dispatched shipment items | 48 |
-| order line shipped quantity differs from its dispatched shipment items, outside the demo seed orders | 1 |
+| order line shipped quantity differs from its dispatched shipment items | 47 |
+| order line shipped quantity differs from its dispatched shipment items, outside the demo seed orders | 0 |
 | counter quick sale lines with no stock movement, because the product has no shelf stock on file at the branch (B-025) | 6 |
 | invoice paid amount differs from its payments, outside the demo seed invoices | 0 |
 | invoices paid more than their total | 0 |
 | invoice total differs from subtotal + tax + freight | 0 |
 | invoice paid amount differs from its payments | 1 |
 | orders with no lines (not draft or cancelled), outside seed and fixture orders | 4 |
-| jobs with no order and no order line | 195 |
+| jobs with no order and no order line | 199 |
 | stock items (coils) with no heat | 16 |
 | stock items with no location | 0 |
 | shipments delivered with no proof of delivery name | 52 |
@@ -300,9 +300,11 @@ Run by `qa/tools/db-facts.mjs`. Each number is how many rows break the rule. The
 | 20261201070000_freight_carriers | 94 | 2 | 0 | 3 |
 | 20261206210000_stock_history_wording | 11 | 0 | 0 | 0 |
 | 20261206220000_contractor_invitation_indexes | 7 | 0 | 0 | 2 |
+| 20261207150000_retire_pipeline | 12 | 0 | 1 | 0 |
+| 20261207160000_realistic_processing_times | 84 | 0 | 0 | 0 |
 | 20261207170000_demand_shaping_discounts | 10 | 0 | 0 | 1 |
 
-SQL Editor files for the owner to apply are under `src/backend/prisma/upgrades/` (77 files). Phase 1 made no database change.
+SQL Editor files for the owner to apply are under `src/backend/prisma/upgrades/` (79 files). Phase 1 made no database change.
 
 ## Tables no server code reads or writes (B-017)
 
@@ -328,47 +330,47 @@ InventoryCatalogItem, InventorySite, InventoryUnit, InventoryTransfer, RfidScanE
 | Division | 7 | 0 | 1 | 0 |  |  | yes | 0 | users | nothing |
 | ApprovalRequest | 12 | 1 | 0 | 2 | ApprovalStatus |  | yes | 0 | creditRequests, cockpitService | creditRequests |
 | ApprovalDecision | 6 | 2 | 0 | 2 |  |  |  | 0 | nothing | creditRequests |
-| AuditLog | 21 | 1 | 0 | 4 |  |  | yes | 18901 | alerts, creditControl, integrationReport, jobGates, … | alerts, creditControl, jobHistory, qualityRoute, … |
+| AuditLog | 21 | 1 | 0 | 4 |  |  | yes | 18932 | alerts, creditControl, integrationReport, jobGates, … | alerts, creditControl, jobHistory, qualityRoute, … |
 | Grade | 17 | 0 | 1 | 0 |  |  |  | 69 | lineSpecs, receiving, aiAssistant, coils, … | lineSpecs, grades, index, supabaseSeed, … |
 | Product | 21 | 1 | 1 | 1 |  |  |  | 1415 | receiving, aiAssistant, coils, intakeOrders, … | intakePricing, products, index, ecomService |
 | Heat | 15 | 4 | 1 | 4 | HeatStatus |  |  | 18 | receiving, aiAssistant, coils, customerQuality, … | documents, heats, index, supabaseSeed |
-| Coil | 32 | 8 | 1 | 8 | CoilStatus | yes | yes | 2026 | holds, receiving, stockChanges, transfers, … | holds, receiving, stockChanges, transfers, … |
+| Coil | 32 | 8 | 1 | 8 | CoilStatus | yes | yes | 2029 | holds, receiving, stockChanges, transfers, … | holds, receiving, stockChanges, transfers, … |
 | Location | 34 | 3 | 1 | 3 |  |  | yes | 168 | orderTax, receiving, adminLocations, auth, … | adminLocations, index, supabaseSeed |
-| Inventory | 17 | 2 | 1 | 1 |  | yes |  | 2026 | receiving, transfers, adminLocations, dashboard, … | holds, receiving, stockChanges, transfers, … |
-| MaterialMovement | 16 | 8 | 0 | 8 |  | yes |  | 3733 | orderCloseout, receiving, shippingDocuments, adminLocations, … | receiving, stockChanges, transfers, inventory, … |
+| Inventory | 17 | 2 | 1 | 1 |  | yes |  | 2029 | receiving, transfers, adminLocations, dashboard, … | holds, receiving, stockChanges, transfers, … |
+| MaterialMovement | 16 | 8 | 0 | 8 |  | yes |  | 3738 | orderCloseout, receiving, shippingDocuments, adminLocations, … | receiving, stockChanges, transfers, inventory, … |
 | TestResult | 16 | 4 | 0 | 4 |  |  |  | 0 | productionQuality | productionQuality |
-| QCHold | 14 | 3 | 0 | 3 | HoldStatus |  |  | 61 | coils, dashboard, opsCockpit, productionQuality, … | holds, transfers, productionQuality, returns, … |
+| QCHold | 14 | 3 | 0 | 3 | HoldStatus |  |  | 60 | coils, dashboard, opsCockpit, productionQuality, … | holds, transfers, productionQuality, returns, … |
 | RFQ | 14 | 2 | 1 | 2 | RFQStatus | yes |  | 178 | adminLocations, aiAssistant, analyticsV1, documents, … | documents, quotes, rfqs, index |
 | RFQLine | 12 | 1 | 0 | 1 |  |  |  | 163 | (with its parent) | (with its parent) |
 | Quote | 23 | 4 | 2 | 3 | QuoteStatus | yes |  | 173 | adminLocations, aiAssistant, analyticsV1, documents, … | documents, quotes, rfqs, index |
 | QuoteLine | 28 | 3 | 0 | 3 |  |  |  | 157 | (with its parent) | (with its parent) |
-| Operator | 21 | 3 | 2 | 3 | OperatorStatus | yes |  | 128 | dispatchRun, adminLocations, dispatchRoutes, operationsRoutes, … | adminLocations, staff |
-| OperatorSkill | 10 | 1 | 1 | 1 |  |  |  | 131 | staff | staff, training |
+| Operator | 21 | 3 | 2 | 3 | OperatorStatus | yes |  | 129 | dispatchRun, adminLocations, dispatchRoutes, operationsRoutes, … | adminLocations, staff |
+| OperatorSkill | 10 | 1 | 1 | 1 |  |  |  | 132 | staff | staff, training |
 | Shift | 13 | 1 | 0 | 2 | ShiftStatus | yes |  | 0 | staff | staff |
-| DispatchJob | 16 | 3 | 1 | 3 |  | yes |  | 307 | dispatchRun, jobGates, adminLocations, jobs, … | jobs |
-| DispatchOperation | 21 | 3 | 1 | 4 |  |  |  | 463 | dispatchRun, workCenterGuard, demandShaping, dispatchRoutes, … | dispatchRun, jobs, operationsRoutes, qcRoutes |
-| DispatchTimeLog | 11 | 1 | 0 | 3 |  |  |  | 387 | costing, jobs, operationsRoutes, staff, … | jobGates, jobs, operationsRoutes |
-| JobInspection | 18 | 2 | 1 | 3 |  |  |  | 334 | jobGates, materialTrackingRoutes, productionQuality, qcRoutes | qcRoutes |
-| WorkCenterType | 13 | 0 | 0 | 0 |  |  |  | 56 | costing, workCenterGuard, bomV1, dispatchRoutes, … | dispatchRoutes |
-| WorkCenter | 10 | 1 | 1 | 1 |  | yes |  | 404 | dispatchRun, adminLocations, aiAssistant, analyticsV1, … | dispatchRoutes, workCenters, index |
-| Job | 44 | 7 | 1 | 7 | JobStatus |  |  | 805 | jobGates, jobHistory, jobNumbers, orderCloseout, … | jobGates, jobHistory, documents, intakeOrders, … |
-| JobBoardPosition | 5 | 1 | 0 | 0 |  |  |  | 5 | jobs | jobs |
-| Order | 28 | 5 | 1 | 5 | OrderStatus | yes |  | 2909 | creditControl, orderCloseout, shippingDocuments, adminLocations, … | creditControl, documents, intakeOrders, onlineOrders, … |
-| OrderLine | 37 | 4 | 0 | 4 |  |  |  | 2938 | jobNumbers, orderCloseout, receiving, stockChanges, … | receiving, intakeOrders, orders, purchaseOrders, … |
+| DispatchJob | 16 | 3 | 1 | 3 |  | yes |  | 311 | dispatchRun, jobGates, adminLocations, jobs, … | jobs |
+| DispatchOperation | 21 | 3 | 1 | 4 |  |  |  | 466 | dispatchRun, workCenterGuard, demandShaping, dispatchRoutes, … | dispatchRun, jobs, operationsRoutes, qcRoutes |
+| DispatchTimeLog | 11 | 1 | 0 | 3 |  |  |  | 389 | costing, jobs, operationsRoutes, staff, … | jobGates, jobs, operationsRoutes |
+| JobInspection | 18 | 2 | 1 | 3 |  |  |  | 335 | jobGates, materialTrackingRoutes, productionQuality, qcRoutes | qcRoutes |
+| WorkCenterType | 13 | 0 | 0 | 0 |  |  |  | 58 | costing, workCenterGuard, bomV1, dispatchRoutes, … | dispatchRoutes |
+| WorkCenter | 10 | 1 | 1 | 1 |  | yes |  | 405 | dispatchRun, adminLocations, aiAssistant, analyticsV1, … | dispatchRoutes, workCenters, index |
+| Job | 44 | 7 | 1 | 7 | JobStatus |  |  | 809 | jobGates, jobHistory, jobNumbers, orderCloseout, … | jobGates, jobHistory, documents, intakeOrders, … |
+| JobBoardPosition | 5 | 1 | 0 | 0 |  |  |  | 6 | jobs | jobs |
+| Order | 28 | 5 | 1 | 5 | OrderStatus | yes |  | 2902 | creditControl, orderCloseout, shippingDocuments, adminLocations, … | creditControl, documents, intakeOrders, onlineOrders, … |
+| OrderLine | 37 | 4 | 0 | 4 |  |  |  | 2931 | jobNumbers, orderCloseout, receiving, stockChanges, … | receiving, intakeOrders, orders, purchaseOrders, … |
 | OrderLineAllocation | 5 | 2 | 0 | 2 |  |  |  | 144 | holds, orderCloseout, shippingDocuments, stockChanges, … | stockChanges, orders, shipments |
-| WorkOrder | 20 | 4 | 1 | 4 | WOStatus |  |  | 140 | costing, documents, jobs, productionQuality, … | documents, workOrders |
-| WorkOrderOutput | 9 | 2 | 0 | 2 |  |  |  | 172 | ledger | stockChanges |
+| WorkOrder | 20 | 4 | 1 | 4 | WOStatus |  |  | 141 | costing, documents, jobs, productionQuality, … | documents, workOrders |
+| WorkOrderOutput | 9 | 2 | 0 | 2 |  |  |  | 174 | ledger | stockChanges |
 | Shipment | 31 | 4 | 1 | 4 | ShipmentStatus | yes |  | 1332 | orderCloseout, shippingDocuments, adminLocations, aiAssistant, … | documents, freight, orders, shipments, … |
 | ShipmentItem | 6 | 2 | 0 | 2 |  |  |  | 1303 | orderCloseout, shipments | shipments, index |
 | ShipmentStop | 12 | 1 | 0 | 1 |  |  |  | 0 | freight | freight |
-| Invoice | 17 | 3 | 1 | 3 | InvoiceStatus |  |  | 1416 | creditControl, orderCloseout, creditRequests, customerQuality, … | documents, quickSale, index, billing |
-| InvoiceLine | 11 | 2 | 0 | 2 |  |  |  | 1430 | orderCloseout, quickSale, returns, billing | nothing |
+| Invoice | 17 | 3 | 1 | 3 | InvoiceStatus |  |  | 1414 | creditControl, orderCloseout, creditRequests, customerQuality, … | documents, quickSale, index, billing |
+| InvoiceLine | 11 | 2 | 0 | 2 |  |  |  | 1428 | orderCloseout, quickSale, returns, billing | nothing |
 | DocumentBlob | 3 | 1 | 0 | 0 |  |  |  | 1 | documents, customerRoutes | nothing |
-| Payment | 8 | 1 | 0 | 1 |  |  |  | 1187 | quickSale, cockpitService, ledger | quickSale, billing |
+| Payment | 8 | 1 | 0 | 1 |  |  |  | 1188 | quickSale, cockpitService, ledger | quickSale, billing |
 | Document | 18 | 1 | 0 | 1 |  |  | yes | 6 | aiAssistant, documents, customerRoutes, portalService | documents |
 | DocumentLink | 6 | 1 | 0 | 2 |  |  |  | 1 | customerQuality, documents | documents |
 | CommodityPrice | 8 | 0 | 0 | 1 |  |  |  | 0 | nothing | nothing |
-| BomRecipe | 15 | 0 | 0 | 4 | BomRecipeStatus |  |  | 15 | jobGates, operations, bomV1, jobs | bomV1 |
+| BomRecipe | 15 | 0 | 0 | 4 | BomRecipeStatus |  |  | 15 | jobGates, bomV1, jobs | bomV1 |
 | BomOperation | 11 | 1 | 0 | 1 |  |  |  | 23 | bomV1, optimizationV1 | nothing |
 | Asset | 35 | 4 | 1 | 6 | AssetStatus |  |  | 289 | workCenterGuard, adminLocations, assets, maintenance, … | assets, maintenance, peopleAssets |
 | AssetType | 12 | 0 | 1 | 1 |  |  |  | 2 | assets | assets |
@@ -402,7 +404,7 @@ InventoryCatalogItem, InventorySite, InventoryUnit, InventoryTransfer, RfidScanE
 | Partner | 19 | 1 | 1 | 3 | PartnerStatus |  | yes | 9 | partnerAuth, partnerRateLimit, adminRoutes, webhookService | partnerAuth, adminRoutes |
 | PartnerApiKey | 14 | 1 | 0 | 3 | ApiKeyStatus |  |  | 22 | partnerAuth, adminRoutes | partnerAuth, adminRoutes |
 | PartnerWebhook | 13 | 1 | 0 | 2 | WebhookStatus |  |  | 17 | webhookRoutes, webhookService | webhookRoutes, webhookService |
-| WebhookDelivery | 15 | 1 | 1 | 5 | WebhookDeliveryStatus |  |  | 4031 | integrationReport, opsChecks, integrations, webhookRoutes, … | webhookService |
+| WebhookDelivery | 15 | 1 | 1 | 5 | WebhookDeliveryStatus |  |  | 4023 | integrationReport, opsChecks, integrations, webhookRoutes, … | webhookService |
 | PartnerApiLog | 15 | 1 | 0 | 5 |  |  |  | 179 | adminRoutes | partnerAuth |
 | SafetyPolicyDocument | 24 | 1 | 1 | 3 | PolicyStatus |  | yes | 0 | nothing | nothing |
 | SafetyPolicyAcknowledgement | 7 | 1 | 1 | 1 |  |  |  | 0 | nothing | nothing |
@@ -456,7 +458,6 @@ InventoryCatalogItem, InventorySite, InventoryUnit, InventoryTransfer, RfidScanE
 | StopWorkStep | 7 | 0 | 0 | 1 |  |  |  | 0 | stopWorkStore | stopWorkStore |
 | StopWorkEvidence | 4 | 0 | 0 | 1 |  |  |  | 0 | stopWorkStore | stopWorkStore |
 | DispatchDivision | 6 | 0 | 0 | 0 |  |  |  | 3 | dispatchRoutes | dispatchRoutes |
-| PipelineRun | 6 | 0 | 0 | 2 |  |  |  | 0 | orchestrator | orchestrator |
 | ExceptionEvent | 11 | 0 | 0 | 2 |  | yes |  | 8 | eventsV1 | eventsV1, index |
 | InventoryCatalogItem | 3 | 0 | 0 | 0 |  |  |  | 8 | inventoryV1Store | inventoryV1Store |
 | InventorySite | 5 | 0 | 0 | 0 |  |  |  | 13 | inventoryV1Store | inventoryV1Store |
@@ -467,26 +468,26 @@ InventoryCatalogItem, InventorySite, InventoryUnit, InventoryTransfer, RfidScanE
 | PrintQueueJob | 12 | 0 | 0 | 3 |  | yes |  | 26 | printAutomationService | printAutomationService |
 | PriceLevel | 5 | 0 | 0 | 0 |  |  |  | 4 | customerPricing, intakePricing, ecomService | index |
 | SalesTaxRate | 3 | 0 | 0 | 0 |  |  |  | 4 | orderTax, quickSale, taxRates, ecomService | taxRates, index |
-| ProcessingOperation | 12 | 0 | 1 | 1 |  |  |  | 10 | intakeProcessing, ecomService | index |
+| ProcessingOperation | 12 | 0 | 1 | 1 |  |  |  | 10 | intakeProcessing, processingRecipes, ecomService | processingRecipes, index |
 | ProcessingTemplate | 6 | 0 | 0 | 1 |  |  |  | 6 | intakeProcessing | index |
 | OnlineOrder | 17 | 0 | 1 | 1 |  |  |  | 109 | compressionMetrics, onlineOrders, ecomService, portalService | onlineOrders, index, ecomService |
 | Remnant | 30 | 0 | 1 | 3 |  |  |  | 10 | remnantService | index, remnantService |
 | StoreListing | 14 | 1 | 0 | 0 |  |  |  | 1408 | nothing | index, ecomService |
 | ProcessingRecipe | 23 | 0 | 1 | 1 |  |  |  | 12 | processingRecipes | processingRecipes, index |
 | RecipeRoutingTemplate | 5 | 0 | 0 | 0 |  |  |  | 6 | processingRecipes | index |
-| AppSetting | 3 | 0 | 0 | 0 |  |  |  | 4 | retention, settings, ledger, ledgerCutover | settings, onlineSettings, ledger, ledgerCutover |
-| DemandSuggestionEvent | 13 | 0 | 0 | 3 |  |  |  | 1268 | demandShaping | demandShaping, index |
+| AppSetting | 3 | 0 | 0 | 0 |  |  |  | 5 | retention, settings, ledger, ledgerCutover | settings, onlineSettings, processingRecipes, ledger, … |
+| DemandSuggestionEvent | 13 | 0 | 0 | 3 |  |  |  | 1299 | demandShaping | demandShaping, index |
 | DocumentCounter | 3 | 0 | 0 | 0 |  |  |  | 18 | nothing | nothing |
-| RequestKey | 8 | 0 | 1 | 1 |  |  |  | 118 | integrationReport, requestKeys | integrationReport, requestKeys |
-| RateWindow | 3 | 0 | 0 | 1 |  |  |  | 1131 | nothing | nothing |
+| RequestKey | 8 | 0 | 1 | 1 |  |  |  | 117 | integrationReport, requestKeys | integrationReport, requestKeys |
+| RateWindow | 3 | 0 | 0 | 1 |  |  |  | 1134 | nothing | nothing |
 | StockTransfer | 18 | 3 | 1 | 3 |  | yes |  | 214 | transfers, adminLocations, documents, inventory, … | transfers, documents |
 | StockTransferLine | 9 | 2 | 1 | 1 |  |  |  | 220 | transfers, ledger | transfers |
 | LedgerAccount | 12 | 0 | 1 | 0 |  |  |  | 103 | ledger, ledgerReports | ledger |
 | LedgerMapping | 6 | 0 | 0 | 0 |  |  |  | 17 | ledger | ledger |
 | LedgerPeriod | 13 | 0 | 1 | 0 |  |  |  | 1 | ledger, ledgerReports | ledger |
-| LedgerEvent | 12 | 0 | 1 | 3 |  | yes |  | 3609 | ledger, ledgerReports | ledger |
-| JournalEntry | 21 | 2 | 2 | 5 |  | yes |  | 5893 | ledger, ledgerReports | ledger |
-| JournalLine | 14 | 2 | 1 | 5 |  | yes |  | 12183 | ledger | ledger |
+| LedgerEvent | 12 | 0 | 1 | 3 |  | yes |  | 3607 | ledger, ledgerReports | ledger |
+| JournalEntry | 21 | 2 | 2 | 5 |  | yes |  | 5891 | ledger, ledgerReports | ledger |
+| JournalLine | 14 | 2 | 1 | 5 |  | yes |  | 12180 | ledger | ledger |
 | LedgerExternalAccount | 8 | 0 | 1 | 0 |  |  |  | 0 | ledgerReports | ledgerReports |
 | LedgerExportBatch | 16 | 0 | 1 | 1 |  |  |  | 0 | ledgerReports | ledgerReports |
 | LedgerExportItem | 4 | 1 | 1 | 1 |  |  |  | 0 | ledgerReports | ledgerReports |

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T09:09:13.071Z",
+ "at": "2026-12-07T06:17:07.719Z",
  "effects": [
   "src/frontend/src/apps/bom/BomRecipeEditorPage.jsx:90",
   "src/frontend/src/apps/bom/BomRecipeListPage.jsx:40",
@@ -18,12 +18,11 @@
   "src/frontend/src/components/production/ShippingScreen.jsx:90",
   "src/frontend/src/contexts/CustomerSessionContext.jsx:56",
   "src/frontend/src/hooks/useAuth.jsx:35",
-  "src/frontend/src/hooks/useDemandShaping.js:88",
-  "src/frontend/src/hooks/useDemandShaping.js:96",
+  "src/frontend/src/hooks/useDemandShaping.js:64",
   "src/frontend/src/pages/Admin/UserManagementPage.jsx:105",
   "src/frontend/src/pages/Ecommerce/OnlineSettingsPage.jsx:63",
   "src/frontend/src/pages/Executive/CompressionMetricsDashboard.jsx:151",
-  "src/frontend/src/pages/Orders/CSRIntakePage.jsx:306",
+  "src/frontend/src/pages/Orders/CSRIntakePage.jsx:294",
   "src/frontend/src/pages/Orders/RetailPOSPage.jsx:163",
   "src/frontend/src/pages/SQM/SupplierScorecardsPage.jsx:80",
   "src/frontend/src/pages/SQM/SupplierScorecardsPage.jsx:80"

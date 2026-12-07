@@ -1,0 +1,57 @@
+{
+  "at": "2026-12-07T05:11:56.247Z",
+  "passed": 10,
+  "total": 10,
+  "checks": [
+    {
+      "name": "the shipped factors are served",
+      "ok": true,
+      "detail": "AR500 x1.4, cap x2"
+    },
+    {
+      "name": "the order-entry processes are listed with minutes each",
+      "ok": true,
+      "detail": "Saw Cut to Length: 3 min each"
+    },
+    {
+      "name": "the Time factors tab shows the AR500 factor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a changed material factor is saved",
+      "ok": true,
+      "detail": "AR500 now x1.45"
+    },
+    {
+      "name": "a process's minutes each is saved",
+      "ok": true,
+      "detail": "4 min each"
+    },
+    {
+      "name": "the screen raised no script errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a negative factor is refused",
+      "ok": true,
+      "detail": "The factor for A36 must be between 0.1 and 5"
+    },
+    {
+      "name": "overlapping thickness bands are refused",
+      "ok": true,
+      "detail": "Thickness bands must not overlap"
+    },
+    {
+      "name": "minutes each must be a whole number",
+      "ok": true,
+      "detail": "Minutes each must be a whole number from 0 to 1440"
+    },
+    {
+      "name": "an order clerk may read the factors but not change them",
+      "ok": true,
+      "detail": "read 200, change 403"
+    }
+  ]
+}

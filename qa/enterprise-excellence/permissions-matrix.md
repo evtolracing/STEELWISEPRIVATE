@@ -1,6 +1,6 @@
 # Permissions matrix
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 90f83fa. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e8352cf. Do not edit by hand: change the source and rerun.
 
 How access is decided today, read from `src/backend/src/middleware/apiGate.js`, `lib/roleAccess.js`, `lib/customerScope.js` and the route guards, and checked by the sweep and the baseline probe.
 
@@ -62,7 +62,7 @@ Any staff login that is not read-only can change these. Measured with a saw-oper
 
 | Area | Write routes | Routes |
 |---|---:|---|
-| Processing recipes | 4 | /api/processing-recipes |
+| Processing recipes | 6 | /api/processing-recipes |
 | Work centers | 2 | /api/work-centers |
 | Staff, skills and shifts | 9 | /api/staff |
 | Dispatch set-up and queue | 8 | /api/v1/dispatch |
@@ -104,10 +104,10 @@ Found in Phase 9 and not fixed: `GET /api/v1/dispatch/work-centers?locationId=` 
 
 | Check | Result |
 |---|---|
-| Read-only roles cannot change anything | 870 write calls as auditor and data analyst, 0 not refused |
+| Read-only roles cannot change anything | 874 write calls as auditor and data analyst, 0 not refused |
 | A second address follows the same department rules | 4 checks, 0 problems |
-| Write routes sent an empty body do not crash | 433 write routes, 0 answered with a server error (allowed: 0), 5 saved a record from nothing |
-| Branch to branch access (reported, not judged) | a login whose home branch is GRR read 0 stock rows of another branch → 200; the same login listed orders of every branch → 200; it opened one order by id → 404; it placed a hold on a stock item at the other branch → 400; rows that assign users to branches (UserLocation): 246; to divisions (UserDivision): 0 |
+| Write routes sent an empty body do not crash | 435 write routes, 0 answered with a server error (allowed: 0), 5 saved a record from nothing |
+| Branch to branch access (reported, not judged) | a login whose home branch is P12N8J8L read 0 stock rows of another branch → 200; the same login listed orders of every branch → 200; it opened one order by id → 404; it placed a hold on a stock item at the other branch → 400; rows that assign users to branches (UserLocation): 246; to divisions (UserDivision): 0 |
 
 ## Decisions needed from the owner
 

@@ -515,6 +515,8 @@ export default function CSRIntakePage() {
                       thickness={line.thickness}
                       division={division}
                       qty={line.qty || 1}
+                      uom={line.uom}
+                      form={line.form}
                       compact={false}
                       showBreakdown
                       showRisk

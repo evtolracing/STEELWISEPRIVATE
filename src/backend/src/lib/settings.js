@@ -3,6 +3,7 @@
  * fresh database behaves sensibly before anyone saves a value.
  */
 import prisma from './db.js';
+import { TIME_FACTOR_KEY, TIME_FACTOR_DEFAULTS } from './processingTimeFactors.js';
 
 export const SETTING_DEFAULTS = {
   'online.checkoutRules': {
@@ -58,6 +59,8 @@ export const SETTING_DEFAULTS = {
   // The owner chose planned order on 2026-11-15.
   // longEntryHours: a clock running longer than this is listed for the supervisor to check (it is a list, not a stop).
   'production.rules': { stepsInOrder: true, longEntryHours: 12 },
+  // Material, thickness and tolerance factors for processing time estimates (lib/processingTimeFactors.js).
+  [TIME_FACTOR_KEY]: TIME_FACTOR_DEFAULTS,
 };
 
 export async function getSetting(key) {

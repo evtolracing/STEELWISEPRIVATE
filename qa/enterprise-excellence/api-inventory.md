@@ -1,8 +1,8 @@
 # API inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 90f83fa. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e8352cf. Do not edit by hand: change the source and rerun.
 
-873 routes in 87 route files, served at 89 mount points. 480 change data.
+867 routes in 86 route files, served at 88 mount points. 476 change data.
 
 ## What the columns mean
 
@@ -15,11 +15,11 @@ Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 90f83fa. Do not
 
 | Measure | Count |
 |---|---:|
-| Routes that returned a success in a test | 717 of 873 |
-| Changing routes that returned a success in a test | 371 of 480 |
+| Routes that returned a success in a test | 719 of 867 |
+| Changing routes that returned a success in a test | 373 of 476 |
 | Changing handlers with two or more database writes and no transaction | 27 |
-| Read routes with a list query that has no row limit | 87 |
-| Handlers with no try/catch of their own | 453 (many use a shared wrapper) |
+| Read routes with a list query that has no row limit | 88 |
+| Handlers with no try/catch of their own | 456 (many use a shared wrapper) |
 | Routes that use raw SQL | 13 |
 | Calls the screens make that have no server route | 0 |
 
@@ -75,8 +75,9 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `GET /api/inventory/locations` | inventory.js:278 |
 | `GET /api/orders/online` | onlineOrders.js:55 |
 | `GET /api/ecom/branches` | ecom.js:38 |
-| `GET /api/processing-recipes` | processingRecipes.js:67 |
-| `GET /api/processing-recipes/routing-templates` | processingRecipes.js:81 |
+| `GET /api/processing-recipes` | processingRecipes.js:69 |
+| `GET /api/processing-recipes/routing-templates` | processingRecipes.js:83 |
+| `GET /api/processing-recipes/operations` | processingRecipes.js:116 |
 | `GET /api/demand-shaping/analytics` | demandShaping.js:269 |
 | `GET /api/processing/operations` | intakeProcessing.js:20 |
 | `GET /api/processing/templates` | intakeProcessing.js:43 |
@@ -372,14 +373,18 @@ Mounted at /api/ecom, /api/admin/catalog. Tables: Location, Inventory, AuditLog.
 | `PATCH /api/admin/catalog/:productId/visibility` | yes |  |  |  |  |  |
 | `PATCH /api/admin/catalog/:productId/metadata` | yes |  |  |  |  |  |
 
-### processingRecipes.js (7 routes, 143 lines)
+### processingRecipes.js (11 routes, 191 lines)
 
-Mounted at /api/processing-recipes. Tables: ProcessingRecipe, RecipeRoutingTemplate.
+Mounted at /api/processing-recipes. Tables: ProcessingRecipe, RecipeRoutingTemplate, AppSetting, AuditLog, ProcessingOperation.
 
 | Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
 |---|:-:|---:|:-:|:-:|:-:|---|
 | `GET /api/processing-recipes` | yes |  |  | yes |  |  |
 | `GET /api/processing-recipes/routing-templates` | yes |  |  | yes |  |  |
+| `GET /api/processing-recipes/time-factors` | yes |  |  |  |  |  |
+| `PUT /api/processing-recipes/time-factors` | yes | 2 | yes |  | yes |  |
+| `GET /api/processing-recipes/operations` | yes |  |  | yes |  |  |
+| `PUT /api/processing-recipes/operations/:id` | yes | 2 | yes |  | yes |  |
 | `GET /api/processing-recipes/:id` |  |  |  |  |  |  |
 | `POST /api/processing-recipes` | yes | 1 |  |  |  |  |
 | `PUT /api/processing-recipes/:id` | yes | 1 |  |  |  |  |
@@ -959,23 +964,6 @@ Mounted at /api/v1/ingest. Tables: through a service or none.
 | Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
 |---|:-:|---:|:-:|:-:|:-:|---|
 | `POST /api/v1/ingest/email-rfq` |  |  |  |  |  |  |
-
-### pipelineRoutes.js (10 routes, 417 lines)
-
-Mounted at /api/v1/pipeline. Tables: through a service or none.
-
-| Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
-|---|:-:|---:|:-:|:-:|:-:|---|
-| `GET /api/v1/pipeline/stages` | yes |  |  |  |  |  |
-| `POST /api/v1/pipeline/simulate` |  |  |  |  |  |  |
-| `POST /api/v1/pipeline` |  |  |  |  |  |  |
-| `GET /api/v1/pipeline/:id` |  |  |  |  |  |  |
-| `POST /api/v1/pipeline/:id/advance` |  |  |  |  |  |  |
-| `POST /api/v1/pipeline/:id/auto-advance` |  |  |  |  |  |  |
-| `GET /api/v1/pipeline` | yes |  |  |  |  |  |
-| `POST /api/v1/pipeline/:id/approve` |  |  |  |  |  |  |
-| `GET /api/v1/pipeline/:id/analysis` |  |  |  |  |  |  |
-| `POST /api/v1/pipeline/:id/pricing-recommendation` |  |  |  |  |  |  |
 
 ### stopWork.js (13 routes, 991 lines)
 

@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-07T09:05:06.743Z",
+  "ranAt": "2026-12-07T06:12:33.613Z",
   "app": "http://localhost:5199",
   "api": "http://localhost:3001",
   "pass": 11,
@@ -86,7 +86,7 @@
         }
       ],
       "crashed": "",
-      "ms": 17101
+      "ms": 17550
     },
     {
       "id": 3,
@@ -115,7 +115,7 @@
         }
       ],
       "crashed": "",
-      "ms": 1886
+      "ms": 1766
     },
     {
       "id": 4,
@@ -149,7 +149,7 @@
         }
       ],
       "crashed": "",
-      "ms": 18167
+      "ms": 18242
     },
     {
       "id": 5,
@@ -203,7 +203,7 @@
         }
       ],
       "crashed": "",
-      "ms": 41933
+      "ms": 42306
     },
     {
       "id": 6,
@@ -211,12 +211,12 @@
       "status": "PASS",
       "checks": [
         {
-          "what": "the visit for Dana Whitfield 1JVL9 is announced",
+          "what": "the visit for Dana Whitfield VDWWX is announced",
           "ok": true,
           "detail": ""
         },
         {
-          "what": "the visit for Felix Brandt 1JVL9 is announced",
+          "what": "the visit for Felix Brandt VDWWX is announced",
           "ok": true,
           "detail": ""
         },
@@ -247,7 +247,7 @@
         }
       ],
       "crashed": "",
-      "ms": 32646
+      "ms": 33186
     },
     {
       "id": 7,
@@ -291,7 +291,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2797
+      "ms": 3346
     },
     {
       "id": 8,
@@ -330,7 +330,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2891
+      "ms": 3386
     },
     {
       "id": 9,
@@ -364,7 +364,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2331
+      "ms": 2786
     },
     {
       "id": 10,
@@ -403,7 +403,7 @@
         }
       ],
       "crashed": "",
-      "ms": 17016
+      "ms": 16863
     },
     {
       "id": 11,
@@ -462,7 +462,7 @@
         }
       ],
       "crashed": "",
-      "ms": 58437
+      "ms": 58544
     }
   ]
 }

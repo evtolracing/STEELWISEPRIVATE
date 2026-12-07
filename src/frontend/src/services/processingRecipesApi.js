@@ -23,6 +23,16 @@
  * Backed by /api/processing-recipes.
  */
 
+import {
+  DEFAULT_TIME_FACTORS,
+  normalizeFactors,
+  getMaterialFactor as materialFactorOf,
+  getThicknessFactor as thicknessFactorOf,
+  estimateRecipeTime as estimateRecipeTimeWith,
+  findMatchingRecipe as findMatchingRecipeIn,
+  riskOf,
+} from './processingTimeMath'
+
 const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
 // ─── ENUMS ───────────────────────────────────────────────────────────────────
@@ -57,40 +67,14 @@ export const TOLERANCE_CLASS = {
   TIGHT:    'TIGHT',
 }
 
-export const TOLERANCE_MULTIPLIER = {
-  [TOLERANCE_CLASS.STANDARD]: 1.0,
-  [TOLERANCE_CLASS.CLOSE]:    1.25,
-  [TOLERANCE_CLASS.TIGHT]:    1.6,
-}
+// The factors' defaults live in processingTimeMath.js; the shop's saved values are loaded below.
+export const TOLERANCE_MULTIPLIER = DEFAULT_TIME_FACTORS.tolerance
 
-/** Material grade difficulty factors (1.0 = baseline mild steel) */
-export const MATERIAL_MODIFIERS = {
-  'A36':          1.0,
-  'A572-50':      1.05,
-  'A514':         1.3,
-  'A588':         1.15,
-  'AR400':        1.45,
-  'AR500':        1.55,
-  'T-1':          1.35,
-  '304-SS':       1.6,
-  '316-SS':       1.7,
-  'HDPE':         0.7,
-  'UHMW':         0.75,
-  'ACETAL':       0.8,
-  'NYLON-6':      0.8,
-  'POLYCARBONATE': 0.85,
-  DEFAULT:        1.0,
-}
+/** Material grade difficulty factors (1.0 = baseline mild steel), as shipped. Use getTimeFactors() for the shop's own. */
+export const MATERIAL_MODIFIERS = DEFAULT_TIME_FACTORS.material
 
-/** Thickness band modifiers — thicker = slower */
-export const THICKNESS_BANDS = [
-  { min: 0,    max: 0.25,  label: 'Thin (< ¼")',        factor: 0.8 },
-  { min: 0.25, max: 0.5,   label: 'Light (¼–½")',       factor: 0.9 },
-  { min: 0.5,  max: 1.0,   label: 'Medium (½–1")',      factor: 1.0 },
-  { min: 1.0,  max: 2.0,   label: 'Heavy (1–2")',       factor: 1.2 },
-  { min: 2.0,  max: 4.0,   label: 'Extra Heavy (2–4")', factor: 1.5 },
-  { min: 4.0,  max: 99,    label: 'Plate (4"+)',        factor: 2.0 },
-]
+/** Thickness band factors, as shipped. Use getTimeFactors() for the shop's own. */
+export const THICKNESS_BANDS = DEFAULT_TIME_FACTORS.thicknessBands
 
 // ─── RECIPE CACHE ────────────────────────────────────────────────────────────
 // The time estimators below are synchronous, so they read active recipes from
@@ -100,6 +84,8 @@ export const THICKNESS_BANDS = [
 
 let recipeCache = []
 let cachePromise = null
+let timeFactors = normalizeFactors(null)
+let factorsPromise = null
 
 async function fetchJson(url, options, message) {
   const res = await fetch(url, options)
@@ -115,12 +101,24 @@ export function refreshRecipeCache() {
   return cachePromise
 }
 
-/** Resolves once the recipe cache has loaded (for callers that can wait). */
-export function recipesReady() {
-  return cachePromise || refreshRecipeCache()
+/** Reload the shop's time factors (material, thickness, tolerance) used by the estimators. */
+export function refreshTimeFactors() {
+  factorsPromise = fetchJson(`${API_BASE}/processing-recipes/time-factors`, undefined, 'Failed to load time factors')
+    .then(res => { timeFactors = normalizeFactors(res.data); return timeFactors })
+    .catch(() => timeFactors)
+  return factorsPromise
 }
 
-if (typeof window !== 'undefined') refreshRecipeCache()
+/** Resolves once the recipe cache and the time factors have loaded (for callers that can wait). */
+export function recipesReady() {
+  return Promise.all([cachePromise || refreshRecipeCache(), factorsPromise || refreshTimeFactors()]).then(([r]) => r)
+}
+
+/** The recipes and factors the estimators use right now. */
+export function getRecipeCache() { return recipeCache }
+export function getTimeFactors() { return timeFactors }
+
+if (typeof window !== 'undefined') { refreshRecipeCache(); refreshTimeFactors() }
 
 const json = (method, body) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
@@ -175,61 +173,46 @@ export async function listRoutingTemplates({ division } = {}) {
   return fetchJson(`${API_BASE}/processing-recipes/routing-templates${params}`, undefined, 'Failed to list routing templates')
 }
 
+/** Get the shop's time factors: { data, defaults, isDefault } */
+export async function getTimeFactorsSetting() {
+  return fetchJson(`${API_BASE}/processing-recipes/time-factors`, undefined, 'Failed to load time factors')
+}
+
+/** Save the shop's time factors; returns the saved values. */
+export async function saveTimeFactors(payload) {
+  const res = await fetchJson(`${API_BASE}/processing-recipes/time-factors`, json('PUT', payload), 'Failed to save time factors')
+  timeFactors = normalizeFactors(res.data)
+  return res
+}
+
+/** The processes offered at order entry, with their minutes each. */
+export async function listProcessMinutes() {
+  return fetchJson(`${API_BASE}/processing-recipes/operations`, undefined, 'Failed to load processes')
+}
+
+/** Change a process's minutes each (used when no recipe fits it). */
+export async function updateProcessMinutes(id, estimatedMinutes) {
+  return fetchJson(`${API_BASE}/processing-recipes/operations/${encodeURIComponent(id)}`, json('PUT', { estimatedMinutes }), 'Failed to save minutes')
+}
+
 // ─── TIME ESTIMATION ENGINE ──────────────────────────────────────────────────
 
-/**
- * Get the thickness band factor for a given thickness.
- */
+/** Thickness band factor for a thickness in inches, from the shop's factors. */
 export function getThicknessFactor(thickness) {
-  if (!thickness || thickness <= 0) return 1.0
-  const band = THICKNESS_BANDS.find(b => thickness >= b.min && thickness < b.max)
-  return band ? band.factor : 1.0
+  return thicknessFactorOf(thickness, timeFactors)
 }
 
-/**
- * Get the material difficulty factor for a given grade.
- */
+/** Material difficulty factor for a grade, from the shop's factors. */
 export function getMaterialFactor(grade) {
-  if (!grade) return 1.0
-  return MATERIAL_MODIFIERS[grade] || MATERIAL_MODIFIERS.DEFAULT
+  return materialFactorOf(grade, timeFactors)
 }
 
 /**
- * Estimate processing time for a single recipe + parameters.
- *
- * @param {Object} params
- * @param {Object} params.recipe - The recipe object
- * @param {number} params.unitCount - Number of operations (cuts, bends, holes, etc.)
- * @param {string} [params.materialGrade] - Material grade for difficulty modifier
- * @param {number} [params.thickness] - Material thickness in inches
- * @param {string} [params.toleranceClass] - STANDARD | CLOSE | TIGHT
+ * Estimate processing time for a single recipe + parameters (see processingTimeMath.js).
  * @returns {{ setupMinutes: number, runMinutes: number, totalMinutes: number, factors: Object }}
  */
-export function estimateRecipeTime({ recipe, unitCount = 1, materialGrade, thickness, toleranceClass }) {
-  if (!recipe) return { setupMinutes: 0, runMinutes: 0, totalMinutes: 0, factors: {} }
-
-  const matFactor = getMaterialFactor(materialGrade)
-  const thickFactor = getThicknessFactor(thickness)
-  const tolFactor = TOLERANCE_MULTIPLIER[toleranceClass] || TOLERANCE_MULTIPLIER[recipe.toleranceClass] || 1.0
-
-  const setupMinutes = Math.round(recipe.setupMinutes * matFactor)
-  const rawRun = recipe.runMinutesPerUnit * unitCount * matFactor * thickFactor * tolFactor
-  const runMinutes = Math.max(Math.round(rawRun), recipe.minRunMinutes || 0)
-  const totalMinutes = setupMinutes + runMinutes
-
-  return {
-    setupMinutes,
-    runMinutes,
-    totalMinutes,
-    factors: {
-      material: matFactor,
-      thickness: thickFactor,
-      tolerance: tolFactor,
-      materialGrade: materialGrade || 'DEFAULT',
-      thicknessIn: thickness || 0,
-      toleranceClass: toleranceClass || recipe.toleranceClass || TOLERANCE_CLASS.STANDARD,
-    },
-  }
+export function estimateRecipeTime(params) {
+  return estimateRecipeTimeWith({ ...params, factors: timeFactors })
 }
 
 /**
@@ -264,41 +247,9 @@ export function estimateRoutingTime(steps = []) {
   }
 }
 
-/**
- * Find the best matching recipe for a given operation request.
- *
- * @param {Object} params
- * @param {string} params.operationType - CUT, FORM, etc.
- * @param {string} params.division - METALS, PLASTICS
- * @param {string} [params.materialGrade] - Grade for compatibility check
- * @param {string} [params.form] - BAR, PLATE, SHEET, etc.
- * @param {number} [params.thickness] - Thickness in inches
- * @returns {Object|null} Best matching active recipe, or null
- */
-export function findMatchingRecipe({ operationType, division, materialGrade, form, thickness }) {
-  const active = recipeCache.filter(r =>
-    r.status === RECIPE_STATUS.ACTIVE &&
-    r.operationType === operationType &&
-    r.division === division
-  )
-
-  if (active.length === 0) return null
-
-  // Score each recipe by how well it matches the request
-  const scored = active.map(recipe => {
-    let score = 0
-    // Material match
-    if (recipe.applicableMaterials.length === 0 || recipe.applicableMaterials.includes(materialGrade)) score += 3
-    // Form match
-    if (recipe.applicableForms.length === 0 || recipe.applicableForms.includes(form)) score += 2
-    // Thickness in range
-    if (thickness != null && thickness >= recipe.thicknessMin && thickness <= recipe.thicknessMax) score += 2
-    else if (thickness == null) score += 1
-    return { recipe, score }
-  })
-
-  scored.sort((a, b) => b.score - a.score)
-  return scored[0].recipe
+/** Find the best matching active recipe for a given operation request (process: the intake process, optional). */
+export function findMatchingRecipe(params) {
+  return findMatchingRecipeIn(recipeCache, params)
 }
 
 /**
@@ -318,7 +269,7 @@ export function estimateForPromise(processingSteps = [], division = 'METALS') {
       thickness: step.thickness,
     })
     if (!recipe) {
-      return { recipeName: 'Unknown', totalMinutes: 15, estimated: false }
+      return { recipeName: 'Unknown', totalMinutes: Math.round(timeFactors.noRecipeMinutesPerUnit * (step.unitCount || 1)), estimated: false }
     }
     const est = estimateRecipeTime({
       recipe,
@@ -333,11 +284,7 @@ export function estimateForPromise(processingSteps = [], division = 'METALS') {
   const totalMinutes = stepEstimates.reduce((sum, s) => sum + (s.totalMinutes || 0), 0)
   const totalHours = +(totalMinutes / 60).toFixed(1)
 
-  let capacityRisk = 'LOW'
-  if (totalHours > 8) capacityRisk = 'HIGH'
-  else if (totalHours > 4) capacityRisk = 'MEDIUM'
-
-  return { totalMinutes, totalHours, stepEstimates, capacityRisk }
+  return { totalMinutes, totalHours, stepEstimates, capacityRisk: riskOf(totalHours) }
 }
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────

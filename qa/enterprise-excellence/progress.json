@@ -3,10 +3,10 @@
   "program": "Enterprise Excellence Program",
   "currentPhase": 12,
   "phaseStatus": "IMPLEMENTED — VERIFICATION INCOMPLETE",
-  "updated": "2026-12-07T09:09:32.419Z",
+  "updated": "2026-12-07T19:02:50.159Z",
   "repository": {
     "branch": "claude/project-thread-imtlop",
-    "commit": "90f83fa4f4dc374db7e8dd7ace545bd7be6a88a9",
+    "commit": "e8352cf6892a76ea65611cdb662ad3d19b409fe6",
     "baselineCommit": "2d801ff05d561a65ea029c5d4d5d1a32f3a36d55",
     "pullRequest": 36,
     "merged": false,
@@ -29,14 +29,14 @@
     "PLACEHOLDER OR MOCK": 4
   },
   "discovered": {
-    "apiRoutes": 873,
-    "apiRoutesThatChangeData": 480,
-    "routeFiles": 87,
-    "databaseTables": 197,
+    "apiRoutes": 867,
+    "apiRoutesThatChangeData": 476,
+    "routeFiles": 86,
+    "databaseTables": 196,
     "enumerations": 96,
-    "migrations": 66,
+    "migrations": 68,
     "screens": 139,
-    "frontendFiles": 358,
+    "frontendFiles": 361,
     "roles": 48
   },
   "workflowsMapped": 17,
@@ -47,14 +47,14 @@
     "kindsOfShopWork": 2
   },
   "findingsBySeverity": {
-    "P1": 130,
-    "P2": 188,
-    "P3": 125,
+    "P1": 131,
+    "P2": 190,
+    "P3": 126,
     "P0": 20,
     "P4": 1
   },
   "findingsByStatus": {
-    "VERIFIED FIXED": 375,
+    "VERIFIED FIXED": 379,
     "REQUIRES BUSINESS DECISION": 69,
     "IN PROGRESS": 4,
     "FIXED — NOT VERIFIED": 8,
@@ -68,7 +68,7 @@
     "P1": 10,
     "P4": 1
   },
-  "findingsTotal": 464,
+  "findingsTotal": 468,
   "findingsAddedThisPhase": 12,
   "testsExecuted": [
     {
@@ -287,10 +287,10 @@
     }
   ],
   "testReach": {
-    "routesWithSuccess": 717,
-    "routes": 873,
-    "changingRoutesWithSuccess": 371,
-    "changingRoutes": 480
+    "routesWithSuccess": 719,
+    "routes": 867,
+    "changingRoutesWithSuccess": 373,
+    "changingRoutes": 476
   },
   "correctionsCompleted": [
     "B-001",

@@ -1,0 +1,51 @@
+{
+  "at": "2026-12-07T06:04:31.353Z",
+  "orderId": "f64896e8-820a-4c55-9ebe-66ee21a1f17a",
+  "checks": [
+    {
+      "name": "the branch is busy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a busy branch offers a later ship date",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the tip shows as taken",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the Pricing Summary shows the discount and the lower subtotal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "saving says the discount was taken off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the saved order carries the discounted price",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "moving the date earlier lets the tip go",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "and the discount leaves the Pricing Summary",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no script errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

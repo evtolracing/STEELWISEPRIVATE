@@ -21,7 +21,7 @@ const AMOUNT = 2;
 // Columns that hold a sum of money. Unit prices are not here: a price per pound can have four places.
 const AMOUNTS = {
   Order: ['subtotal', 'taxAmount', 'freightAmount', 'totalAmount'],
-  OrderLine: ['extendedPrice'],
+  OrderLine: ['extendedPrice', 'priceBeforeDiscount'],
   Invoice: ['subtotal', 'taxAmount', 'freightAmount', 'totalAmount', 'paidAmount'],
   InvoiceLine: ['extendedPrice'],
   Payment: ['amount'],

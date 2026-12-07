@@ -25,7 +25,7 @@ const found = [
     actual: 'Demo time standards several times typical: 6 min per press brake bend, 4 min per drilled hole, 20 min per square foot ground, 8 min per plasma unit, 5 min per deburr; per-process minutes of 15 (saw), 30 (plasma), 45 (roll), 60 (grind)',
     expected: 'Typical steel service center figures, editable by the shop',
     impact: 'Estimates and the order-entry "~N min" figures far above real shop times',
-    correction: 'New figures in the seeds and in migration 20261207040000_realistic_processing_times, which changes a row only while it still holds the old demo figures',
+    correction: 'New figures in the seeds and in migration 20261207160000_realistic_processing_times, which changes a row only while it still holds the old demo figures',
     requiredTests: `${TEST} "the shipped recipe times are within typical service center ranges" and "the database update changes only rows still on the old demo figures"; SQL Editor file run twice on a copy` },
   { id: 'AB-003', severity: 'P2', category: 'Wrong calculation',
     where: 'services/processingRecipesApi.js (estimateRecipeTime, MATERIAL_MODIFIERS, THICKNESS_BANDS, TOLERANCE_MULTIPLIER)',

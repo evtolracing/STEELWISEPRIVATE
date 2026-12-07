@@ -2,7 +2,7 @@
 -- Paste all of this into SQL Editor > New query and click Run.
 -- It runs as one transaction: if anything fails, nothing changes.
 -- Migrations already applied are skipped, so running it twice is safe.
--- Contains: 20261207040000_realistic_processing_times
+-- Contains: 20261207160000_realistic_processing_times
 
 BEGIN;
 
@@ -17,14 +17,14 @@ CREATE TABLE IF NOT EXISTS "_prisma_migrations" (
     "applied_steps_count" INTEGER NOT NULL DEFAULT 0
 );
 
--- 20261207040000_realistic_processing_times
-DO $m_538ff8af$
+-- 20261207160000_realistic_processing_times
+DO $m_f3b32c25$
 BEGIN
-  IF EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE "migration_name" = '20261207040000_realistic_processing_times' AND "finished_at" IS NOT NULL) THEN
-    RAISE NOTICE 'Skipping 20261207040000_realistic_processing_times (already applied)';
+  IF EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE "migration_name" = '20261207160000_realistic_processing_times' AND "finished_at" IS NOT NULL) THEN
+    RAISE NOTICE 'Skipping 20261207160000_realistic_processing_times (already applied)';
     RETURN;
   END IF;
-  EXECUTE $body_538ff8af$-- Realistic processing time standards (2026-12-07, Eli: "the manufacturing times are very high").
+  EXECUTE $body_f3b32c25$-- Realistic processing time standards (2026-12-07, Eli: "the manufacturing times are very high").
 -- The recipes and per-process minutes came from demo data and were several times typical
 -- steel service center figures (6 min per press brake bend, 4 min per drilled hole,
 -- 20 min per square foot ground, 30 min per plasma cut, 60 min per surface grind).
@@ -107,10 +107,10 @@ UPDATE "ProcessingOperation" SET "estimatedMinutes" = 2, "updatedAt" = CURRENT_T
 UPDATE "ProcessingOperation" SET "estimatedMinutes" = 5, "updatedAt" = CURRENT_TIMESTAMP WHERE "code" = 'PLAS-ROUTE' AND "estimatedMinutes" = 40;
 
 UPDATE "ProcessingOperation" SET "estimatedMinutes" = 1, "updatedAt" = CURRENT_TIMESTAMP WHERE "code" = 'DEBURR' AND "estimatedMinutes" = 15;
-$body_538ff8af$;
+$body_f3b32c25$;
   INSERT INTO "_prisma_migrations" ("id", "checksum", "finished_at", "migration_name", "applied_steps_count")
-  VALUES (gen_random_uuid()::text, '71c15321348cb76c365c56bda7bbe97bb01437df5ffd1da4882def079b0452ce', now(), '20261207040000_realistic_processing_times', 1);
-END $m_538ff8af$;
+  VALUES (gen_random_uuid()::text, '71c15321348cb76c365c56bda7bbe97bb01437df5ffd1da4882def079b0452ce', now(), '20261207160000_realistic_processing_times', 1);
+END $m_f3b32c25$;
 
 -- Row Level Security on every table (blocks Supabase's public API keys).
 DO $rls$

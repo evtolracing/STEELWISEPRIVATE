@@ -1,7 +1,7 @@
 // Processing run-time estimates (Eli, 2026-12-07: "the manufacturing times are very high").
 // The arithmetic is src/frontend/src/services/processingTimeMath.js; the saved factors are
 // checked by src/lib/processingTimeFactors.js; the shipped times are the demo seeds and the
-// migration 20261207040000_realistic_processing_times.
+// migration 20261207160000_realistic_processing_times.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -107,7 +107,7 @@ test('the shipped recipe times are within typical service center ranges', () => 
 });
 
 test('the database update changes only rows still on the old demo figures, to the seeded figures', () => {
-  const sql = readFileSync(new URL('../prisma/migrations/20261207040000_realistic_processing_times/migration.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../prisma/migrations/20261207160000_realistic_processing_times/migration.sql', import.meta.url), 'utf8');
   for (const r of recipes.filter((x) => x.code !== 'STRESS-REL')) {
     const re = new RegExp(`SET "setupMinutes" = ${r.setupMinutes}, "runMinutesPerUnit" = ${r.runMinutesPerUnit}, "minRunMinutes" = ${r.minRunMinutes},[\\s\\S]*?WHERE "code" = '${r.code}' AND "setupMinutes" = `);
     assert.match(sql, re, r.code);

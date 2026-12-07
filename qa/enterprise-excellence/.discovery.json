@@ -8414,7 +8414,7 @@
     "indexes": 2
    },
    {
-    "name": "20261207040000_realistic_processing_times",
+    "name": "20261207160000_realistic_processing_times",
     "lines": 84,
     "creates": 0,
     "drops": 0,
@@ -8494,7 +8494,7 @@
    "src/backend/prisma/upgrades/sql-editor/20261201070000_freight_carriers.sql",
    "src/backend/prisma/upgrades/sql-editor/20261206210000_stock_history_wording.sql",
    "src/backend/prisma/upgrades/sql-editor/20261206220000_contractor_invitation_indexes.sql",
-   "src/backend/prisma/upgrades/sql-editor/20261207040000_realistic_processing_times.sql",
+   "src/backend/prisma/upgrades/sql-editor/20261207160000_realistic_processing_times.sql",
    "src/backend/prisma/upgrades/sql-editor/fix-rls-app-access.sql",
    "src/backend/prisma/upgrades/supabase-sql-editor-upgrade.sql",
    "src/backend/prisma/upgrades/working-inventory/check-before.sql",

@@ -8122,7 +8122,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Expected:** Typical steel service center figures, editable by the shop
 - **Actual:** Demo time standards several times typical: 6 min per press brake bend, 4 min per drilled hole, 20 min per square foot ground, 8 min per plasma unit, 5 min per deburr; per-process minutes of 15 (saw), 30 (plasma), 45 (roll), 60 (grind)
 - **Operational impact:** Estimates and the order-entry "~N min" figures far above real shop times
-- **Recommended correction:** New figures in the seeds and in migration 20261207040000_realistic_processing_times, which changes a row only while it still holds the old demo figures
+- **Recommended correction:** New figures in the seeds and in migration 20261207160000_realistic_processing_times, which changes a row only while it still holds the old demo figures
 - **Required tests:** src/backend/test/processingTimes.test.js "the shipped recipe times are within typical service center ranges" and "the database update changes only rows still on the old demo figures"; SQL Editor file run twice on a copy
 - **Assigned phase:** Processing times, 2026-12-07
 - **Status note:** Fixed on branch claude/project-thread-8xhzxv (2026-12-07). Not merged; the database update is the owner's to apply.

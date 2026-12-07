@@ -1,6 +1,6 @@
 # Findings register
 
-Generated 2026-11-23 by `qa/tools/excellence-docs.mjs` at commit 796f8b9. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 7a4260d. Do not edit by hand: change the source and rerun.
 
 Source of truth: `findings.json` in this folder. Nothing is ever deleted from it. IDs are permanent: B = Phase 1 baseline; C = Phase 2 architecture review; E, S, I, M, F, X = the six earlier workstreams; D = the first audit; U = user-experience register; G to N and V = Phases 3 to 9; W = Phase 9.5 financial ledger. The older registers in `qa/` are kept as history.
 
@@ -10,20 +10,20 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 
 | Severity | All | Still open |
 |---|---:|---:|
-| P0 | 20 | 2 |
-| P1 | 130 | 17 |
-| P2 | 188 | 53 |
-| P3 | 125 | 41 |
-| Total | 464 | 114 |
+| P0 | 20 | 0 |
+| P1 | 130 | 11 |
+| P2 | 188 | 47 |
+| P3 | 125 | 35 |
+| Total | 464 | 94 |
 
 | Status | Count |
 |---|---:|
-| VERIFIED FIXED | 348 |
-| REQUIRES BUSINESS DECISION | 91 |
+| VERIFIED FIXED | 368 |
+| REQUIRES BUSINESS DECISION | 73 |
 | FIXED — NOT VERIFIED | 7 |
-| IN PROGRESS | 6 |
 | BLOCKED | 5 |
 | ACCEPTED RISK WITH APPROVAL | 5 |
+| IN PROGRESS | 4 |
 | NOT APPLICABLE | 2 |
 
 ## Open findings, most severe first
@@ -31,37 +31,26 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 | ID | Sev | Status | Module | What is wrong | Assigned to |
 |---|---|---|---|---|---|
 | N-024 | P4 | FIXED — NOT VERIFIED | Tests | Failed in the first hour of each week. | Phase 8: shipping, packaging, dispatch, logistics, delivery, invoicing, financial reconciliation, order costing and customer order closeout |
-| X-001 | P0 | REQUIRES BUSINESS DECISION | Safety (13 screens, on the menu) | Incidents, inspections, permits, training, observations, corrective actions and stop work all showed invented records. The calls to the server are commented out in the code. Nothing entered was saved | Enterprise experience |
-| X-002 | P0 | REQUIRES BUSINESS DECISION | Maintenance (3), training (4), contractors and visitors (4), customer quality (4), executive (5), quality dashboard, test entry, provenance lookup | 23 more screens, most on the menu, showed invented data with no notice. Provenance lookup returned the same invented chain of custody for any heat or item typed in | Enterprise experience |
-| B-009 | P1 | IN PROGRESS | Second stock list, order hub, stop work | Two stock lists and two order pipelines. The second of each has no database rule on any value, and two requests at once can overwrite each other. | Phase 6: inventory, purchasing, receiving, reservations, replenishment, material traceability, remnants, scrap and interbranch transfer |
-| B-016 | P1 | REQUIRES BUSINESS DECISION | Testing | Order to cash is covered in depth. Outside it, most changing routes have no success-path test. | Testing phase; each phase for its own area |
+| B-016 | P1 | IN PROGRESS | Testing | Order to cash is covered in depth. Outside it, most changing routes have no success-path test. | Testing phase; each phase for its own area |
 | B-019 | P1 | BLOCKED | Platform | Everything happens only when someone opens a screen or presses a button. | Phase 4: API contracts, external integrations, event reliability, error recovery and cross-module communication |
 | D-011b | P1 | FIXED — NOT VERIFIED |  | On the hosted site uploaded files had nowhere to be stored. | Done before the program |
-| E-011 | P1 | REQUIRES BUSINESS DECISION | Platform | Known vulnerabilities in installed packages: backend 8 (1 critical, 4 high), frontend 11 (4 high) | Phase 2: architecture and code quality |
 | E-015 | P1 | FIXED — NOT VERIFIED | Platform | No evidence that a backup has ever been restored | Phase 3: database integrity, transactional correctness, performance and 80-location scalability |
-| I-011 | P1 | REQUIRES BUSINESS DECISION | Supplier quality (six screens) | Inbound receiving, IQC inspections, nonconformances, SCARs, scorecards and suppliers show invented suppliers, inspections and scores. No server side exists | Inventory and purchasing |
-| I-012 (D-024) | P1 | REQUIRES BUSINESS DECISION | Inventory | Two stock lists: the one orders, receiving, shipping and invoices update, and a second in RFID unit tables that none of them update. The Inventory menu opened the second | Inventory and purchasing |
 | K-007 | P1 | IN PROGRESS | Inventory valuation | No cost unless typed by hand. | Phase 7: manufacturing execution, work orders, routing, capacity planning, scheduling, shop-floor operations, quality control, material consumption, remnants, rework and operational intelligence |
 | L-026 | P1 | IN PROGRESS | Production costing | No production cost exists. | Phase 7: manufacturing execution, work orders, routing, capacity planning, scheduling, shop-floor operations, quality control, material consumption, remnants, rework and operational intelligence |
-| M-011 | P1 | REQUIRES BUSINESS DECISION | Production quality (5 screens), Bills of material | Sample data presented as real; the BOM screen was hard-wired to samples | Manufacturing and processing |
 | S-010 | P1 | ACCEPTED RISK WITH APPROVAL | Delivery promise | Delivery promise, cutoff times, branch comparison and split shipments run on invented data in the browser, including the promise date at web checkout | Sales and customer operations |
 | W-001 | P1 | REQUIRES BUSINESS DECISION | Financial ledger | The ledger is built and verified on test data and is switched off. The chart of accounts, the account mappings, the posting rules and sixteen accounting policies are proposals. No accountant has approved them. | Phase 9.5: financial ledger and accounting foundation |
 | W-014 | P1 | FIXED — NOT VERIFIED | Financial ledger; database | Posted entries are protected by database triggers. A database superuser, or the owner of the tables, can switch triggers off for a session (session_replication_role) or drop them. The QA reset does exactly that, on a loc | Phase 9.5: financial ledger and accounting foundation |
 | X-007 | P1 | REQUIRES BUSINESS DECISION | Order entry, web checkout, online settings | Order cut-off times, delivery promise dates, the "ship from another branch" comparison (with invented branch stock), the fulfilment override and split shipments run from sample rules built into the browser. No server rou | Enterprise experience |
-| X-009 | P1 | REQUIRES BUSINESS DECISION | Scale of sample screens | 58 of 143 screens are samples. All now say so | Enterprise experience |
 | Y-008 | P1 | FIXED — NOT VERIFIED | Database | The application connects as the database owner (a superuser on QA, the table owner on the host). That role can switch off the journal guards for a session, drop them, rewrite history and rewrite the record of applied upd | Phase 10: security, financial integrity, reliability and recovery |
 | AA-007 | P2 | REQUIRES BUSINESS DECISION | Branches | A branch record holds no time zone. The books keep one business day for the whole company (the zone given when the ledger is switched on). A sale made at 10 pm Pacific is dated the next day if the company zone is Eastern | Phase 12: production certification |
-| AA-008 | P2 | REQUIRES BUSINESS DECISION | Branches | No screen or API adds or edits a branch. A branch is added by a database script. | Phase 12: production certification |
 | B-012 | P2 | REQUIRES BUSINESS DECISION | Lists across the server | Some are small set-up lists where no limit is harmless; others grow with products, operators and partners. | Performance phase |
 | B-014 | P2 | REQUIRES BUSINESS DECISION | Code base | Business rules sit inside route handlers and large screens, where a unit test cannot reach them. | Phase 2: architecture and code quality |
 | B-017 | P2 | REQUIRES BUSINESS DECISION | Database | A third of the schema is design that was never built (see X-009). | Data integrity phase (after X-009) |
 | C-009 | P2 | REQUIRES BUSINESS DECISION | Access control | The core order-to-cash and shop records are held; the rest are not. | Phase 3: database integrity, transactional correctness, performance and 80-location scalability |
 | C-013 | P2 | REQUIRES BUSINESS DECISION | Operations cockpit | Any text shaped like a recommendation moves jobs. | Manufacturing and processing |
-| D-020 | P2 | REQUIRES BUSINESS DECISION |  | 155 of 352 distinct API calls written in the screens have no server route (`qa/api-contract.md`). Largest groups: work centers, jobs, QA/QC, pricing, BOMs, provenance. | By subject (see the finding) |
 | D-024 | P2 | REQUIRES BUSINESS DECISION |  | Stock is held in two unconnected sets of tables: the coil and inventory records used by orders and shipping, and a separate unit-tracking set under `/api/v1/inventory`. Five screen services still return made-up data (`br | By subject (see the finding) |
 | D-033 | P2 | REQUIRES BUSINESS DECISION |  | The app does not charge cards. A card sale is recorded with the approval code from a separate card terminal. | By subject (see the finding) |
 | D-034 | P2 | REQUIRES BUSINESS DECISION |  | Receipts, quotes and invoices are not emailed or texted. The buttons say so. | By subject (see the finding) |
-| D-036 | P2 | REQUIRES BUSINESS DECISION |  | Sales Dashboard fixed in Phase 2 Workstream 2 (S-012): it now counts from the database. The Order Hub RFQ pages remain a separate console, not in the menu. | By subject (see the finding) |
 | E-017 | P2 | REQUIRES BUSINESS DECISION | Platform | No error tracking or alerting service; logs only | Phase 2: architecture and code quality |
 | E-019 | P2 | REQUIRES BUSINESS DECISION | Database | Some tables carry a tenant id; whether every query honours it has not been audited | Phase 2: architecture and code quality |
 | E-021 | P2 | REQUIRES BUSINESS DECISION | API | List routes answer in two shapes: a bare list, or `{ data, meta }` | Phase 2: architecture and code quality |
@@ -83,12 +72,10 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 | L-025 | P2 | REQUIRES BUSINESS DECISION | Scheduling | A queue order with times where estimates exist, clearly labelled. | Phase 7: manufacturing execution, work orders, routing, capacity planning, scheduling, shop-floor operations, quality control, material consumption, remnants, rework and operational intelligence |
 | L-028 | P2 | IN PROGRESS | Quality control | A fixed list of unknown origin. | Phase 7: manufacturing execution, work orders, routing, capacity planning, scheduling, shop-floor operations, quality control, material consumption, remnants, rework and operational intelligence |
 | M-017 | P2 | REQUIRES BUSINESS DECISION | Jobs | The job rules allow some backward moves (for example in process back to ordered); `/start` and `/complete` keep their own checks; the print hook runs on some status routes and not others | Phase 7: manufacturing execution, work orders, routing, capacity planning, scheduling, shop-floor operations, quality control, material consumption, remnants, rework and operational intelligence |
-| M-018 | P2 | IN PROGRESS | Help manual | The pages for time tracking and the order board described features that do not exist (clock in and out, timesheet approval, an order panel) | Manufacturing and processing |
 | N-025 | P2 | REQUIRES BUSINESS DECISION | Accounting | Not built. | Phase 8: shipping, packaging, dispatch, logistics, delivery, invoicing, financial reconciliation, order costing and customer order closeout |
 | N-026 | P2 | REQUIRES BUSINESS DECISION | Freight and carriers | None is. | Phase 8: shipping, packaging, dispatch, logistics, delivery, invoicing, financial reconciliation, order costing and customer order closeout |
 | S-009 | P2 | REQUIRES BUSINESS DECISION | Remnants | Remnant discount is fixed in code at 15% and 25% on two screens | Sales and customer operations |
 | S-020 | P2 | REQUIRES BUSINESS DECISION | Customers | "Default Discount %" on the customer screen is applied nowhere | Sales and customer operations |
-| S-024 | P2 | IN PROGRESS | Help manual | Pricing, Sales Dashboard, Sales Rep Mobile and customer pages described tabs, contracts, signatures, visit logs and offline use that do not exist | Sales and customer operations |
 | S-027 | P2 | REQUIRES BUSINESS DECISION | Quotes | Quote lines are priced by hand; the screen offers no customer price because RFQ lines are free text, not products | Sales and customer operations |
 | V-027 | P2 | REQUIRES BUSINESS DECISION | Order board, production board, schedule | Grows with the data. | Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification |
 | W-002 | P2 | REQUIRES BUSINESS DECISION | Financial ledger; stock transfers | Whether the branches are one legal entity or several is not on record. A transfer between branches of different owning organisations is held at both ends and not posted. | Phase 9.5: financial ledger and accounting foundation |
@@ -100,7 +87,6 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 | W-011 | P2 | REQUIRES BUSINESS DECISION | Financial ledger; export | The export produces one file layout whichever accounting product is chosen. No layout specific to QuickBooks or Xero was built, and no import into either was tested: no test company or current import specification was av | Phase 9.5: financial ledger and accounting foundation |
 | W-012 | P2 | REQUIRES BUSINESS DECISION | Counter quick sale; financial ledger | A counter sale of an item that has no stock record posts its revenue and no cost of goods, because there is no stock movement to cost. | Phase 9.5: financial ledger and accounting foundation |
 | W-023 | P2 | BLOCKED | Financial ledger | The load check ran on one container with one server process and one database: 80 branches, about 1,100 events and 2,000 manual entries. Report and reconciliation times at a year's volume (hundreds of thousands of entries | Phase 9.5: financial ledger and accounting foundation |
-| X-008 | P2 | REQUIRES BUSINESS DECISION | Counter (`/pos`), will-call screens | The will-call pickup queue and completion screens use sample orders. The screen is not on the menu | Enterprise experience |
 | Y-009 | P2 | FIXED — NOT VERIFIED | Database | The application's connection could create and drop tables and functions in the public schema. | Phase 10: security, financial integrity, reliability and recovery |
 | Z-006 | P2 | ACCEPTED RISK WITH APPROVAL | Shipping and invoicing | Invoices are written one at a time for the whole company, because invoice numbers must never be skipped or repeated (owner decision of 2026-11-13). Measured on a 4-processor machine that also ran the database and the loa | Phase 11: 80-location enterprise stress simulation |
 | AA-010 | P3 | REQUIRES BUSINESS DECISION | Access control | By the department rules sales staff may dispatch a shipment and may start or complete a work order (shipments: warehouse and sales; jobs and work orders: production, sales, warehouse and quality). The rules are applied a | Phase 12: production certification |
@@ -121,15 +107,9 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 | L-029 | P3 | REQUIRES BUSINESS DECISION | Jobs | 0 by convention. | Phase 7: manufacturing execution, work orders, routing, capacity planning, scheduling, shop-floor operations, quality control, material consumption, remnants, rework and operational intelligence |
 | L-030 | P3 | REQUIRES BUSINESS DECISION | Equipment | None is made. | Phase 7: manufacturing execution, work orders, routing, capacity planning, scheduling, shop-floor operations, quality control, material consumption, remnants, rework and operational intelligence |
 | N-028 | P3 | REQUIRES BUSINESS DECISION | Customer communication | Not built. | Phase 8: shipping, packaging, dispatch, logistics, delivery, invoicing, financial reconciliation, order costing and customer order closeout |
-| U-004 | P3 | REQUIRES BUSINESS DECISION | Several secondary screens | Call server routes that do not exist (D-020) | Phase 9: user experience |
 | U-008 | P3 | ACCEPTED RISK WITH APPROVAL | Sales Rep Mobile, delivery preview | A date nobody computed | Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification |
 | U-012 | P3 | REQUIRES BUSINESS DECISION | Customers > Preferences | "Default Discount %" is offered and applied nowhere | Phase 9: user experience |
-| U-019 | P3 | REQUIRES BUSINESS DECISION | Supplier quality, six screens | Invented data presented as real | Phase 9: user experience |
 | U-022 | P3 | REQUIRES BUSINESS DECISION | Receiving | A heat must be added before its stock, one at a time | Phase 9: user experience |
-| U-029 | P3 | REQUIRES BUSINESS DECISION | Production quality, BOMs | Invented data presented as real | Phase 9: user experience |
-| U-035 | P3 | REQUIRES BUSINESS DECISION | Freight and logistics | Invented routes, rates and tracking presented as real | Phase 9: user experience |
-| U-037 | P3 | REQUIRES BUSINESS DECISION | Safety, maintenance, training, contractors, customer quality, executive, provenance | Invented data presented as real | Phase 9: user experience |
-| U-040 | P3 | REQUIRES BUSINESS DECISION | Menu | Lists 58 sample screens beside the real ones | Phase 9: user experience |
 | U-041 | P3 | ACCEPTED RISK WITH APPROVAL | Checkout, order entry | Promise dates and branch suggestions from invented rules | Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification |
 | V-011 | P3 | REQUIRES BUSINESS DECISION | Sample screens mostly | 17. | Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification |
 | V-018 | P3 | REQUIRES BUSINESS DECISION | Other long forms | Order entry only. | Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification |
@@ -305,7 +285,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** qa/sim/phase2-integrity.mjs: 6 checks. Baseline probe section 3: records saved from nothing fell from 7 routes to the 2 that are by design.
 - **First recorded in:** Phase 1 discovery
 
-### B-009 · P1 · IN PROGRESS
+### B-009 · P1 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Second stock list, order hub, stop work
@@ -321,8 +301,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Recommended correction:** The owner chooses the real one of each pair. Then the other is removed or made a view of the first.
 - **Required tests:** A two-requests-at-once test on whichever store is kept; the audit shows one stock list.
 - **Assigned phase:** Phase 6: inventory, purchasing, receiving, reservations, replenishment, material traceability, remnants, scrap and interbranch transfer
-- **Status note:** Owner's decision 1, 2026-11-13: The stock items list that orders, receiving, shipping and invoices update is the real stock, and sales orders are the real orders. The second stock list and the order hub are to be connected to them or retired, never built on separately. This is the engineer's recommendation, adopted under the owner's instruction to use the best logical choice. Decided by the owner (decision 1): the stock items list and sales orders are the real ones. Phase 2 put both second copies under a department rule and inside the gates; it did not connect or retire them. Phase 3 audited the two stores and did not migrate them. The QA database holds only fixture rows in them; what the live stores hold cannot be seen from here, and moving records nobody has inspected into the order and stock tables would be changing business data on a guess. Phase 5: the Order Hub screen is retired (S-021). The second stock list and its JSON store remain; they belong with inventory in Phase 6. Phase 6: the second stock list can no longer be written. POST /api/v1/inventory/adjust, /rfid-scan, /transfers and /transfers/:id/status answer 410 RETIRED with where to go instead; its reads remain so nothing on screen breaks. The order hub half was handled in Phase 5 (S-021). What remains: remove the v1 reads and their demo data once the screens that read them are pointed at the stock items list (Phase 9 screen work).
-- **Verification evidence:** qa/sim/phase6-inventory.mjs: "the retired v1 stock writes change nothing", "the old transfer address still works but now ships, and the old v1 transfer writes are retired".
+- **Status note:** Owner's decision 1, 2026-11-13: The stock items list that orders, receiving, shipping and invoices update is the real stock, and sales orders are the real orders. The second stock list and the order hub are to be connected to them or retired, never built on separately. This is the engineer's recommendation, adopted under the owner's instruction to use the best logical choice. Decided by the owner (decision 1): the stock items list and sales orders are the real ones. Phase 2 put both second copies under a department rule and inside the gates; it did not connect or retire them. Phase 3 audited the two stores and did not migrate them. The QA database holds only fixture rows in them; what the live stores hold cannot be seen from here, and moving records nobody has inspected into the order and stock tables would be changing business data on a guess. Phase 5: the Order Hub screen is retired (S-021). The second stock list and its JSON store remain; they belong with inventory in Phase 6. Phase 6: the second stock list can no longer be written. POST /api/v1/inventory/adjust, /rfid-scan, /transfers and /transfers/:id/status answer 410 RETIRED with where to go instead; its reads remain so nothing on screen breaks. The order hub half was handled in Phase 5 (S-021). What remains: remove the v1 reads and their demo data once the screens that read them are pointed at the stock items list (Phase 9 screen work). Readiness re-baseline, 2026-12-06: one stock list and one order record are in use. The second stock list can no longer be read or written (every /api/v1/inventory route answers 410 and names the real route), no screen reads it, and the Order Hub screens are deleted. The counter workflow engine under /api/pos (a second way to make a counter sale, 58 routes, called by no screen) was retired on the owner's word of 2026-12-06: every address under /api/pos except quick-sale answers 410 RETIRED. The Order Hub API (contacts, RFQ, quotes and orders kept in server memory under /api/v1) is closed too: each route answers 410 RETIRED and names the real route (qa/sim/phase2-integrity.mjs, six checks). The unused tables stay in the database until the owner approves removing them (B-017); nothing reads or writes them.
+- **Verification evidence:** qa/sim/phase6-inventory.mjs: "the retired v1 stock writes change nothing", "the old transfer address still works but now ships, and the old v1 transfer writes are retired". Re-baseline 2026-12-06: qa/sim/phase6-inventory.mjs "410 retired, and it says where the real records are" and "the retired v1 stock writes change nothing" (106 of 106 scenarios in the gate); qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run).
 - **First recorded in:** Phase 1 discovery
 
 ### B-010 · P2 · VERIFIED FIXED
@@ -457,7 +437,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** qa/sim/ui-audit.cjs final run: 0 and 0; qa/tools/ui-audit-gate.cjs holds them; qa/tools/frontend-checks.mjs fails on a new unnamed icon button or a browser box (each proved by adding one); qa/sim/phase9-ui.cjs: "deactivating a user asks in the application's own box, and Cancel changes nothing".
 - **First recorded in:** Phase 1 discovery
 
-### B-016 · P1 · REQUIRES BUSINESS DECISION
+### B-016 · P1 · IN PROGRESS
 
 - **Discovered:** 2026-11-13
 - **Module:** Testing
@@ -478,7 +458,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: verification:** The measured number rises each phase; it is recorded in progress.json.
 - **Required tests:** The measured number rises each phase; it is recorded in progress.json.
 - **Assigned phase:** Testing phase; each phase for its own area
-- **Status note:** Phase 4: success-path tests now exist for the partner API (customer, carrier, supplier, webhooks, sign-in, administration), the integration report and replay, the scheduled address, and request keys on shipments, payments, receipts, transfers, credits, work order completion, purchase orders, quotes and counter sales. The count of changing routes with a success-path test is in progress.json. Phase 12: not done, and no approval to defer it past go-live is on file. The owner either approves the deferral in writing (it then becomes DEFERRED WITH APPROVAL) or schedules the work. It does not stop the work the pilot covers.
+- **Status note:** Phase 4: success-path tests now exist for the partner API (customer, carrier, supplier, webhooks, sign-in, administration), the integration report and replay, the scheduled address, and request keys on shipments, payments, receipts, transfers, credits, work order completion, purchase orders, quotes and counter sales. The count of changing routes with a success-path test is in progress.json. Phase 12: not done, and no approval to defer it past go-live is on file. The owner either approves the deferral in writing (it then becomes DEFERRED WITH APPROVAL) or schedules the work. It does not stop the work the pilot covers. Readiness re-baseline, 2026-12-06: measured again from the server logs of the full gate: 346 of 478 routes that change data answered with success at least once (692 of 871 routes in all). On 2026-11-23 it was 217 of 372. The module walk-throughs (safety, people and assets, supplier, production and customer quality, executive, freight) run every night and are not yet steps of the gate, so the routes only they reach are not in this count.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/tools/exercised.mjs on the gate server logs; qa/enterprise-excellence/progress.json testReach. Re-baseline 2026-12-06: qa/tools/exercised.mjs on the gate server logs; qa/enterprise-excellence/progress.json testReach.
 - **First recorded in:** Phase 1 discovery
 
 ### B-017 · P2 · REQUIRES BUSINESS DECISION
@@ -1204,7 +1185,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** Unit `quoteRules.test.js`. Sim quote-to-order job in every cycle, including a quote accepted twice at once making one order.
 - **First recorded in:** qa/defect-register.md
 
-### D-020 · P2 · REQUIRES BUSINESS DECISION
+### D-020 · P2 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-12
 - **Category:** Defect
@@ -1216,7 +1197,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: acceptance criteria:** The behaviour under "Expected".
 - **Deferred: verification:** A success-path test and a refusal test for the corrected behaviour.
 - **Assigned phase:** By subject (see the finding)
-- **Status note:** Open: engineering work Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Open: engineering work Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Readiness re-baseline, 2026-12-06: no call written in a screen is without a server route. The API clients that called routes which never existed (QA/QC, fabrication, logistics, heats, pricing) and the screens that used them were unreachable and are deleted.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run). Re-baseline 2026-12-06: qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run).
 - **First recorded in:** qa/defect-register.md
 
 ### D-021 · P3 · VERIFIED FIXED
@@ -1418,7 +1400,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Status note:** Open: needs something from the business
 - **First recorded in:** qa/defect-register.md
 
-### D-036 · P2 · REQUIRES BUSINESS DECISION
+### D-036 · P2 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-12
 - **Category:** Defect
@@ -1430,7 +1412,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: acceptance criteria:** The behaviour under "Expected".
 - **Deferred: verification:** A success-path test and a refusal test for the corrected behaviour.
 - **Assigned phase:** By subject (see the finding)
-- **Status note:** Open: engineering work Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Open: engineering work Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Readiness re-baseline, 2026-12-06: the Order Hub pages are deleted; old links open RFQs and Quotes. The Sales Dashboard counts from the database (S-012).
+- **Verification evidence:** Re-baseline 2026-12-06: qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run); lint and the production build of the frontend. Re-baseline 2026-12-06: qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run); lint and the production build of the frontend.
 - **First recorded in:** qa/defect-register.md
 
 ### E-001 · P1 · VERIFIED FIXED
@@ -1592,7 +1575,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** Code change; not exercised by a test qa/tools/phase12-process.mjs (E-010, nine checks).
 - **First recorded in:** qa/engineering-quality-findings.md
 
-### E-011 · P1 · REQUIRES BUSINESS DECISION
+### E-011 · P1 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Platform
@@ -1606,8 +1589,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Recommended correction:** Requires a business decision
 - **Required tests:** `npm audit --omit=dev` reports 0 in both packages and the full suite passes
 - **Assigned phase:** Phase 2: architecture and code quality
-- **Status note:** Fixed in part Audited again in Phase 2 (13 November). Server: 1 moderate (uuid; the affected functions are not used, only v4 is). Screens: 1 high and 3 moderate (vite and esbuild, which run only on a developer machine; react-router, an open redirect through a crafted link). None is critical. Every fix is a major-version upgrade (uuid 14, vite 8, react-router-dom 7), which needs the owner's approval. Phase 10: no critical vulnerability in production dependencies (npm audit --omit=dev --audit-level=critical exits 0 for backend and frontend), and CI now fails on a critical one. The remaining high and moderate findings (vite, react-router, uuid) need major upgrades, which were not made: the owner decides when.
-- **Verification evidence:** npm audit in src/backend and src/frontend, this session.
+- **Status note:** Fixed in part Audited again in Phase 2 (13 November). Server: 1 moderate (uuid; the affected functions are not used, only v4 is). Screens: 1 high and 3 moderate (vite and esbuild, which run only on a developer machine; react-router, an open redirect through a crafted link). None is critical. Every fix is a major-version upgrade (uuid 14, vite 8, react-router-dom 7), which needs the owner's approval. Phase 10: no critical vulnerability in production dependencies (npm audit --omit=dev --audit-level=critical exits 0 for backend and frontend), and CI now fails on a critical one. The remaining high and moderate findings (vite, react-router, uuid) need major upgrades, which were not made: the owner decides when. Readiness re-baseline, 2026-12-06: the major upgrades were made on this branch (uuid 14, react-router-dom 7, vite 8) and nine packages that nothing imports were removed. npm audit reports 0 known vulnerabilities in the backend and in the frontend, development packages included. The full gate found one fault caused by the upgrade (icons imported one file at a time arrived as objects and the Shop Floor stayed blank); it is fixed and a lint rule refuses that form of import.
+- **Verification evidence:** npm audit in src/backend and src/frontend, this session. Re-baseline 2026-12-06: npm audit in src/backend and src/frontend (0 and 0); the full gate (qa/tools/run-gates.sh); src/frontend/eslint.config.js no-restricted-imports.
 - **First recorded in:** qa/engineering-quality-findings.md
 
 ### E-012 · P3 · VERIFIED FIXED
@@ -2926,7 +2909,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** `routes/products.js` audits `LIST_PRICE_CHANGED`; Sweep 17
 - **First recorded in:** qa/engineering-quality-findings.md
 
-### I-011 · P1 · REQUIRES BUSINESS DECISION
+### I-011 · P1 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Supplier quality (six screens)
@@ -2945,10 +2928,11 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: verification:** The six screens read real data and the notice is removed
 - **Required tests:** The six screens read real data and the notice is removed
 - **Assigned phase:** Inventory and purchasing
-- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 6: not built. The Phase 6 instruction covers purchasing, receiving and stock; inspection at receipt, nonconformance, corrective actions and supplier scorecards are quality records and stay for the quality phase. What Phase 6 added that they will stand on: suppliers on file (mills and distributors), purchase orders, receipts linked to their lines, and material held at receipt with the reason. Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 6: not built. The Phase 6 instruction covers purchasing, receiving and stock; inspection at receipt, nonconformance, corrective actions and supplier scorecards are quality records and stay for the quality phase. What Phase 6 added that they will stand on: suppliers on file (mills and distributors), purchase orders, receipts linked to their lines, and material held at receipt with the reason. Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one. Suppliers, inbound receiving, IQC inspections, nonconformances, SCARs and scorecards read and write the server. The walk-through now receives its own stock when fewer than three receipts are waiting, so it runs on the nightly data (daily ticket D-009).
+- **Verification evidence:** Re-baseline 2026-12-06: qa/sim/ui-supplier-quality.cjs (127 checks, on the fixture database with the module data packs). Re-baseline 2026-12-06: qa/sim/ui-supplier-quality.cjs (127 checks, on the fixture database with the module data packs).
 - **First recorded in:** qa/engineering-quality-findings.md
 
-### I-012 (D-024) · P1 · REQUIRES BUSINESS DECISION
+### I-012 (D-024) · P1 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Inventory
@@ -2965,7 +2949,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: acceptance criteria:** One stock list
 - **Deferred: verification:** A success-path test and a refusal test for the corrected behaviour.
 - **Assigned phase:** Inventory and purchasing
-- **Status note:** Owner's decision 1, 2026-11-13: The stock items list that orders, receiving, shipping and invoices update is the real stock, and sales orders are the real orders. The second stock list and the order hub are to be connected to them or retired, never built on separately. This is the engineer's recommendation, adopted under the owner's instruction to use the best logical choice. Phase 6: see B-009. The second list's writes are retired; the RFID unit tables hold no rows and nothing writes them. Removing them is a destructive schema change and was not made (Phase 6 forbids destructive migrations); it stays with X-009 and B-017. Phase 12: not done, and no approval to defer it past go-live is on file. The owner either approves the deferral in writing (it then becomes DEFERRED WITH APPROVAL) or schedules the work. It does not stop the work the pilot covers.
+- **Status note:** Owner's decision 1, 2026-11-13: The stock items list that orders, receiving, shipping and invoices update is the real stock, and sales orders are the real orders. The second stock list and the order hub are to be connected to them or retired, never built on separately. This is the engineer's recommendation, adopted under the owner's instruction to use the best logical choice. Phase 6: see B-009. The second list's writes are retired; the RFID unit tables hold no rows and nothing writes them. Removing them is a destructive schema change and was not made (Phase 6 forbids destructive migrations); it stays with X-009 and B-017. Phase 12: not done, and no approval to defer it past go-live is on file. The owner either approves the deferral in writing (it then becomes DEFERRED WITH APPROVAL) or schedules the work. It does not stop the work the pilot covers. Readiness re-baseline, 2026-12-06: see B-009: the Inventory menu, the stock screens and every stock route work on the one stock list. Dropping the unused RFID unit tables is a destructive database change and waits for the owner (B-017).
+- **Verification evidence:** Re-baseline 2026-12-06: qa/sim/phase6-inventory.mjs; qa/sim/ui-inventory.cjs (36 checks). Re-baseline 2026-12-06: qa/sim/phase6-inventory.mjs; qa/sim/ui-inventory.cjs (36 checks).
 - **First recorded in:** qa/engineering-quality-findings.md
 
 ### I-013 (E-020) · P2 · VERIFIED FIXED
@@ -3407,8 +3392,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Recommended correction:** Not made: the instruction forbids changing costing rules without authorisation. Recommended: actual cost per item from the purchase order line at receipt (steel is bought and traced by the item), landed cost added when freight is known, pieces inherit cost by weight.
 - **Required tests:** Per the decision: receipt, cut, scrap, transfer and shipment each carry the value; the sum of item values equals the ledger.
 - **Assigned phase:** Phase 7: manufacturing execution, work orders, routing, capacity planning, scheduling, shop-floor operations, quality control, material consumption, remnants, rework and operational intelligence
-- **Status note:** Owner's decision 9, 2026-11-15: (1) Cost: actual cost per item, taken from the purchase order line at receipt; pieces cut from an item carry its cost per pound; a job costs the material its work orders used plus the time on its steps at a rate the owner enters per kind of work center; no overhead; no rate is invented. (2) A coil work order can be raised for a job, and the job shows material used, made, scrap and yield. (3) Sending a job for rework adds a rework step that is started and clocked like any step. (4) Every job passes inspection before packing unless its routing is marked "no inspection". (5) A certification is required where the kind of work center is marked; one operator on two steps at once only where marked; clocks running longer than 12 hours are listed for the supervisor. (6) Each kind of work center can carry its own inspection checklist, entered by the owner; the standard list is used until then. Owner decision 9 (2026-11-15): actual cost per item. A receipt against a purchase order line now records the item's cost per stocked unit from the line's price (per hundredweight, pound or ton for stock kept in pounds; each for stock kept in pieces). Pieces cut by a work order and pieces received from a parent carry the parent's cost. A price that cannot be turned into a unit cost (for example per foot for stock kept in pounds) leaves the cost empty. Still open: stock already on hand has no cost unless typed; landed cost (freight, duty) is not worked out; stock movements carry no value, so scrap, shortage and count variance have no amount; Inventory.avgCost is still never written; there is no valuation report. These belong to Phase 8 (accounting). Phase 8: shipment movements now carry the item's unit cost (N-017). A valuation report and a ledger are not built (N-025). Phase 9.5: the ledger reads each item's cost and never sets one. A movement of an item with no cost is held by name and never valued at zero; entering the cost posts it (phase-09-5-inventory-valuation.md).
-- **Verification evidence:** qa/sim/phase7-manufacturing.mjs: "an item's cost is taken from its purchase order line when it is received, and the pieces cut from it carry the same cost per pound"; qa/sim/phase6-inventory.mjs "receiving records the cost from the purchase order line". Mutation: 2 rules removed in turn, group 6 fails each time.
+- **Status note:** Owner's decision 9, 2026-11-15: (1) Cost: actual cost per item, taken from the purchase order line at receipt; pieces cut from an item carry its cost per pound; a job costs the material its work orders used plus the time on its steps at a rate the owner enters per kind of work center; no overhead; no rate is invented. (2) A coil work order can be raised for a job, and the job shows material used, made, scrap and yield. (3) Sending a job for rework adds a rework step that is started and clocked like any step. (4) Every job passes inspection before packing unless its routing is marked "no inspection". (5) A certification is required where the kind of work center is marked; one operator on two steps at once only where marked; clocks running longer than 12 hours are listed for the supervisor. (6) Each kind of work center can carry its own inspection checklist, entered by the owner; the standard list is used until then. Owner decision 9 (2026-11-15): actual cost per item. A receipt against a purchase order line now records the item's cost per stocked unit from the line's price (per hundredweight, pound or ton for stock kept in pounds; each for stock kept in pieces). Pieces cut by a work order and pieces received from a parent carry the parent's cost. A price that cannot be turned into a unit cost (for example per foot for stock kept in pounds) leaves the cost empty. Still open: stock already on hand has no cost unless typed; landed cost (freight, duty) is not worked out; stock movements carry no value, so scrap, shortage and count variance have no amount; Inventory.avgCost is still never written; there is no valuation report. These belong to Phase 8 (accounting). Phase 8: shipment movements now carry the item's unit cost (N-017). A valuation report and a ledger are not built (N-025). Phase 9.5: the ledger reads each item's cost and never sets one. A movement of an item with no cost is held by name and never valued at zero; entering the cost posts it (phase-09-5-inventory-valuation.md). Readiness re-baseline, 2026-12-06: the method is in place (actual cost per item; a receipt against a purchase order takes the cost of its line; every movement carries it; a movement of an item with no cost is held, never valued at zero). New on this branch: the stock list has a filter "On hand with no cost on file" with the count, and the item screen has Set cost, both only for the roles that may see cost. What is left is not code: someone enters the cost of the live stock that has none, which the filter now lists.
+- **Verification evidence:** qa/sim/phase7-manufacturing.mjs: "an item's cost is taken from its purchase order line when it is received, and the pieces cut from it carry the same cost per pound"; qa/sim/phase6-inventory.mjs "receiving records the cost from the purchase order line". Mutation: 2 rules removed in turn, group 6 fails each time. Re-baseline 2026-12-06: qa/sim/ui-inventory.cjs (13 checks named "cost:"); qa/sim/security.mjs "a sales login may not list stock by cost", "a manager gets stock on hand with no cost, and the true total", "an unknown cost filter is refused" (the first fails when the server check is taken out).
 - **First recorded in:** Phase 6 inventory and purchasing audit
 
 ### K-008 · P2 · REQUIRES BUSINESS DECISION
@@ -4009,8 +3994,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Recommended correction:** Not made: the instruction forbids inventing cost rates or changing costing, and K-007 is still the owner's question.
 - **Required tests:** Per the decision.
 - **Assigned phase:** Phase 7: manufacturing execution, work orders, routing, capacity planning, scheduling, shop-floor operations, quality control, material consumption, remnants, rework and operational intelligence
-- **Status note:** Owner's decision 9, 2026-11-15: (1) Cost: actual cost per item, taken from the purchase order line at receipt; pieces cut from an item carry its cost per pound; a job costs the material its work orders used plus the time on its steps at a rate the owner enters per kind of work center; no overhead; no rate is invented. (2) A coil work order can be raised for a job, and the job shows material used, made, scrap and yield. (3) Sending a job for rework adds a rework step that is started and clocked like any step. (4) Every job passes inspection before packing unless its routing is marked "no inspection". (5) A certification is required where the kind of work center is marked; one operator on two steps at once only where marked; clocks running longer than 12 hours are listed for the supervisor. (6) Each kind of work center can carry its own inspection checklist, entered by the owner; the standard list is used until then. Owner decision 9 (2026-11-15): built as decided. A job's cost is the material its coil work orders used at actual cost per pound, plus the time clocked on its steps at the labor rate the owner enters for each kind of work center. No overhead. Shown to managers, the inventory manager and buyers only. Where a rate or a material cost is not on file the figure is left out and named as missing; nothing is assumed. Still to do by the owner: enter a labor rate for each kind of work center. Still not built: overhead, machine rates separate from labor, outside processing cost, and a cost report across jobs. Needs database update 13. Phase 8: the cost of what is sold is now fixed on the stock movement when it leaves (database file 14), and an order shows its cost and margin from actual item cost, job labor and scrap (N-017). Still not built: posting to a ledger, overhead, freight cost and stock valuation reports; these wait on the owner (N-025). Phase 9.5: material and scrap are in the ledger at the source item's cost. Labor, machine time and overhead are not posted: no rate is on file and none was invented (policy decision 8, phase-09-5-manufacturing-costing.md).
-- **Verification evidence:** qa/sim/phase7-manufacturing.mjs: "a job's cost is the material its work orders used at actual cost plus the time on its steps at the rate the owner entered; there is no overhead"; src/backend/test/phase7Rules.test.js (unit cost from price, hours, adding up). Mutation: 3 rules removed in turn, group 6 fails each time.
+- **Status note:** Owner's decision 9, 2026-11-15: (1) Cost: actual cost per item, taken from the purchase order line at receipt; pieces cut from an item carry its cost per pound; a job costs the material its work orders used plus the time on its steps at a rate the owner enters per kind of work center; no overhead; no rate is invented. (2) A coil work order can be raised for a job, and the job shows material used, made, scrap and yield. (3) Sending a job for rework adds a rework step that is started and clocked like any step. (4) Every job passes inspection before packing unless its routing is marked "no inspection". (5) A certification is required where the kind of work center is marked; one operator on two steps at once only where marked; clocks running longer than 12 hours are listed for the supervisor. (6) Each kind of work center can carry its own inspection checklist, entered by the owner; the standard list is used until then. Owner decision 9 (2026-11-15): built as decided. A job's cost is the material its coil work orders used at actual cost per pound, plus the time clocked on its steps at the labor rate the owner enters for each kind of work center. No overhead. Shown to managers, the inventory manager and buyers only. Where a rate or a material cost is not on file the figure is left out and named as missing; nothing is assumed. Still to do by the owner: enter a labor rate for each kind of work center. Still not built: overhead, machine rates separate from labor, outside processing cost, and a cost report across jobs. Needs database update 13. Phase 8: the cost of what is sold is now fixed on the stock movement when it leaves (database file 14), and an order shows its cost and margin from actual item cost, job labor and scrap (N-017). Still not built: posting to a ledger, overhead, freight cost and stock valuation reports; these wait on the owner (N-025). Phase 9.5: material and scrap are in the ledger at the source item's cost. Labor, machine time and overhead are not posted: no rate is on file and none was invented (policy decision 8, phase-09-5-manufacturing-costing.md). Readiness re-baseline, 2026-12-06: owner's decision the same day: "use industry standard for now". Where a kind of work center has no hourly rate on file, a job's clocked time is costed at a standard shop rate (src/backend/src/lib/costing.js STANDARD_SHOP_RATES: saw 65, shear 75, plasma 110, laser 140 dollars an hour and so on; 75 for any other kind). The job cost and the order closeout mark that labor as an estimate and name the kinds; the job page and the closeout panel show it. A rate entered on the kind replaces the standard one at once. The standard figures are typical job-shop rates chosen by engineering, not the owner's and not from a published rate card. Still open: the owner's own rates, and overhead, which is not included.
+- **Verification evidence:** qa/sim/phase7-manufacturing.mjs: "a job's cost is the material its work orders used at actual cost plus the time on its steps at the rate the owner entered; there is no overhead"; src/backend/test/phase7Rules.test.js (unit cost from price, hours, adding up). Mutation: 3 rules removed in turn, group 6 fails each time. Re-baseline 2026-12-06: src/backend/test/phase7Rules.test.js (rate choice and estimate flags); qa/sim/phase7-manufacturing.mjs (2 hours at the standard rate is 150 dollars and marked estimated; 120 dollars and not estimated once 60 an hour is on file).
 - **First recorded in:** Phase 7 manufacturing audit
 
 ### L-027 · P3 · REQUIRES BUSINESS DECISION
@@ -4271,7 +4256,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** The address now opens the real shop floor (`/shopfloor`); the sample screen is deleted. Browser
 - **First recorded in:** qa/engineering-quality-findings.md
 
-### M-011 · P1 · REQUIRES BUSINESS DECISION
+### M-011 · P1 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Production quality (5 screens), Bills of material
@@ -4290,7 +4275,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: verification:** The screens read real data and the notice is removed
 - **Required tests:** The screens read real data and the notice is removed
 - **Assigned phase:** Manufacturing and processing
-- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one. The production quality screens and the bills of material read real records; the old BOM sample file is deleted.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/sim/ui-production-quality.cjs (73 checks, on the fixture database with the module data packs); qa/sim/phase9-ui.cjs "the old bills of material address opens the real recipes screen"; qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data). Re-baseline 2026-12-06: qa/sim/ui-production-quality.cjs (73 checks, on the fixture database with the module data packs); qa/sim/phase9-ui.cjs "the old bills of material address opens the real recipes screen"; qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data).
 - **First recorded in:** qa/engineering-quality-findings.md
 
 ### M-012 · P3 · VERIFIED FIXED
@@ -4392,7 +4378,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** qa/sim/phase7-manufacturing.mjs: "across everything this run did: every job is where its history says"; "one job moved by two people at the same moment".
 - **First recorded in:** qa/engineering-quality-findings.md
 
-### M-018 · P2 · IN PROGRESS
+### M-018 · P2 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Help manual
@@ -4406,7 +4392,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Recommended correction:** Assigned to Workstream 6
 - **Required tests:** Every manual page read against its screen
 - **Assigned phase:** Manufacturing and processing
-- **Status note:** Partly fixed
+- **Status note:** Partly fixed Readiness re-baseline, 2026-12-06: the Time Tracking chapter says it is a report and nothing else; the Order Board chapter was read against the screen; the Shop Floor chapter, which still described Clock In, Report Issue, Edit Time and Complete Job, is rewritten from the screens. A check now refuses those words anywhere in the manual.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/tools/phase12-manual.mjs (48 chapters, 166 checks); qa/sim/phase12-ui.cjs "No chapter of the manual calls a live screen a sample". Re-baseline 2026-12-06: qa/tools/phase12-manual.mjs (48 chapters, 166 checks); qa/sim/phase12-ui.cjs "No chapter of the manual calls a live screen a sample".
 - **First recorded in:** qa/engineering-quality-findings.md
 
 ### N-001 · P1 · VERIFIED FIXED
@@ -5295,7 +5282,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** Customer logins are refused this route (probe: 403)
 - **First recorded in:** qa/engineering-quality-findings.md
 
-### S-024 · P2 · IN PROGRESS
+### S-024 · P2 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Help manual
@@ -5309,7 +5296,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Recommended correction:** Assigned to Workstreams 3 to 6, per module
 - **Required tests:** Each module's manual pages checked against its screens
 - **Assigned phase:** Sales and customer operations
-- **Status note:** Fixed in part
+- **Status note:** Fixed in part Readiness re-baseline, 2026-12-06: the chapters for supplier quality, contractors, training, production quality, safety, customer quality, maintenance and freight comparison are rewritten from the live screens; no chapter mentions contracts tabs, signatures or offline use.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/tools/phase12-manual.mjs (48 chapters, 166 checks); qa/sim/phase12-ui.cjs "No chapter of the manual calls a live screen a sample". Re-baseline 2026-12-06: qa/tools/phase12-manual.mjs (48 chapters, 166 checks); qa/sim/phase12-ui.cjs "No chapter of the manual calls a live screen a sample".
 - **First recorded in:** qa/engineering-quality-findings.md
 
 ### S-025 · P1 · VERIFIED FIXED
@@ -5401,7 +5389,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** Fixed (E-006)
 - **First recorded in:** qa/ux-improvement-register.md
 
-### U-004 · P3 · REQUIRES BUSINESS DECISION
+### U-004 · P3 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Several secondary screens
@@ -5415,7 +5403,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: acceptance criteria:** qa/api-contract.md reports 0 calls with no route.
 - **Deferred: verification:** qa/tools/api-contract.mjs in the gate run.
 - **Assigned phase:** Phase 9: user experience
-- **Status note:** Open; 18 are sales calls (S-026) Phase 9: on opening, no screen of the 130 in the smoke run calls a route that does not exist (the only 404 answers are for the made-up record ids the run uses). The static scan (qa/api-contract.md) still finds 66 calls written in screen code with no server route, down from 155; they sit behind controls on sample screens, which now answer "not built" (V-007) and do not make the call. Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Open; 18 are sales calls (S-026) Phase 9: on opening, no screen of the 130 in the smoke run calls a route that does not exist (the only 404 answers are for the made-up record ids the run uses). The static scan (qa/api-contract.md) still finds 66 calls written in screen code with no server route, down from 155; they sit behind controls on sample screens, which now answer "not built" (V-007) and do not make the call. Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Readiness re-baseline, 2026-12-06: see D-020: no screen calls a route that does not exist.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run). Re-baseline 2026-12-06: qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run).
 - **First recorded in:** qa/ux-improvement-register.md
 
 ### U-005 · P3 · VERIFIED FIXED
@@ -5584,7 +5573,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** Fixed (I-008, I-014): Release hold and Move
 - **First recorded in:** qa/ux-improvement-register.md
 
-### U-019 · P3 · REQUIRES BUSINESS DECISION
+### U-019 · P3 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Supplier quality, six screens
@@ -5598,7 +5587,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: acceptance criteria:** The screens read and write real records and the sample notice is gone.
 - **Deferred: verification:** qa/tools/screen-audit.mjs classes them REAL.
 - **Assigned phase:** Phase 9: user experience
-- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 9: examined. The six screens stay marked as samples. Every control on them now has a name, every button answers (with the not-built notice where nothing is behind it, V-007) and none announces a save that did not happen (V-008). Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 9: examined. The six screens stay marked as samples. Every control on them now has a name, every button answers (with the not-built notice where nothing is behind it, V-007) and none announces a save that did not happen (V-008). Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/sim/ui-supplier-quality.cjs (127 checks, on the fixture database with the module data packs). Re-baseline 2026-12-06: qa/sim/ui-supplier-quality.cjs (127 checks, on the fixture database with the module data packs).
 - **First recorded in:** qa/ux-improvement-register.md
 
 ### U-020 · P3 · VERIFIED FIXED
@@ -5714,7 +5704,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** qa/sim/phase9-ui.cjs: "the addresses of two retired screens lead to the real ones (U-020, U-028)".
 - **First recorded in:** qa/ux-improvement-register.md
 
-### U-029 · P3 · REQUIRES BUSINESS DECISION
+### U-029 · P3 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Production quality, BOMs
@@ -5728,7 +5718,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: acceptance criteria:** The screens read and write real records and the sample notice is gone.
 - **Deferred: verification:** qa/tools/screen-audit.mjs classes them REAL.
 - **Assigned phase:** Phase 9: user experience
-- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 9: examined. The screens stay marked as samples. Two buttons that announced "NCR created successfully!" and "Inspection submitted successfully!" with nothing saved now say nothing was saved (V-008). Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 9: examined. The screens stay marked as samples. Two buttons that announced "NCR created successfully!" and "Inspection submitted successfully!" with nothing saved now say nothing was saved (V-008). Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/sim/ui-production-quality.cjs (73 checks, on the fixture database with the module data packs). Re-baseline 2026-12-06: qa/sim/ui-production-quality.cjs (73 checks, on the fixture database with the module data packs).
 - **First recorded in:** qa/ux-improvement-register.md
 
 ### U-030 · P3 · VERIFIED FIXED
@@ -5791,7 +5782,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** Fixed (F-007)
 - **First recorded in:** qa/ux-improvement-register.md
 
-### U-035 · P3 · REQUIRES BUSINESS DECISION
+### U-035 · P3 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Freight and logistics
@@ -5805,7 +5796,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: acceptance criteria:** The screens read real rates and tracking and the sample notice is gone.
 - **Deferred: verification:** qa/tools/screen-audit.mjs classes them REAL.
 - **Assigned phase:** Phase 9: user experience
-- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 9: examined. The freight screens stay marked as samples. "Book shipment" announced a booking with a carrier that was never made; it now says nothing was booked (V-008). No carrier is connected (N-026). Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 9: examined. The freight screens stay marked as samples. "Book shipment" announced a booking with a carrier that was never made; it now says nothing was booked (V-008). No carrier is connected (N-026). Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one. Freight comparison, route, simulation and the digital twin work from real shipments. Live carrier rates and tracking are still not connected (N-026) and the screens say so.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/sim/ui-freight-sim.cjs (95 checks, on the fixture database with the module data packs). Re-baseline 2026-12-06: qa/sim/ui-freight-sim.cjs (95 checks, on the fixture database with the module data packs).
 - **First recorded in:** qa/ux-improvement-register.md
 
 ### U-036 · P3 · VERIFIED FIXED
@@ -5820,7 +5812,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** qa/sim/ui-phase8.cjs: "packing list: opens as it will print, with the shipment, the order and the stock item", "bill of lading: drawn from the shipment".
 - **First recorded in:** qa/ux-improvement-register.md
 
-### U-037 · P3 · REQUIRES BUSINESS DECISION
+### U-037 · P3 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Safety, maintenance, training, contractors, customer quality, executive, provenance
@@ -5834,7 +5826,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: acceptance criteria:** The screens read and write real records and the sample notice is gone.
 - **Deferred: verification:** qa/tools/screen-audit.mjs classes them REAL.
 - **Assigned phase:** Phase 9: user experience
-- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 9: examined. The screens stay marked as samples. Three maintenance buttons that announced a purchase order, a parts receipt and a schedule with nothing saved now say nothing was saved (V-008). Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 9: examined. The screens stay marked as samples. Three maintenance buttons that announced a purchase order, a parts receipt and a schedule with nothing saved now say nothing was saved (V-008). Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/sim/ui-safety.cjs (57 checks, on the fixture database with the module data packs); qa/sim/ui-people-assets.cjs (11 checks, on the fixture database with the module data packs); qa/sim/ui-exec-cq.cjs (7 checks, on the fixture database with the module data packs); qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data). Re-baseline 2026-12-06: qa/sim/ui-safety.cjs (57 checks, on the fixture database with the module data packs); qa/sim/ui-people-assets.cjs (11 checks, on the fixture database with the module data packs); qa/sim/ui-exec-cq.cjs (7 checks, on the fixture database with the module data packs); qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data).
 - **First recorded in:** qa/ux-improvement-register.md
 
 ### U-038 · P3 · VERIFIED FIXED
@@ -5861,7 +5854,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** Fixed (X-004)
 - **First recorded in:** qa/ux-improvement-register.md
 
-### U-040 · P3 · REQUIRES BUSINESS DECISION
+### U-040 · P3 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Menu
@@ -5875,7 +5868,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: acceptance criteria:** No sample screen sits unmarked beside a real one.
 - **Deferred: verification:** qa/tools/screen-audit.mjs.
 - **Assigned phase:** Phase 9: user experience
-- **Status note:** Open (X-009) Phase 9: the 58 sample screens are still in the menu beside the real ones, each with its standing notice. They were not hidden (the Phase 9 instruction forbids hiding in place of fixing) and not removed (owner decision 4). The search and each role's menu offer only the pages the role may open. The menu itself does not mark which entries are samples; that is a small change the owner may want and is not made here because it changes the look of the menu for every user. Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Open (X-009) Phase 9: the 58 sample screens are still in the menu beside the real ones, each with its standing notice. They were not hidden (the Phase 9 instruction forbids hiding in place of fixing) and not removed (owner decision 4). The search and each role's menu offer only the pages the role may open. The menu itself does not mark which entries are samples; that is a small change the owner may want and is not made here because it changes the look of the menu for every user. Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one. The menu lists no sample screen.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data). Re-baseline 2026-12-06: qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data).
 - **First recorded in:** qa/ux-improvement-register.md
 
 ### U-041 · P3 · ACCEPTED RISK WITH APPROVAL
@@ -6593,7 +6587,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** qa/sim/phase9-ui.cjs: "a scheduler signs in at the form, starts at /schedule, and the menu and the server refuse what the role may not open" (failed in the full run before the entry was added, passes after).
 - **First recorded in:** Phase 9 screen and interaction audit
 
-### X-001 · P0 · REQUIRES BUSINESS DECISION
+### X-001 · P0 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Safety (13 screens, on the menu)
@@ -6612,10 +6606,11 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: verification:** The audit shows the screen as REAL, or the route is gone
 - **Required tests:** The audit shows the screen as REAL, or the route is gone
 - **Assigned phase:** Enterprise experience
-- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one. Safety: incidents, inspections, permits, training, observations, corrective actions and stop work are entered, saved and read back.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/sim/ui-safety.cjs (57 checks, on the fixture database with the module data packs); qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data). Re-baseline 2026-12-06: qa/sim/ui-safety.cjs (57 checks, on the fixture database with the module data packs); qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data).
 - **First recorded in:** qa/engineering-quality-findings.md
 
-### X-002 · P0 · REQUIRES BUSINESS DECISION
+### X-002 · P0 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Maintenance (3), training (4), contractors and visitors (4), customer quality (4), executive (5), quality dashboard, test entry, provenance lookup
@@ -6634,7 +6629,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: verification:** The audit shows the screen as REAL, or the route is gone
 - **Required tests:** The audit shows the screen as REAL, or the route is gone
 - **Assigned phase:** Enterprise experience
-- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one. Maintenance, training, contractors and visitors, customer quality, the executive screens and the quality dashboard are operated by the walk-throughs. Test entry and the provenance lookup are covered by the screen audit and by the check that opens every screen, not by a walk-through of their own.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/sim/ui-people-assets.cjs (11 checks, on the fixture database with the module data packs); qa/sim/ui-exec-cq.cjs (7 checks, on the fixture database with the module data packs); qa/sim/ui-production-quality.cjs (73 checks, on the fixture database with the module data packs); qa/sim/ui-supplier-quality.cjs (127 checks, on the fixture database with the module data packs) (claims inbox and CAR); qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data). Re-baseline 2026-12-06: qa/sim/ui-people-assets.cjs (11 checks, on the fixture database with the module data packs); qa/sim/ui-exec-cq.cjs (7 checks, on the fixture database with the module data packs); qa/sim/ui-production-quality.cjs (73 checks, on the fixture database with the module data packs); qa/sim/ui-supplier-quality.cjs (127 checks, on the fixture database with the module data packs) (claims inbox and CAR); qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data).
 - **First recorded in:** qa/engineering-quality-findings.md
 
 ### X-003 · P1 · VERIFIED FIXED
@@ -6714,7 +6710,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Status note:** Open
 - **First recorded in:** qa/engineering-quality-findings.md
 
-### X-008 · P2 · REQUIRES BUSINESS DECISION
+### X-008 · P2 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Counter (`/pos`), will-call screens
@@ -6733,10 +6729,11 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: verification:** Built on real orders, or removed
 - **Required tests:** Built on real orders, or removed
 - **Assigned phase:** Enterprise experience
-- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Readiness re-baseline, 2026-12-06: removed. No will-call screen remains in the router, and the unused will-call service on the server is deleted on this branch. Counter sales are the one Counter screen on /api/pos/quick-sale.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data); qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run). Re-baseline 2026-12-06: qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data); qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run).
 - **First recorded in:** qa/engineering-quality-findings.md
 
-### X-009 · P1 · REQUIRES BUSINESS DECISION
+### X-009 · P1 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Scale of sample screens
@@ -6755,7 +6752,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: verification:** The audit shows the screen as REAL, or the route is gone
 - **Required tests:** The audit shows the screen as REAL, or the route is gone
 - **Assigned phase:** Enterprise experience
-- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 4: the screen-to-route contract check stays in the gates. Supplier shipping notices, corrective actions and scorecards in the partner API now answer 501 instead of failing (H-014). Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Owner's decision 4, 2026-11-13: Every sample module is to be built on real records: safety, maintenance, training, contractors and visitors, customer quality, executive tools, production quality, supplier quality, freight planning, bills of material, provenance, will call. None is removed. The unused tables stay for that work. Phase 4: the screen-to-route contract check stays in the gates. Supplier shipping notices, corrective actions and scorecards in the partner API now answer 501 instead of failing (H-014). Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one. The sample-screen component and 44 screen files that nothing reached are deleted on this branch.
+- **Verification evidence:** Re-baseline 2026-12-06: qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data). Re-baseline 2026-12-06: qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data).
 - **First recorded in:** qa/engineering-quality-findings.md
 
 ### X-010 · P2 · VERIFIED FIXED
@@ -8005,7 +8003,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** qa/sim/phase12-certification.mjs "Locations 1" records the fact; phase-12-rollout-plan.md.
 - **First recorded in:** Phase 12 certification: the cross-module flows, the revalidation suites and the document checks, on three server copies
 
-### AA-008 · P2 · REQUIRES BUSINESS DECISION
+### AA-008 · P2 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-19
 - **Module:** Branches
@@ -8019,8 +8017,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Recommended correction:** Not built in this phase: it is a new feature, not a correction. The cutover plan lists the script step for each branch.
 - **Required tests:** qa/sim/phase12-certification.mjs "Locations 6" (no route adds a branch; a branch added by script is isolated at once).
 - **Assigned phase:** Phase 12: production certification
-- **Status note:** Not built in this phase: it is a new feature, not a correction. The cutover plan lists the script step for each branch.
-- **Verification evidence:** qa/sim/phase12-certification.mjs "Locations 6" (no route adds a branch; a branch added by script is isolated at once).
+- **Status note:** Not built in this phase: it is a new feature, not a correction. The cutover plan lists the script step for each branch. Readiness re-baseline, 2026-12-06: built since Phase 12: Admin, Locations adds, changes and switches off a branch, with the server refusing a branch that still has stock or open work.
+- **Verification evidence:** qa/sim/phase12-certification.mjs "Locations 6" (no route adds a branch; a branch added by script is isolated at once). Re-baseline 2026-12-06: qa/sim/ui-locations.cjs (40 checks, in the gate).
 - **First recorded in:** Phase 12 certification: the cross-module flows, the revalidation suites and the document checks, on three server copies
 
 ### AA-009 · P3 · VERIFIED FIXED

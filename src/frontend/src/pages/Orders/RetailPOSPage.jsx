@@ -192,7 +192,7 @@ export default function RetailPOSPage() {
         {/* ── LEFT: Product search ── */}
         <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', p: 2, overflow: 'hidden' }}>
           {/* Search bar */}
-          <Paper sx={{ p: 1.5, mb: 2, display: 'flex', gap: 1, alignItems: 'center', borderRadius: 2 }}>
+          <Paper sx={{ p: 1.5, mb: 2, display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', borderRadius: 2 }}>
             <FormControl size="small" sx={{ minWidth: 120 }}>
               <Select inputProps={{ 'aria-label': 'Search in' }} value={searchMode} onChange={e => setSearchMode(e.target.value)}>
                 <MenuItem value="catalog">Catalog</MenuItem>
@@ -200,7 +200,7 @@ export default function RetailPOSPage() {
               </Select>
             </FormControl>
             <TextField inputProps={{ 'aria-label': "Search products, SKU, barcode" }}
-              size="small" fullWidth placeholder="Search products, SKU, barcode…"
+              size="small" placeholder="Search products, SKU, barcode…" sx={{ flex: '1 1 180px', minWidth: 160 }}
               value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={handleSearchKeyDown}
               InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }}

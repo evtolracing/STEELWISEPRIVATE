@@ -12,6 +12,7 @@ import {
   safetyApi, useLookups, errorText, label, day, dateInput, SafetyPage, Empty, StatusChip, BranchField, PersonField, EnumField, KV,
   AuditTrail, NoteDialog, CapaDialog, Figure,
 } from './safetyCommon'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const STATUSES = [['OPEN', 'All open'], ['OVERDUE', 'Overdue'], ['ASSIGNED', 'Assigned'], ['IN_PROGRESS', 'In progress'], ['ESCALATED', 'Escalated'], ['PENDING_VERIFICATION', 'Waiting for verification'], ['VERIFIED', 'Verified'], ['CLOSED', 'Closed']]
 const SOURCES = [['INCIDENT', 'Incident'], ['INSPECTION', 'Inspection'], ['OBSERVATION', 'Observation'], ['MANAGEMENT_REVIEW', 'Management review'], ['AUDIT', 'Audit'], ['REGULATORY', 'Regulatory'], ['OTHER', 'Other']]
@@ -134,7 +135,7 @@ export default function CorrectiveActionsPage() {
           <TableHead><TableRow><TableCell>Number</TableCell><TableCell>Action</TableCell><TableCell>From</TableCell><TableCell>Owner</TableCell><TableCell>Due</TableCell><TableCell>Priority</TableCell><TableCell>Branch</TableCell><TableCell>Status</TableCell></TableRow></TableHead>
           <TableBody>
             {(rows || []).map((c) => (
-              <TableRow key={c.id} hover sx={{ cursor: 'pointer' }} onClick={() => setFilter('open')(c.id)}>
+              <TableRow tabIndex={0} onKeyDown={activateOnKey} key={c.id} hover sx={{ cursor: 'pointer' }} onClick={() => setFilter('open')(c.id)}>
                 <TableCell><b>{c.capaNumber}</b></TableCell>
                 <TableCell sx={{ maxWidth: 360 }}>{c.title}</TableCell>
                 <TableCell>{c.incident?.incidentNumber || c.inspection?.inspectionNumber || c.observation?.observationNumber || label(c.sourceType)}</TableCell>

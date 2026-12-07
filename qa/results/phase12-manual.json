@@ -1,23 +1,10 @@
 {
- "ranAt": "2026-11-20T12:11:04.635Z",
+ "ranAt": "2026-12-07T01:30:10.273Z",
  "chapters": 48,
- "sampleChapters": [
-  "quality-compliance",
-  "supplier-quality",
-  "customer-quality",
-  "contractor-portal",
-  "training-engine",
-  "production-quality",
-  "freight-delivery",
-  "safety-ehs"
- ],
- "partSampleChapters": [
-  "executive",
-  "logistics",
-  "maintenance"
- ],
- "realScreensOnMenu": 50,
- "checks": 156,
+ "sampleChapters": [],
+ "partSampleChapters": [],
+ "realScreensOnMenu": 99,
+ "checks": 166,
  "failed": 0,
  "results": [
   {
@@ -236,9 +223,9 @@
    "detail": ""
   },
   {
-   "what": "executive: its sample screens are named so the page can say which",
+   "what": "executive: not flagged as a sample when none of its screens is",
    "ok": true,
-   "detail": ""
+   "detail": "flagged"
   },
   {
    "what": "executive: has sections with content",
@@ -311,9 +298,9 @@
    "detail": ""
   },
   {
-   "what": "logistics: its sample screens are named so the page can say which",
+   "what": "logistics: not flagged as a sample when none of its screens is",
    "ok": true,
-   "detail": ""
+   "detail": "flagged"
   },
   {
    "what": "logistics: has sections with content",
@@ -386,9 +373,9 @@
    "detail": ""
   },
   {
-   "what": "quality-compliance: all its screens are samples, so the chapter is flagged as a sample",
+   "what": "quality-compliance: not flagged as a sample when none of its screens is",
    "ok": true,
-   "detail": "2 sample screens"
+   "detail": "flagged"
   },
   {
    "what": "quality-compliance: has sections with content",
@@ -401,9 +388,9 @@
    "detail": ""
   },
   {
-   "what": "supplier-quality: all its screens are samples, so the chapter is flagged as a sample",
+   "what": "supplier-quality: not flagged as a sample when none of its screens is",
    "ok": true,
-   "detail": "6 sample screens"
+   "detail": "flagged"
   },
   {
    "what": "supplier-quality: has sections with content",
@@ -416,9 +403,9 @@
    "detail": ""
   },
   {
-   "what": "customer-quality: all its screens are samples, so the chapter is flagged as a sample",
+   "what": "customer-quality: not flagged as a sample when none of its screens is",
    "ok": true,
-   "detail": "4 sample screens"
+   "detail": "flagged"
   },
   {
    "what": "customer-quality: has sections with content",
@@ -431,9 +418,9 @@
    "detail": ""
   },
   {
-   "what": "contractor-portal: all its screens are samples, so the chapter is flagged as a sample",
+   "what": "contractor-portal: not flagged as a sample when none of its screens is",
    "ok": true,
-   "detail": "4 sample screens"
+   "detail": "flagged"
   },
   {
    "what": "contractor-portal: has sections with content",
@@ -446,9 +433,9 @@
    "detail": ""
   },
   {
-   "what": "training-engine: all its screens are samples, so the chapter is flagged as a sample",
+   "what": "training-engine: not flagged as a sample when none of its screens is",
    "ok": true,
-   "detail": "4 sample screens"
+   "detail": "flagged"
   },
   {
    "what": "training-engine: has sections with content",
@@ -461,9 +448,9 @@
    "detail": ""
   },
   {
-   "what": "production-quality: all its screens are samples, so the chapter is flagged as a sample",
+   "what": "production-quality: not flagged as a sample when none of its screens is",
    "ok": true,
-   "detail": "5 sample screens"
+   "detail": "flagged"
   },
   {
    "what": "production-quality: has sections with content",
@@ -476,9 +463,9 @@
    "detail": ""
   },
   {
-   "what": "maintenance: its sample screens are named so the page can say which",
+   "what": "maintenance: not flagged as a sample when none of its screens is",
    "ok": true,
-   "detail": ""
+   "detail": "flagged"
   },
   {
    "what": "maintenance: has sections with content",
@@ -521,9 +508,9 @@
    "detail": ""
   },
   {
-   "what": "freight-delivery: all its screens are samples, so the chapter is flagged as a sample",
+   "what": "freight-delivery: not flagged as a sample when none of its screens is",
    "ok": true,
-   "detail": "4 sample screens"
+   "detail": "flagged"
   },
   {
    "what": "freight-delivery: has sections with content",
@@ -536,9 +523,9 @@
    "detail": ""
   },
   {
-   "what": "safety-ehs: all its screens are samples, so the chapter is flagged as a sample",
+   "what": "safety-ehs: not flagged as a sample when none of its screens is",
    "ok": true,
-   "detail": "9 sample screens"
+   "detail": "flagged"
   },
   {
    "what": "safety-ehs: has sections with content",
@@ -777,6 +764,56 @@
   },
   {
    "what": "required chapter present: when-something-goes-wrong",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "what": "admin-settings: adding, changing and switching off a location is described",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "what": "admin-settings: staff with no branch is described",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "what": "admin-settings: cut-off times point to Online Settings, not to a screen that does not exist",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "what": "online settings: says a branch with no times promises nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "what": "freight: the planner, board, inbox and proof of delivery are described from real records",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "what": "freight: no carrier scan events, live rates or customer emails are promised",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "what": "demand shaping: how busy a branch is, is explained",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "what": "shop floor: the chapter describes the real buttons and the operator list",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "what": "stock items: finding and entering a missing cost is described",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "what": "no chapter describes clocking in, issue reports, time edits or other controls that do not exist",
    "ok": true,
    "detail": ""
   },

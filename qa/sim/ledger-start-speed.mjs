@@ -3,11 +3,12 @@
 // The QA database answers in well under a millisecond, which hides a start that makes thousands of
 // round trips. So the start is run here through a stand-in that makes every message to the database
 // wait 20 ms, with at least as much stock as the live system holds, and it must finish in 15 seconds.
-// It resets the QA ledger first. Run it before qa/sim/phase95-ledger.mjs.
+// It resets the QA ledger first and again at the end. Run it before qa/sim/phase95-ledger.mjs.
 //   node qa/sim/ledger-start-speed.mjs
 import fs from 'node:fs';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
 
 const DIRECT = process.env.QA_DATABASE_URL || 'postgresql://postgres:password@localhost:5432/steelwise_qa';
 if (!/(localhost|127\.0\.0\.1).*qa/.test(DIRECT)) { console.error('Refusing: not a local QA database'); process.exit(1); }
@@ -20,6 +21,9 @@ const stop = () => { try { proxy.kill(); } catch { /* already gone */ } };
 process.on('exit', stop);
 await new Promise((ok, no) => { let n = 0; const t = setInterval(() => { const c = net.connect(PORT, '127.0.0.1'); c.on('connect', () => { c.destroy(); clearInterval(t); ok(); }); c.on('error', () => { if ((n += 1) > 50) { clearInterval(t); no(new Error('the slow database stand-in did not start')); } }); }, 100); });
 
+const STAND_IN = 'LSS-STANDIN-';
+const pg = createRequire(new URL('../../src/backend/package.json', import.meta.url))('pg');
+const fast = new pg.Client({ connectionString: DIRECT }); await fast.connect();
 process.env.DATABASE_URL = slow; process.env.DIRECT_URL = slow;
 const { prisma } = await import('../../src/backend/src/lib/db.js');
 const cutover = await import('../../src/backend/src/services/ledgerCutover.js');
@@ -34,6 +38,18 @@ try {
     prisma.$executeRawUnsafe('DELETE FROM "AppSetting" WHERE "key" = \'ledger.activation\''),
     prisma.$executeRawUnsafe('ALTER SEQUENCE "JournalEntry_number_seq" RESTART WITH 1'),
   ]);
+  // The QA database holds fewer pieces than the live system since the demo stock was retired (2026-11-26), so the
+  // run adds stand-in pieces up to the number it is checked at, copied from one costed piece on the shelf, and takes
+  // them away again at the end. They are added straight to the database, not through the slow stand-in.
+  const [{ n: costed }] = await prisma.$queryRawUnsafe('SELECT COUNT(*)::int AS n FROM "Inventory" v JOIN "Coil" c ON c."id" = v."coilId" WHERE v."qtyOnHand" > 0 AND c."unitCost" > 0');
+  if (costed < MIN_PIECES) {
+    const short = MIN_PIECES - costed + 50;
+    await fast.query(`INSERT INTO "Coil" SELECT (jsonb_populate_record(NULL::"Coil", to_jsonb(c) || jsonb_build_object('id', '${STAND_IN}' || g, 'coilNumber', '${STAND_IN}' || g))).*
+      FROM generate_series(1, ${short}) g, (SELECT c.* FROM "Inventory" v JOIN "Coil" c ON c."id" = v."coilId" WHERE v."qtyOnHand" > 0 AND v."qtyOnHand" = v."qtyAvailable" AND c."unitCost" > 0 ORDER BY c."id" LIMIT 1) c`);
+    await fast.query(`INSERT INTO "Inventory" SELECT (jsonb_populate_record(NULL::"Inventory", to_jsonb(v) || jsonb_build_object('id', '${STAND_IN}' || g, 'coilId', '${STAND_IN}' || g))).*
+      FROM generate_series(1, ${short}) g, (SELECT v.* FROM "Inventory" v JOIN "Coil" c ON c."id" = v."coilId" WHERE v."qtyOnHand" > 0 AND v."qtyOnHand" = v."qtyAvailable" AND c."unitCost" > 0 ORDER BY c."id" LIMIT 1) v`);
+    console.log(`added ${short} stand-in pieces for the run (the QA database had ${costed} costed pieces on hand)`);
+  }
   const user = await prisma.user.findFirst({ where: { role: 'SUPER_ADMIN' }, select: { id: true } });
   const started = Date.now();
   const r = await cutover.startSandbox({ confirm: 'START SANDBOX BOOKS', timeZone: 'America/Phoenix' }, user.id);
@@ -54,6 +70,15 @@ try {
   const again = await cutover.startSandbox({ confirm: 'START SANDBOX BOOKS', timeZone: 'America/Phoenix' }, user.id).then(() => 'started twice', (e) => e.status);
   check('a second start is refused', again === 409, again);
 } catch (e) { crashed = String(e?.message || e).split('\n').slice(-1)[0].slice(0, 300); console.log('crashed:', crashed); }
+// The stand-in pieces go, and with them the books that were opened on them. The next ledger suite starts its own.
+try {
+  await fast.query('BEGIN'); await fast.query('SET LOCAL session_replication_role = replica');
+  await fast.query('TRUNCATE "LedgerExportItem", "LedgerExportBatch", "LedgerExternalAccount", "LedgerReconciliation", "LedgerEvent", "JournalLine", "JournalEntry", "LedgerPeriod", "LedgerMapping", "LedgerAccount" CASCADE');
+  await fast.query(`DELETE FROM "AppSetting" WHERE "key" = 'ledger.activation'`);
+  await fast.query(`DELETE FROM "Inventory" WHERE "id" LIKE '${STAND_IN}%'`); await fast.query(`DELETE FROM "Coil" WHERE "id" LIKE '${STAND_IN}%'`);
+  await fast.query('COMMIT');
+} catch (e) { crashed = crashed || `the stand-in pieces could not be taken away: ${String(e?.message || e).slice(0, 200)}`; console.log(crashed); }
+await fast.end().catch(() => {});
 const failed = checks.filter((c) => !c.ok).length; const ok = !crashed && !failed && checks.length > 0;
 fs.mkdirSync('qa/results', { recursive: true });
 fs.writeFileSync('qa/results/ledger-start-speed.json', JSON.stringify({ ranAt: new Date().toISOString(), passed: ok ? 1 : 0, total: 1, checks: checks.length, results: [{ id: 1, name: 'The sandbox start fits the hosted time limit', status: ok ? 'PASS' : 'FAIL', checks, crashed }] }, null, 2));

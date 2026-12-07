@@ -171,15 +171,20 @@ const measure = (viewportName) => {
   // The sub-applications are small routers of their own: their screens are read from their files.
   const nested = [];
   const appsDir = path.join(__dirname, '../../src/frontend/src/apps');
-  const mounts = { dashboard: 'role-dashboard', orderhub: 'orderhub', safety: 'safety', bom: 'bom', optimization: 'optimization', planning: 'planning' };
+  const mounts = { dashboard: 'role-dashboard', safety: 'safety', bom: 'bom', optimization: 'optimization', planning: 'planning' };
   for (const [dir, mount] of Object.entries(mounts)) {
+    if (!fs.existsSync(path.join(appsDir, dir))) continue; // a retired app has no screens to measure
     const file = fs.readdirSync(path.join(appsDir, dir)).find((f) => /App\.jsx$/.test(f));
     if (!file) continue;
     const text = fs.readFileSync(path.join(appsDir, dir, file), 'utf8');
     if (/<Route\s+(index|path="\/")/.test(text)) nested.push(`/${mount}`);
     for (const m of text.matchAll(/<Route\s+path="\/?([^"*]+)"/g)) if (m[1] && m[1] !== '/') nested.push(`/${mount}/${m[1]}`);
   }
-  const routes = [...new Set([...inventory.routes.map((r) => (r.startsWith('/') ? r : `/${r}`)), ...nested])].filter((r) => r !== '/login' && !r.includes('*')).filter((r) => !ONLY || ONLY.split(',').includes(r));
+  // The Sales Rep Mobile screens are children of /mobile-rep in the router; the route list names them bare, and
+  // measured bare they were three copies of "Page not found".
+  const REP = { '/intake': '/mobile-rep/intake', '/promise': '/mobile-rep/promise', '/place-order': '/mobile-rep/place-order' };
+  nested.push('/mobile-rep/inventory');
+  const routes = [...new Set([...inventory.routes.map((r) => (r.startsWith('/') ? r : `/${r}`)).map((r) => REP[r] || r), ...nested])].filter((r) => r !== '/login' && !r.includes('*')).filter((r) => !ONLY || ONLY.split(',').includes(r));
   // A screen for one record is measured on a real record, so it is the screen a person sees and not
   // its "not found" state. Where no record can be found the made-up id stays, and the result says so.
   const SOURCES = [

@@ -240,7 +240,7 @@ function ProductionWorkflowBoardPage() {
                         <Stack direction="row" alignItems="center" spacing={0.5} flexWrap="wrap" useFlexGap>
                           <DragIcon fontSize="small" sx={{ color: 'text.disabled', ml: -0.5 }} />
                           <Typography component={RouterLink} to={`/jobs/${job.id}`} onClick={(e) => e.stopPropagation()} draggable={false} variant="body2" fontWeight={600}
-                            sx={{ color: 'primary.main', textDecoration: 'none', overflowWrap: 'anywhere', '&:hover': { textDecoration: 'underline' } }}>
+                            sx={{ color: 'primary.main', textDecoration: 'none', overflowWrap: 'anywhere', display: 'inline-flex', alignItems: 'center', minHeight: 24, '&:hover': { textDecoration: 'underline' } }}>
                             {job.jobNumber}
                           </Typography>
                           {job.priority >= PRIORITY_HIGH && <Chip size="small" color="error" label="Hot" sx={{ height: 18 }} />}

@@ -10,6 +10,7 @@ import {
   TableHead, TableRow, Tabs, TextField, Typography,
 } from '@mui/material'
 import { NcrStatusChip, ResultChip, dateTime, day, errorText, fmt, pq } from './shared'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const TYPES = [['all', 'Anything'], ['heat', 'Heat'], ['coil', 'Stock item'], ['job', 'Job'], ['order', 'Order'], ['customer', 'Customer']]
 const TYPE_LABEL = { heat: 'Heat', coil: 'Stock item', job: 'Job', order: 'Order', customer: 'Customer' }
@@ -199,7 +200,7 @@ export default function TraceabilitySearch() {
             <Rows
               label="NCRs" head={['NCR', 'Raised', 'What is wrong', 'Defect', 'Disposition', 'Status']} rows={trace.ncrs} empty="No NCR is recorded."
               render={(n) => (
-                <TableRow key={n.id} hover sx={{ cursor: 'pointer' }} onClick={() => follow({ type: 'ncr', id: n.id })}>
+                <TableRow tabIndex={0} onKeyDown={activateOnKey} key={n.id} hover sx={{ cursor: 'pointer' }} onClick={() => follow({ type: 'ncr', id: n.id })}>
                   <TableCell sx={{ fontWeight: 600 }}>{n.ncrNumber}</TableCell><TableCell>{day(n.raisedAt)}</TableCell><TableCell>{n.title}</TableCell><TableCell>{n.defect}</TableCell><TableCell>{words(n.disposition)}</TableCell><TableCell><NcrStatusChip status={n.status} /></TableCell>
                 </TableRow>
               )}

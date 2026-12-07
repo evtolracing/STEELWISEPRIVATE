@@ -12,6 +12,7 @@ import { Add } from '@mui/icons-material'
 import { useSearchParams } from 'react-router-dom'
 import client from '../../api/client'
 import { useAuth } from '../../hooks/useAuth'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const usd = (n) => `$${(Number(n) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const when = (d) => (d ? new Date(d).toLocaleString() : '')
@@ -68,7 +69,7 @@ function NewRequestDialog({ reasons, returnId, onClose, onSaved }) {
               <TableHead><TableRow><TableCell>Invoice</TableCell><TableCell>Customer</TableCell><TableCell>Order</TableCell><TableCell align="right">Total</TableCell><TableCell align="right">Already credited</TableCell><TableCell align="right">Left to credit</TableCell></TableRow></TableHead>
               <TableBody>
                 {invoices.map((i) => (
-                  <TableRow key={i.id} hover sx={{ cursor: i.left > 0 ? 'pointer' : 'default', opacity: i.left > 0 ? 1 : 0.5 }} onClick={() => i.left > 0 && setInvoice(i)}>
+                  <TableRow tabIndex={0} onKeyDown={activateOnKey} key={i.id} hover sx={{ cursor: i.left > 0 ? 'pointer' : 'default', opacity: i.left > 0 ? 1 : 0.5 }} onClick={() => i.left > 0 && setInvoice(i)}>
                     <TableCell>{i.invoiceNumber}</TableCell><TableCell>{i.customer}</TableCell><TableCell>{i.orderNumber}</TableCell>
                     <TableCell align="right">{usd(i.total)}</TableCell><TableCell align="right">{usd(i.credited + i.held)}</TableCell><TableCell align="right">{usd(i.left)}</TableCell>
                   </TableRow>
@@ -258,7 +259,7 @@ export default function CreditsApprovalsPage() {
             {rows.map((r) => {
               const [t, c] = STATUS[r.status] || [r.status, 'default']
               return (
-                <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => setOpen(r)}>
+                <TableRow tabIndex={0} onKeyDown={activateOnKey} key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => setOpen(r)}>
                   <TableCell>{r.number}</TableCell>
                   <TableCell>{new Date(r.createdAt).toLocaleDateString()}{r.status === 'PENDING' ? <Typography variant="caption" display="block" color="text.secondary">waiting {age(r.ageHours)}</Typography> : null}</TableCell>
                   <TableCell>{r.customer?.name || ''}</TableCell>

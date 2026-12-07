@@ -5,11 +5,32 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
-const inventory = JSON.parse(fs.readFileSync(path.join(root, 'qa/.inventory.json'), 'utf8'));
+// The routes are read from the server application itself, as it mounts them (since 2026-12-06). The earlier scan of
+// the route files missed routers mounted inside routers and called their routes missing. Nothing is started and no
+// database is read: the application is only loaded.
+process.env.DATABASE_URL ||= 'postgresql://postgres:password@localhost:5432/steelwise_qa'; process.env.DIRECT_URL ||= process.env.DATABASE_URL; process.env.JWT_SECRET ||= 'api-contract-scan-only-not-a-secret-000000';
+const quiet = console.warn; console.warn = () => {}; const quietLog = console.log; console.log = () => {};
+const appModule = await import(path.join(root, 'src/backend/src/app.js')); const app = appModule.default || appModule.app;
+console.warn = quiet; console.log = quietLog;
+const mounted = [];
+const prefixOf = (layer) => { const r = layer.regexp; if (!r || r.fast_slash) return ''; return r.source.replace('^\\/', '/').replace('\\/?(?=\\/|$)', '').replace(/\\\//g, '/').replace(/\(\?:\(\[\^\/\]\+\?\)\)/g, ':x').replace(/\$$/, '').replace(/\/\?$/, ''); };
+const walkRoutes = (stack, prefix) => { for (const l of stack) { if (l.route) { for (const m of Object.keys(l.route.methods)) for (const p of [].concat(l.route.path)) mounted.push({ ep: `${m.toUpperCase()} ${prefix}${p}` }); } else if (l.handle?.stack) walkRoutes(l.handle.stack, prefix + prefixOf(l)); } };
+walkRoutes((app._router || app.router).stack, '');
+if (mounted.length < 500) { console.error(`Only ${mounted.length} server routes were found: the route table could not be read`); process.exit(1); }
+const inventory = { endpoints: mounted };
 const norm = (p) => p.split('?')[0].replace(/\$\{[^}]+\}/g, ':x').replace(/:[A-Za-z_]+\??/g, ':x').replace(/\/+$/, '') || '/';
 const server = new Set(inventory.endpoints.map((e) => { const [m, p] = e.ep.split(' '); return `${m} ${norm(p)}`; }));
 const serverPatterns = inventory.endpoints.map((e) => { const [m, p] = e.ep.split(' '); return { m, re: new RegExp(`^${norm(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/:x/g, '[^/]+')}$`) }; });
-const matches = (m, p) => server.has(`${m} ${p}`) || serverPatterns.some((s) => s.m === m && s.re.test(p.replace(/:x/g, 'x')));
+// A part of the address that the screen fills in at run time (":x") can stand for a fixed word on the server, as in
+// `/returns/${id}/${action}` for /returns/:id/receive, and an address built as base plus a variable ("/safety:x")
+// is matched by any route that starts with the base.
+const serverParts = inventory.endpoints.map((e) => { const [m, p] = e.ep.split(' '); return { m, parts: norm(p).split('/') }; });
+const loose = (m, p) => {
+  const parts = p.split('/'); const last = parts[parts.length - 1];
+  if (/.:x$/.test(last)) { const base = `${parts.slice(0, -1).join('/')}/${last.slice(0, -2)}`; return serverParts.some((s) => s.m === m && s.parts.join('/').startsWith(base)); }
+  return serverParts.some((s) => s.m === m && s.parts.length === parts.length && s.parts.every((seg, i) => seg === parts[i] || seg === ':x' || parts[i] === ':x'));
+};
+const matches = (m, p) => server.has(`${m} ${p}`) || serverPatterns.some((s) => s.m === m && s.re.test(p.replace(/:x/g, 'x'))) || loose(m, p);
 
 function walk(dir, out = []) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -61,3 +82,6 @@ fs.writeFileSync(path.join(root, 'qa/api-contract.md'), lines.join('\n'));
 fs.writeFileSync(path.join(root, 'qa/.api-contract.json'), JSON.stringify({ total: unique.length, missing: missing.map((c) => ({ call: `${c.method} ${c.path}`, files: [...c.files] })) }, null, 1));
 console.log(`${unique.length} distinct calls, ${missing.length} with no server route`);
 for (const [area, list] of Object.entries(byArea).sort((a, b) => b[1].length - a[1].length).slice(0, 25)) console.log(String(list.length).padStart(4), area);
+console.log(`screen calls with no server route: ${missing.length} of ${unique.length} (must be 0 with --strict)`);
+// --strict: a screen call the server has no route for fails the run (D-020 was closed at 0 on 2026-12-06).
+process.exit(process.argv.includes('--strict') && missing.length ? 1 : 0);

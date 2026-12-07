@@ -1867,7 +1867,7 @@ if (want(6)) {
     await prisma.dispatchTimeLog.updateMany({ where: { dispatchOperationId: j.ops[0].id, status: 'RUNNING' }, data: { startAt: new Date(Date.now() - 2 * 3600000) } });
     await doneOp(j.ops[0]);
     const before = await A.call('GET', `/api/jobs/${j.id}/cost`);
-    ok('with no labor rate on file the material is costed, labor is not, and the answer says what is missing', before.status === 200 && near(before.body.materialCost, 500) && before.body.laborComplete === false && before.body.complete === false && before.body.missing.some((m) => /No labor rate is on file/.test(m)), JSON.stringify(before.body).slice(0, 300));
+    ok('with no labor rate on file the material is costed and labor is costed at the standard shop rate, marked as an estimate', before.status === 200 && near(before.body.materialCost, 500) && before.body.laborComplete === true && before.body.laborEstimated === true && Math.abs(before.body.laborCost - 150) < 1.5 && before.body.labor[0]?.standard === true && before.body.estimates.some((m) => /standard shop rate of \$75\.00 an hour/.test(m)) && before.body.missing.length === 0, JSON.stringify(before.body).slice(0, 400));
     const floor = await pm1.call('PATCH', url, { hourlyRate: 60 });
     ok('a production manager cannot set a labor rate', floor.status === 403 && (await prisma.workCenterType.findUnique({ where: { id: c.type } })).hourlyRate === null, `${floor.status}`);
     const neg = await A.call('PATCH', url, { hourlyRate: -1 }); const word = await A.call('PATCH', url, { hourlyRate: 'sixty' });
@@ -1881,7 +1881,7 @@ if (want(6)) {
     const cost = await A.call('GET', `/api/jobs/${j.id}/cost`);
     const b = cost.body;
     ok('material: 1,000 lb used (960 out, 40 scrap) at $0.50 is $500.00', near(b.materialCost, 500) && b.materialComplete === true && near(b.material.usedLb, 1000) && near(b.material.scrapLb, 40) && near(b.material.yieldPct, 96), JSON.stringify(b.material));
-    ok('labor: 2 hours at $60.00 is $120.00 (to the minute)', Math.abs(b.laborCost - 120) < 1 && b.laborComplete === true && b.labor.length === 1 && Math.abs(b.labor[0].hours - 2) < 0.02, JSON.stringify(b.labor));
+    ok('labor: 2 hours at $60.00 is $120.00 (to the minute)', Math.abs(b.laborCost - 120) < 1 && b.laborComplete === true && b.laborEstimated === false && b.estimates.length === 0 && b.labor[0].standard === false && b.labor.length === 1 && Math.abs(b.labor[0].hours - 2) < 0.02, JSON.stringify(b.labor));
     ok('the total is the two added together, complete, with nothing missing', near(b.totalCost, +(b.materialCost + b.laborCost).toFixed(2)) && b.complete === true && b.missing.length === 0, `${b.totalCost}`);
     ok('the answer states its basis and that no overhead is included', /No overhead/.test(b.basis || ''));
     const hidden = [await pm1.call('GET', `/api/jobs/${j.id}/cost`), await opr1.call('GET', `/api/jobs/${j.id}/cost`), await qc1.call('GET', `/api/jobs/${j.id}/cost`)];

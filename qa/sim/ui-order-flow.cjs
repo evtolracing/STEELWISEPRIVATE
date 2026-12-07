@@ -151,7 +151,8 @@ const check = (name, ok, detail = '') => { if (ok) passed += 1; else failed.push
   await shot('6-dispatch');
   const steps = (await api(`/api/jobs/${job.id}/plan`)).body?.operations || [];
   check('Run Dispatch places the planned step on a machine', steps.length === 1 && Boolean(steps[0].assignedWorkCenterId) && steps[0].status === 'SCHEDULED', steps.map((o) => `${o.status} ${o.assignedWorkCenterId}`));
-  check('and says what it did', /Assigned \d+ step/.test(text), text);
+  // Since 2026-12-04 a step planned onto a chosen machine is placed when the job is planned, so Run Dispatch may find nothing left to place.
+  check('and says what it did', /Assigned \d+ step|Nothing was waiting to be placed/.test(text), text);
   check('it also says the other new job still needs a route', /no route yet/.test(text) && /Plan Job/.test(text), text);
   await page.getByRole('button', { name: /Run Dispatch/ }).click();
   await page.waitForTimeout(3000);

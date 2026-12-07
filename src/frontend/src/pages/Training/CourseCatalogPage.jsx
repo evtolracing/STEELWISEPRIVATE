@@ -35,7 +35,7 @@ function RosterDialog({ course, onClose, onChanged }) {
               <TableRow key={a.id}>
                 <TableCell>{a.personName}<Typography variant="caption" display="block" color="text.secondary">{words(a.personRole)}</Typography></TableCell>
                 <TableCell>{moving === a.id
-                  ? <TextField type="date" size="small" defaultValue={a.dueDate?.slice(0, 10)} onBlur={(e) => { setMoving(null); if (e.target.value && e.target.value !== a.dueDate?.slice(0, 10)) act(() => training.updateAssignment(a.id, { dueDate: e.target.value })) }} autoFocus />
+                  ? <TextField type="date" size="small" inputProps={{ 'aria-label': `New due date for ${a.personName}` }} defaultValue={a.dueDate?.slice(0, 10)} onBlur={(e) => { setMoving(null); if (e.target.value && e.target.value !== a.dueDate?.slice(0, 10)) act(() => training.updateAssignment(a.id, { dueDate: e.target.value })) }} autoFocus />
                   : day(a.dueDate)}</TableCell>
                 <TableCell><Status value={a.status} /></TableCell>
                 <TableCell>{a.completion ? `${day(a.completion.completedAt)}${a.completion.score != null ? ` · ${a.completion.score}` : ''}` : ''}</TableCell>

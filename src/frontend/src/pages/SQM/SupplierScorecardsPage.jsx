@@ -11,6 +11,7 @@ import {
 } from '@mui/material'
 import { Leaderboard as ScorecardIcon, Refresh as RefreshIcon, Calculate as ComputeIcon, Close as CloseIcon, ArrowUpward as UpIcon, ArrowDownward as DownIcon } from '@mui/icons-material'
 import { SQ, call, query, fmtNum, fmtDateTime, StatusChip, useLoad, useToast, PageHeader, Tiles, EmptyRow, Field } from './qualityKit'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const monthName = (ym) => (ym ? new Date(`${String(ym).slice(0, 7)}-15T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '')
 const pct = (v) => (v == null ? 'No data' : `${fmtNum(v, v % 1 ? 1 : 0)}%`)
@@ -128,7 +129,7 @@ export default function SupplierScorecardsPage() {
             {rows.map((r) => {
               const change = r.previous ? r.weightedScore - r.previous.weightedScore : null
               return (
-                <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => setHistory(r.supplier)} data-row={r.supplier?.name}>
+                <TableRow tabIndex={0} onKeyDown={activateOnKey} key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => setHistory(r.supplier)} data-row={r.supplier?.name}>
                   <TableCell>{all.indexOf(r) + 1}</TableCell>
                   <TableCell><Typography variant="body2" fontWeight={600}>{r.supplier?.name}</Typography>{r.approvalStatus && r.approvalStatus !== 'APPROVED' && <StatusChip value={r.approvalStatus} />}</TableCell>
                   <TableCell><StatusChip value={r.grade} label={r.grade} /></TableCell>

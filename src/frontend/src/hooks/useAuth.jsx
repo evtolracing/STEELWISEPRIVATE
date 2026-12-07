@@ -119,19 +119,6 @@ export function AuthProvider({ children }) {
     logout()
   }, [logout])
 
-  const updateProfile = useCallback(async (profileData) => {
-    try {
-      const { apiClient } = await import('../api/client')
-      const response = await apiClient.put('/auth/profile', profileData)
-      // The profile answer does not carry the login's permissions and branches: keep what /auth/me sent.
-      setUser((old) => ({ ...old, ...response.data.user }))
-      return { success: true }
-    } catch (err) {
-      const message = err.response?.data?.error || err.response?.data?.message || 'Update failed'
-      return { success: false, error: message }
-    }
-  }, [])
-
   const changePassword = useCallback(async (currentPassword, newPassword) => {
     try {
       const { apiClient } = await import('../api/client')
@@ -172,7 +159,6 @@ export function AuthProvider({ children }) {
     register,
     logout,
     logoutEverywhere,
-    updateProfile,
     changePassword,
     refreshUser: fetchCurrentUser,
     // The person's own role, also while previewing another one.

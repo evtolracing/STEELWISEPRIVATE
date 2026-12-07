@@ -1,0 +1,468 @@
+{
+  "ranAt": "2026-12-07T01:36:35.286Z",
+  "app": "http://localhost:5199",
+  "api": "http://localhost:3001",
+  "pass": 11,
+  "fail": 0,
+  "results": [
+    {
+      "id": 1,
+      "name": "Training dashboard shows real counts and assigns a course to a person",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "the heading is the training dashboard",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "people tracked matches the server",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the assign dialog closes",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the server has one more assignment (or the person already had it open)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no sample, demo or mock wording on the screen",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 16325
+    },
+    {
+      "id": 2,
+      "name": "Course catalog: new course, assign it, record the completion from the roster",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "the course dialog closes",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the new course is listed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the assign dialog closes",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the completion dialog saves",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the server shows the assignment completed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no sample, demo or mock wording on the screen",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 16558
+    },
+    {
+      "id": 3,
+      "name": "My certifications reads the signed-in person's record",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "the heading shows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the certificates panel shows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no sample, demo or mock wording on the screen",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 1422
+    },
+    {
+      "id": 4,
+      "name": "Competency matrix: switch to machine skills and set a skill level",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "the matrix shows people",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the skill dialog closes",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the chip reads A for advanced",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no sample, demo or mock wording on the screen",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 16666
+    },
+    {
+      "id": 5,
+      "name": "Contractor registry: add a company and a worker, verify insurance, approve the company",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "the company dialog closes",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the company is listed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "approval without verified insurance is refused with a reason",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the edit dialog closes",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the server has the company approved",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the worker dialog closes",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the worker is listed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no sample, demo or mock wording on the screen",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 41090
+    },
+    {
+      "id": 6,
+      "name": "Pre-registration: announce a visit, change it, and cancel another",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "the visit for Dana Whitfield LJA73 is announced",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the visit for Felix Brandt LJA73 is announced",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the visit's details are shown at once, before the lists have loaded (D-013)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the change saves",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the server has one visit cancelled and one changed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no sample, demo or mock wording on the screen",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 31814
+    },
+    {
+      "id": 7,
+      "name": "Check-in kiosk: the announced visitor checks in with a badge, then checks out",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "a badge number shows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the badge number is a visitor badge from the counter",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the server has the visitor on site",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the goodbye shows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the server has the visitor signed out",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no sample, demo or mock wording on the screen",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 2198
+    },
+    {
+      "id": 8,
+      "name": "On site now: tabs, visit log and search, and check out the newest visitor",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "the heading shows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the screen counts the people on site that the server has",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "checking out leaves one less on site",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the visit log finds the kiosk visit",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no sample, demo or mock wording on the screen",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 2479
+    },
+    {
+      "id": 9,
+      "name": "Maintenance dashboard reads work orders, PM, downtime and parts from the server",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "the heading shows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "downtime by machine lists machines",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the open work order count matches the server",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no sample, demo or mock wording on the screen",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 2100
+    },
+    {
+      "id": 10,
+      "name": "PM schedules: filter, make a work order for a schedule, add a template",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "schedules are listed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "a work order is made",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the template saves",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the template is listed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no sample, demo or mock wording on the screen",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 15454
+    },
+    {
+      "id": 11,
+      "name": "Spare parts: receive, issue to an open work order, count, movements, reorder list, new part",
+      "status": "PASS",
+      "checks": [
+        {
+          "what": "the receipt saves",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the issue saves",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "on hand went up 5 and down 2 on the server",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the count saves",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the movements show the receipt",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the reorder list matches the server",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the new part saves",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the server has the new part with its min, max and stock",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no sample, demo or mock wording on the screen",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "no browser errors",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "crashed": "",
+      "ms": 56092
+    }
+  ]
+}

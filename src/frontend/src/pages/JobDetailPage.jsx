@@ -274,6 +274,11 @@ export default function JobDetailPage() {
                   This cost is not complete. {cost.missing.slice(0, 3).join('. ')}.
                 </Alert>
               )}
+              {cost.estimates?.length > 0 && (
+                <Alert severity="info" sx={{ mt: 1 }}>
+                  Labor is an estimate. {cost.estimates.slice(0, 3).join('. ')}. Enter your own rate on the Shop Floor under Manage Types.
+                </Alert>
+              )}
               <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>{cost.basis}</Typography>
             </Paper>
           )}

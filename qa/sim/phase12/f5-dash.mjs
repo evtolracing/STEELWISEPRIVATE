@@ -74,9 +74,16 @@ export default async function run(c) {
     ok('and head office\'s total is at least the branch\'s', mine.status === 403 || Number(rev.body.total) >= Number(mine.body.total) - 0.01);
   });
 
-  await W(G, 'Dashboard 7: a sample screen\'s data is labelled as sample, and no real screen is fed invented figures', m('DB-07', 'Sample data stays labelled', 'Executive > Cockpit and other sample screens', 'GET /api/executive/*'), async (ok, x) => {
+  // 2026-12-06: the executive cockpit reads real records since 2026-12-01, so it is no longer checked for a sample
+  // label: it must carry none, and a figure that can be counted exactly must be the database's.
+  await W(G, 'Dashboard 7: the executive cockpit is counted from the database, carries no sample label, and its question box invents nothing', m('DB-07', 'Executive figures are real', 'Executive > Cockpit', 'GET /api/executive/*'), async (ok, x) => {
     const ex = await coo.get('/api/executive/cockpit').catch(() => ({ status: 0 })); x.note(`/api/executive/cockpit answered ${ex.status}`);
-    ok('the executive cockpit answer says it is sample data, or is not served', ex.status !== 200 || /sample|demo|illustrat|not real/i.test(JSON.stringify(ex.body).slice(0, 4000)), JSON.stringify(ex.body || '').slice(0, 160));
+    ok('the executive cockpit answers', ex.status === 200 && Boolean(ex.body?.tiles), `${ex.status} ${JSON.stringify(ex.body || '').slice(0, 160)}`);
+    ok('the answer is not marked as sample data', ex.body?.sample !== true && !/"sample":true|sample data|illustrative/i.test(JSON.stringify(ex.body || '')), JSON.stringify(ex.body || '').match(/.{0,60}(sample|illustrative).{0,40}/i)?.[0]);
+    const waiting = await prisma.approvalRequest.count({ where: { status: 'PENDING' } });
+    ok('approvals waiting is the number of pending requests on file', ex.body?.tiles?.approvals?.total === waiting, `${ex.body?.tiles?.approvals?.total} / ${waiting}`);
+    const m0 = ex.body?.tiles?.margin || {};
+    ok('margin is given only for sales whose stock has a cost, and says how much that covers', m0.coveragePct != null && (m0.costedRevenue > 0 || m0.marginPct == null), JSON.stringify(m0).slice(0, 200));
     const ai = await coo.post('/api/executive/ai/query', { query: 'What is our margin forecast?' });
     ok('the executive question box does not answer with invented figures', ai.status !== 200 || !/\d+(\.\d+)?%|\$\d/.test(JSON.stringify(ai.body)), `${ai.status} ${JSON.stringify(ai.body || '').slice(0, 200)}`);
   });

@@ -1,7 +1,7 @@
 {
  "app": "http://localhost:5199",
- "at": "2026-11-20T11:20:03.344Z",
- "checks": 31,
+ "at": "2026-12-07T00:41:35.407Z",
+ "checks": 30,
  "failed": 0,
  "results": [
   {
@@ -145,17 +145,12 @@
    "detail": ""
   },
   {
-   "name": "/production-quality/dashboard: says it is a sample screen",
+   "name": "/production-quality/dashboard: a live screen carries no sample notice",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "/production-quality/ncr: says it is a sample screen",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/boms: says it is a sample screen",
+   "name": "/production-quality/ncr: a live screen carries no sample notice",
    "ok": true,
    "detail": ""
   }

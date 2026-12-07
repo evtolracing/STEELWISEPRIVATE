@@ -81,8 +81,8 @@ const STATUS_COLORS = {
 const SKILL_COLORS = {
   NOVICE: '#616161',
   STANDARD: '#1565C0',
-  ADVANCED: '#B45309',
-  EXPERT: '#2E7D32',
+  ADVANCED: '#92400E', // dark enough to read on its own light tint (4.5 to 1)
+  EXPERT: '#1B5E20',
 }
 
 // ============================================================================

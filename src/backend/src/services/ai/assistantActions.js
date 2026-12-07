@@ -100,7 +100,7 @@ export const PROPOSE_CHANGE_TOOL = {
 };
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
-const clean = (v, max) => (typeof v === 'string' && v.trim() ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : undefined);
+const clean = (v, max) => (typeof v === 'string' && v.trim() ? v.replace(/\p{Cc}/gu, ' ').trim().slice(0, max) : undefined);
 const fill = (tpl, id) => tpl.replace('{id}', encodeURIComponent(id));
 const keyOf = () => crypto.createHmac('sha256', String(config.jwtSecret || process.env.JWT_SECRET || '')).update('steelwise-assistant-change').digest();
 const b64 = (buf) => Buffer.from(buf).toString('base64url');

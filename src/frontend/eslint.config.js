@@ -27,6 +27,9 @@ export default [
       'no-unreachable': 'error',
       'no-const-assign': 'error',
       'no-import-assign': 'error',
+      // With Vite 8 a default import of one icon file arrives as an object, not a component, and the screen
+      // that draws it goes blank (the shop floor did, 2026-12-06). Icons are imported by name.
+      'no-restricted-imports': ['error', { patterns: [{ group: ['@mui/icons-material/*'], message: "Import icons by name: import { Add } from '@mui/icons-material'." }] }],
     },
   },
 ]

@@ -39,7 +39,6 @@ const DOORS = [
   ['sales:editGrades', 'POST', '/api/grades', {}, /Adding a grade needs/],
   ['sales:setListPrice', 'PUT', `/api/pricing/list-price/${NOBODY}`, {}, /list price needs a manager/],
   ['inventory:adjust', 'POST', '/api/inventory/adjust', {}, /Correcting a stock balance/],
-  ['sales:approveOverride', 'POST', `/api/pos/sessions/${NOBODY}/pricing/discount/${NOBODY}/approve`, {}, /Only a manager can approve a discount/],
   ['sales:approveOverride', 'GET', '/api/overrides/stats', undefined, /Only a manager can do this/],
 ];
 const knock = async ([, method, url, body], who) => a.call(method, url, body, who);

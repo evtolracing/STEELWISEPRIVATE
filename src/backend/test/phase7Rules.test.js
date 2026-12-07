@@ -239,7 +239,7 @@ test('coil work orders: a quality hold must be released before completion, and a
 });
 
 // ── The owner's decisions of 2026-11-15 (L-020, L-021, L-022, L-024, L-026, L-028, K-007) ──
-import { unitCostFromPrice, addUpJobCost, hoursOf } from '../src/lib/costing.js';
+import { unitCostFromPrice, addUpJobCost, hoursOf, laborRateFor, STANDARD_SHOP_RATES, STANDARD_SHOP_RATE_OTHER } from '../src/lib/costing.js';
 import { readKindRules, readChecklist, checklistFor } from '../src/lib/workCenterKindRules.js';
 import { concurrentStepError } from '../src/lib/productionRules.js';
 
@@ -263,6 +263,17 @@ test('job cost: material used at its unit cost plus clocked hours at the rate fo
   assert.equal(gaps.complete, false); assert.equal(gaps.totalCost, 0);
   assert.equal(gaps.missing.length, 2); assert.match(gaps.missing[0], /WO-3/); assert.match(gaps.missing[1], /Shear/);
   assert.equal(addUpJobCost({}).complete, false, 'a job with nothing recorded has no cost to call complete');
+  // Owner's decision of 2026-12-06: with no rate on file, labor is costed at the standard shop rate and marked as an estimate.
+  assert.deepEqual(laborRateFor('SAW', null), { rate: STANDARD_SHOP_RATES.SAW, standard: true });
+  assert.deepEqual(laborRateFor('saw', ''), { rate: STANDARD_SHOP_RATES.SAW, standard: true });
+  assert.deepEqual(laborRateFor('A-KIND-OF-OUR-OWN', undefined), { rate: STANDARD_SHOP_RATE_OTHER, standard: true });
+  assert.deepEqual(laborRateFor('SAW', '82.50'), { rate: 82.5, standard: false }, 'a rate on file always wins');
+  assert.deepEqual(laborRateFor('SAW', 0), { rate: 0, standard: false }, 'a rate of zero on file is a rate');
+  for (const r of [...Object.values(STANDARD_SHOP_RATES), STANDARD_SHOP_RATE_OTHER]) assert.ok(r >= 40 && r <= 200, `standard rate ${r} is outside a sane range`);
+  const est = addUpJobCost({ workOrders: [{ woNumber: 'WO-4', status: 'COMPLETE', usedLb: 100, unitCost: 1 }], labor: [{ kind: 'Saw', hours: 2, ...laborRateFor('SAW', null) }, { kind: 'Laser', hours: 1, ...laborRateFor('LASER', 150) }] });
+  assert.equal(est.laborCost, 2 * STANDARD_SHOP_RATES.SAW + 150); assert.equal(est.laborComplete, true); assert.equal(est.complete, true);
+  assert.equal(est.laborEstimated, true); assert.equal(est.estimates.length, 1); assert.match(est.estimates[0], /Saw time is costed at the standard shop rate of \$65\.00 an hour/);
+  assert.equal(full.laborEstimated, false); assert.deepEqual(full.estimates, []);
   assert.equal(hoursOf({ startAt: '2026-01-01T00:00:00Z', endAt: '2026-01-01T01:30:00Z' }), 1.5);
   assert.equal(hoursOf({ startAt: '2026-01-01T00:00:00Z', endAt: null }, new Date('2026-01-01T02:00:00Z')), 2, 'a running clock counts to now');
   assert.equal(hoursOf({ startAt: '2026-01-01T02:00:00Z', endAt: '2026-01-01T01:00:00Z' }), 0);

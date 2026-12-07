@@ -223,7 +223,7 @@ export async function orderCost(orderId) {
     if (backNoCost > QTY) missing.push(`${qty4(backNoCost).toLocaleString()} came back to stock with no cost on file.`);
     // The jobs that made it: labor, and the material that became scrap.
     const jobRows = [];
-    let labor = 0; let scrap = 0;
+    let labor = 0; let scrap = 0; const estimates = [];
     for (const job of jobs) {
       const material = await jobMaterial(prisma, job);
       const c = await jobCost(prisma, job, material);
@@ -234,6 +234,7 @@ export async function orderCost(orderId) {
         scrapCost += num(w.scrapLb) * w._unitCost;
       }
       for (const m of c.missing) if (!/material used/.test(m) || !scrapKnown) missing.push(`${job.jobNumber}: ${m}`);
+      for (const e of c.estimates || []) estimates.push(`${job.jobNumber}: ${e}`);
       labor += c.laborCost; scrap += scrapCost;
       jobRows.push({ jobNumber: job.jobNumber, status: job.status, laborCost: c.laborCost, laborComplete: c.laborComplete, scrapLb: material.totals.scrapLb, scrapCost: money(scrapCost), scrapComplete: scrapKnown, labor: c.labor });
     }
@@ -251,7 +252,8 @@ export async function orderCost(orderId) {
       margin: complete ? money(revenue - total) : null,
       marginPct: complete && revenue > CENT ? Math.round(((revenue - total) / revenue) * 10000) / 100 : null,
       complete, missing: [...new Set(missing)],
-      basis: 'Material at the cost fixed on each stock movement when it shipped (actual cost per item from the purchase order at receipt), less material returned to stock, plus the scrap and the labor of the jobs that made it. No overhead and no freight cost are included. Nothing is posted to an accounting system.',
+      laborEstimated: estimates.length > 0, estimates: [...new Set(estimates)],
+      basis: 'Material at the cost fixed on each stock movement when it shipped (actual cost per item from the purchase order at receipt), less material returned to stock, plus the scrap and the labor of the jobs that made it (at the rate on file for each kind of work center, or the standard shop rate where none is on file). No overhead and no freight cost are included. Nothing is posted to an accounting system.',
     };
   });
 }

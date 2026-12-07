@@ -13,6 +13,7 @@ import {
   EnumField, WorkCenterField,
   FormDialog,
 } from './safetyCommon'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 export const PERMIT_TYPES = [['LOTO', 'Lockout/tagout'], ['HOT_WORK', 'Hot work'], ['ELECTRICAL', 'Electrical'], ['CONFINED_SPACE', 'Confined space'], ['CRANE_LIFT', 'Critical crane lift'], ['ELEVATED_WORK', 'Work at height'], ['EXCAVATION', 'Excavation'], ['OTHER', 'Other']]
 export const permitTypeLabel = (t) => (PERMIT_TYPES.find((p) => p[0] === t) || [t, label(t)])[1]
@@ -172,7 +173,7 @@ export default function PermitsPage() {
               const signed = new Set(p.signoffs.map((s) => s.signoffType))
               const have = p.requiredSignoffs.filter((x) => signed.has(x)).length
               return (
-                <TableRow key={p.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/safety/permits/${p.id}`)}>
+                <TableRow tabIndex={0} onKeyDown={activateOnKey} key={p.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/safety/permits/${p.id}`)}>
                   <TableCell><b>{p.permitNumber}</b></TableCell>
                   <TableCell>{permitTypeLabel(p.type)}</TableCell>
                   <TableCell>{p.title}{p.exactLocation && <Typography variant="caption" display="block" color="text.secondary">{p.exactLocation}</Typography>}</TableCell>

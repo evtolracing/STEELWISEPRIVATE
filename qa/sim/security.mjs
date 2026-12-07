@@ -452,15 +452,6 @@ section('Error replies do not expose internals', { pass: leaks.size === 0, summa
     const mult = Number(level.multiplier); const list = Number(each.basePriceCwt); const listCwt = Number(cwt.basePriceCwt);
     const near = (a, b, tol = 0.006) => Number.isFinite(Number(a)) && Math.abs(Number(a) - b) <= tol;
     const setTier = (data) => prisma.customerPricingTier.upsert({ where: { customerId: company.id }, update: data, create: { customerId: company.id, tierCode: 'A', marginFloor: 10, marginTarget: 18, ...data } });
-    // A counter session with one each-priced and one weight-priced line for the given customer.
-    const counter = async (customerId) => {
-      const s = await call('POST', '/api/pos/sessions', csrT, { userId: csrUser.id, entryPoint: 'counter', terminalId: `QA-PRICE-${Date.now()}` });
-      const sid = s.body?.sessionId; const go = (trigger, payload) => call('POST', `/api/pos/sessions/${sid}/transition`, csrT, { trigger, payload });
-      await go('start_order'); await call('POST', `/api/pos/sessions/${sid}/customers/select`, csrT, { customerId }); await go('continue');
-      let last = null;
-      for (const [p, unit, quantity] of [[each, 'EA', 3], [cwt, 'LB', 250]]) { await go('search_product'); await go('product_selected', { productId: p.id }); last = await call('POST', `/api/pos/sessions/${sid}/products/add`, csrT, { productId: p.id, quantity, unit, description: p.name, unitPrice: 0.01, priceUnit: 'CWT' }); }
-      return { sid, lines: last?.body?.context?.lines || [] };
-    };
     try {
       await setTier({ tierCode: 'A', isActive: true, effectiveFrom: new Date(Date.now() - 86400000), effectiveUntil: null });
       const want = +(list * mult).toFixed(4); const wantTotal = Math.round(want * 3 * 100) / 100;
@@ -490,22 +481,13 @@ section('Error replies do not expose internals', { pass: leaks.size === 0, summa
       const qsWalkIn = await call('POST', '/api/pos/quick-sale/price', csrT, { sale: { items: [{ productId: each.id, quantity: 3 }] } });
       check('quick sale: a walk-in pays list', near(qsWalkIn.body?.subtotal, Math.round(list * 3 * 100) / 100), `${qsWalkIn.body?.subtotal}`);
 
-      // Counter session: catalog price at the customer's level, in the product's own unit.
-      const tiered = await counter(company.id);
-      check('counter session: each-priced line at the contract price', near(tiered.lines[0]?.unitPrice, want) && near(tiered.lines[0]?.extendedPrice, wantTotal) && tiered.lines[0]?.priceUnit === 'EACH', JSON.stringify(tiered.lines[0])?.slice(0, 200));
-      check('counter session: weight-priced line at the contract price', near(tiered.lines[1]?.unitPrice, +(listCwt * mult).toFixed(4)) && near(tiered.lines[1]?.extendedPrice, Math.round(listCwt * mult * 2.5 * 100) / 100) && tiered.lines[1]?.priceUnit === 'CWT', JSON.stringify(tiered.lines[1])?.slice(0, 200));
-      const retail = await counter(retailCustomer.id);
-      check('counter session: a customer with no tier pays the catalog list price', near(retail.lines[0]?.unitPrice, list) && near(retail.lines[1]?.unitPrice, listCwt) && near(retail.lines[1]?.extendedPrice, Math.round(listCwt * 2.5 * 100) / 100), `each ${retail.lines[0]?.unitPrice} (list ${list}), cwt ${retail.lines[1]?.unitPrice} (list ${listCwt})`);
-
-      // Counter discounts stay within the sale and only a manager approves.
-      const d = (body, token = csrT) => call('POST', `/api/pos/sessions/${retail.sid}/pricing/discount`, token, body);
-      check('counter discount: more than 100 percent is refused', (await d({ type: 'PERCENTAGE', value: 150 })).status === 400, 'accepted');
-      check('counter discount: a negative amount is refused', (await d({ type: 'FIXED', value: -50, amount: -50 })).status === 400, 'accepted');
-      check('counter discount: more than the sale is refused', (await d({ type: 'FIXED', value: 1e6, amount: 1e6 })).status === 400, 'accepted');
-      const ok = await d({ type: 'PERCENTAGE', value: 5 });
-      check('counter discount: 5 percent is accepted', ok.status === 200 && ok.body?.discount?.id, `status ${ok.status}`);
-      const approve = await call('POST', `/api/pos/sessions/${retail.sid}/pricing/discount/${ok.body?.discount?.id}/approve`, csrT, { approverId: 'anyone', approverPin: '0000' });
-      check('counter discount: a clerk cannot approve by typing a PIN', approve.status === 403, `status ${approve.status}`);
+      // The counter workflow engine was a fourth channel with its own pricing code. It is retired (2026-12-06):
+      // it prices nothing and discounts nothing, so there is no second answer to disagree with the others.
+      for (const [method, url, body] of [['POST', '/api/pos/sessions', { userId: csrUser.id, entryPoint: 'counter' }], ['POST', '/api/pos/pricing/line', { productId: each.id, quantity: 3 }], ['POST', '/api/pos/sessions/none/pricing/discount', { type: 'PERCENTAGE', value: 5 }], ['POST', '/api/pos/sessions/none/pricing/discount/none/approve', { approverId: 'anyone', approverPin: '0000' }]]) {
+        const r = await call(method, url, csrT, body);
+        check(`retired counter engine: ${method} ${url} is closed`, r.status === 410 && r.body?.code === 'RETIRED', `status ${r.status}`);
+      }
+      void cwt; void listCwt;
 
       // An expired or switched-off tier pays list in every channel.
       for (const [what, data] of [['expired', { effectiveUntil: new Date(Date.now() - 3600000) }], ['not yet started', { effectiveUntil: null, effectiveFrom: new Date(Date.now() + 86400000) }], ['switched off', { effectiveFrom: new Date(Date.now() - 86400000), isActive: false }]]) {
@@ -832,6 +814,12 @@ section('Error replies do not expose internals', { pass: leaks.size === 0, summa
       check('an unknown item answers not found', (await send('PUT', '/api/coils/no-such-item', adminT, { finish: 'x' })).status === 404, 'not a 404');
       const shipUser = await send('PUT', `/api/coils/${a.coilId}`, shipT, { unitCost: 9 });
       check('cost cannot be changed by a role that cannot see it', shipUser.status === 403 && Number((await prisma.coil.findUnique({ where: { id: a.coilId } })).unitCost) === 0.4321, `status ${shipUser.status}`);
+      // K-007 the list of stock with no cost is for the roles that may see cost
+      check('a sales login may not list stock by cost', (await send('GET', '/api/coils?cost=missing', csrT)).status === 403, 'allowed');
+      const noCost = await send('GET', '/api/coils?cost=missing&limit=500', adminT);
+      const trueNoCost = await prisma.coil.count({ where: { unitCost: null, inventory: { is: { qtyOnHand: { gt: 0 } } } } });
+      check('a manager gets stock on hand with no cost, and the true total', noCost.status === 200 && noCost.body.every((c) => c.unitCost == null) && !noCost.body.some((c) => c.id === a.coilId) && Number(noCost.headers.get('x-total-count')) === trueNoCost, `status ${noCost.status}, total header ${noCost.headers.get('x-total-count')} vs ${trueNoCost}`);
+      check('an unknown cost filter is refused', (await send('GET', '/api/coils?cost=NOPE', adminT)).status === 400, 'accepted');
       check('a new item needs a number, heat, grade, form and weight', (await send('POST', '/api/coils', adminT, { coilNumber: 'QA-SWEEP-NEW' })).status === 400, 'accepted');
       check('an item number cannot be used twice', (await send('POST', '/api/coils', adminT, { coilNumber: a.coil.coilNumber, heatId: original.heatId, gradeId: original.gradeId, form: 'COIL', netWeightLb: 100 })).status === 409, 'accepted');
 
@@ -1516,6 +1504,55 @@ section('Error replies do not expose internals', { pass: leaks.size === 0, summa
     if (exemptId) await prisma.organization.update({ where: { id: exemptId }, data: { isActive: false } }).catch(() => {});
   }
   section('Shipping and money records: web order tax, shipments and who did what', { pass: findings.length === 0, summary: `${checks} checks, ${findings.length} problems`, findings });
+}
+
+// 21. Contractor registry (readiness 2026-12-06): /api/contractors has no department rule in
+// lib/roleAccess.js because its rights are checked inside each handler. Changing the registry
+// (companies, workers, approval, orientation) needs the Contractors pages; anyone on staff may
+// announce a visit and run the kiosk at their own branches.
+{
+  const findings = []; let checks = 0;
+  const check = (name, ok, detail) => { checks++; if (!ok) findings.push(`${name}: ${detail}`); };
+  const [adminT, operatorT] = await Promise.all(['admin', 'operator'].map(tokenFor));
+  const send = async (method, url, token, body) => {
+    const res = await fetch(BASE + url, { method, headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000) });
+    return { status: res.status, body: await res.json().catch(() => null) };
+  };
+  const name = `QA21 Contractor ${Date.now().toString(36).toUpperCase()}`;
+  let companyId = null; let workerId = null;
+  try {
+    const refused = await send('POST', '/api/contractors/companies', operatorT, { companyName: `${name} X` });
+    check('a machine operator cannot add a contractor company', refused.status === 403, `status ${refused.status}`);
+    check('the refused company was not saved', (await prisma.safetyContractorCompany.count({ where: { companyName: `${name} X` } })) === 0, 'a row exists');
+    const made = await send('POST', '/api/contractors/companies', adminT, { companyName: name });
+    companyId = made.body?.id || null;
+    check('an administrator can add a contractor company', made.status === 201 && !!companyId, `status ${made.status} ${made.body?.error || ''}`);
+    if (companyId) {
+      const w = await send('POST', '/api/contractors/workers', adminT, { companyId, firstName: 'Quinn', lastName: 'Tester' });
+      workerId = w.body?.id || null;
+      check('an administrator can add a contractor worker', w.status === 201 && !!workerId, `status ${w.status} ${w.body?.error || ''}`);
+      const tries = [
+        ['change a company', 'PATCH', `/api/contractors/companies/${companyId}`, { contactName: 'Changed by an operator' }],
+        ['approve a company', 'POST', `/api/contractors/companies/${companyId}/status`, { status: 'APPROVED' }],
+        ['add a worker', 'POST', '/api/contractors/workers', { companyId, firstName: 'No', lastName: 'Entry' }],
+        ...(workerId ? [['change a worker', 'PATCH', `/api/contractors/workers/${workerId}`, { lastName: 'Changed' }], ['record a worker orientation', 'POST', `/api/contractors/workers/${workerId}/orientation`, {}]] : []),
+      ];
+      for (const [what, method, url, body] of tries) {
+        const r = await send(method, url, operatorT, body);
+        check(`a machine operator cannot ${what}`, r.status === 403, `status ${r.status}`);
+      }
+      const after = await prisma.safetyContractorCompany.findUnique({ where: { id: companyId }, include: { workers: true } });
+      check('nothing changed after the refusals', after.approvalStatus === 'PENDING' && !after.contactName && after.workers.length === (workerId ? 1 : 0) && (!workerId || (after.workers[0].lastName === 'Tester' && !after.workers[0].orientationCompletedAt)), JSON.stringify({ status: after.approvalStatus, contact: after.contactName, workers: after.workers.length }));
+    }
+    const noBranch = await send('POST', '/api/contractors/sign-ins', operatorT, { visitorName: 'QA21 Visitor' });
+    check('a check-in with no branch is refused', noBranch.status === 400, `status ${noBranch.status}`);
+  } finally {
+    if (companyId) {
+      await prisma.safetyContractorWorker.deleteMany({ where: { companyId } }).catch(() => {});
+      await prisma.safetyContractorCompany.deleteMany({ where: { id: companyId } }).catch(() => {});
+    }
+  }
+  section('Contractor registry: changed only by the people who manage contractors', { pass: findings.length === 0, summary: `${checks} checks, ${findings.length} problems`, findings });
 }
 
 report.pass = Object.values(report.sections).every((s) => s.pass);

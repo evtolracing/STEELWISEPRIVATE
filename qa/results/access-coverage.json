@@ -1,9 +1,9 @@
 {
- "at": "2026-11-20T12:11:12.217Z",
- "changingRoutes": 367,
- "withRule": 279,
+ "at": "2026-12-07T01:40:07.975Z",
+ "changingRoutes": 478,
+ "withRule": 371,
  "guardedInRoute": 16,
- "otherwiseCovered": 72,
+ "otherwiseCovered": 91,
  "noRule": 0,
  "noRuleByArea": {}
 }

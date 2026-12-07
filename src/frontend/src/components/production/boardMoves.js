@@ -9,6 +9,8 @@
 export const FLOOR_STAGES = ['NOT_PLANNED', 'NO_MACHINE', 'QUEUED', 'RUNNING', 'STEPS_DONE']
 export const STATUS_STAGES = ['WAITING_QC', 'PACKAGING', 'READY_TO_SHIP', 'ON_HOLD']
 const WORKED = ['COMPLETE', 'IN_PROCESS', 'PAUSED']
+const PAST_PRODUCTION_STAGES = ['WAITING_QC', 'PACKAGING', 'READY_TO_SHIP']
+const NOT_STARTED = ['ORDERED', 'SCHEDULED']
 
 /** The status a job goes back to when it is put back into production: by its plan and the work already done on it. */
 export function backInProduction(job) {
@@ -25,6 +27,9 @@ export function boardMove(job, toStage) {
   const from = job?.stage
   if (!from || !toStage) return { kind: 'refuse', why: 'That is not a column a job can be moved to.' }
   if (from === toStage) return { kind: 'arrange' }
+  // Work that has not started does not go to inspection, packing or the dock: it would never reach the Shop Floor
+  // (owner, 2026-12-07). The server refuses it too (handMoveError in lib/workflowRules.js).
+  if (PAST_PRODUCTION_STAGES.includes(toStage) && NOT_STARTED.includes(job.status)) return { kind: 'refuse', why: 'This job has not started. Start it so its steps go on the Shop Floor; it goes to inspection when its steps are finished.' }
   if (STATUS_STAGES.includes(toStage)) return { kind: 'status', status: toStage }
   if (!FLOOR_STAGES.includes(toStage)) return { kind: 'refuse', why: 'That is not a column a job can be moved to.' }
   if (STATUS_STAGES.includes(from)) return { kind: 'status', status: backInProduction(job), back: true }

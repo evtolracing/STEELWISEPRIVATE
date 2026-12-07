@@ -1,8 +1,8 @@
 # API inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 88e8a7a. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 0288328. Do not edit by hand: change the source and rerun.
 
-874 routes in 86 route files, served at 88 mount points. 481 change data.
+876 routes in 86 route files, served at 88 mount points. 483 change data.
 
 ## What the columns mean
 
@@ -15,9 +15,9 @@ Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 88e8a7a. Do not
 
 | Measure | Count |
 |---|---:|
-| Routes that returned a success in a test | 719 of 874 |
-| Changing routes that returned a success in a test | 373 of 481 |
-| Changing handlers with two or more database writes and no transaction | 27 |
+| Routes that returned a success in a test | 719 of 876 |
+| Changing routes that returned a success in a test | 373 of 483 |
+| Changing handlers with two or more database writes and no transaction | 26 |
 | Read routes with a list query that has no row limit | 88 |
 | Handlers with no try/catch of their own | 463 (many use a shared wrapper) |
 | Routes that use raw SQL | 13 |
@@ -57,7 +57,6 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `PUT /api/training/matrix/skill` | 2 | training.js:366 |
 | `POST /api/contractors/sign-ins/:id/sign-out` | 2 | contractors.js:347 |
 | `POST /api/maintenance/pm-schedules` | 2 | maintenance.js:91 |
-| `POST /api/ops-cockpit/recommendations/accept` | 3 | opsCockpit.js:528 |
 
 ## Read routes with an unlimited list query (B-012)
 
@@ -89,8 +88,8 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `GET /api/customers/preferences/list` | customers.js:86 |
 | `GET /api/work-centers` | workCenters.js:9 |
 | `GET /api/work-centers/:id/schedule` | workCenters.js:129 |
-| `GET /api/jobs/overview` | jobs.js:254 |
-| `GET /api/jobs/sla-risk` | jobs.js:364 |
+| `GET /api/jobs/overview` | jobs.js:257 |
+| `GET /api/jobs/sla-risk` | jobs.js:367 |
 | `GET /api/documents/entity/:entityType/:entityId` | documents.js:222 |
 | `GET /api/pos/quick-sale/daily-stats` | quickSale.js:314 |
 | `GET /api/v1/bom/recipes` | bomV1.js:126 |
@@ -98,8 +97,8 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `GET /api/v1/analytics/rfq-funnel` | analyticsV1.js:126 |
 | `GET /api/v1/analytics/work-centers/utilization` | analyticsV1.js:227 |
 | `GET /api/v1/events/exceptions/stats` | eventsV1.js:91 |
-| `GET /api/v1/jobs/overview` | jobs.js:254 |
-| `GET /api/v1/jobs/sla-risk` | jobs.js:364 |
+| `GET /api/v1/jobs/overview` | jobs.js:257 |
+| `GET /api/v1/jobs/sla-risk` | jobs.js:367 |
 | `GET /api/v1/work-centers` | workCenters.js:9 |
 | `GET /api/v1/work-centers/:id/schedule` | workCenters.js:129 |
 | `GET /api/v1/dispatch/work-center-types` | dispatchRoutes.js:77 |
@@ -146,7 +145,7 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `GET /api/maintenance/parts` | maintenance.js:179 |
 | `GET /api/maintenance/parts/reorder` | maintenance.js:192 |
 | `GET /api/maintenance/parts/:id/transactions` | maintenance.js:228 |
-| `GET /api/ops-cockpit` | opsCockpit.js:29 |
+| `GET /api/ops-cockpit` | opsCockpit.js:30 |
 | `GET /api/v1/partner/customer/orders/:id/milestones` | partner/customerRoutes.js:161 |
 | `GET /api/v1/partner/carrier/performance` | partner/carrierRoutes.js:145 |
 | `GET /api/v1/partner/webhooks` | partner/webhookRoutes.js:36 |
@@ -719,7 +718,7 @@ Mounted at /api/work-centers, /api/v1/work-centers. Tables: WorkCenter, Location
 | `PATCH /api/v1/work-centers/:id` | yes | 1 |  |  |  |  |
 | `GET /api/v1/work-centers/:id/schedule` | yes |  |  | yes |  |  |
 
-### jobs.js (46 routes, 1358 lines)
+### jobs.js (48 routes, 1379 lines)
 
 Mounted at /api/jobs, /api/v1/jobs. Tables: Job, JobBoardPosition, WorkCenter, DispatchOperation, OrderLine, Order, WorkOrder, DispatchJob, WorkCenterType, DispatchTimeLog, AuditLog, User.
 
@@ -744,6 +743,7 @@ Mounted at /api/jobs, /api/v1/jobs. Tables: Job, JobBoardPosition, WorkCenter, D
 | `PUT /api/jobs/:id` | yes |  |  |  |  |  |
 | `POST /api/jobs/:id/assign` | yes |  | yes |  | yes |  |
 | `POST /api/jobs/:id/start` | yes |  | yes |  |  |  |
+| `POST /api/jobs/:id/expedite` |  | 1 | yes |  | yes |  |
 | `POST /api/jobs/:id/complete` | yes |  | yes |  |  |  |
 | `POST /api/jobs/:id/ship` |  |  | yes |  |  |  |
 | `GET /api/jobs/:id/history` | yes |  |  |  |  |  |
@@ -767,6 +767,7 @@ Mounted at /api/jobs, /api/v1/jobs. Tables: Job, JobBoardPosition, WorkCenter, D
 | `PUT /api/v1/jobs/:id` | yes |  |  |  |  |  |
 | `POST /api/v1/jobs/:id/assign` | yes |  | yes |  | yes |  |
 | `POST /api/v1/jobs/:id/start` | yes |  | yes |  |  |  |
+| `POST /api/v1/jobs/:id/expedite` |  | 1 | yes |  | yes |  |
 | `POST /api/v1/jobs/:id/complete` | yes |  | yes |  |  |  |
 | `POST /api/v1/jobs/:id/ship` |  |  | yes |  |  |  |
 | `GET /api/v1/jobs/:id/history` |  |  |  |  |  |  |
@@ -1479,14 +1480,14 @@ Mounted at /api/specs. Tables: OrderLine, Job, CustomerPreference.
 | `GET /api/specs/resolve/job/:id` |  |  |  |  |  |  |
 | `GET /api/specs/customer/:customerId` | yes |  |  |  |  |  |
 
-### opsCockpit.js (5 routes, 874 lines)
+### opsCockpit.js (5 routes, 869 lines)
 
 Mounted at /api/ops-cockpit. Tables: Job, WorkCenter, Order, Coil, Shipment, DispatchOperation, QCHold, MaterialMovement, Grade, AuditLog.
 
 | Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
 |---|:-:|---:|:-:|:-:|:-:|---|
 | `GET /api/ops-cockpit` | yes |  |  | yes |  |  |
-| `POST /api/ops-cockpit/recommendations/accept` | yes | 3 |  | yes | yes |  |
+| `POST /api/ops-cockpit/recommendations/accept` | yes | 2 | yes | yes | yes |  |
 | `POST /api/ops-cockpit/recommendations/dismiss` |  | 1 |  |  | yes |  |
 | `POST /api/ops-cockpit/recommendations/explain` |  | 1 |  |  | yes |  |
 | `GET /api/ops-cockpit/recommendations/history` | yes |  |  |  |  |  |

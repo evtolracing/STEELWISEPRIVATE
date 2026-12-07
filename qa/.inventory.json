@@ -1233,6 +1233,10 @@
    "file": "src/backend/src/routes/jobs.js"
   },
   {
+   "ep": "POST /api/jobs/:id/expedite",
+   "file": "src/backend/src/routes/jobs.js"
+  },
+  {
    "ep": "POST /api/jobs/:id/complete",
    "file": "src/backend/src/routes/jobs.js"
   },
@@ -1554,6 +1558,10 @@
   },
   {
    "ep": "POST /api/v1/jobs/:id/start",
+   "file": "src/backend/src/routes/jobs.js"
+  },
+  {
+   "ep": "POST /api/v1/jobs/:id/expedite",
    "file": "src/backend/src/routes/jobs.js"
   },
   {

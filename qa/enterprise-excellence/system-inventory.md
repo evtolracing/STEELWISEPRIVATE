@@ -1,6 +1,6 @@
 # System inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 88e8a7a. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 0288328. Do not edit by hand: change the source and rerun.
 
 Every figure here is counted from the code or measured in a test run. The module map itself (which files make a module, and its classification) is written by hand in `qa/tools/excellence-modules.mjs`.
 
@@ -10,14 +10,14 @@ Every figure here is counted from the code or measured in a test run. The module
 |---|---:|
 | Modules | 51 |
 | Server route files | 86 |
-| API routes (each address counted; two route files are mounted twice) | 874 |
-| API routes that change data | 481 |
+| API routes (each address counted; two route files are mounted twice) | 876 |
+| API routes that change data | 483 |
 | Database tables in the schema | 198 |
 | Enumerations | 96 |
 | Migrations | 69 |
 | Screens (routes in the browser) | 139 |
-| Frontend source files | 362 (82,673 lines) |
-| Server route code | 30,418 lines |
+| Frontend source files | 362 (82,678 lines) |
+| Server route code | 30,434 lines |
 | Background jobs, queues, schedules, event bus | 0 |
 | Email or text providers | 0 |
 | Outside services called | 4 (three AI providers, one voice provider) plus partner webhooks |
@@ -452,7 +452,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Shop jobs: create, plan, move through the shop, every move recorded against a person and passed through one quality and open-steps gate
 - **Screens:** 4 (4 real): /production/shipping, /order-board, /schedule, /jobs/:id
 - **Server:** `src/backend/src/routes/jobs.js`, `src/backend/src/lib/jobGates.js`, `src/backend/src/lib/costing.js`; served at /api/jobs, /api/v1/jobs
-- **Routes:** 46, of which 24 change data. Returned a success in a test this session: 34 of 46; of the changing routes, 19 of 24
+- **Routes:** 48, of which 26 change data. Returned a success in a test this session: 34 of 48; of the changing routes, 19 of 26
 - **Tables:** Job, JobBoardPosition, WorkCenter, DispatchOperation, OrderLine, Order, WorkOrder, DispatchJob, WorkCenterType, DispatchTimeLog, AuditLog, User
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Sales orders, routings
@@ -876,13 +876,13 @@ Finding B-014.
 | src/frontend/src/components/layout/PrintQueueDrawer.jsx | 690 | 12 |
 | src/frontend/src/components/MapComponent.jsx | 679 | 4 |
 | src/frontend/src/pages/Maintenance/AssetRegistry.jsx | 654 | 19 |
-| src/backend/src/routes/jobs.js | 1358 | |
+| src/backend/src/routes/jobs.js | 1379 | |
 | src/backend/src/routes/safety.js | 1222 | |
 | src/backend/src/routes/productionQuality.js | 1190 | |
 | src/backend/src/routes/stopWork.js | 991 | |
 | src/backend/src/routes/supplierQuality.js | 960 | |
-| src/backend/src/routes/opsCockpit.js | 874 | |
 | src/backend/src/routes/dispatchRoutes.js | 872 | |
+| src/backend/src/routes/opsCockpit.js | 869 | |
 | src/backend/src/routes/staff.js | 787 | |
 | src/backend/src/routes/intakeOrders.js | 755 | |
 | src/backend/src/routes/bomV1.js | 734 | |

@@ -26,6 +26,9 @@ import { walkInAccount } from './quickSale.js';
 import { orderTax, branchStateFor, sellingBranch } from '../lib/orderTax.js';
 import { branchesOf } from '../lib/branchScope.js';
 import { readSpecs, specColumns, specsOfLine } from '../lib/lineSpecs.js';
+import { getSetting } from '../lib/settings.js';
+import { discountFor, discountLines, subtotalOf } from '../lib/demandDiscounts.js';
+import { claimTips, linkTips } from './demandShaping.js';
 
 const router = Router();
 
@@ -103,6 +106,8 @@ function mapOrderForIntake(order) {
     freightAmount: order.freightAmount == null ? null : Number(order.freightAmount),
     totalAmount: order.totalAmount == null ? null : Number(order.totalAmount),
     tax: meta.tax || null,
+    // Demand-shaping tips this order took and the discount they give (2026-12-07).
+    demandShaping: meta.demandShaping ? { ...meta.demandShaping, discountAmount: discountOf(order.lines || []) } : null,
     // pass through for order board / detail
     orderType: order.orderType,
     buyerId: order.buyerId,
@@ -122,7 +127,11 @@ function mapLineForIntake(line) {
     qty: Number(line.qtyOrdered || 0),
     uom: line.unit || 'LB',
     unitPrice: Number(line.unitPrice || 0),
-    extPrice: Number(line.extendedPrice || 0),
+    // The line's price before any demand-shaping discount, so an edit sent back is discounted once, not twice;
+    // netPrice is what the customer pays for the line.
+    extPrice: Number(line.priceBeforeDiscount ?? line.extendedPrice ?? 0),
+    netPrice: Number(line.extendedPrice || 0),
+    discountPct: line.discountPct == null ? null : Number(line.discountPct),
     processes,
     thicknessIn: line.thicknessIn ? Number(line.thicknessIn) : null,
     widthIn: line.widthIn ? Number(line.widthIn) : null,
@@ -226,6 +235,37 @@ async function customerError(customerId) {
   return found.isActive === false ? 'That customer account is not active' : null;
 }
 
+/** Money taken off an order's lines by demand-shaping discounts. */
+function discountOf(lines) {
+  return money(lines.reduce((s, l) => s + (l.priceBeforeDiscount == null ? 0 : Number(l.priceBeforeDiscount) - Number(l.extendedPrice || 0)), 0));
+}
+
+/**
+ * The demand-shaping tips an order takes, and the discount (2026-12-07, rule 45 in qa/defect-register.md). `ids` is the
+ * screen's list of accepted tips (undefined keeps the order's own), checked against the order as it will be
+ * saved: its ship date, priority and branch.
+ */
+async function shapingFor({ ids, kept = [], orderId = null, requestedDate, priority, branchCode }) {
+  const list = ids === undefined ? kept.map((t) => t.suggestionId) : ids;
+  if (!kept.length && !(Array.isArray(list) && list.length)) return null;
+  const cfg = await getSetting('demandShaping.config');
+  const { tips, refused } = await claimTips(prisma, list, { orderId, kept });
+  const d = discountFor(tips, { requestedDate, priority, branchKey: branchCode }, cfg?.maxCombinedPct);
+  return { ...d, refused };
+}
+
+const shapingMeta = (shaping) => (shaping && shaping.taken.length
+  ? { pct: shaping.pct, tips: shaping.taken.map(({ suggestionId, type, pct, field, value }) => ({ suggestionId, type, pct, field, value, applied: shaping.applied.some((a) => a.suggestionId === suggestionId) })) }
+  : undefined);
+const shapingReply = (shaping) => (shaping ? {
+  demandShapingResult: {
+    pct: shaping.pct,
+    applied: shaping.applied.map((t) => t.suggestionId),
+    dropped: shaping.dropped.map((t) => t.suggestionId),
+    refused: shaping.refused,
+  },
+} : {});
+
 const validDate = (v) => { const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d; };
 
 // ─── POST / — create ────────────────────────────────────────────────
@@ -266,6 +306,14 @@ router.post('/', async (req, res) => {
 
     const shipToState = req.body?.shipToState ? String(req.body.shipToState).trim().toUpperCase().slice(0, 2) : undefined;
     const meta = { source, division, location, priority, ownership, customerName, ...(shipToState && { shipToState }) };
+    // Demand-shaping tips the person took on the screen take their discount off the line prices.
+    const shaping = await shapingFor({ ids: req.body?.demandShapingTips, requestedDate: required, priority, branchCode: branch?.code });
+    if (shaping) {
+      built.lines = discountLines(built.lines, shaping.pct);
+      built.subtotal = subtotalOf(built.lines);
+      const kept = shapingMeta(shaping);
+      if (kept) meta.demandShaping = kept;
+    }
     const totals = await totalsFor(req, { subtotal: built.subtotal, customerId: buyerId, meta });
     if (totals.tax) meta.tax = totals.tax;
 
@@ -293,8 +341,9 @@ router.post('/', async (req, res) => {
       include: ORDER_INCLUDE,
     }));
     if (gate.creditHold) await recordCreditHold(prisma, { orderId: order.id, orderNumber: order.orderNumber, creditHold: gate.creditHold, user: req.user });
+    if (shaping) await linkTips(prisma, { orderId: order.id, taken: shaping.taken, applied: shaping.applied, saved: discountOf(order.lines) });
 
-    res.status(201).json({ data: mapOrderForIntake(order), ...(gate.creditHold && { creditHold: gate.creditHold, warning: gate.creditHold.message }) });
+    res.status(201).json({ data: mapOrderForIntake(order), ...shapingReply(shaping), ...(gate.creditHold && { creditHold: gate.creditHold, warning: gate.creditHold.message }) });
   } catch (error) {
     if (error?.code === 'P2003' || error?.name === 'PrismaClientValidationError') {
       return res.status(400).json({ error: 'The order has a field that is not valid' });
@@ -468,13 +517,34 @@ router.patch('/:id', async (req, res) => {
     if (required !== undefined) updateData.requiredDate = required;
     if (customerId !== undefined) updateData.buyerId = customerId || (newMeta.source === 'RETAIL' ? (await walkInAccount()).id : null);
     if (nextStatus !== undefined) updateData.status = nextStatus;
+    let branchCode = null;
     if (location !== undefined) {
       const branch = await sellingBranch(req.user, location);
-      if (branch) { updateData.locationId = branch.id; if (branch.ownerId) updateData.sellerId = branch.ownerId; }
+      if (branch) { updateData.locationId = branch.id; branchCode = branch.code; if (branch.ownerId) updateData.sellerId = branch.ownerId; }
+    }
+    // Demand-shaping tips: the ones the screen sends, or the order's own, checked against the order as saved.
+    // A tip the order no longer follows (a sooner date, a faster priority) stops giving its discount.
+    const keptTips = existingMeta.demandShaping?.tips || [];
+    const shaping = await shapingFor({
+      ids: req.body?.demandShapingTips, kept: keptTips, orderId: existing.id,
+      requestedDate: required !== undefined ? required : existing.requiredDate,
+      priority: newMeta.priority,
+      branchCode: branchCode || (existing.locationId ? (await prisma.location.findUnique({ where: { id: existing.locationId }, select: { code: true } }))?.code : null),
+    });
+    let repriced = null;
+    if (shaping) {
+      if (built) {
+        built.lines = discountLines(built.lines, shaping.pct);
+        built.subtotal = subtotalOf(built.lines);
+      } else {
+        repriced = discountLines(existing.lines, shaping.pct);
+      }
+      const kept = shapingMeta(shaping);
+      if (kept) newMeta.demandShaping = kept; else delete newMeta.demandShaping;
     }
     // Lines, customer, branch or ship-to changed: work the totals and tax out again.
     const totals = await totalsFor(req, {
-      subtotal: built ? built.subtotal : (existing.subtotal === null ? null : Number(existing.subtotal)),
+      subtotal: built ? built.subtotal : repriced ? subtotalOf(repriced) : (existing.subtotal === null ? null : Number(existing.subtotal)),
       customerId: updateData.buyerId !== undefined ? updateData.buyerId : existing.buyerId,
       meta: newMeta,
       freightAmount: existing.freightAmount,
@@ -503,15 +573,20 @@ router.patch('/:id', async (req, res) => {
         await releaseAllocations(tx, existing.id);
         await tx.orderLine.deleteMany({ where: { orderId: existing.id } });
         await tx.orderLine.createMany({ data: built.lines.map((l) => ({ ...l, orderId: existing.id })) });
+      } else if (repriced) {
+        for (const l of repriced) {
+          await tx.orderLine.update({ where: { id: l.id }, data: { extendedPrice: l.extendedPrice, priceBeforeDiscount: l.priceBeforeDiscount, discountPct: l.discountPct } });
+        }
       }
       const saved = await tx.order.update({ where: { id: existing.id }, data: updateData, include: ORDER_INCLUDE });
+      if (shaping) await linkTips(tx, { orderId: saved.id, taken: shaping.taken, applied: shaping.applied, saved: discountOf(saved.lines) });
       if (gate.creditHold) await recordCreditHold(tx, { orderId: saved.id, orderNumber: saved.orderNumber, creditHold: gate.creditHold, user: req.user });
       return saved;
     });
     if (!order) return res.status(409).json({ error: 'This order was just changed by someone else. Reload and try again.' });
     if (order.blocked) return res.status(409).json({ error: order.blocked });
 
-    res.json({ data: mapOrderForIntake(order), ...(gate.creditHold && { creditHold: gate.creditHold, warning: gate.creditHold.message }) });
+    res.json({ data: mapOrderForIntake(order), ...shapingReply(shaping), ...(gate.creditHold && { creditHold: gate.creditHold, warning: gate.creditHold.message }) });
   } catch (error) {
     if (error?.code === 'P2003' || error?.name === 'PrismaClientValidationError') {
       return res.status(400).json({ error: 'The order has a field that is not valid' });

@@ -1,6 +1,6 @@
 # Database inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit fe33a90. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 88e8a7a. Do not edit by hand: change the source and rerun.
 
 Schema: `src/backend/prisma/schema.prisma`. Row counts and enforced rules are read from the local QA database after a full gate run (2026-12-07 05:55 UTC); they describe test data, not the live database, which was not touched.
 
@@ -302,9 +302,10 @@ Run by `qa/tools/db-facts.mjs`. Each number is how many rows break the rule. The
 | 20261206220000_contractor_invitation_indexes | 7 | 0 | 0 | 2 |
 | 20261207150000_retire_pipeline | 12 | 0 | 1 | 0 |
 | 20261207160000_realistic_processing_times | 84 | 0 | 0 | 0 |
+| 20261207170000_demand_shaping_discounts | 10 | 0 | 0 | 1 |
 | 20261207180000_spc_alerts_and_limits | 85 | 2 | 0 | 6 |
 
-SQL Editor files for the owner to apply are under `src/backend/prisma/upgrades/` (79 files). Phase 1 made no database change.
+SQL Editor files for the owner to apply are under `src/backend/prisma/upgrades/` (80 files). Phase 1 made no database change.
 
 ## Tables no server code reads or writes (B-017)
 
@@ -356,7 +357,7 @@ InventoryCatalogItem, InventorySite, InventoryUnit, InventoryTransfer, RfidScanE
 | Job | 44 | 7 | 1 | 7 | JobStatus |  |  | 809 | jobGates, jobHistory, jobNumbers, orderCloseout, … | jobGates, jobHistory, documents, intakeOrders, … |
 | JobBoardPosition | 5 | 1 | 0 | 0 |  |  |  | 6 | jobs | jobs |
 | Order | 28 | 5 | 1 | 5 | OrderStatus | yes |  | 2902 | creditControl, orderCloseout, shippingDocuments, adminLocations, … | creditControl, documents, intakeOrders, onlineOrders, … |
-| OrderLine | 36 | 4 | 0 | 4 |  |  |  | 2931 | jobNumbers, orderCloseout, receiving, stockChanges, … | receiving, intakeOrders, orders, purchaseOrders, … |
+| OrderLine | 37 | 4 | 0 | 4 |  |  |  | 2931 | jobNumbers, orderCloseout, receiving, stockChanges, … | receiving, intakeOrders, orders, purchaseOrders, … |
 | OrderLineAllocation | 5 | 2 | 0 | 2 |  |  |  | 144 | holds, orderCloseout, shippingDocuments, stockChanges, … | stockChanges, orders, shipments |
 | WorkOrder | 20 | 4 | 1 | 4 | WOStatus |  |  | 141 | costing, documents, jobs, productionQuality, … | documents, workOrders |
 | WorkOrderOutput | 9 | 2 | 0 | 2 |  |  |  | 174 | ledger | stockChanges |
@@ -476,7 +477,7 @@ InventoryCatalogItem, InventorySite, InventoryUnit, InventoryTransfer, RfidScanE
 | ProcessingRecipe | 23 | 0 | 1 | 1 |  |  |  | 12 | processingRecipes | processingRecipes, index |
 | RecipeRoutingTemplate | 5 | 0 | 0 | 0 |  |  |  | 6 | processingRecipes | index |
 | AppSetting | 3 | 0 | 0 | 0 |  |  |  | 5 | retention, settings, ledger, ledgerCutover | settings, onlineSettings, processingRecipes, ledger, … |
-| DemandSuggestionEvent | 10 | 0 | 0 | 2 |  |  |  | 1299 | demandShaping | demandShaping, index |
+| DemandSuggestionEvent | 13 | 0 | 0 | 3 |  |  |  | 1299 | demandShaping | demandShaping, index |
 | DocumentCounter | 3 | 0 | 0 | 0 |  |  |  | 18 | nothing | nothing |
 | RequestKey | 8 | 0 | 1 | 1 |  |  |  | 117 | integrationReport, requestKeys | integrationReport, requestKeys |
 | RateWindow | 3 | 0 | 0 | 1 |  |  |  | 1134 | nothing | nothing |

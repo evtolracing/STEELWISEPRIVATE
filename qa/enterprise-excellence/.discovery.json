@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07T19:03:06.906Z",
+ "generated": "2026-12-07T19:23:00.739Z",
  "commit": "ref: refs/heads/claude/project-thread-2wpfjr",
  "schema": {
   "models": [
@@ -1684,7 +1684,7 @@
    {
     "name": "OrderLine",
     "table": "OrderLine",
-    "fields": 36,
+    "fields": 37,
     "fk": [
      {
       "field": "gradeId",
@@ -1727,7 +1727,8 @@
     },
     "money": [
      "unitPrice",
-     "extendedPrice"
+     "extendedPrice",
+     "priceBeforeDiscount"
     ],
     "quantity": [
      "qtyOrdered:Decimal",
@@ -5758,12 +5759,13 @@
    {
     "name": "DemandSuggestionEvent",
     "table": "DemandSuggestionEvent",
-    "fields": 10,
+    "fields": 13,
     "fk": [],
     "unique": [],
     "indexes": [
      "createdAt",
-     "suggestionId"
+     "suggestionId",
+     "orderId"
     ],
     "status": null,
     "scope": {
@@ -8481,6 +8483,15 @@
     "indexes": 0
    },
    {
+    "name": "20261207170000_demand_shaping_discounts",
+    "lines": 10,
+    "creates": 0,
+    "drops": 0,
+    "alters": 4,
+    "checks": 0,
+    "indexes": 1
+   },
+   {
     "name": "20261207180000_spc_alerts_and_limits",
     "lines": 85,
     "creates": 2,
@@ -8563,6 +8574,7 @@
    "src/backend/prisma/upgrades/sql-editor/20261206220000_contractor_invitation_indexes.sql",
    "src/backend/prisma/upgrades/sql-editor/20261207150000_retire_pipeline.sql",
    "src/backend/prisma/upgrades/sql-editor/20261207160000_realistic_processing_times.sql",
+   "src/backend/prisma/upgrades/sql-editor/20261207170000_demand_shaping_discounts.sql",
    "src/backend/prisma/upgrades/sql-editor/20261207180000_spc_alerts_and_limits.sql",
    "src/backend/prisma/upgrades/sql-editor/fix-rls-app-access.sql",
    "src/backend/prisma/upgrades/supabase-sql-editor-upgrade.sql",
@@ -12919,7 +12931,7 @@
     "mock": 0
    },
    "src/backend/src/routes/demandShaping.js": {
-    "lines": 273,
+    "lines": 381,
     "routers": [
      "router"
     ],
@@ -12928,19 +12940,19 @@
       "router": "router",
       "method": "POST",
       "path": "/suggestions",
-      "line": 128,
-      "lines": 58,
+      "line": 146,
+      "lines": 118,
       "guards": [],
       "models": [
        "DemandSuggestionEvent",
        "Location",
        "DispatchOperation"
       ],
-      "writes": 2,
+      "writes": 5,
       "transaction": false,
-      "findMany": 2,
+      "findMany": 4,
       "bounded": 0,
-      "listsNoTake": 2,
+      "listsNoTake": 3,
       "validates": true,
       "tryCatch": true,
       "raw": false,
@@ -12955,7 +12967,7 @@
       "router": "router",
       "method": "POST",
       "path": "/accept",
-      "line": 185,
+      "line": 263,
       "lines": 2,
       "guards": [],
       "models": [],
@@ -12978,7 +12990,7 @@
       "router": "router",
       "method": "POST",
       "path": "/dismiss",
-      "line": 186,
+      "line": 264,
       "lines": 6,
       "guards": [],
       "models": [],
@@ -13001,17 +13013,18 @@
       "router": "router",
       "method": "GET",
       "path": "/analytics",
-      "line": 191,
-      "lines": 56,
+      "line": 269,
+      "lines": 67,
       "guards": [],
       "models": [
-       "DemandSuggestionEvent"
+       "DemandSuggestionEvent",
+       "Order"
       ],
       "writes": 0,
       "transaction": false,
-      "findMany": 1,
+      "findMany": 2,
       "bounded": 0,
-      "listsNoTake": 1,
+      "listsNoTake": 2,
       "validates": false,
       "tryCatch": true,
       "raw": false,
@@ -13026,8 +13039,8 @@
       "router": "router",
       "method": "GET",
       "path": "/config",
-      "line": 246,
-      "lines": 5,
+      "line": 335,
+      "lines": 8,
       "guards": [],
       "models": [],
       "writes": 0,
@@ -13049,8 +13062,8 @@
       "router": "router",
       "method": "PUT",
       "path": "/config",
-      "line": 250,
-      "lines": 11,
+      "line": 342,
+      "lines": 13,
       "guards": [],
       "models": [],
       "writes": 0,
@@ -16412,7 +16425,7 @@
     "mock": 0
    },
    "src/backend/src/routes/intakeOrders.js": {
-    "lines": 680,
+    "lines": 755,
     "routers": [
      "router"
     ],
@@ -16421,8 +16434,8 @@
       "router": "router",
       "method": "POST",
       "path": "/",
-      "line": 213,
-      "lines": 74,
+      "line": 249,
+      "lines": 83,
       "guards": [],
       "models": [
        "Organization",
@@ -16447,7 +16460,7 @@
       "router": "router",
       "method": "GET",
       "path": "/",
-      "line": 286,
+      "line": 331,
       "lines": 38,
       "guards": [],
       "models": [
@@ -16472,7 +16485,7 @@
       "router": "router",
       "method": "GET",
       "path": "/branches",
-      "line": 323,
+      "line": 368,
       "lines": 16,
       "guards": [],
       "models": [
@@ -16497,7 +16510,7 @@
       "router": "router",
       "method": "GET",
       "path": "/summary",
-      "line": 338,
+      "line": 383,
       "lines": 29,
       "guards": [],
       "models": [
@@ -16523,7 +16536,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id",
-      "line": 366,
+      "line": 411,
       "lines": 17,
       "guards": [],
       "models": [
@@ -16548,15 +16561,16 @@
       "router": "router",
       "method": "PATCH",
       "path": "/:id",
-      "line": 382,
-      "lines": 113,
+      "line": 427,
+      "lines": 139,
       "guards": [],
       "models": [
        "Order",
+       "Location",
        "Job",
        "OrderLine"
       ],
-      "writes": 4,
+      "writes": 5,
       "transaction": true,
       "findMany": 0,
       "bounded": 0,
@@ -16575,7 +16589,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/submit",
-      "line": 494,
+      "line": 565,
       "lines": 132,
       "guards": [],
       "models": [
@@ -16601,7 +16615,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/create-work-orders",
-      "line": 625,
+      "line": 696,
       "lines": 13,
       "guards": [],
       "models": [],
@@ -16633,7 +16647,10 @@
      "src/backend/src/routes/quickSale.js",
      "src/backend/src/lib/orderTax.js",
      "src/backend/src/lib/branchScope.js",
-     "src/backend/src/lib/lineSpecs.js"
+     "src/backend/src/lib/lineSpecs.js",
+     "src/backend/src/lib/settings.js",
+     "src/backend/src/lib/demandDiscounts.js",
+     "src/backend/src/routes/demandShaping.js"
     ],
     "moduleLevelState": [],
     "usesPrisma": true,
@@ -34246,8 +34263,8 @@
     "router": "router",
     "method": "POST",
     "path": "/",
-    "line": 213,
-    "lines": 74,
+    "line": 249,
+    "lines": 83,
     "guards": [],
     "models": [
      "Organization",
@@ -34281,7 +34298,7 @@
     "router": "router",
     "method": "GET",
     "path": "/",
-    "line": 286,
+    "line": 331,
     "lines": 38,
     "guards": [],
     "models": [
@@ -34315,7 +34332,7 @@
     "router": "router",
     "method": "GET",
     "path": "/branches",
-    "line": 323,
+    "line": 368,
     "lines": 16,
     "guards": [],
     "models": [
@@ -34349,7 +34366,7 @@
     "router": "router",
     "method": "GET",
     "path": "/summary",
-    "line": 338,
+    "line": 383,
     "lines": 29,
     "guards": [],
     "models": [
@@ -34384,7 +34401,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id",
-    "line": 366,
+    "line": 411,
     "lines": 17,
     "guards": [],
     "models": [
@@ -34418,15 +34435,16 @@
     "router": "router",
     "method": "PATCH",
     "path": "/:id",
-    "line": 382,
-    "lines": 113,
+    "line": 427,
+    "lines": 139,
     "guards": [],
     "models": [
      "Order",
+     "Location",
      "Job",
      "OrderLine"
     ],
-    "writes": 4,
+    "writes": 5,
     "transaction": true,
     "findMany": 0,
     "bounded": 0,
@@ -34454,7 +34472,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/submit",
-    "line": 494,
+    "line": 565,
     "lines": 132,
     "guards": [],
     "models": [
@@ -34489,7 +34507,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/create-work-orders",
-    "line": 625,
+    "line": 696,
     "lines": 13,
     "guards": [],
     "models": [],
@@ -36295,19 +36313,19 @@
     "router": "router",
     "method": "POST",
     "path": "/suggestions",
-    "line": 128,
-    "lines": 58,
+    "line": 146,
+    "lines": 118,
     "guards": [],
     "models": [
      "DemandSuggestionEvent",
      "Location",
      "DispatchOperation"
     ],
-    "writes": 2,
+    "writes": 5,
     "transaction": false,
-    "findMany": 2,
+    "findMany": 4,
     "bounded": 0,
-    "listsNoTake": 2,
+    "listsNoTake": 3,
     "validates": true,
     "tryCatch": true,
     "raw": false,
@@ -36331,7 +36349,7 @@
     "router": "router",
     "method": "POST",
     "path": "/accept",
-    "line": 185,
+    "line": 263,
     "lines": 2,
     "guards": [],
     "models": [],
@@ -36363,7 +36381,7 @@
     "router": "router",
     "method": "POST",
     "path": "/dismiss",
-    "line": 186,
+    "line": 264,
     "lines": 6,
     "guards": [],
     "models": [],
@@ -36395,17 +36413,18 @@
     "router": "router",
     "method": "GET",
     "path": "/analytics",
-    "line": 191,
-    "lines": 56,
+    "line": 269,
+    "lines": 67,
     "guards": [],
     "models": [
-     "DemandSuggestionEvent"
+     "DemandSuggestionEvent",
+     "Order"
     ],
     "writes": 0,
     "transaction": false,
-    "findMany": 1,
+    "findMany": 2,
     "bounded": 0,
-    "listsNoTake": 1,
+    "listsNoTake": 2,
     "validates": false,
     "tryCatch": true,
     "raw": false,
@@ -36429,8 +36448,8 @@
     "router": "router",
     "method": "GET",
     "path": "/config",
-    "line": 246,
-    "lines": 5,
+    "line": 335,
+    "lines": 8,
     "guards": [],
     "models": [],
     "writes": 0,
@@ -36461,8 +36480,8 @@
     "router": "router",
     "method": "PUT",
     "path": "/config",
-    "line": 250,
-    "lines": 11,
+    "line": 342,
+    "lines": 13,
     "guards": [],
     "models": [],
     "writes": 0,
@@ -65912,7 +65931,7 @@
    },
    {
     "file": "components/orders/DemandShapingSuggestionPanel.jsx",
-    "lines": 227,
+    "lines": 251,
     "reachable": true,
     "useState": 3,
     "useEffect": 0,
@@ -65920,7 +65939,7 @@
     "dialogs": 0,
     "tables": 0,
     "forms": 0,
-    "ariaLabels": 2,
+    "ariaLabels": 3,
     "iconButtons": 2,
     "consoleLog": 0,
     "todo": 0,
@@ -66092,7 +66111,7 @@
    },
    {
     "file": "components/orders/PricingSummaryPanel.jsx",
-    "lines": 85,
+    "lines": 98,
     "reachable": true,
     "useState": 0,
     "useEffect": 0,
@@ -66668,7 +66687,7 @@
    },
    {
     "file": "help/manualContent.js",
-    "lines": 3556,
+    "lines": 3559,
     "reachable": true,
     "useState": 0,
     "useEffect": 0,
@@ -66758,10 +66777,10 @@
    },
    {
     "file": "hooks/useDemandShaping.js",
-    "lines": 109,
+    "lines": 156,
     "reachable": true,
-    "useState": 2,
-    "useEffect": 1,
+    "useState": 3,
+    "useEffect": 2,
     "ts": false,
     "dialogs": 0,
     "tables": 0,
@@ -67100,14 +67119,14 @@
    },
    {
     "file": "pages/Commercial/DemandShapingDashboard.jsx",
-    "lines": 270,
+    "lines": 299,
     "reachable": true,
-    "useState": 2,
+    "useState": 4,
     "useEffect": 1,
     "ts": false,
     "dialogs": 0,
     "tables": 2,
-    "forms": 0,
+    "forms": 1,
     "ariaLabels": 0,
     "iconButtons": 0,
     "consoleLog": 0,
@@ -68324,7 +68343,7 @@
    },
    {
     "file": "pages/Orders/CSRIntakePage.jsx",
-    "lines": 627,
+    "lines": 643,
     "reachable": true,
     "useState": 30,
     "useEffect": 3,
@@ -68414,7 +68433,7 @@
    },
    {
     "file": "pages/Orders/OrderDetailPage.jsx",
-    "lines": 430,
+    "lines": 432,
     "reachable": true,
     "useState": 17,
     "useEffect": 3,
@@ -70418,7 +70437,7 @@
    },
    {
     "file": "src/backend/test/branchLoad.test.js",
-    "tests": 6,
+    "tests": 12,
     "importsDb": false,
     "mocks": 0
    },
@@ -70455,6 +70474,12 @@
    {
     "file": "src/backend/test/decision10.test.js",
     "tests": 8,
+    "importsDb": false,
+    "mocks": 0
+   },
+   {
+    "file": "src/backend/test/demandDiscounts.test.js",
+    "tests": 5,
     "importsDb": false,
     "mocks": 0
    },
@@ -70912,6 +70937,11 @@
     "file": "qa/sim/db-working-inventory.sh",
     "lines": 127,
     "checks": 1
+   },
+   {
+    "file": "qa/sim/demand-shaping.mjs",
+    "lines": 140,
+    "checks": 25
    },
    {
     "file": "qa/sim/fixtures.mjs",
@@ -71382,6 +71412,11 @@
     "file": "qa/sim/ui-core-data.cjs",
     "lines": 126,
     "checks": 0
+   },
+   {
+    "file": "qa/sim/ui-demand-shaping.cjs",
+    "lines": 102,
+    "checks": 9
    },
    {
     "file": "qa/sim/ui-demo-sweep.cjs",

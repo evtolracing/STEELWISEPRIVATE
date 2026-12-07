@@ -3632,7 +3632,7 @@
   },
   {
    "name": "OrderLine",
-   "fields": 49,
+   "fields": 50,
    "fks": 4,
    "status": null
   },
@@ -4352,7 +4352,7 @@
   },
   {
    "name": "DemandSuggestionEvent",
-   "fields": 10,
+   "fields": 13,
    "fks": 0,
    "status": null
   },

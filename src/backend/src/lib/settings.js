@@ -26,22 +26,27 @@ export const SETTING_DEFAULTS = {
   'demandShaping.config': {
     // Branch load is worked out from the plan (lib/branchLoad.js), never saved here.
     highLoadThreshold: 0.8,
+    // An accepted tip takes its percentage off the order's prices (lib/demandDiscounts.js); all tips on one
+    // order together take no more than this.
+    maxCombinedPct: 10,
     dateShiftDiscounts: [
       { daysLater: 1, pct: 2, label: '+1 day' },
       { daysLater: 2, pct: 4, label: '+2 days' },
       { daysLater: 3, pct: 5, label: '+3 days' },
       { daysLater: 5, pct: 7, label: '+5 days' },
     ],
+    // Moving from rush is suggested with no discount: the owner decided on 2026-12-07 that rush is not charged
+    // extra today. A discount is given only when discountPct is set here (the old pctOff is not read).
     nonRushSavings: {
-      RUSH: { downTo: 'STANDARD', pctOff: 12, label: 'Rush → Standard' },
-      HOT: { downTo: 'STANDARD', pctOff: 18, label: 'Hot → Standard' },
-      EMERGENCY: { downTo: 'RUSH', pctOff: 15, label: 'Emergency → Rush' },
+      RUSH: { downTo: 'STANDARD', discountPct: 0, label: 'Rush → Standard' },
+      HOT: { downTo: 'STANDARD', discountPct: 0, label: 'Hot → Standard' },
+      EMERGENCY: { downTo: 'RUSH', discountPct: 0, label: 'Emergency → Rush' },
     },
+    // Offered only when the plan shows the window is under the busy threshold at the branch.
     offPeakWindows: [
-      { label: 'Tues–Wed next week', pctOff: 3, daysOut: 5 },
-      { label: 'Following Monday', pctOff: 5, daysOut: 8 },
+      { pctOff: 3, daysOut: 5, days: 2 },
+      { pctOff: 5, daysOut: 8, days: 1 },
     ],
-    consolidatePct: 2,
   },
   'metrics.slaTargets': {
     QUOTE_TO_ORDER: { target: 48, warning: 36, unit: 'hours' },

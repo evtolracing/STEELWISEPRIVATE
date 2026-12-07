@@ -3,14 +3,15 @@
  *
  * Route: /commercial/demand-shaping
  *
- * Shows suggestion acceptance rates, savings generated,
- * peak-reduction metrics, and breakdown by suggestion type.
+ * Shows how many tips were shown, how many were taken on a saved order and what those orders saved,
+ * the share that moved work off a busy week, and a breakdown by tip type. A tip clicked on a screen but
+ * never saved on an order is counted apart (2026-12-07).
  */
 import React, { useState, useEffect, useCallback } from 'react'
 import {
   Box, Typography, Paper, Grid, Card, CardContent, Chip, Avatar,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  CircularProgress, LinearProgress, Stack, Divider, Tooltip,
+  CircularProgress, LinearProgress, Stack, Divider, Tooltip, TextField, MenuItem,
 } from '@mui/material'
 import {
   TrendingDown, CalendarMonth, LocationOn, Savings, NightsStay, Merge,
@@ -37,21 +38,32 @@ const TYPE_ICONS = {
 
 // ─── MAIN COMPONENT ─────────────────────────────────────────────────────────
 
+const PERIODS = [
+  { value: 'LAST_7', label: 'Last 7 days' },
+  { value: 'LAST_30', label: 'Last 30 days' },
+  { value: 'LAST_90', label: 'Last 90 days' },
+  { value: 'LAST_YEAR', label: 'Last year' },
+]
+
 export default function DemandShapingDashboard() {
   const [analytics, setAnalytics] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [period, setPeriod] = useState('LAST_30')
+  const [error, setError] = useState(null)
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const { data } = await getDemandShapingAnalytics({ period: 'LAST_30' })
+      const { data } = await getDemandShapingAnalytics({ period })
       setAnalytics(data)
+      setError(null)
     } catch (err) {
       console.error('Failed to load demand shaping analytics', err)
+      setError('The figures could not be loaded just now. Try again in a moment.')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [period])
 
   useEffect(() => { load() }, [load])
 
@@ -63,7 +75,12 @@ export default function DemandShapingDashboard() {
     )
   }
 
-  if (!analytics) return null
+  if (!analytics) return (
+    <Box sx={{ p: 3 }}>
+      <Typography color="error">{error || 'No figures to show.'}</Typography>
+    </Box>
+  )
+  const periodLabel = (PERIODS.find(p => p.value === period)?.label || '').toLowerCase()
 
   return (
     <Box sx={{ p: 3, backgroundColor: '#f5f5f5', minHeight: '100vh' }}>
@@ -78,9 +95,16 @@ export default function DemandShapingDashboard() {
               Demand Shaping Analytics
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Reduce peaks without saying "no" — last 30 days
+              Reduce peaks without saying "no" — {periodLabel}
             </Typography>
           </Box>
+          <TextField
+            select size="small" label="Period" value={period}
+            onChange={e => setPeriod(e.target.value)}
+            sx={{ ml: 'auto', minWidth: 160 }}
+          >
+            {PERIODS.map(p => <MenuItem key={p.value} value={p.value}>{p.label}</MenuItem>)}
+          </TextField>
         </Box>
       </Paper>
 
@@ -103,10 +127,15 @@ export default function DemandShapingDashboard() {
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                 <CheckCircle color="success" fontSize="small" />
-                <Typography variant="caption" fontWeight={600} color="text.secondary">Accepted</Typography>
+                <Typography variant="caption" fontWeight={600} color="text.secondary">Taken on an Order</Typography>
               </Box>
               <Typography variant="h4" fontWeight={700}>{analytics.accepted}</Typography>
-              <Chip size="small" label={`${analytics.acceptancePct}% acceptance`} color="success" sx={{ mt: 0.5, fontWeight: 600, height: 22 }} />
+              <Chip size="small" label={`${analytics.acceptancePct}% of tips shown`} color="success" sx={{ mt: 0.5, fontWeight: 600, height: 22 }} />
+              {analytics.acceptedNotOnOrder > 0 && (
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                  {analytics.acceptedNotOnOrder} more clicked but not saved on an order
+                </Typography>
+              )}
             </CardContent>
           </Card>
         </Grid>
@@ -115,11 +144,11 @@ export default function DemandShapingDashboard() {
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                 <AttachMoney color="warning" fontSize="small" />
-                <Typography variant="caption" fontWeight={600} color="text.secondary">Savings Generated</Typography>
+                <Typography variant="caption" fontWeight={600} color="text.secondary">Discounts Given</Typography>
               </Box>
               <Typography variant="h4" fontWeight={700}>{formatSavings(analytics.totalSavingsAccepted)}</Typography>
               <Typography variant="caption" color="text.secondary">
-                of {formatSavings(analytics.totalSavingsOffered)} offered
+                taken off saved orders, of about {formatSavings(analytics.totalSavingsOffered)} offered
               </Typography>
             </CardContent>
           </Card>
@@ -132,7 +161,7 @@ export default function DemandShapingDashboard() {
                 <Typography variant="caption" fontWeight={600} color="text.secondary">Peak Reduction</Typography>
               </Box>
               <Typography variant="h4" fontWeight={700}>{analytics.peakReductionPct}%</Typography>
-              <Typography variant="caption" color="text.secondary">peak load shifted to off-peak</Typography>
+              <Typography variant="caption" color="text.secondary">of tips shown moved an order off a busy week</Typography>
             </CardContent>
           </Card>
         </Grid>
@@ -149,10 +178,10 @@ export default function DemandShapingDashboard() {
               <TableRow>
                 <TableCell sx={{ fontWeight: 700 }}>Type</TableCell>
                 <TableCell align="center" sx={{ fontWeight: 700 }}>Shown</TableCell>
-                <TableCell align="center" sx={{ fontWeight: 700 }}>Accepted</TableCell>
+                <TableCell align="center" sx={{ fontWeight: 700 }}>Taken</TableCell>
                 <TableCell align="center" sx={{ fontWeight: 700 }}>Rate</TableCell>
-                <TableCell sx={{ fontWeight: 700, minWidth: 160 }}>Acceptance</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 700 }}>Savings</TableCell>
+                <TableCell sx={{ fontWeight: 700, minWidth: 160 }}>Taken on an order</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 700 }}>Discount given</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -220,10 +249,10 @@ export default function DemandShapingDashboard() {
                 <TableRow>
                   <TableCell sx={{ fontWeight: 700 }}>Week</TableCell>
                   <TableCell align="center" sx={{ fontWeight: 700 }}>Shown</TableCell>
-                  <TableCell align="center" sx={{ fontWeight: 700 }}>Accepted</TableCell>
+                  <TableCell align="center" sx={{ fontWeight: 700 }}>Taken</TableCell>
                   <TableCell align="center" sx={{ fontWeight: 700 }}>Rate</TableCell>
-                  <TableCell sx={{ fontWeight: 700, minWidth: 140 }}>Acceptance</TableCell>
-                  <TableCell align="right" sx={{ fontWeight: 700 }}>Savings</TableCell>
+                  <TableCell sx={{ fontWeight: 700, minWidth: 140 }}>Taken on an order</TableCell>
+                  <TableCell align="right" sx={{ fontWeight: 700 }}>Discount given</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>

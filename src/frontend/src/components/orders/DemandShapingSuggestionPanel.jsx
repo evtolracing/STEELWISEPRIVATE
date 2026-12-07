@@ -11,6 +11,8 @@
  *   onAccept     — (suggestion) => void   — apply the suggestion
  *   onDismiss    — (suggestion) => void   — dismiss it
  *   compact      — boolean — smaller for ecommerce sidebar
+ *   taken        — tips accepted for this order; a discount among them is taken off the price on save
+ *   onRemoveTaken — (tip) => void — stop taking a tip (its discount goes with it)
  */
 import React, { useState } from 'react'
 import {
@@ -169,10 +171,12 @@ export default function DemandShapingSuggestionPanel({
   onAccept,
   onDismiss,
   compact = false,
+  taken = [],
+  onRemoveTaken,
 }) {
   const [expanded, setExpanded] = useState(true)
 
-  if (!loading && suggestions.length === 0) return null
+  if (!loading && suggestions.length === 0 && taken.length === 0) return null
 
   return (
     <Box>
@@ -190,7 +194,7 @@ export default function DemandShapingSuggestionPanel({
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <TrendingDown color="success" fontSize="small" />
           <Typography variant="subtitle2" fontWeight={700}>
-            {compact ? 'Savings Available' : 'Demand Shaping Suggestions'}
+            {compact ? 'Suggestions' : 'Demand Shaping Suggestions'}
           </Typography>
           {suggestions.length > 0 && (
             <Chip
@@ -209,6 +213,26 @@ export default function DemandShapingSuggestionPanel({
       {loading && <LinearProgress color="success" sx={{ mb: 1, borderRadius: 1 }} />}
 
       <Collapse in={expanded}>
+        {taken.length > 0 && (
+          <Stack spacing={0.5} sx={{ mb: 1 }} aria-label="Tips taken on this order">
+            {taken.map(t => (
+              <Chip
+                key={t.id}
+                color="success"
+                variant="outlined"
+                icon={<CheckCircle fontSize="small" />}
+                label={`Taken: ${t.headline}`}
+                onDelete={onRemoveTaken ? () => onRemoveTaken(t) : undefined}
+                sx={{ justifyContent: 'space-between', height: 'auto', '& .MuiChip-label': { whiteSpace: 'normal', py: 0.5 } }}
+              />
+            ))}
+            {taken.some(t => t.savingsPct > 0) && (
+              <Typography variant="caption" color="text.secondary">
+                The discount comes off the line prices when the order is saved, as long as the ship date stays on or after the date taken.
+              </Typography>
+            )}
+          </Stack>
+        )}
         <Stack spacing={1}>
           {suggestions.map(s => (
             <SuggestionCard

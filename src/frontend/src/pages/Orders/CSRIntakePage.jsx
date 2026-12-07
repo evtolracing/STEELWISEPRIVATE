@@ -113,13 +113,24 @@ export default function CSRIntakePage() {
 
   // ── demand shaping suggestions ──
   const demandCtx = { branchKey: location, priority, division, requestedDate, lines, source: 'CSR', customerId: customer?.id || customer?.code }
-  const { suggestions: shapingSuggestions, loading: shapingLoading, handleAccept: handleShapingAccept, handleDismiss: handleShapingDismiss } = useDemandShaping(demandCtx, {
+  const { suggestions: shapingSuggestions, loading: shapingLoading, handleAccept: handleShapingAccept, handleDismiss: handleShapingDismiss, taken: shapingTaken, takenIds: shapingTakenIds, removeTaken: removeShapingTip, discountPct: shapingPct } = useDemandShaping(demandCtx, {
     onApply: ({ field, value }) => {
       if (field === 'requestedDate') setRequestedDate(value)
       if (field === 'location') chooseBranch(value)
       if (field === 'priority') setPriority(value)
+      // The customer's open order opens beside this one, so the two can go out on one delivery.
+      if (field === 'openOrder' && value) window.open(`/orders/${value}`, '_blank', 'noopener')
     },
   })
+  // What the server said about the tips on the last save (discount given, tips let go).
+  const shapingNote = (res) => {
+    const r = res?.demandShapingResult
+    if (!r) return ''
+    const parts = []
+    if (r.pct > 0) parts.push(`${r.pct}% scheduling discount taken off the prices.`)
+    if (r.dropped?.length || r.refused?.length) parts.push('A tip that no longer fits the order was not applied.')
+    return parts.length ? ` ${parts.join(' ')}` : ''
+  }
 
   // ── CSR override state ──
   const [overrides, setOverrides] = useState([])
@@ -269,21 +280,22 @@ export default function CSRIntakePage() {
       const payload = {
         source, division, location, priority, ownership, poNumber, notes, requestedDate,
         customerId: customer?.id, customerName: customer?.name, lines, status: 'DRAFT',
+        demandShapingTips: shapingTakenIds,
       }
       if (orderId) {
-        await updateIntakeOrder(orderId, payload)
-        setSnack({ open: true, msg: 'Draft updated', severity: 'success' })
+        const res = await updateIntakeOrder(orderId, payload)
+        setSnack({ open: true, msg: `Draft updated.${shapingNote(res)}`, severity: 'success' })
       } else {
         const res = await createIntakeOrder(payload)
         setOrderId(res.data?.id)
-        setSnack({ open: true, msg: `Draft saved — ${res.data?.orderNumber}`, severity: 'success' })
+        setSnack({ open: true, msg: `Draft saved — ${res.data?.orderNumber}.${shapingNote(res)}`, severity: 'success' })
       }
     } catch (err) {
       // Say why: the server's own reason (no customer and no line yet, a quantity of zero, and so on).
       setSnack({ open: true, msg: `The draft was not saved. ${err?.message || 'Try again.'}`, severity: 'error' })
     }
     setSaving(false)
-  }, [source, division, location, priority, ownership, poNumber, notes, requestedDate, customer, lines, orderId])
+  }, [source, division, location, priority, ownership, poNumber, notes, requestedDate, customer, lines, orderId, shapingTakenIds])
 
   // ── Override triggers: detect cutoff, capacity, pricing issues ──
   // NOTE: Cutoff and capacity checks are informational only — they no longer
@@ -330,12 +342,14 @@ export default function CSRIntakePage() {
       const payload = {
         source, division, location, priority, ownership, poNumber, notes, requestedDate,
         customerId: customer?.id, customerName: customer?.name, lines, status: 'DRAFT',
+        demandShapingTips: shapingTakenIds,
       }
       let id = orderId
-      if (id) await updateIntakeOrder(id, payload)
+      let savedRes
+      if (id) savedRes = await updateIntakeOrder(id, payload)
       else {
-        const res = await createIntakeOrder(payload)
-        id = res.data?.id
+        savedRes = await createIntakeOrder(payload)
+        id = savedRes.data?.id
         setOrderId(id)
       }
       const sent = await submitOrder(id, { createWorkOrders: true })
@@ -344,13 +358,13 @@ export default function CSRIntakePage() {
       const slow = Boolean(sent?.warning || sent?.workOrdersError)
       setSnack(sent?.warning ? { open: true, msg: sent.warning, severity: 'warning' }
         : sent?.workOrdersError ? { open: true, msg: `Order submitted, but its work orders were not made: ${sent.workOrdersError} Use "Create Work Orders" on the order.`, severity: 'warning' }
-        : { open: true, msg: `Order ${sent?.data?.orderNumber || ''} submitted. ${made} work order${made === 1 ? ' is' : 's are'} in New Orders on the Order Board.`, severity: 'success' })
+        : { open: true, msg: `Order ${sent?.data?.orderNumber || ''} submitted. ${made} work order${made === 1 ? ' is' : 's are'} in New Orders on the Order Board.${shapingNote(savedRes)}`, severity: 'success' })
       setTimeout(() => navigate(`/orders/${id}`), slow ? 3500 : 1500)
     } catch (e) {
       setSnack({ open: true, msg: e?.message || 'Submit failed', severity: 'error' })
     }
     setSaving(false)
-  }, [source, division, location, priority, ownership, poNumber, notes, requestedDate, customer, lines, orderId, navigate])
+  }, [source, division, location, priority, ownership, poNumber, notes, requestedDate, customer, lines, orderId, navigate, shapingTakenIds])
 
   // Declared after doSubmit so it always submits what is on the screen now, not an earlier copy.
   const handleOverrideConfirm = useCallback((newOverride) => {
@@ -522,7 +536,7 @@ export default function CSRIntakePage() {
 
         {/* ─── RIGHT COLUMN ─── */}
         <Grid item xs={12} md={4}>
-          <PricingSummaryPanel lines={lines} taxRate={taxRate} priceSource={priceSource} contractName={contractName} />
+          <PricingSummaryPanel lines={lines} taxRate={taxRate} priceSource={priceSource} contractName={contractName} discountPct={shapingPct} />
 
           {/* Branch fulfillment suggestions */}
           <Box sx={{ mt: 3 }}>
@@ -569,6 +583,8 @@ export default function CSRIntakePage() {
               loading={shapingLoading}
               onAccept={handleShapingAccept}
               onDismiss={handleShapingDismiss}
+              taken={shapingTaken}
+              onRemoveTaken={removeShapingTip}
             />
           </Box>
 

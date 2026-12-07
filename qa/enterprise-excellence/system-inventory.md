@@ -1,6 +1,6 @@
 # System inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit fe33a90. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 88e8a7a. Do not edit by hand: change the source and rerun.
 
 Every figure here is counted from the code or measured in a test run. The module map itself (which files make a module, and its classification) is written by hand in `qa/tools/excellence-modules.mjs`.
 
@@ -14,10 +14,10 @@ Every figure here is counted from the code or measured in a test run. The module
 | API routes that change data | 481 |
 | Database tables in the schema | 198 |
 | Enumerations | 96 |
-| Migrations | 68 |
+| Migrations | 69 |
 | Screens (routes in the browser) | 139 |
-| Frontend source files | 362 (82,539 lines) |
-| Server route code | 30,235 lines |
+| Frontend source files | 362 (82,673 lines) |
+| Server route code | 30,418 lines |
 | Background jobs, queues, schedules, event bus | 0 |
 | Email or text providers | 0 |
 | Outside services called | 4 (three AI providers, one voice provider) plus partner webhooks |
@@ -759,7 +759,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Screens:** 2 (2 real): /ops-cockpit, /role-dashboard//
 - **Server:** `src/backend/src/routes/dashboard.js`, `src/backend/src/routes/opsCockpit.js`, `src/backend/src/routes/analyticsV1.js`, `src/backend/src/routes/eventsV1.js`, `src/backend/src/routes/demandShaping.js`, `src/backend/src/routes/compressionMetrics.js`; served at /api/demand-shaping, /api/metrics/compression, /api/dashboard, /api/v1/analytics, /api/v1/events, /api/ops-cockpit
 - **Routes:** 29, of which 9 change data. Returned a success in a test this session: 25 of 29; of the changing routes, 5 of 9
-- **Tables:** DemandSuggestionEvent, Location, DispatchOperation, Inventory, Order, QCHold, Coil, Shipment, Job, RFQ, Quote, Organization, WorkCenter, ExceptionEvent, MaterialMovement, Grade, AuditLog
+- **Tables:** DemandSuggestionEvent, Location, DispatchOperation, Order, Inventory, QCHold, Coil, Shipment, Job, RFQ, Quote, Organization, WorkCenter, ExceptionEvent, MaterialMovement, Grade, AuditLog
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Every operational module
 - **Feeds:** None
@@ -856,7 +856,7 @@ Finding B-014.
 
 | File | Lines | Pieces of state (useState) |
 |---|---:|---:|
-| src/frontend/src/help/manualContent.js | 3556 | 0 |
+| src/frontend/src/help/manualContent.js | 3559 | 0 |
 | src/frontend/src/router/AppRouter.jsx | 1523 | 0 |
 | src/frontend/src/pages/Admin/StaffManagementPage.jsx | 1333 | 35 |
 | src/frontend/src/pages/OpsCockpit/OpsCockpitPage.jsx | 1093 | 14 |
@@ -884,9 +884,9 @@ Finding B-014.
 | src/backend/src/routes/opsCockpit.js | 874 | |
 | src/backend/src/routes/dispatchRoutes.js | 872 | |
 | src/backend/src/routes/staff.js | 787 | |
+| src/backend/src/routes/intakeOrders.js | 755 | |
 | src/backend/src/routes/bomV1.js | 734 | |
 | src/backend/src/routes/operationsRoutes.js | 708 | |
-| src/backend/src/routes/intakeOrders.js | 680 | |
 | src/backend/src/routes/shipments.js | 671 | |
 
 ## Other counts from the frontend
@@ -897,7 +897,7 @@ Finding B-014.
 | Files over 1,000 lines | 5 |
 | TypeScript files | 0 |
 | Icon-only buttons | 220 |
-| aria-label attributes | 275 |
+| aria-label attributes | 276 |
 | Browser alert or confirm calls | 0 in 0 files |
 | Timers started (setInterval, setTimeout) | 51 |
 | Timers cleared | 41 |

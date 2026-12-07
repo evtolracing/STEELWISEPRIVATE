@@ -17,7 +17,7 @@ const A = api(BASE);
 const FAKE_ID = '00000000-0000-4000-8000-000000000000';
 const PUBLIC = new Set(['POST /api/auth/login', 'POST /api/auth/register', 'GET /api/health']);
 const PARTNER = ['/api/v1/partner/auth', '/api/v1/partner/customer', '/api/v1/partner/supplier', '/api/v1/partner/carrier', '/api/v1/partner/webhooks'];
-const EXTERNAL_OK = ['/api/auth', '/api/ecom', '/api/enterprise', '/api/remnants', '/api/promise', '/api/v1/fulfillment'];
+const EXTERNAL_OK = ['/api/auth', '/api/ecom', '/api/enterprise', '/api/remnants'];
 const LEAK = /prisma|Invalid `|Unique constraint|Foreign key constraint|node_modules|\\n\s+at |Cannot read properties|is not a function/i;
 const leaks = new Set();
 const under = (p, list) => list.some((x) => p === x || p.startsWith(`${x}/`));
@@ -1553,6 +1553,78 @@ section('Error replies do not expose internals', { pass: leaks.size === 0, summa
     }
   }
   section('Contractor registry: changed only by the people who manage contractors', { pass: findings.length === 0, summary: `${checks} checks, ${findings.length} problems`, findings });
+}
+
+// 22. Ship-date promise (X-007, 2026-12-07): the answer comes from the server, on the server's clock, from the
+// branch's saved cut-off rule. A rule that was never saved promises nothing; a saved rule gives a date; the
+// request cannot bring its own clock; and a clerk's choice of another branch is written to the audit log.
+{
+  const findings = []; let checks = 0;
+  const check = (name, ok, detail) => { checks++; if (!ok) findings.push(`${name}: ${detail}`); };
+  const [adminT, custT] = await Promise.all(['admin', 'custA'].map(tokenFor));
+  const send = async (method, url, token, body) => {
+    const res = await fetch(BASE + url, { method, headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000) });
+    return { status: res.status, body: await res.json().catch(() => null) };
+  };
+  const KEY = 'online.cutoffRules';
+  const before = await prisma.appSetting.findUnique({ where: { key: KEY } });
+  try {
+    const branches = (await send('GET', '/api/ecom/branches', adminT)).body?.data || [];
+    const branch = branches[0];
+    check('the store has a branch to promise from', !!branch, 'no branch sells from the store');
+    if (branch) {
+      const ask = (body, token = adminT) => send('POST', '/api/ecom/promise/evaluate', token, { locationId: branch.id, division: 'METALS', ...body });
+      check('no login, no answer', (await ask({}, null)).status === 401, 'answered without a login');
+      check('a branch is required', (await send('POST', '/api/ecom/promise/evaluate', adminT, { division: 'METALS' })).status === 400, 'accepted with no branch');
+      check('a date that is not a date is refused', (await ask({ requestedShipDate: '12/31/2026' })).status === 400, 'accepted');
+      const unknown = await send('POST', '/api/ecom/promise/evaluate', adminT, { locationId: '00000000-0000-4000-8000-000000000000', division: 'METALS' });
+      check('a branch the store does not sell from promises nothing', unknown.status === 200 && unknown.body?.data?.status === 'YELLOW' && unknown.body.data.earliestShipDate === null, `status ${unknown.status} ${JSON.stringify(unknown.body).slice(0, 120)}`);
+
+      // No rule saved for this branch: nothing is promised.
+      const saved = { ...(before?.value || {}) }; delete saved[branch.id];
+      await prisma.appSetting.upsert({ where: { key: KEY }, update: { value: saved }, create: { key: KEY, value: saved } });
+      const blank = await ask({});
+      check('a branch with no saved rule promises nothing', blank.status === 200 && blank.body?.data?.status === 'YELLOW' && blank.body.data.reasons?.[0] === 'NO_RULES' && blank.body.data.earliestShipDate === null, JSON.stringify(blank.body).slice(0, 160));
+
+      // Save a rule that ships every day with the cut-off at the last minute of the day: tomorrow is promised.
+      const rule = { divisionRules: { METALS: { cutoffLocal: '23:59', nextDayEnabled: true, shipDays: [0, 1, 2, 3, 4, 5, 6], pickupSameDayEnabled: false } }, blackoutWindows: [] };
+      const put = await send('PUT', `/api/admin/online-settings/cutoff-rules/${branch.id}`, adminT, rule);
+      check('an administrator can save the rule', put.status === 200, `status ${put.status} ${put.body?.error || ''}`);
+      const open = await ask({});
+      const d = open.body?.data || {};
+      const tz = d.nowLocal ? null : 'missing';
+      check('a saved rule gives a date', open.status === 200 && d.status === 'GREEN' && /^\d{4}-\d{2}-\d{2}$/.test(d.earliestShipDate || '') && d.earliestShipDate === d.requestedShipDate && d.cutoffLocal === '23:59' && !tz, JSON.stringify(open.body).slice(0, 200));
+      const serverDay = String(d.nowLocal || '').slice(0, 10);
+      check('the first ship day is the day after the server clock at the branch', d.earliestShipDate > serverDay, `${d.earliestShipDate} against ${serverDay}`);
+      // The request tries to bring its own clock (the old browser code took one): it is ignored.
+      const forged = await ask({ nowOverrideISO: '2020-01-01T08:00:00Z', now: '2020-01-01T08:00:00Z' });
+      check('the request cannot bring its own clock', forged.body?.data?.earliestShipDate === d.earliestShipDate, `earliest ${forged.body?.data?.earliestShipDate}`);
+      const past = await ask({ requestedShipDate: '2020-01-02' });
+      check('a past date is refused as a promise', past.body?.data?.status === 'RED' && past.body.data.reasons?.includes('DATE_IN_PAST'), JSON.stringify(past.body).slice(0, 160));
+      const big = await ask({ itemsSummary: { totalQty: 500 } });
+      check('a big order is a caution with a reason', big.body?.data?.status === 'YELLOW' && !!big.body.data.capacityNote, JSON.stringify(big.body).slice(0, 160));
+      // Close the branch for the next ten days: the promise moves past the closed period.
+      const day = (n) => { const [y, m, dd] = serverDay.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd + n)).toISOString().slice(0, 10); };
+      await send('PUT', `/api/admin/online-settings/cutoff-rules/${branch.id}`, adminT, { ...rule, blackoutWindows: [{ start: day(1), end: day(10), reason: 'QA22 closed' }] });
+      const shut = await ask({});
+      check('a closed period moves the promise past it', shut.body?.data?.status === 'RED' && shut.body.data.earliestShipDate === day(11) && shut.body.data.reasons?.includes('BLACKOUT_WINDOW'), JSON.stringify(shut.body).slice(0, 200));
+      const asCustomer = await ask({}, custT);
+      check('a customer login gets the same answer as staff', asCustomer.status === 200 && asCustomer.body?.data?.earliestShipDate === shut.body?.data?.earliestShipDate, `status ${asCustomer.status}`);
+
+      // The clerk's choice of another branch.
+      const mark = `QA22-${Date.now().toString(36)}`;
+      const refused = await send('POST', '/api/ecom/fulfillment-overrides', custT, { context: 'CSR_INTAKE', selectedLocationId: branch.id, reason: mark });
+      check('a customer login cannot record a branch choice', refused.status === 403, `status ${refused.status}`);
+      check('a branch choice needs the branch', (await send('POST', '/api/ecom/fulfillment-overrides', adminT, { context: 'CSR_INTAKE', reason: mark })).status === 400, 'accepted with no branch');
+      const ok = await send('POST', '/api/ecom/fulfillment-overrides', adminT, { context: 'CSR_INTAKE', selectedLocationId: branch.id, selectedLocationName: branch.name, recommendedLocationId: 'other', reason: mark, meta: { division: 'METALS' } });
+      const rows = await prisma.auditLog.findMany({ where: { eventType: 'FULFILLMENT_BRANCH_OVERRIDE', details: { path: ['reason'], equals: mark } } });
+      check('a clerk choosing another branch is written to the audit log once, with who', ok.status === 200 && rows.length === 1 && !!rows[0].userId && rows[0].details?.selectedLocationId === branch.id && !!rows[0].details?.by, `status ${ok.status}, ${rows.length} row(s)`);
+    }
+  } finally {
+    if (before) await prisma.appSetting.update({ where: { key: KEY }, data: { value: before.value } }).catch(() => {});
+    else await prisma.appSetting.deleteMany({ where: { key: KEY } }).catch(() => {});
+  }
+  section('Ship-date promise: answered by the server from the saved rule', { pass: findings.length === 0, summary: `${checks} checks, ${findings.length} problems`, findings });
 }
 
 report.pass = Object.values(report.sections).every((s) => s.pass);

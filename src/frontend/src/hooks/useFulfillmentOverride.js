@@ -1,13 +1,12 @@
 /**
  * useFulfillmentOverride — Hook to log when a user overrides the recommended branch.
  *
- * Stores a local audit trail (and can POST to backend when ready).
+ * Each one is written to the audit log on the server (POST /api/ecom/fulfillment-overrides).
  * Returns { overrides, logOverride, lastOverride }.
  */
 import { useState, useCallback, useRef } from 'react'
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api'
-const USE_MOCK = window.__USE_MOCK_RULES__ !== false
 
 /**
  * @param {string} context - 'CSR_INTAKE' | 'ECOMMERCE_CHECKOUT' | 'POS'
@@ -38,20 +37,15 @@ export default function useFulfillmentOverride(context = 'UNKNOWN') {
 
     setOverrides(prev => [...prev, entry])
 
-    // Persist to backend (fire-and-forget)
-    if (!USE_MOCK) {
-      try {
-        await fetch(`${API_BASE}/v1/fulfillment/overrides`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(entry),
-        })
-      } catch {
-        // swallow — non-critical
-      }
-    } else {
-      // eslint-disable-next-line no-console
-      console.info('[FulfillmentOverride]', entry)
+    // Kept in the audit log on the server. The choice itself never waits on this.
+    try {
+      await fetch(`${API_BASE}/ecom/fulfillment-overrides`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entry),
+      })
+    } catch {
+      // the branch choice stands even when the record could not be written
     }
 
     return entry

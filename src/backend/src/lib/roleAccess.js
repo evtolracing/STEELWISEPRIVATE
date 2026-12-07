@@ -8,7 +8,7 @@
 export const EXTERNAL_ROLES = new Set(['CUSTOMER_ADMIN', 'CUSTOMER_BUYER', 'CUSTOMER_VIEWER', 'SUPPLIER_USER', 'CARRIER_USER']);
 
 export const EXTERNAL_PREFIXES = [
-  '/api/auth', '/api/ecom', '/api/enterprise', '/api/remnants', '/api/promise', '/api/v1/fulfillment',
+  '/api/auth', '/api/ecom', '/api/enterprise', '/api/remnants',
 ];
 
 export const LEADERSHIP_PREFIXES = ['/api/executive', '/api/metrics/compression'];

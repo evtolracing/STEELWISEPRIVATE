@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-05T02:03:08.220Z",
+  "when": "2026-12-07T06:17:38.118Z",
   "checks": [
     {
       "name": "an administrator with branch 2 in the top bar gets the machines of branch 1 when Plan Job asks for them",

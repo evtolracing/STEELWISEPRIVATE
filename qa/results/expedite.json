@@ -1,0 +1,56 @@
+{
+  "suite": "expedite",
+  "at": "2026-12-07T06:17:42.090Z",
+  "passed": 12,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "a job that has not started cannot be sent to Waiting QC",
+      "ok": true
+    },
+    {
+      "name": "nor to packaging",
+      "ok": true
+    },
+    {
+      "name": "nor to ready to ship through a job edit",
+      "ok": true
+    },
+    {
+      "name": "a job is planned",
+      "ok": true
+    },
+    {
+      "name": "the Ops Cockpit expedite keeps the job planned",
+      "ok": true
+    },
+    {
+      "name": "the Ops Cockpit expedite raises the job and its Shop Floor plan",
+      "ok": true
+    },
+    {
+      "name": "expediting again makes it hot on the job and on the Shop Floor",
+      "ok": true
+    },
+    {
+      "name": "a started job that is expedited stays in process with its step on a machine",
+      "ok": true
+    },
+    {
+      "name": "the expedite route raises the priority and keeps the stage",
+      "ok": true
+    },
+    {
+      "name": "the expedite is in the audit log",
+      "ok": true
+    },
+    {
+      "name": "a completed job is not expedited",
+      "ok": true
+    },
+    {
+      "name": "a priority edit reaches the plan",
+      "ok": true
+    }
+  ]
+}

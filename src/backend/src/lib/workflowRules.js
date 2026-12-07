@@ -46,6 +46,23 @@ export function jobMoveError(from, to) {
 }
 
 /**
+ * A job moved by hand (a board, the job screen, the assistant) cannot be sent past production before it has
+ * started: work that never ran has nothing to inspect or pack, and sending it on skips the Shop Floor entirely
+ * (owner, 2026-12-07: an expedited job "skipped to Waiting QC and never went to the shop floor").
+ * Moves made by the work itself are not hand moves and do not use this: the last step finished at its machine,
+ * or the work order that cut the job completed.
+ */
+const SKIPS_PRODUCTION = ['WAITING_QC', 'PACKAGING', 'READY_TO_SHIP'];
+export function handMoveError(from, to) {
+  const why = jobMoveError(from, to);
+  if (why) return why;
+  if (NOT_STARTED.includes(from) && SKIPS_PRODUCTION.includes(to)) {
+    return `A job that has not started cannot go to ${to.toLowerCase().replace(/_/g, ' ')}. Start it so its steps go on the Shop Floor; it goes to inspection when its steps are finished.`;
+  }
+  return null;
+}
+
+/**
  * Jobs and shipments.
  *  - Material cannot leave the dock while a job that makes it is unfinished.
  *    Order lines with no job (stock sales) ship freely.

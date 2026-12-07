@@ -7,7 +7,9 @@
 import { skillExpired } from './productionRules.js';
 
 export const SKILL_ORDER = { NOVICE: 1, STANDARD: 2, ADVANCED: 3, EXPERT: 4 };
-export const PRIORITY_ORDER = { VIP: 0, RUSH: 1, HOT: 2, NORMAL: 3 };
+// Hot (priority 5) goes first, then VIP, then rush (4), as in lib/capacityPlan.js. HOT and RUSH used to be the other way
+// round here, so raising a job to hot put it behind the rush jobs on the Shop Floor.
+export const PRIORITY_ORDER = { HOT: 0, VIP: 1, RUSH: 2, NORMAL: 3 };
 /** Jobs whose steps may still be scheduled and worked. */
 export const SCHEDULABLE_JOB_STATUSES = ['ORDERED', 'SCHEDULED', 'IN_PROCESS'];
 

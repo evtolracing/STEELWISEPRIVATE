@@ -1,0 +1,261 @@
+{
+  "when": "2026-12-07T06:17:00.991Z",
+  "checks": [
+    {
+      "name": "the search from the address shows the fixture jobs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "header Open jobs: pressing it narrows the board and says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "header Open jobs: shows its jobs and hides the others",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "header Open jobs: pressing it again shows every job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "toolbar Open jobs: pressing it narrows the board and says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "toolbar Open jobs: shows its jobs and hides the others",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "toolbar Open jobs: pressing it again shows every job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "header Hot jobs: pressing it narrows the board and says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "header Hot jobs: shows its jobs and hides the others",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "header Hot jobs: pressing it again shows every job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "toolbar Hot jobs: pressing it narrows the board and says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "toolbar Hot jobs: shows its jobs and hides the others",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "toolbar Hot jobs: pressing it again shows every job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "header Overdue: pressing it narrows the board and says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "header Overdue: shows its jobs and hides the others",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "header Overdue: pressing it again shows every job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "toolbar Overdue: pressing it narrows the board and says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "toolbar Overdue: shows its jobs and hides the others",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "toolbar Overdue: pressing it again shows every job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "header In progress: pressing it narrows the board and says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "header In progress: shows its jobs and hides the others",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "header In progress: pressing it again shows every job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "toolbar In progress: pressing it narrows the board and says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "toolbar In progress: shows its jobs and hides the others",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "toolbar In progress: pressing it again shows every job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "toolbar Recently finished shows the finished job only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Show all jobs clears it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a column's hot chip shows the hot jobs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a column's overdue chip shows the overdue jobs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "search narrows to the job typed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "filter HOT keeps the hot job and drops the others",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "filter HIGH keeps the high job and drops the others",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "filter NORMAL keeps the normal job and drops the others",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "filter LOW keeps the low job and drops the others",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Clear Filters brings every job back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Refresh loads what changed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Start moves a planned job to running",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Pause puts a running job on hold",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Resume runs a job on hold again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Complete sends a running job to QC",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Inspect in Quality on a job waiting on QC opens Quality, which lists it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Edit saves the instructions and the priority",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the edited card says HIGH",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the material box opens its details",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clicking a new order opens Plan Job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "clicking a running job opens its own page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "dragging a new order to Planned Jobs moves it, or says why not",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "New Job shows no made-up tip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "New Job saves a job with everything typed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the new job is on the board",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page error",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "failed": 0
+}

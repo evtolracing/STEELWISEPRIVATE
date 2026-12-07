@@ -1713,46 +1713,6 @@
    "file": "src/backend/src/routes/ingestRoutes.js"
   },
   {
-   "ep": "GET /api/v1/pipeline/stages",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/pipeline/simulate",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/pipeline",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/pipeline/:id",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/pipeline/:id/advance",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/pipeline/:id/auto-advance",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/pipeline",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/pipeline/:id/approve",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/pipeline/:id/analysis",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/pipeline/:id/pricing-recommendation",
-   "file": "src/backend/src/routes/pipelineRoutes.js"
-  },
-  {
    "ep": "GET /api/safety/stop-work",
    "file": "src/backend/src/routes/stopWork.js"
   },
@@ -3644,7 +3604,7 @@
   },
   {
    "name": "OrderLine",
-   "fields": 49,
+   "fields": 50,
    "fks": 4,
    "status": null
   },
@@ -4255,12 +4215,6 @@
    "status": null
   },
   {
-   "name": "PipelineRun",
-   "fields": 6,
-   "fks": 0,
-   "status": null
-  },
-  {
    "name": "ExceptionEvent",
    "fields": 11,
    "fks": 0,
@@ -4370,7 +4324,7 @@
   },
   {
    "name": "DemandSuggestionEvent",
-   "fields": 10,
+   "fields": 13,
    "fks": 0,
    "status": null
   },

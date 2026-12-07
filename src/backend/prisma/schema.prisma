@@ -1241,30 +1241,32 @@ model Order {
 }
 
 model OrderLine {
-  id                String     @id @default(uuid())
-  orderId           String
-  lineNumber        Int
-  productId         String?
-  gradeId           String?
-  description       String?
-  thicknessIn       Decimal?
-  widthIn           Decimal?
-  lengthIn          Decimal?
-  finish            String?
-  coating           String?
-  qtyOrdered        Decimal
-  qtyShipped        Decimal    @default(0)
-  qtyReceived       Decimal    @default(0)
-  unit              String     @default("LB")
-  unitPrice         Decimal?
-  priceUnit         PriceUnit  @default(CWT)
-  discountPct       Decimal?
-  extendedPrice     Decimal?
-  lineStatus        LineStatus @default(OPEN)
-  notes             String?
+  id                  String     @id @default(uuid())
+  orderId             String
+  lineNumber          Int
+  productId           String?
+  gradeId             String?
+  description         String?
+  thicknessIn         Decimal?
+  widthIn             Decimal?
+  lengthIn            Decimal?
+  finish              String?
+  coating             String?
+  qtyOrdered          Decimal
+  qtyShipped          Decimal    @default(0)
+  qtyReceived         Decimal    @default(0)
+  unit                String     @default("LB")
+  unitPrice           Decimal?
+  priceUnit           PriceUnit  @default(CWT)
+  discountPct         Decimal?
+  extendedPrice       Decimal?
+  /// The line's price before a demand-shaping discount; null when the line has none (lib/demandDiscounts.js).
+  priceBeforeDiscount Decimal?
+  lineStatus          LineStatus @default(OPEN)
+  notes               String?
   /// For a return line: the sales order line it returns, and RESTOCK or SCRAP.
-  returnOfLineId    String?
-  returnDisposition String?
+  returnOfLineId      String?
+  returnDisposition   String?
 
   // Spec overrides (inherit from QuoteLine → CustomerPreference)
   gradeOverride     String?
@@ -5414,10 +5416,15 @@ model DemandSuggestionEvent {
   branchKey     String?
   orderId       String?
   reason        String?
+  /// What a tip offered and asked, kept when it is shown so an order can claim it later (2026-12-07).
+  savingsPct    Decimal?
+  actionField   String?
+  actionValue   String?
   createdAt     DateTime @default(now())
 
   @@index([createdAt])
   @@index([suggestionId])
+  @@index([orderId])
 }
 
 /// One row per request that carried an Idempotency-Key header. A repeat of the same request

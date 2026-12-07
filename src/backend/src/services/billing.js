@@ -14,6 +14,7 @@
  */
 import { Prisma } from '@prisma/client';
 import prisma from '../lib/db.js';
+import { discountWording } from '../lib/demandDiscounts.js';
 import { currentScope } from '../lib/branchScope.js';
 import { retryOverlap } from '../lib/numbering.js';
 import { recordBusinessEvent, kick } from './webhookService.js';
@@ -101,7 +102,8 @@ async function buildInvoice(tx, order, wanted, { shipmentId, notes, next }) {
     const qty = Math.min(wanted ? (wanted.get(line.id) || 0) : open, open);
     if (qty <= 1e-9) continue;
     lines.push({
-      orderLineId: line.id, lineNumber: lines.length + 1, description: line.description,
+      // A demand-shaping discount is already in the line's price; the invoice says so (2026-12-07).
+      orderLineId: line.id, lineNumber: lines.length + 1, description: discountWording(line.description, line.priceBeforeDiscount != null ? line.discountPct : null),
       quantity: qty, unit: line.unit, unitPrice: line.unitPrice, priceUnit: line.priceUnit,
       extendedPrice: lineAmount(line, qty),
     });

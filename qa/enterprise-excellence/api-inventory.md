@@ -1,8 +1,8 @@
 # API inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 5ed9f36. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e8352cf. Do not edit by hand: change the source and rerun.
 
-877 routes in 87 route files, served at 89 mount points. 482 change data.
+867 routes in 86 route files, served at 88 mount points. 476 change data.
 
 ## What the columns mean
 
@@ -15,11 +15,11 @@ Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 5ed9f36. Do not
 
 | Measure | Count |
 |---|---:|
-| Routes that returned a success in a test | 721 of 877 |
-| Changing routes that returned a success in a test | 373 of 482 |
+| Routes that returned a success in a test | 719 of 867 |
+| Changing routes that returned a success in a test | 373 of 476 |
 | Changing handlers with two or more database writes and no transaction | 27 |
 | Read routes with a list query that has no row limit | 88 |
-| Handlers with no try/catch of their own | 457 (many use a shared wrapper) |
+| Handlers with no try/catch of their own | 456 (many use a shared wrapper) |
 | Routes that use raw SQL | 13 |
 | Calls the screens make that have no server route | 0 |
 
@@ -31,8 +31,8 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 
 | Route | Writes | File |
 |---|---:|---|
-| `POST /api/orders/intake/:id/submit` | 3 | intakeOrders.js:494 |
-| `POST /api/demand-shaping/suggestions` | 2 | demandShaping.js:128 |
+| `POST /api/orders/intake/:id/submit` | 3 | intakeOrders.js:565 |
+| `POST /api/demand-shaping/suggestions` | 5 | demandShaping.js:146 |
 | `POST /api/work-orders/make-missing-jobs` | 4 | workOrders.js:79 |
 | `POST /api/returns/credit-requests/:id/reject` | 3 | creditRequests.js:227 |
 | `POST /api/returns/credit-requests/:id/cancel` | 2 | creditRequests.js:239 |
@@ -78,7 +78,7 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `GET /api/processing-recipes` | processingRecipes.js:69 |
 | `GET /api/processing-recipes/routing-templates` | processingRecipes.js:83 |
 | `GET /api/processing-recipes/operations` | processingRecipes.js:116 |
-| `GET /api/demand-shaping/analytics` | demandShaping.js:191 |
+| `GET /api/demand-shaping/analytics` | demandShaping.js:269 |
 | `GET /api/processing/operations` | intakeProcessing.js:20 |
 | `GET /api/processing/templates` | intakeProcessing.js:43 |
 | `GET /api/shipments/freight/carriers` | freight.js:76 |
@@ -284,7 +284,7 @@ Mounted at /api/inventory. Tables: Inventory, Coil, Location, MaterialMovement, 
 | `POST /api/inventory/bulk-upload` | yes |  |  |  |  |  |
 | `GET /api/inventory/templates/:type` | yes |  |  |  |  |  |
 
-### intakeOrders.js (8 routes, 680 lines)
+### intakeOrders.js (8 routes, 755 lines)
 
 Mounted at /api/orders/intake. Tables: Organization, Order, Location, Quote, Job, OrderLine.
 
@@ -295,7 +295,7 @@ Mounted at /api/orders/intake. Tables: Organization, Order, Location, Quote, Job
 | `GET /api/orders/intake/branches` | yes |  |  |  |  |  |
 | `GET /api/orders/intake/summary` | yes |  |  |  |  |  |
 | `GET /api/orders/intake/:id` | yes |  |  |  |  |  |
-| `PATCH /api/orders/intake/:id` | yes | 4 | yes |  |  |  |
+| `PATCH /api/orders/intake/:id` | yes | 5 | yes |  |  |  |
 | `POST /api/orders/intake/:id/submit` | yes | 3 |  |  |  |  |
 | `POST /api/orders/intake/:id/create-work-orders` | yes |  |  |  |  |  |
 
@@ -391,13 +391,13 @@ Mounted at /api/processing-recipes. Tables: ProcessingRecipe, RecipeRoutingTempl
 | `DELETE /api/processing-recipes/:id` | yes | 1 |  |  |  |  |
 | `POST /api/processing-recipes/:id/activate` | yes | 1 |  |  |  |  |
 
-### demandShaping.js (6 routes, 273 lines)
+### demandShaping.js (6 routes, 381 lines)
 
-Mounted at /api/demand-shaping. Tables: DemandSuggestionEvent, Location, DispatchOperation.
+Mounted at /api/demand-shaping. Tables: DemandSuggestionEvent, Location, DispatchOperation, Order.
 
 | Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
 |---|:-:|---:|:-:|:-:|:-:|---|
-| `POST /api/demand-shaping/suggestions` | yes | 2 |  | yes |  |  |
+| `POST /api/demand-shaping/suggestions` | yes | 5 |  | yes |  |  |
 | `POST /api/demand-shaping/accept` | yes |  |  |  |  |  |
 | `POST /api/demand-shaping/dismiss` | yes |  |  |  |  |  |
 | `GET /api/demand-shaping/analytics` | yes |  |  | yes |  |  |
@@ -964,23 +964,6 @@ Mounted at /api/v1/ingest. Tables: through a service or none.
 | Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
 |---|:-:|---:|:-:|:-:|:-:|---|
 | `POST /api/v1/ingest/email-rfq` |  |  |  |  |  |  |
-
-### pipelineRoutes.js (10 routes, 417 lines)
-
-Mounted at /api/v1/pipeline. Tables: through a service or none.
-
-| Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
-|---|:-:|---:|:-:|:-:|:-:|---|
-| `GET /api/v1/pipeline/stages` | yes |  |  |  |  |  |
-| `POST /api/v1/pipeline/simulate` |  |  |  |  |  |  |
-| `POST /api/v1/pipeline` |  |  |  |  |  |  |
-| `GET /api/v1/pipeline/:id` |  |  |  |  |  |  |
-| `POST /api/v1/pipeline/:id/advance` |  |  |  |  |  |  |
-| `POST /api/v1/pipeline/:id/auto-advance` |  |  |  |  |  |  |
-| `GET /api/v1/pipeline` | yes |  |  |  |  |  |
-| `POST /api/v1/pipeline/:id/approve` |  |  |  |  |  |  |
-| `GET /api/v1/pipeline/:id/analysis` |  |  |  |  |  |  |
-| `POST /api/v1/pipeline/:id/pricing-recommendation` |  |  |  |  |  |  |
 
 ### stopWork.js (13 routes, 991 lines)
 

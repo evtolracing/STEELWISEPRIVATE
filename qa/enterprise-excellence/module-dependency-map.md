@@ -1,6 +1,6 @@
 # Module dependency map
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 5ed9f36. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e8352cf. Do not edit by hand: change the source and rerun.
 
 Two views. The first is the business flow, written by hand in the module map. The second is measured: which tables more than one module touches, and which shared code files the route files import. A change to a shared table or a shared file needs the tests of every module listed beside it.
 
@@ -114,10 +114,10 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | lib/dbText.js | bomV1.js, customers.js, intakePricing.js, inventory.js, orderHubStore.js, processingRecipes.js, quickSale.js, staff.js, … | 9 |
 | middleware/auth.js | admin.js, auth.js, adminRoutes.js, roles.js, userAccess.js, users.js | 6 |
 | services/ledger.js | coils.js, inventory.js, ledger.js, quickSale.js, returns.js, shipments.js | 6 |
+| lib/settings.js | compressionMetrics.js, demandShaping.js, intakeOrders.js, onlineSettings.js, operationsRoutes.js, processingRecipes.js | 6 |
 | lib/workflowRules.js | intakeOrders.js, inventory.js, jobs.js, orders.js, rfqs.js, shipments.js | 6 |
 | services/webhookService.js | integrations.js, orders.js, carrierRoutes.js, customerRoutes.js, webhookRoutes.js, shipments.js | 6 |
 | middleware/partnerAuth.js | adminRoutes.js, carrierRoutes.js, common.js, customerRoutes.js, partnerAuthRoutes.js, supplierRoutes.js | 6 |
-| lib/settings.js | compressionMetrics.js, demandShaping.js, onlineSettings.js, operationsRoutes.js, processingRecipes.js | 5 |
 | services/billing.js | creditRequests.js, invoices.js, quickSale.js, returns.js, shipments.js | 5 |
 | lib/workCenterGuard.js | dispatchRoutes.js, jobs.js, operationsRoutes.js, optimizationV1.js, workCenters.js | 5 |
 | lib/productionView.js | dispatchRoutes.js, jobs.js, materialTrackingRoutes.js, qcRoutes.js, workOrders.js | 5 |
@@ -188,6 +188,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | services/forecastService.js | executive.js | 1 |
 | services/decisionService.js | executive.js | 1 |
 | lib/freightRules.js | freight.js | 1 |
+| lib/demandDiscounts.js | intakeOrders.js | 1 |
 | lib/integrationReport.js | integrations.js | 1 |
 | lib/receiving.js | inventory.js | 1 |
 | lib/receivingRules.js | inventory.js | 1 |

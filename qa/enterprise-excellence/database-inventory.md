@@ -1,6 +1,6 @@
 # Database inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 5ed9f36. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e8352cf. Do not edit by hand: change the source and rerun.
 
 Schema: `src/backend/prisma/schema.prisma`. Row counts and enforced rules are read from the local QA database after a full gate run (2026-12-07 05:55 UTC); they describe test data, not the live database, which was not touched.
 
@@ -8,7 +8,7 @@ Schema: `src/backend/prisma/schema.prisma`. Row counts and enforced rules are re
 
 | Item | Count |
 |---|---:|
-| Tables | 197 |
+| Tables | 196 |
 | Tables no server code reads or writes | 24 |
 | Tables empty after a full test run | 99 of 198 |
 | Rows in the QA database | 78,257 |
@@ -300,9 +300,11 @@ Run by `qa/tools/db-facts.mjs`. Each number is how many rows break the rule. The
 | 20261201070000_freight_carriers | 94 | 2 | 0 | 3 |
 | 20261206210000_stock_history_wording | 11 | 0 | 0 | 0 |
 | 20261206220000_contractor_invitation_indexes | 7 | 0 | 0 | 2 |
+| 20261207150000_retire_pipeline | 12 | 0 | 1 | 0 |
 | 20261207160000_realistic_processing_times | 84 | 0 | 0 | 0 |
+| 20261207170000_demand_shaping_discounts | 10 | 0 | 0 | 1 |
 
-SQL Editor files for the owner to apply are under `src/backend/prisma/upgrades/` (77 files). Phase 1 made no database change.
+SQL Editor files for the owner to apply are under `src/backend/prisma/upgrades/` (79 files). Phase 1 made no database change.
 
 ## Tables no server code reads or writes (B-017)
 
@@ -354,7 +356,7 @@ InventoryCatalogItem, InventorySite, InventoryUnit, InventoryTransfer, RfidScanE
 | Job | 44 | 7 | 1 | 7 | JobStatus |  |  | 809 | jobGates, jobHistory, jobNumbers, orderCloseout, … | jobGates, jobHistory, documents, intakeOrders, … |
 | JobBoardPosition | 5 | 1 | 0 | 0 |  |  |  | 6 | jobs | jobs |
 | Order | 28 | 5 | 1 | 5 | OrderStatus | yes |  | 2902 | creditControl, orderCloseout, shippingDocuments, adminLocations, … | creditControl, documents, intakeOrders, onlineOrders, … |
-| OrderLine | 36 | 4 | 0 | 4 |  |  |  | 2931 | jobNumbers, orderCloseout, receiving, stockChanges, … | receiving, intakeOrders, orders, purchaseOrders, … |
+| OrderLine | 37 | 4 | 0 | 4 |  |  |  | 2931 | jobNumbers, orderCloseout, receiving, stockChanges, … | receiving, intakeOrders, orders, purchaseOrders, … |
 | OrderLineAllocation | 5 | 2 | 0 | 2 |  |  |  | 144 | holds, orderCloseout, shippingDocuments, stockChanges, … | stockChanges, orders, shipments |
 | WorkOrder | 20 | 4 | 1 | 4 | WOStatus |  |  | 141 | costing, documents, jobs, productionQuality, … | documents, workOrders |
 | WorkOrderOutput | 9 | 2 | 0 | 2 |  |  |  | 174 | ledger | stockChanges |
@@ -368,7 +370,7 @@ InventoryCatalogItem, InventorySite, InventoryUnit, InventoryTransfer, RfidScanE
 | Document | 18 | 1 | 0 | 1 |  |  | yes | 6 | aiAssistant, documents, customerRoutes, portalService | documents |
 | DocumentLink | 6 | 1 | 0 | 2 |  |  |  | 1 | customerQuality, documents | documents |
 | CommodityPrice | 8 | 0 | 0 | 1 |  |  |  | 0 | nothing | nothing |
-| BomRecipe | 15 | 0 | 0 | 4 | BomRecipeStatus |  |  | 15 | jobGates, operations, bomV1, jobs | bomV1 |
+| BomRecipe | 15 | 0 | 0 | 4 | BomRecipeStatus |  |  | 15 | jobGates, bomV1, jobs | bomV1 |
 | BomOperation | 11 | 1 | 0 | 1 |  |  |  | 23 | bomV1, optimizationV1 | nothing |
 | Asset | 35 | 4 | 1 | 6 | AssetStatus |  |  | 289 | workCenterGuard, adminLocations, assets, maintenance, … | assets, maintenance, peopleAssets |
 | AssetType | 12 | 0 | 1 | 1 |  |  |  | 2 | assets | assets |
@@ -456,7 +458,6 @@ InventoryCatalogItem, InventorySite, InventoryUnit, InventoryTransfer, RfidScanE
 | StopWorkStep | 7 | 0 | 0 | 1 |  |  |  | 0 | stopWorkStore | stopWorkStore |
 | StopWorkEvidence | 4 | 0 | 0 | 1 |  |  |  | 0 | stopWorkStore | stopWorkStore |
 | DispatchDivision | 6 | 0 | 0 | 0 |  |  |  | 3 | dispatchRoutes | dispatchRoutes |
-| PipelineRun | 6 | 0 | 0 | 2 |  |  |  | 0 | orchestrator | orchestrator |
 | ExceptionEvent | 11 | 0 | 0 | 2 |  | yes |  | 8 | eventsV1 | eventsV1, index |
 | InventoryCatalogItem | 3 | 0 | 0 | 0 |  |  |  | 8 | inventoryV1Store | inventoryV1Store |
 | InventorySite | 5 | 0 | 0 | 0 |  |  |  | 13 | inventoryV1Store | inventoryV1Store |
@@ -475,7 +476,7 @@ InventoryCatalogItem, InventorySite, InventoryUnit, InventoryTransfer, RfidScanE
 | ProcessingRecipe | 23 | 0 | 1 | 1 |  |  |  | 12 | processingRecipes | processingRecipes, index |
 | RecipeRoutingTemplate | 5 | 0 | 0 | 0 |  |  |  | 6 | processingRecipes | index |
 | AppSetting | 3 | 0 | 0 | 0 |  |  |  | 5 | retention, settings, ledger, ledgerCutover | settings, onlineSettings, processingRecipes, ledger, … |
-| DemandSuggestionEvent | 10 | 0 | 0 | 2 |  |  |  | 1299 | demandShaping | demandShaping, index |
+| DemandSuggestionEvent | 13 | 0 | 0 | 3 |  |  |  | 1299 | demandShaping | demandShaping, index |
 | DocumentCounter | 3 | 0 | 0 | 0 |  |  |  | 18 | nothing | nothing |
 | RequestKey | 8 | 0 | 1 | 1 |  |  |  | 117 | integrationReport, requestKeys | integrationReport, requestKeys |
 | RateWindow | 3 | 0 | 0 | 1 |  |  |  | 1134 | nothing | nothing |

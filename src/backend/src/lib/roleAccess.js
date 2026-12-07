@@ -137,7 +137,7 @@ const WRITE_RULES = [
   [(p) => /^\/api\/customer-quality\/claims\/[^/]+\/decision$/.test(p), ['QC_MANAGER', 'SALES_DIRECTOR', 'CREDIT_MANAGER'], 'Accepting or rejecting a customer claim', 'the quality manager, the sales director or the credit manager'],
   [(p) => under(p, '/api/customer-quality'), ['quality', 'sales'], 'Customer claims and corrective actions', 'quality or sales staff'],
   [(p) => under(p, '/api/production-quality'), ['quality', 'PRODUCTION_MANAGER'], 'Production quality records', 'quality staff or the production manager'],
-  [(p) => ['/api/v1/pipeline', '/api/v1/ingest'].some((x) => under(p, x)), ['sales'], 'The order pipeline', 'sales staff'],
+  [(p) => under(p, '/api/v1/ingest'), ['sales'], 'Order intake records', 'sales staff'],
   [(p) => under(p, '/api/ops-cockpit') && !p.endsWith('/explain'), ['PRODUCTION_MANAGER', 'SCHEDULER', 'INVENTORY_MANAGER'], 'Operations recommendations', 'the production manager, a scheduler or the inventory manager'],
 ];
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -153,7 +153,7 @@ export const ruledPath = (path) => SAME_RECORDS.reduce((p, [from, to]) => p.repl
 export const ASK_ONLY_PREFIXES = [
   '/api/auth', '/api/ai', '/api/v1/ai', '/api/pricing',
   '/api/pos/quick-sale/lookup', '/api/pos/quick-sale/price',
-  '/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest', '/api/v1/pipeline/simulate', '/api/ops-cockpit/recommendations/explain',
+  '/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest', '/api/ops-cockpit/recommendations/explain',
 ];
 
 // Requests under the ask-only prefixes that do change something: they follow WRITE_RULES like any other change.

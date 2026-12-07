@@ -178,49 +178,46 @@ router.get('/', async (req, res) => {
     // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     // 3. WORK CENTER UTILIZATION — real machine data
     // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    const wcUtilization = workCenters.map(wc => {
-      // Count jobs assigned to this work center
+    // Machine load is shown as counts, not percentages (owner, 2026-12-07: "Show honest counts"). Steps carry no time
+    // estimates yet, so a utilization %, queue hours or a confidence figure would be made up. A machine is flagged as having
+    // a long queue only against an online machine of the same kind at the same branch with a clearly shorter one.
+    const LONG_QUEUE = 4;     // steps waiting before a queue counts as long
+    const QUEUE_GAP = 3;      // how many fewer steps the other machine must have
+    const loads = workCenters.map(wc => {
       const wcJobs = allJobs.filter(j => j.workCenterId === wc.id);
-      const activeWcJobs = wcJobs.filter(j =>
-        ['IN_PROCESS', 'RUNNING', 'SCHEDULED', 'ORDERED'].includes(j.status)
-      );
+      const activeWcJobs = wcJobs.filter(j => ['IN_PROCESS', 'SCHEDULED', 'ORDERED'].includes(j.status));
       const hotCount = wcJobs.filter(j => {
         const h = hoursFromNow(j.scheduledEnd || j.dueDate);
         return h !== null && h <= 3 && !['SHIPPED', 'COMPLETED', 'CANCELLED'].includes(j.status);
       }).length;
-
-      // Dispatch ops on this work center
-      // A step being worked is IN_PROCESS (lib/productionRules.js OPERATION_STATUSES); RUNNING and IN_PROGRESS are never written,
-      // so until 2026-12-07 a machine cutting a job read as idle.
-      const runningOps = { length: opCount(wc.id, ['IN_PROCESS', 'RUNNING', 'IN_PROGRESS']) };
-      const pendingOps = { length: opCount(wc.id, ['PENDING', 'SCHEDULED']) };
-
-      // Estimate utilization: running ops / capacity (simple heuristic)
-      const totalOps = runningOps.length + pendingOps.length;
-      const utilization = Math.min(100, Math.round(
-        totalOps > 0 ? (totalOps / Math.max(1, totalOps + 1)) * 100
-          : activeWcJobs.length > 0 ? (activeWcJobs.length / (activeWcJobs.length + 2)) * 100
-            : 0
-      ));
-
-      // Queue depth in hours (estimated)
-      const queueHrs = +(pendingOps.length * 1.5 + activeWcJobs.length * 0.8).toFixed(1);
-
-      let status = 'normal';
-      if (utilization >= 90) status = 'bottleneck';
-      else if (utilization < 40 && utilization > 0) status = 'under';
-      else if (utilization >= 80) status = 'filling';
-
       return {
-        id: wc.code,
-        name: wc.name,
-        type: wc.type,
-        utilization,
-        queue: queueHrs,
-        hotJobs: hotCount,
-        status,
+        wc,
+        // A step being worked is IN_PROCESS (lib/productionRules.js OPERATION_STATUSES); waiting ones are PENDING or SCHEDULED.
+        running: opCount(wc.id, ['IN_PROCESS']),
+        queued: opCount(wc.id, ['PENDING', 'SCHEDULED']),
         activeJobs: activeWcJobs.length,
-        capabilities: wc.capabilities,
+        hotJobs: hotCount,
+      };
+    });
+    const peersOf = (l) => loads.filter((o) => o !== l && o.wc.isActive !== false && o.wc.type && o.wc.type === l.wc.type && o.wc.locationId === l.wc.locationId);
+    const wcUtilization = loads.map((l) => {
+      const shorter = peersOf(l).filter((o) => o.queued <= l.queued - QUEUE_GAP).sort((a, b) => a.queued - b.queued);
+      const longer = peersOf(l).some((o) => o.queued >= LONG_QUEUE && o.queued - l.queued >= QUEUE_GAP);
+      let status = 'normal';
+      if (l.wc.isActive === false) status = 'offline';
+      else if (l.queued >= LONG_QUEUE && shorter.length) status = 'bottleneck';
+      else if (longer) status = 'under';
+      return {
+        id: l.wc.code,
+        name: l.wc.name,
+        type: l.wc.type,
+        stepsQueued: l.queued,
+        stepsRunning: l.running,
+        hotJobs: l.hotJobs,
+        status,
+        activeJobs: l.activeJobs,
+        capabilities: l.wc.capabilities,
+        shorterQueues: shorter.map((o) => ({ id: o.wc.code, stepsQueued: o.queued })),
       };
     });
 
@@ -295,7 +292,7 @@ router.get('/', async (req, res) => {
     const riskFactors = [];
     const bottleneckWcs = wcUtilization.filter(wc => wc.status === 'bottleneck');
     if (bottleneckWcs.length > 0) {
-      riskFactors.push(`${bottleneckWcs.map(w => w.id).join(', ')} at bottleneck capacity`);
+      riskFactors.push(`${bottleneckWcs.map(w => w.id).join(', ')} with a long queue while a machine of the same kind has a shorter one`);
     }
     if (hotJobs.length > 0) {
       riskFactors.push(`${hotJobs.length} job(s) with tight deadlines`);
@@ -341,19 +338,17 @@ router.get('/', async (req, res) => {
     let recPriority = 1;
 
     // Recommend alleviating bottlenecks
+    // A long queue next to a shorter one of the same kind at the same branch: move waiting work across.
     bottleneckWcs.forEach(bwc => {
-      const underUtilized = wcUtilization.filter(wc =>
-        wc.type === bwc.type && wc.status === 'under' && wc.id !== bwc.id
-      );
-      if (underUtilized.length > 0) {
+      const targets = bwc.shorterQueues || [];
+      if (targets.length > 0) {
         recommendations.push({
           id: recPriority,
           priority: recPriority++,
           title: `Rebalance ${bwc.id} bottleneck`,
-          action: `Move jobs to ${underUtilized.map(u => u.id).join(', ')} (same type, lower utilization)`,
-          why: `${bwc.id} (${bwc.name}) at ${bwc.utilization}% with ${bwc.queue}hr queue. ${underUtilized[0].id} at ${underUtilized[0].utilization}% with capacity.`,
-          impact: `Reduce queue by ~${Math.round(bwc.queue * 0.4)}hrs, improve flow`,
-          confidence: 85,
+          action: `Move jobs to ${targets.map(u => u.id).join(', ')} (same kind, same branch, shorter queue)`,
+          why: `${bwc.id} (${bwc.name}) has ${bwc.stepsQueued} step${bwc.stepsQueued === 1 ? '' : 's'} waiting and ${bwc.stepsRunning} running. ${targets[0].id} has ${targets[0].stepsQueued} waiting.`,
+          impact: `Up to 2 jobs' waiting steps move to ${targets[0].id}, so they can start sooner`,
         });
       }
     });
@@ -366,8 +361,7 @@ router.get('/', async (req, res) => {
         title: `Expedite ${hj.id} (${hj.customer})`,
         action: `Prioritize in queue, assign dedicated operator`,
         why: `Due in ${hj.due}. Status: ${hj.status}. Risk: ${hj.risk}`,
-        impact: `+1 job meets promise window`,
-        confidence: 90,
+        impact: `Raises the job's priority so it is worked sooner`,
       });
     });
 
@@ -381,7 +375,6 @@ router.get('/', async (req, res) => {
         action: `${allocatedCoils.length} coil(s) allocated — verify assignment and release if orders changed`,
         why: 'Allocated material may be blocking availability for new incoming orders.',
         impact: 'Free up inventory, reduce lead time on new quotes',
-        confidence: 75,
       });
     }
 
@@ -393,8 +386,7 @@ router.get('/', async (req, res) => {
         title: 'Operations running smoothly',
         action: 'No immediate interventions needed. Consider reviewing upcoming schedule.',
         why: `All ${activeJobs.length} active jobs on track. No bottlenecks detected.`,
-        impact: 'Continue monitoring for early risk detection',
-        confidence: 95,
+        impact: 'Nothing to change',
       });
     }
 
@@ -736,7 +728,6 @@ Keep responses under 300 words. Use bullet points for clarity.`;
 **Suggested Action:** ${recommendation.action}
 **Initial Rationale:** ${recommendation.why}
 **Expected Impact:** ${recommendation.impact}
-**Confidence:** ${recommendation.confidence}%
 
 **Current Context:**
 - Active jobs in system: ${jobCount}
@@ -836,7 +827,7 @@ This recommendation was triggered by analyzing real-time operational data across
 ${rec.action}. This action directly addresses the identified bottleneck or risk by redistributing workload or adjusting priorities to optimize throughput.
 
 **Risk Assessment:**
-- **If accepted:** ${rec.impact}. Confidence level: ${rec.confidence}%.
+- **If accepted:** ${rec.impact}.
 - **If ignored:** The current condition may worsen, potentially affecting on-time delivery (OTD) metrics and increasing WIP.
 
 **Expected Timeline:**

@@ -203,27 +203,23 @@ function PromiseRiskPanel({ hotJobs = [], atRiskJobs = [], safeCount = 0 }) {
 // WORK CENTER UTILIZATION STRIP
 // ============================================
 function UtilizationStrip({ workCenters = [] }) {
-  const getUtilizationColor = (util, status) => {
-    if (status === 'bottleneck') return 'error';
-    if (util >= 90) return 'error';
-    if (util >= 80) return 'warning';
-    if (util < 40 && util > 0) return 'info';
-    return 'success';
-  };
-
+  // Counts, not percentages (owner, 2026-12-07): steps carry no time estimates yet, so a load % would be made up.
   const getStatusLabel = (status) => {
     switch (status) {
-      case 'bottleneck': return '🔴 BOTTLENECK';
-      case 'filling': return '⚠️ Filling';
-      case 'under': return '⬇️ Under';
+      case 'bottleneck': return 'Long queue';
+      case 'under': return 'Shorter queue';
+      case 'offline': return 'Offline';
       default: return '';
     }
   };
 
   return (
     <Paper sx={{ p: 2 }}>
-      <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>
-        Work Center Utilization
+      <Typography variant="h6" fontWeight={600} sx={{ mb: 0.5 }}>
+        Work Center Load
+      </Typography>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
+        Steps waiting and running at each machine. A long queue is flagged only when a machine of the same kind at the same branch has a shorter one.
       </Typography>
       {workCenters.length === 0 ? (
         <Typography variant="body2" color="text.secondary">No work centers found.</Typography>
@@ -233,28 +229,23 @@ function UtilizationStrip({ workCenters = [] }) {
             <Box
               key={wc.id}
               sx={{
-                display: 'flex', alignItems: 'center', gap: 2, p: 1, borderRadius: 1,
+                display: 'flex', alignItems: 'center', gap: 2, p: 1, borderRadius: 1, flexWrap: 'wrap',
                 bgcolor: wc.status === 'bottleneck' ? 'error.tint' : 'grey.50',
               }}
             >
-              <Tooltip title={`${wc.type} — ${(wc.capabilities || []).join(', ')}`}>
-                <Typography variant="body2" fontWeight={500} sx={{ minWidth: 90 }}>{wc.name}</Typography>
+              <Tooltip title={`${wc.type || 'No kind on file'}${(wc.capabilities || []).length ? ` — ${wc.capabilities.join(', ')}` : ''}`}>
+                <Typography variant="body2" fontWeight={500} sx={{ minWidth: 90, flex: 1 }}>{wc.name}</Typography>
               </Tooltip>
-              <Box sx={{ flex: 1 }}>
-                <LinearProgress
-                  variant="determinate"
-                  value={wc.utilization}
-                  color={getUtilizationColor(wc.utilization, wc.status)}
-                  sx={{ height: 12, borderRadius: 6 }}
-                />
-              </Box>
-              <Typography variant="body2" fontWeight={600} sx={{ minWidth: 45 }}>{wc.utilization}%</Typography>
-              <Tooltip title="Queue depth • Active jobs">
-                <Typography variant="caption" color="text.secondary" sx={{ minWidth: 90 }}>
-                  Queue: {wc.queue}h • {wc.activeJobs} jobs
-                </Typography>
-              </Tooltip>
-              {wc.hotJobs > 0 && <Chip label={`⚠️ Hot: ${wc.hotJobs}`} size="small" color="warning" />}
+              <Typography variant="body2" fontWeight={600} sx={{ minWidth: 110 }}>
+                {wc.stepsQueued ?? 0} waiting
+              </Typography>
+              <Typography variant="body2" sx={{ minWidth: 90 }}>
+                {wc.stepsRunning ?? 0} running
+              </Typography>
+              <Typography variant="caption" color="text.secondary" sx={{ minWidth: 70 }}>
+                {wc.activeJobs} job{wc.activeJobs === 1 ? '' : 's'}
+              </Typography>
+              {wc.hotJobs > 0 && <Chip label={`Due within 3 h: ${wc.hotJobs}`} size="small" color="warning" />}
               {wc.status !== 'normal' && (
                 <Typography variant="caption" fontWeight={600} color={wc.status === 'bottleneck' ? 'error.main' : 'text.secondary'}>
                   {getStatusLabel(wc.status)}
@@ -548,7 +539,6 @@ function AIRecommendationsPanel({ recommendations = [], onRecommendationAction }
                       <Chip label={`#${rec.priority}`} size="small" color="primary" />
                       <Typography variant="subtitle1" fontWeight={600}>{rec.title}</Typography>
                     </Box>
-                    <Chip label={`${rec.confidence}% confident`} size="small" variant="outlined" />
                   </Box>
 
                   <Typography variant="body2" fontWeight={500} color="primary.dark" sx={{ mb: 1 }}>
@@ -672,7 +662,6 @@ function AIRecommendationsPanel({ recommendations = [], onRecommendationAction }
               </Box>
               <Box>
                 <Typography variant="subtitle2" fontWeight={600}>Confidence:</Typography>
-                <Chip label={`${confirmDialog.rec.confidence}%`} size="small" color="primary" />
               </Box>
             </Stack>
           )}

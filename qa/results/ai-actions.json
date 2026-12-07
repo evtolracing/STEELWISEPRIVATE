@@ -1,7 +1,7 @@
 {
   "suite": "ai-actions",
-  "at": "2026-12-07T06:18:27.284Z",
-  "passed": 51,
+  "at": "2026-12-07T14:25:03.748Z",
+  "passed": 56,
   "failed": 0,
   "checks": [
     {
@@ -13,7 +13,19 @@
       "ok": true
     },
     {
-      "name": "a saw with a step being cut shows as in use, not idle",
+      "name": "a saw with a step being cut shows one step running",
+      "ok": true
+    },
+    {
+      "name": "the busy saw shows its real counts: 9 steps waiting, 1 running",
+      "ok": true
+    },
+    {
+      "name": "machine load carries no made-up percentage, queue hours or confidence (owner, 2026-12-07: show honest counts)",
+      "ok": true
+    },
+    {
+      "name": "the rebalance says why in counts",
       "ok": true
     },
     {
@@ -73,6 +85,10 @@
       "ok": true
     },
     {
+      "name": "accept with modifications moves the work to the saw the person typed",
+      "ok": true
+    },
+    {
       "name": "expediting raises the job's priority",
       "ok": true
     },
@@ -126,6 +142,10 @@
     },
     {
       "name": "a job being cut is skipped, not moved",
+      "ok": true
+    },
+    {
+      "name": "the AI schedule cannot put work on a saw that is out of service",
       "ok": true
     },
     {

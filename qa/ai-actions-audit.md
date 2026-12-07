@@ -5,9 +5,9 @@ STEELWISE was found in the code, run end to end on the local QA database (`steel
 for: does it do what its label says, does it follow the real workflow, does it change the right records and nothing
 else, are permissions respected, and does the result show where it should.
 
-Evidence: `qa/sim/ai-actions.mjs` (53 checks, run by `qa/tools/run-gates.sh`), `qa/sim/assistant-lookups.mjs`
+Evidence: `qa/sim/ai-actions.mjs` (56 checks, run by `qa/tools/run-gates.sh`), `qa/sim/assistant-lookups.mjs`
 (35 checks), `qa/sim/start-to-floor.mjs` (19 checks), `src/backend/test/aiActions.test.js` (5 tests).
-Run against the code before the fixes, 13 of the checks failed; after them all 53 pass. The full gate (`qa/tools/run-gates.sh`) ran in a cloud session on 2026-12-07: unit tests 803/803, build passes, every other step as before; two assistant checks that picked their test order from the first page of orders were repaired and pass on a fresh database and after three cycles.
+Run against the code before the fixes, 13 of the checks failed; after them all pass (56 checks with AI-12). The full gate (`qa/tools/run-gates.sh`) ran in a cloud session on 2026-12-07: unit tests 803/803, build passes, every other step as before; two assistant checks that picked their test order from the first page of orders were repaired and pass on a fresh database and after three cycles.
 
 ## Each action and where it stands
 
@@ -21,7 +21,7 @@ Run against the code before the fixes, 13 of the checks failed; after them all 5
 | 6 | Ops Cockpit: Accept with modifications | **Fixed** | The edited action was logged but the original target was used (AI-02). The edited target is now the one used, under the same rules. |
 | 7 | Ops Cockpit: answer after Accept | **Fixed** | Said "accepted and executed" even when nothing changed; a target at another branch did nothing silently (AI-03). Now it says what moved, or that nothing changed and why. |
 | 8 | Ops Cockpit: Dismiss, Explain, History | **Fixed** | Worked, but the audit rows did not say who (AI-04). Explain works without the AI service (fallback text) and changes nothing. |
-| 9 | Ops Cockpit: machine load figures | **Fixed in part, decision needed** | A machine cutting a job read as idle (step status name mismatch, AI-05, fixed). The "utilization %", "queue hours" and "confidence %" are rough fixed formulas, not measured: see decision 1. |
+| 9 | Ops Cockpit: machine load figures | **Fixed** | A machine cutting a job read as idle (AI-05). The "utilization %", "queue hours" and "confidence %" were fixed formulas; on the owner's decision (2026-12-07, "Show honest counts") the screen now shows steps waiting and running per machine, and flags a long queue only against a same-kind machine at the same branch with at least three fewer (AI-12). |
 | 10 | AI schedule optimizer: Preview, Analysis, What-if | Works | Changes nothing; reads only the person's branch. |
 | 11 | AI schedule optimizer: Apply Schedule | **Fixed** | Any login could apply it, auditors and sales clerks included (AI-06). It changed only the job's machine and times, not the Shop Floor queue (AI-07). It ignored machines out of service (AI-09). It left no audit row. All fixed. |
 | 12 | Run Dispatch (auto-placing waiting steps) | Works | Planners only, own branch only, online machines only, no job status changed. |
@@ -50,6 +50,7 @@ Run against the code before the fixes, 13 of the checks failed; after them all 5
 | AI-08 | P2 | No tag queued for moves through POST /api/jobs/:id/status. | Same print hook as the boards. | ai-actions: two tag checks |
 | AI-09 | P2 | Apply ignored a machine out of service or locked out. | Locked machines are offline in Apply, as in Preview. | ai-actions: "cannot put work on a saw that is out of service" |
 | AI-10 | P3 | Anyone could reset the AI usage figures. | System administrators only. | ai-actions; unit test |
+| AI-12 | P2 | Ops Cockpit load showed made-up %, hours and confidence. | Counts of waiting and running steps; long queue judged against same-kind machines at the branch; no confidence figure. | ai-actions: four load checks (fail without the change) |
 | AI-11 | P2 | Price override recorded as whoever the form named. | The signed-in person. | ai-actions |
 
 ## Limits found, not changed
@@ -60,9 +61,6 @@ Run against the code before the fixes, 13 of the checks failed; after them all 5
 
 ## Decisions for the owner
 
-1. **Ops Cockpit figures.** "Utilization %" is the number of queued steps squeezed into a percentage (9 steps reads as 90%,
-   a "bottleneck"), "queue hours" assume 1.5 hours a step, and "confidence" is a fixed 75 to 95%. None is measured.
-   Recommended: show them as what they are (steps queued, no confidence figure) until step times are recorded; the
-   alternative is a real load figure from step time estimates and each machine's hours.
+1. **Ops Cockpit figures**: decided 2026-12-07, show honest counts (done, AI-12). The day-completion "probability" on the same screen is also a formula, not a measurement; not changed here.
 2. **Expedite wording** "assign dedicated operator": nothing assigns an operator. For the expedite thread.
 3. **Price recommendation and override API**: no screen uses them. Keep for a future screen, or retire.

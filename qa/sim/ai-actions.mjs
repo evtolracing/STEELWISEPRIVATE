@@ -90,7 +90,11 @@ try {
   check('Ops Cockpit answers the scheduler', cockpit.status === 200, cockpit.status);
   check('Ops Cockpit recommends moving work off the busy saw to the idle saw', rebalance && rebalance.action.startsWith(`Move jobs to ${idle.code}`), JSON.stringify(recs.map((r) => r.title)));
   const runRow = (cockpit.body?.workCenterUtilization || []).find((w) => w.id === running.code);
-  check('a saw with a step being cut shows as in use, not idle', runRow && runRow.utilization > 0, JSON.stringify(runRow));
+  check('a saw with a step being cut shows one step running', runRow && runRow.stepsRunning === 1, JSON.stringify(runRow));
+  const busyRow = (cockpit.body?.workCenterUtilization || []).find((w) => w.id === busy.code);
+  check('the busy saw shows its real counts: 9 steps waiting, 1 running', busyRow && busyRow.stepsQueued === 9 && busyRow.stepsRunning === 1 && busyRow.status === 'bottleneck', JSON.stringify(busyRow));
+  check('machine load carries no made-up percentage, queue hours or confidence (owner, 2026-12-07: show honest counts)', !JSON.stringify(cockpit.body?.workCenterUtilization || []).match(/"(utilization|queue)":/) && !recs.some((r) => 'confidence' in r), JSON.stringify(busyRow));
+  check('the rebalance says why in counts', rebalance && /9 steps waiting/.test(rebalance.why), rebalance?.why);
   check('the scheduler at QA-L01 is not shown QA-L02 machines', !(cockpit.body?.workCenterUtilization || []).some((w) => w.id === far.code), 'QA-L02 saw listed');
 
   const rec = rebalance || { id: 1, title: `Rebalance ${busy.code} bottleneck`, action: `Move jobs to ${idle.code} (same type, lower utilization)` };

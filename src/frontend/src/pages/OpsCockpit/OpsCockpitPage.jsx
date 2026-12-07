@@ -401,10 +401,8 @@ function AIRecommendationsPanel({ recommendations = [], onRecommendationAction }
     try {
       const result = await acceptRecommendation(rec);
       setDismissedIds((prev) => new Set(prev).add(rec.id));
-      showSnackbar(
-        `✅ "${rec.title}" accepted${result.results?.length ? ` — ${result.results.length} action(s) executed` : ''}`,
-        'success'
-      );
+      // The server says what really changed; a recommendation that changed nothing is shown as a warning.
+      showSnackbar(result.message || `"${rec.title}" accepted`, result.changedCount === 0 ? 'warning' : 'success');
       if (onRecommendationAction) onRecommendationAction('accept', rec, result);
     } catch (err) {
       showSnackbar(`Failed to accept: ${err.message}`, 'error');
@@ -467,10 +465,8 @@ function AIRecommendationsPanel({ recommendations = [], onRecommendationAction }
         why: modifyValues.why,
       });
       setDismissedIds((prev) => new Set(prev).add(rec.id));
-      showSnackbar(
-        `✅ "${rec.title}" accepted with modifications${result.results?.length ? ` — ${result.results.length} action(s) executed` : ''}`,
-        'success'
-      );
+      // The server says what really changed; a recommendation that changed nothing is shown as a warning.
+      showSnackbar(result.message || `"${rec.title}" accepted`, result.changedCount === 0 ? 'warning' : 'success');
       if (onRecommendationAction) onRecommendationAction('modify', rec, result);
     } catch (err) {
       showSnackbar(`Failed to modify & accept: ${err.message}`, 'error');

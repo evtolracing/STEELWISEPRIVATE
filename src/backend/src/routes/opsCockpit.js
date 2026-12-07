@@ -8,6 +8,7 @@ import { Router } from 'express';
 import prisma from '../lib/db.js';
 import { AIProviderService } from '../services/ai/AIProviderService.js';
 import { JOB_NUMBER_PATTERN } from '../lib/jobNumbers.js';
+import { rebalance } from '../lib/queueMoves.js';
 
 const router = Router();
 const aiService = new AIProviderService();
@@ -189,7 +190,9 @@ router.get('/', async (req, res) => {
       }).length;
 
       // Dispatch ops on this work center
-      const runningOps = { length: opCount(wc.id, ['RUNNING', 'IN_PROGRESS']) };
+      // A step being worked is IN_PROCESS (lib/productionRules.js OPERATION_STATUSES); RUNNING and IN_PROGRESS are never written,
+      // so until 2026-12-07 a machine cutting a job read as idle.
+      const runningOps = { length: opCount(wc.id, ['IN_PROCESS', 'RUNNING', 'IN_PROGRESS']) };
       const pendingOps = { length: opCount(wc.id, ['PENDING', 'SCHEDULED']) };
 
       // Estimate utilization: running ops / capacity (simple heuristic)
@@ -581,46 +584,12 @@ router.post('/recommendations/accept', async (req, res) => {
 
     // ── Execute real actions based on recommendation type ────────
     if (recommendation.title?.includes('bottleneck') || recommendation.title?.includes('Rebalance')) {
-      // Rebalance: find jobs on bottlenecked work center, reassign to under-utilized
+      // Rebalance: the waiting work at the busy machine moves to the target, on the Shop Floor too (lib/queueMoves.js).
       const wcCodeMatch = recommendation.title.match(/(?:Rebalance\s+)(\S+)/);
-      if (wcCodeMatch) {
-        const bottleneckCode = wcCodeMatch[1];
-        const targetCodes = recommendation.action.match(/Move jobs to (.+?) \(/)?.[1]?.split(', ') || [];
-
-        if (targetCodes.length > 0) {
-          // Find the target work center
-          const targetWc = await prisma.workCenter.findFirst({ where: { code: targetCodes[0] } });
-          const bottleneckWc = await prisma.workCenter.findFirst({ where: { code: bottleneckCode } });
-
-          // Work only moves to a work center that can do it: online, the same kind, at the same branch.
-          const canTake = targetWc && bottleneckWc && targetWc.isActive && targetWc.type === bottleneckWc.type && targetWc.locationId === bottleneckWc.locationId;
-          if (targetWc && bottleneckWc && !canTake) {
-            results.push({ action: 'not reassigned', from: bottleneckCode, to: targetCodes[0], reason: !targetWc.isActive ? 'the target work center is offline' : targetWc.type !== bottleneckWc.type ? 'the target is a different kind of work center' : 'the target is at another branch' });
-          }
-          if (canTake) {
-            // Reassign up to 2 jobs from bottleneck to target
-            const jobsToMove = await prisma.job.findMany({
-              where: { workCenterId: bottleneckWc.id, status: { in: ['ORDERED', 'SCHEDULED'] } },
-              take: 2,
-              orderBy: { priority: 'desc' },
-            });
-
-            for (const job of jobsToMove) {
-              // Only a job that is still waiting to start is moved.
-              const moved = await prisma.job.updateMany({
-                where: { id: job.id, workCenterId: bottleneckWc.id, status: { in: ['ORDERED', 'SCHEDULED'] } },
-                data: { workCenterId: targetWc.id },
-              });
-              if (!moved.count) continue;
-              results.push({
-                action: 'reassigned',
-                jobNumber: job.jobNumber,
-                from: bottleneckCode,
-                to: targetCodes[0],
-              });
-            }
-          }
-        }
+      // The action as the person left it: "Accept with modifications" can name another target, and that is the one used.
+      const targetCodes = String(actionToExecute || '').match(/Move jobs to (.+?) \(/)?.[1]?.split(', ') || [];
+      if (wcCodeMatch && targetCodes.length > 0) {
+        results.push(...await rebalance(prisma, { fromCode: wcCodeMatch[1], toCode: targetCodes[0] }));
       }
     } else if (recommendation.title?.includes('Expedite')) {
       // Expedite: bump priority of the specific job
@@ -661,6 +630,7 @@ router.post('/recommendations/accept', async (req, res) => {
         category: 'WORKFLOW',
         eventType: 'AI_RECOMMENDATION_ACCEPTED',
         severity: 'INFO',
+        userId: req.user?.id || null,
         resourceType: 'RECOMMENDATION',
         resourceId: String(recommendation.id),
         action: 'ACCEPT',
@@ -674,9 +644,15 @@ router.post('/recommendations/accept', async (req, res) => {
       },
     });
 
+    // The answer says what really changed: a recommendation that changed nothing is not reported as executed.
+    const changed = results.filter((r) => ['reassigned', 'expedited', 'review_flagged'].includes(r.action));
+    const refused = results.filter((r) => r.reason).map((r) => r.reason);
     res.json({
       success: true,
-      message: `Recommendation "${recommendation.title}" accepted and executed`,
+      changedCount: changed.length,
+      message: changed.length
+        ? `Recommendation "${recommendation.title}" accepted: ${changed.map((r) => r.action === 'reassigned' ? `${r.jobNumber} moved to ${r.to}` : r.action === 'expedited' ? `${r.jobNumber} expedited` : `${r.coilCount} allocated coil(s) listed for review`).join('; ')}`
+        : `Recommendation "${recommendation.title}" noted. Nothing was changed${refused.length ? `: ${[...new Set(refused)].join('; ')}` : ''}.`,
       results,
       executedAction: actionToExecute,
     });
@@ -701,6 +677,7 @@ router.post('/recommendations/dismiss', async (req, res) => {
         category: 'WORKFLOW',
         eventType: 'AI_RECOMMENDATION_DISMISSED',
         severity: 'INFO',
+        userId: req.user?.id || null,
         resourceType: 'RECOMMENDATION',
         resourceId: String(recommendation.id),
         action: 'DISMISS',
@@ -797,6 +774,7 @@ Please explain:
         category: 'WORKFLOW',
         eventType: 'AI_RECOMMENDATION_EXPLAINED',
         severity: 'INFO',
+        userId: req.user?.id || null,
         resourceType: 'RECOMMENDATION',
         resourceId: String(recommendation.id),
         action: 'EXPLAIN',

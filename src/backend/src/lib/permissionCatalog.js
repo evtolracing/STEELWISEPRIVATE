@@ -183,6 +183,10 @@ const LEDGER_COMPANY_READS = /^\/api\/ledger\/(chart|periods|reconciliations|ext
 
 // Changing requests. First match wins. [test(path, method), area, action]; no action = by the request's method.
 const CHANGES = [
+  // Two requests under the ask-freely prefixes change things (AI audit, 2026-12-07): applying the AI schedule writes
+  // machines and times onto jobs, so it is a scheduling run; resetting the AI usage figures is a system setting.
+  [(p) => p === '/api/v1/ai/work-order-optimize/apply', 'dispatch', 'edit'],
+  [(p, m) => p === '/api/ai/usage' && m === 'DELETE', 'admin', 'create'],
   [(p) => any(p, ASK_FREELY) || p === '/api/ops-cockpit/recommendations/explain', null],
   [(p) => any(p, ['/api/pos/quick-sale/lookup', '/api/pos/quick-sale/price']), 'counterSales', 'ask'],
   [(p) => any(p, ['/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest']), 'recipes', 'ask'],

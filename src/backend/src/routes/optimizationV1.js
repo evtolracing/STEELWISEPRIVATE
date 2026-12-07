@@ -6,6 +6,7 @@
 import { Router } from 'express';
 import prisma from '../lib/db.js';
 import { lockedOut } from '../lib/workCenterGuard.js';
+import { moveJobWork } from '../lib/queueMoves.js';
 import { planSchedule, minutesPerDay, jobBranch, estimateOf, applyError } from '../lib/capacityPlan.js';
 
 const router = Router();
@@ -135,10 +136,12 @@ router.post('/apply', async (req, res) => {
     // the job must still be waiting to start, and the work center must be online, of the right kind and at the job's branch.
     const [existingJobs, existingWcs] = await Promise.all([
       prisma.job.findMany({ where: { id: { in: ids } }, select: { id: true, status: true, operationType: true, orderId: true, workCenterId: true, order: { select: { locationId: true } }, workCenter: { select: { locationId: true } }, createdBy: { select: { homeLocationId: true } } } }),
-      prisma.workCenter.findMany({ where: { id: { in: wcIds } }, select: { id: true, isActive: true, type: true, locationId: true } }),
+      prisma.workCenter.findMany({ where: { id: { in: wcIds } }, select: { id: true, code: true, name: true, isActive: true, type: true, locationId: true, capacity: true, capabilities: true } }),
     ]);
     const jobById = new Map(existingJobs.map(j => [j.id, j]));
-    const wcById = new Map(existingWcs.map(w => [w.id, w]));
+    // A machine locked out for maintenance, or on a safety or quality hold, is offline here as in the preview.
+    const locked = await lockedOut(prisma, existingWcs.map((w) => w.id));
+    const wcById = new Map(existingWcs.map(w => [w.id, locked[w.id] ? { ...w, isActive: false } : w]));
     const date = (v) => (v ? new Date(v) : undefined);
 
     const accepted = [];
@@ -155,20 +158,40 @@ router.post('/apply', async (req, res) => {
       accepted.push(j);
     }
     // Saved only if the job is still waiting to start at that moment.
+    // The job's waiting steps follow it to the chosen machine, so the Shop Floor queue shows the new schedule
+    // (lib/queueMoves.js; until 2026-12-07 only the job's own machine changed and the floor never saw it).
     let applied = 0;
+    let stepsMoved = 0;
     if (accepted.length) {
-      const results = await prisma.$transaction(accepted.map((j) => prisma.job.updateMany({
-        where: { id: j.id, status: { in: ['ORDERED', 'SCHEDULED'] } },
-        data: { ...(j.workCenterId ? { workCenterId: j.workCenterId } : {}), scheduledStart: date(j.scheduledStart), scheduledEnd: date(j.scheduledEnd) },
-      })));
+      const results = await prisma.$transaction(async (tx) => {
+        const out = [];
+        for (const j of accepted) {
+          const r = await tx.job.updateMany({
+            where: { id: j.id, status: { in: ['ORDERED', 'SCHEDULED'] } },
+            data: { ...(j.workCenterId ? { workCenterId: j.workCenterId } : {}), scheduledStart: date(j.scheduledStart), scheduledEnd: date(j.scheduledEnd) },
+          });
+          if (r.count && j.workCenterId) stepsMoved += (await moveJobWork(tx, j.id, wcById.get(j.workCenterId))).steps;
+          out.push(r);
+        }
+        return out;
+      }, { timeout: 60000, maxWait: 20000 });
       results.forEach((r, i) => { if (r.count) applied += 1; else skipped.push({ id: accepted[i].id, reason: 'Job was started or changed a moment ago' }); });
     }
     const updates = { length: applied };
+    // Who applied the AI schedule, and to what, is in the audit log like every other AI action.
+    if (applied) {
+      await prisma.auditLog.create({ data: {
+        category: 'WORKFLOW', eventType: 'AI_SCHEDULE_APPLIED', severity: 'INFO', action: 'UPDATE', userId: req.user?.id || null,
+        resourceType: 'Job', resourceId: accepted.length === 1 ? accepted[0].id : 'schedule',
+        details: { applied, stepsMoved, jobs: accepted.map((j) => ({ id: j.id, workCenterId: j.workCenterId || null, scheduledStart: j.scheduledStart || null, scheduledEnd: j.scheduledEnd || null })).slice(0, 200), skipped: skipped.length },
+      } }).catch((e) => console.error(JSON.stringify({ level: 'error', msg: 'ai_schedule_audit_failed', kind: e?.name || 'Error' })));
+    }
 
     res.json({
       success: true,
       message: `Applied schedule to ${updates.length} jobs`,
       appliedCount: updates.length,
+      stepsMoved,
       skipped,
     });
   } catch (error) {

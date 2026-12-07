@@ -1081,6 +1081,9 @@ router.post('/:id/status', async (req, res) => {
       });
     });
     if (!updatedJob) return res.status(409).json({ error: 'This job was changed by someone else a moment ago. Reload it and try again.' });
+    // The tag the new status needs is queued here too, as on the boards (PATCH): the assistant and the job screens move
+    // jobs through this route, and their moves queued no tag (AI audit, 2026-12-07). One waiting tag per kind per job.
+    if (updatedJob.status !== job.status) onJobStatusChange(updatedJob, updatedJob.status, job.status).catch((e) => console.error('[PrintAutomation] status hook error:', e.message));
     res.json({ ...mapJobForFrontend(updatedJob), ...placementOf(placed) });
   } catch (error) {
     if (error?.refused) return res.status(error.status === 400 ? 409 : error.status).json({ error: error.message });

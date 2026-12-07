@@ -82,6 +82,8 @@ const MANAGER_ONLY = [
 ];
 // First match wins. [test, groups allowed, what to tell everyone else]
 const WRITE_RULES = [
+  // Applying the AI schedule writes machines and times onto jobs: the same people as a dispatch run (AI audit, 2026-12-07).
+  [(p) => p === '/api/v1/ai/work-order-optimize/apply', ['PRODUCTION_MANAGER', 'SCHEDULER', 'WORKCENTER_LEAD'], 'Applying a schedule', 'the production manager, a scheduler or a work center lead'],
   // Phase 9.5: the financial ledger. No department may change it; managers and leadership pass here and the route then narrows them to the CFO, the owner and administrators.
   [(p) => under(p, '/api/ledger'), [], 'The financial ledger', 'the CFO'],
   [(p) => /^\/api\/orders\/[^/]+\/allocate$/.test(p), ['sales', 'warehouse', 'production'], 'Reserving stock for an order'],
@@ -139,6 +141,7 @@ const WRITE_RULES = [
   [(p) => under(p, '/api/ops-cockpit') && !p.endsWith('/explain'), ['PRODUCTION_MANAGER', 'SCHEDULER', 'INVENTORY_MANAGER'], 'Operations recommendations', 'the production manager, a scheduler or the inventory manager'],
 ];
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const SYSTEM_ADMINS = new Set(['SUPER_ADMIN', 'TENANT_OWNER', 'ADMIN']);
 
 // Some records answer at two addresses (app.js mounts the same routes twice). The rules are
 // written for the first address; a request to the second is judged as if it came to the first.
@@ -153,6 +156,9 @@ export const ASK_ONLY_PREFIXES = [
   '/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest', '/api/v1/pipeline/simulate', '/api/ops-cockpit/recommendations/explain',
 ];
 
+// Requests under the ask-only prefixes that do change something: they follow WRITE_RULES like any other change.
+const CHANGES_UNDER_ASK = [(p) => p === '/api/v1/ai/work-order-optimize/apply', (p, m) => p === '/api/ai/usage' && m === 'DELETE'];
+
 /** The department rule a changing request falls under, or null when the area has none. Used by the coverage check. */
 export const writeRuleFor = (rawPath, method) => { const path = ruledPath(rawPath); if (MANAGER_ONLY.some((re) => re.test(path))) return 'manager only'; const r = WRITE_RULES.find(([test]) => test(path, method)); return r ? r[2] : null; };
 
@@ -161,9 +167,11 @@ export function staffWriteDenial(role, rawPath, method) {
   if (READ_METHODS.has(method)) return null;
   const path = ruledPath(rawPath);
   const group = staffGroupOf(role);
+  // Resetting the AI usage figures is a system setting, like the rest of /api/admin: system administrators only.
+  if (path === '/api/ai/usage' && method === 'DELETE') return SYSTEM_ADMINS.has(role) ? null : 'Resetting the AI usage figures is for a system administrator.';
   if (group === 'admin' || group === 'leadership') return null;
   if (group === 'readOnly') {
-    return ASK_ONLY_PREFIXES.some((p) => under(path, p)) ? null : `Your role (${role}) can view records and cannot change them.`;
+    return ASK_ONLY_PREFIXES.some((p) => under(path, p)) && !CHANGES_UNDER_ASK.some((test) => test(path, method)) ? null : `Your role (${role}) can view records and cannot change them.`;
   }
   if (MANAGER_ONLY.some((re) => re.test(path))) {
     return MONEY_MANAGERS.has(role) ? null : 'Credits, refunds, cancelling an invoice, voiding a sale, recording a lost load and changing tax rates need a manager.';

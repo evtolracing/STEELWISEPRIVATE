@@ -70,7 +70,6 @@ import operationsRoutes from './routes/operationsRoutes.js';
 import orderHubRoutes from './routes/orderHubRoutes.js';
 import aiOrderHubRoutes from './routes/aiOrderHubRoutes.js';
 import ingestRoutes from './routes/ingestRoutes.js';
-import pipelineRoutes from './routes/pipelineRoutes.js';
 import stopWorkRoutes from './routes/stopWork.js';
 import safetyRoutes from './routes/safety.js';
 import intakeOrderRoutes from './routes/intakeOrders.js';
@@ -299,9 +298,6 @@ app.use('/api/v1/operations', operationsRoutes);
 app.use('/api/v1', orderHubRoutes);
 app.use('/api/v1/ai', aiOrderHubRoutes);
 app.use('/api/v1/ingest', ingestRoutes);
-
-// Pipeline Orchestrator
-app.use('/api/v1/pipeline', pipelineRoutes);
 
 // Safety Module
 app.use('/api/safety/stop-work', stopWorkRoutes);

@@ -50,7 +50,7 @@ const writes = discovery.backend.endpoints.filter((e) => e.method !== 'GET' && !
 const urlOf = (e) => e.full.replace(/:[A-Za-z_]+\??/g, FAKE);
 const PARTNER = ['/api/v1/partner'];
 // Asking the assistant, pricing a basket or checking a form changes no record. These stay open to read-only roles.
-const ASK_ONLY = ['/api/auth', '/api/ai', '/api/v1/ai', '/api/pricing', '/api/ops-cockpit/recommendations/explain', '/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest', '/api/pos/quick-sale/lookup', '/api/pos/quick-sale/price', '/api/v1/pipeline/simulate'];
+const ASK_ONLY = ['/api/auth', '/api/ai', '/api/v1/ai', '/api/pricing', '/api/ops-cockpit/recommendations/explain', '/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest', '/api/pos/quick-sale/lookup', '/api/pos/quick-sale/price'];
 
 // 1 ─ Read-only roles change nothing
 {
@@ -91,7 +91,7 @@ const ASK_ONLY = ['/api/auth', '/api/ai', '/api/v1/ai', '/api/pricing', '/api/op
 
 // 3 ─ Empty body to every write route as an admin
 {
-  const SKIP = ['/api/ai', '/api/v1/ai', '/api/v1/ingest', '/api/v1/pipeline', '/api/auth', '/api/admin/seed-demo', '/api/pos/quick-sale/email-receipt', '/api/pos/quick-sale/sms-receipt', '/api/v1/partner', '/api/assets/seed-from-work-centers'];
+  const SKIP = ['/api/ai', '/api/v1/ai', '/api/v1/ingest', '/api/auth', '/api/admin/seed-demo', '/api/pos/quick-sale/email-receipt', '/api/pos/quick-sale/sms-receipt', '/api/v1/partner', '/api/assets/seed-from-work-centers'];
   const crashes = []; const saved = []; const byStatus = {}; let tested = 0;
   for (const e of writes) {
     if (under(e.full, SKIP) || /^(POST|DELETE) \/api\/ai/.test(e.key)) continue;

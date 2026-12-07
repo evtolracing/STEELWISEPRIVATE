@@ -118,10 +118,6 @@ export async function searchContacts(params = {}) {
   return rows.map(contactOut);
 }
 
-export async function listContacts() {
-  return searchContacts();
-}
-
 // ============================================================================
 // RFQ HELPERS
 // ============================================================================
@@ -232,11 +228,6 @@ export async function listQuotes(params = {}) {
   if (params.rfqId) where.rfqId = params.rfqId;
   const rows = await db().intakeQuote.findMany({ where, orderBy: { createdAt: 'desc' }, take: 500 });
   return rows.map(quoteOut);
-}
-
-export async function updateQuote(id, data) {
-  const result = await db().intakeQuote.updateMany({ where: { id }, data });
-  return result.count ? findQuoteById(id) : null;
 }
 
 export async function acceptQuote(quoteId) {
@@ -419,9 +410,4 @@ export async function saveJob(job) {
   if (job.locationId) data.locationId = job.locationId;
   const result = await db().intakeJob.updateMany({ where: { id: job.id }, data });
   return result.count ? findJobById(job.id) : null;
-}
-
-export async function updateJobStatus(jobId, status) {
-  const result = await db().intakeJob.updateMany({ where: { id: jobId }, data: { status } });
-  return result.count ? findJobById(jobId) : null;
 }

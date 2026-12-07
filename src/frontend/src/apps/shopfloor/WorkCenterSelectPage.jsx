@@ -15,7 +15,6 @@ import {
   Grid,
   FormControl,
   InputLabel,
-  Select,
   MenuItem,
   Avatar,
   Chip,
@@ -64,6 +63,7 @@ import CreateWorkCenterDialog from './CreateWorkCenterDialog'
 import ManageWorkCenterTypesDialog from './ManageWorkCenterTypesDialog'
 import { ask } from '../../utils/ask'
 import { dispatchMessage } from './dispatchMessage'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 function WorkCenterSelectPage() {
   const { user } = useAuth()
@@ -320,7 +320,7 @@ function WorkCenterSelectPage() {
           </Button>
           <FormControl size="small" sx={{ minWidth: 150 }}>
             <InputLabel id="shopfloor-location-label">Location</InputLabel>
-            <Select
+            <SearchableSelect
               labelId="shopfloor-location-label"
               value={selectedLocation}
               label="Location"
@@ -334,11 +334,11 @@ function WorkCenterSelectPage() {
                   </Stack>
                 </MenuItem>
               ))}
-            </Select>
+            </SearchableSelect>
           </FormControl>
           <FormControl size="small" sx={{ minWidth: 140 }}>
             <InputLabel id="shopfloor-division-label">Division</InputLabel>
-            <Select
+            <SearchableSelect
               labelId="shopfloor-division-label"
               value={divisionFilter}
               label="Division"
@@ -349,7 +349,7 @@ function WorkCenterSelectPage() {
               {divisionsData.filter((d) => d.isActive !== false).map((d) => (
                 <MenuItem key={d.id} value={d.id}>{d.label || d.id}</MenuItem>
               ))}
-            </Select>
+            </SearchableSelect>
           </FormControl>
           <Button
             variant="contained"

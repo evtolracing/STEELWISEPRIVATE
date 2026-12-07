@@ -12,6 +12,7 @@ import {
 import { Add as AddIcon, Refresh as RefreshIcon, Search as SearchIcon } from '@mui/icons-material'
 import client from '../../api/client'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 export const SHIPMENT_STATUS_LABELS = { PENDING: 'Not yet loaded', LOADING: 'Loading', IN_TRANSIT: 'On the road', DELIVERED: 'Delivered', EXCEPTION: 'Problem', LOST: 'Lost', CANCELLED: 'Cancelled' }
 const STATUS_COLORS = { PENDING: 'default', LOADING: 'info', IN_TRANSIT: 'primary', DELIVERED: 'success', EXCEPTION: 'error', LOST: 'error', CANCELLED: 'default' }
@@ -119,9 +120,9 @@ function NewShipmentDialog({ open, onClose, onCreated, startWith = '' }) {
             </TableContainer>
             <Grid container spacing={2} sx={{ mt: 0.5 }}>
               <Grid item xs={12} sm={4}>
-                <TextField select fullWidth size="small" label="Ships from" value={form.fromLocationId} onChange={(e) => setForm((f) => ({ ...f, fromLocationId: e.target.value }))}>
+                <SearchableTextField fullWidth size="small" label="Ships from" value={form.fromLocationId} onChange={(e) => setForm((f) => ({ ...f, fromLocationId: e.target.value }))}>
                   {locations.map((l) => <MenuItem key={l.id} value={l.id}>{l.code}{l.name && l.name !== l.code ? `: ${l.name}` : ''}</MenuItem>)}
-                </TextField>
+                </SearchableTextField>
               </Grid>
               <Grid item xs={12} sm={4}><TextField fullWidth size="small" label="Carrier" value={form.carrierName} onChange={(e) => setForm((f) => ({ ...f, carrierName: e.target.value }))} inputProps={{ maxLength: 100 }} /></Grid>
               <Grid item xs={12} sm={4}><TextField fullWidth size="small" label="Bill of lading number" value={form.bolNumber} onChange={(e) => setForm((f) => ({ ...f, bolNumber: e.target.value }))} inputProps={{ maxLength: 60 }} /></Grid>

@@ -58,7 +58,7 @@ function NewRfqDialog({ onClose, onSaved }) {
   const [busy, setBusy] = useState(false)
 
   const searchCustomers = useCallback((search) => {
-    client.get('/customers', { params: { search: search || undefined, limit: 25 } })
+    client.get('/customers', { params: { search: search || undefined, limit: 100 } })
       .then((r) => setCustomers(r.data?.data || r.data?.customers || (Array.isArray(r.data) ? r.data : [])))
       .catch(() => setCustomers([]))
   }, [])

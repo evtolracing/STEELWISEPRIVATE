@@ -50,6 +50,7 @@ import { getContractPricing } from '../../services/intakePricingApi'
 import useMobileMode from '../../hooks/useMobileMode'
 import useSellingBranches from '../../hooks/useSellingBranches'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 const DIVISIONS = ['METALS', 'PLASTICS', 'SUPPLIES', 'OUTLET']
 const PRIORITIES = ['STANDARD', 'RUSH', 'HOT']
@@ -317,9 +318,9 @@ export default function MobileRepIntakePage() {
             <Grid item xs={6}>
               <FormControl fullWidth>
                 <InputLabel>Location</InputLabel>
-                <Select value={location} onChange={e => setLocation(e.target.value)} label="Location" sx={{ minHeight: 52 }}>
+                <SearchableSelect value={location} onChange={e => setLocation(e.target.value)} label="Location" sx={{ minHeight: 52 }}>
                   {branches.map(b => <MenuItem key={b.id} value={b.code}>{b.name || b.code}</MenuItem>)}
-                </Select>
+                </SearchableSelect>
               </FormControl>
             </Grid>
             <Grid item xs={6}>

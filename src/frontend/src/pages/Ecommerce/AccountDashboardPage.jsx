@@ -8,8 +8,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import {
-  Box, Typography, Container, Paper, Grid, Chip, Button,
-  Select, MenuItem, FormControl, InputLabel, CircularProgress,
+  Box, Typography, Container, Paper, Grid, Chip, Button, MenuItem, FormControl, InputLabel, CircularProgress,
   Avatar, Alert, Breadcrumbs, Link as MuiLink,
   LinearProgress, alpha, Table, TableBody, TableCell, TableHead, TableRow,
 } from '@mui/material'
@@ -33,6 +32,7 @@ import {
   listAccountOrders, listAccountShipments, listAccountDocuments, downloadDocument, exportOrdersCSV, DOC_TYPE_LABELS,
 } from '../../services/customerAccountApi'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 function fmtCurrency(n) {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n || 0)
@@ -163,10 +163,10 @@ export default function AccountDashboardPage() {
         {canViewAll && branches.length > 1 && (
           <FormControl size="small" sx={{ minWidth: 220 }}>
             <InputLabel>Location</InputLabel>
-            <Select value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)} label="Location" data-testid="account-branch">
+            <SearchableSelect value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)} label="Location" data-testid="account-branch">
               <MenuItem value="">All locations</MenuItem>
               {branches.map(b => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
-            </Select>
+            </SearchableSelect>
           </FormControl>
         )}
       </Box>

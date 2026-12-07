@@ -20,6 +20,7 @@ import {
 import { Link } from 'react-router-dom'
 import { listAccountShipments } from '../../services/customerAccountApi'
 import useEnterpriseAccount from '../../hooks/useEnterpriseAccount'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 const STATUS_CFG = {
   DELIVERED:  { color: 'success', icon: <CheckCircle />,    label: 'Delivered' },
@@ -95,10 +96,10 @@ export default function AccountShipmentsPage() {
           </FormControl>
           <FormControl size="small" sx={{ minWidth: 140 }}>
             <InputLabel>Branch</InputLabel>
-            <Select value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)} label="Branch">
+            <SearchableSelect value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)} label="Branch">
               <MenuItem value="">All Branches</MenuItem>
               {branches.map(b => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
-            </Select>
+            </SearchableSelect>
           </FormControl>
           <IconButton aria-label="Refresh" onClick={load} size="small"><Refresh /></IconButton>
         </Box>

@@ -9,7 +9,6 @@ import {
   Grid,
   FormControl,
   InputLabel,
-  Select,
   MenuItem,
   Box,
   Typography,
@@ -28,6 +27,7 @@ import {
 } from '@mui/icons-material';
 import { createUser, updateUser, getUserLocations, getUserDivisions, getRoleCategory } from '../../api/users';
 import client from '../../api/client';
+import { SearchableSelect } from '../../components/common/SearchableSelect';
 
 const isCustomerRole = (role) => String(role || '').startsWith('CUSTOMER_');
 
@@ -278,7 +278,7 @@ export default function UserFormDialog({ open, onClose, user, roleEnums = [] }) 
           <Grid item xs={12} sm={6}>
             <FormControl fullWidth size="small" required>
               <InputLabel>Role</InputLabel>
-              <Select
+              <SearchableSelect
                 value={formData.role}
                 onChange={handleChange('role')}
                 label="Role"
@@ -291,7 +291,7 @@ export default function UserFormDialog({ open, onClose, user, roleEnums = [] }) 
                     </MenuItem>
                   ))
                 ])}
-              </Select>
+              </SearchableSelect>
             </FormControl>
             <Typography variant="caption" color="text.secondary">
               Category: {getRoleCategory(formData.role)}
@@ -337,7 +337,7 @@ export default function UserFormDialog({ open, onClose, user, roleEnums = [] }) 
           <Grid item xs={12} sm={6}>
             <FormControl fullWidth size="small">
               <InputLabel>Home Location</InputLabel>
-              <Select
+              <SearchableSelect
                 value={formData.homeLocationId}
                 onChange={handleChange('homeLocationId')}
                 label="Home Location"
@@ -348,7 +348,7 @@ export default function UserFormDialog({ open, onClose, user, roleEnums = [] }) 
                     {loc.name} ({loc.code})
                   </MenuItem>
                 ))}
-              </Select>
+              </SearchableSelect>
             </FormControl>
           </Grid>
           

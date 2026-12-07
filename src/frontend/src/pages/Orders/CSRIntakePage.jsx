@@ -44,6 +44,7 @@ import useDemandShaping from '../../hooks/useDemandShaping'
 import UnsavedWorkGuard from '../../components/common/UnsavedWorkGuard'
 import { orderProblems, unpricedLines } from './intakeChecks'
 import { ask } from '../../utils/ask'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 const DIVISIONS = ['METALS', 'PLASTICS', 'SUPPLIES', 'OUTLET']
 const PRIORITIES = ['STANDARD', 'RUSH', 'HOT', 'EMERGENCY']
@@ -431,9 +432,9 @@ export default function CSRIntakePage() {
               <Grid item xs={6} sm={3}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Location</InputLabel>
-                  <Select value={location} label="Location" onChange={e => setLocation(e.target.value)}>
+                  <SearchableSelect value={location} label="Location" onChange={e => setLocation(e.target.value)}>
                     {branches.map(b => <MenuItem key={b.id} value={b.code}>{b.name || b.code}{b.state ? ` (${b.state})` : ''}</MenuItem>)}
-                  </Select>
+                  </SearchableSelect>
                 </FormControl>
               </Grid>
               <Grid item xs={6} sm={3}>

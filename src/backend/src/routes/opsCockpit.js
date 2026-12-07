@@ -278,24 +278,24 @@ router.get('/', async (req, res) => {
     // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     // 5. DAY COMPLETION FORECAST
     // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    const todayDueJobs = activeJobs.filter(j => {
-      const due = j.scheduledEnd || j.dueDate;
-      return due && new Date(due) <= endOfDay;
-    });
-    const totalDueToday = todayDueJobs.length || activeJobs.length;
+    // Today's jobs as counts, not a probability (owner, 2026-12-07: "YES" to treating the day forecast like machine load).
+    // The old figure started at 95% and took off fixed points per risk; nothing in it was measured.
+    const dueOf = (j) => j.scheduledEnd || j.dueDate;
+    const dueToday = activeJobs.filter(j => dueOf(j) && new Date(dueOf(j)) < endOfDay);
     const completedToday = allJobs.filter(j =>
       ['SHIPPED', 'COMPLETED'].includes(j.status) &&
       j.actualEnd && new Date(j.actualEnd) >= startOfDay
     ).length;
+    const countIn = (statuses) => dueToday.filter(j => statuses.includes(j.status)).length;
 
-    // Calculate probability based on current progress + risk factors
+    // What stands in the way today, as facts.
     const riskFactors = [];
     const bottleneckWcs = wcUtilization.filter(wc => wc.status === 'bottleneck');
     if (bottleneckWcs.length > 0) {
       riskFactors.push(`${bottleneckWcs.map(w => w.id).join(', ')} with a long queue while a machine of the same kind has a shorter one`);
     }
     if (hotJobs.length > 0) {
-      riskFactors.push(`${hotJobs.length} job(s) with tight deadlines`);
+      riskFactors.push(`${hotJobs.length} job(s) overdue or due within 3 hours`);
     }
     if (qcHolds.length > 0) {
       riskFactors.push(`${qcHolds.length} QC hold(s) blocking progress`);
@@ -305,30 +305,16 @@ router.get('/', async (req, res) => {
       riskFactors.push(`${heldCoils} coil(s) on hold`);
     }
 
-    const riskPenalty = (hotJobs.length * 5) + (bottleneckWcs.length * 8) + (qcHolds.length * 3) + (heldCoils * 2);
-    const baseProbability = totalDueToday > 0
-      ? Math.min(95, Math.round(((totalDueToday - hotJobs.length) / totalDueToday) * 100))
-      : 85;
-    const probability = Math.max(20, baseProbability - riskPenalty);
-
     const forecast = {
-      probability,
-      totalJobs: totalDueToday,
+      dueToday: dueToday.length,
+      overdue: dueToday.filter(j => new Date(dueOf(j)) < now).length,
+      notStarted: countIn(['ORDERED', 'SCHEDULED']),
+      inProcess: countIn(['IN_PROCESS']),
+      inQualityOrPacking: countIn(['WAITING_QC', 'PACKAGING']),
+      readyToShip: countIn(['READY_TO_SHIP']),
+      onHold: countIn(['ON_HOLD']),
       completedToday,
-      scenarios: {
-        best: { jobs: totalDueToday, percent: 100, label: riskFactors.length === 0 ? 'Likely' : 'Unlikely' },
-        expected: {
-          jobs: Math.round(totalDueToday * probability / 100),
-          percent: probability,
-          label: 'Most Likely',
-        },
-        worst: {
-          jobs: Math.max(0, Math.round(totalDueToday * (probability - 20) / 100)),
-          percent: Math.max(0, probability - 20),
-          label: riskFactors.length > 2 ? 'Possible' : 'Unlikely',
-        },
-      },
-      risks: riskFactors.length > 0 ? riskFactors : ['No significant risk factors detected'],
+      risks: riskFactors.length > 0 ? riskFactors : ['Nothing on hold, overdue or queued unevenly'],
     };
 
     // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

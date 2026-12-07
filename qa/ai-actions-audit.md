@@ -5,9 +5,9 @@ STEELWISE was found in the code, run end to end on the local QA database (`steel
 for: does it do what its label says, does it follow the real workflow, does it change the right records and nothing
 else, are permissions respected, and does the result show where it should.
 
-Evidence: `qa/sim/ai-actions.mjs` (56 checks, run by `qa/tools/run-gates.sh`), `qa/sim/assistant-lookups.mjs`
+Evidence: `qa/sim/ai-actions.mjs` (57 checks, run by `qa/tools/run-gates.sh`), `qa/sim/assistant-lookups.mjs`
 (35 checks), `qa/sim/start-to-floor.mjs` (19 checks), `src/backend/test/aiActions.test.js` (5 tests).
-Run against the code before the fixes, 13 of the checks failed; after them all pass (56 checks with AI-12). The full gate (`qa/tools/run-gates.sh`) ran in a cloud session on 2026-12-07: unit tests 803/803, build passes, every other step as before; two assistant checks that picked their test order from the first page of orders were repaired and pass on a fresh database and after three cycles.
+Run against the code before the fixes, 13 of the checks failed; after them all pass (57 checks with AI-12 and AI-13). The full gate (`qa/tools/run-gates.sh`) ran in a cloud session on 2026-12-07: unit tests 803/803, build passes, every other step as before; two assistant checks that picked their test order from the first page of orders were repaired and pass on a fresh database and after three cycles.
 
 ## Each action and where it stands
 
@@ -51,6 +51,7 @@ Run against the code before the fixes, 13 of the checks failed; after them all p
 | AI-09 | P2 | Apply ignored a machine out of service or locked out. | Locked machines are offline in Apply, as in Preview. | ai-actions: "cannot put work on a saw that is out of service" |
 | AI-10 | P3 | Anyone could reset the AI usage figures. | System administrators only. | ai-actions; unit test |
 | AI-12 | P2 | Ops Cockpit load showed made-up %, hours and confidence. | Counts of waiting and running steps; long queue judged against same-kind machines at the branch; no confidence figure. | ai-actions: four load checks (fail without the change) |
+| AI-13 | P2 | Ops Cockpit "Day Completion Forecast" showed a made-up probability and best/expected/worst scenarios; with nothing due today it counted every open job as today's target. | Today's Jobs: open jobs due today by where they are, how many are past due, how many finished today, and the facts in the way (owner, 2026-12-07). | ai-actions: "today's jobs are counts" (fails without the change) |
 | AI-11 | P2 | Price override recorded as whoever the form named. | The signed-in person. | ai-actions |
 
 ## Limits found, not changed
@@ -61,6 +62,6 @@ Run against the code before the fixes, 13 of the checks failed; after them all p
 
 ## Decisions for the owner
 
-1. **Ops Cockpit figures**: decided 2026-12-07, show honest counts (done, AI-12). The day-completion "probability" on the same screen is also a formula, not a measurement; not changed here.
+1. **Ops Cockpit figures**: decided 2026-12-07, show honest counts (done, AI-12). The day-completion "probability" is replaced by counts too (owner's "YES", 2026-12-07, AI-13).
 2. **Expedite wording** "assign dedicated operator": nothing assigns an operator. For the expedite thread.
 3. **Price recommendation and override API**: no screen uses them. Keep for a future screen, or retire.

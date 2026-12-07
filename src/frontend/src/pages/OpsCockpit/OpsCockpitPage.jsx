@@ -14,7 +14,6 @@ import {
   Chip,
   IconButton,
   Button,
-  LinearProgress,
   Tooltip,
   Badge,
   Alert,
@@ -303,58 +302,50 @@ function ExceptionFeed({ exceptions = [] }) {
 // DAY COMPLETION FORECAST
 // ============================================
 function DayCompletionForecast({ forecast = {} }) {
-  const probability = forecast.probability ?? 0;
-  const totalJobs = forecast.totalJobs ?? 0;
-  const completedToday = forecast.completedToday ?? 0;
-  const scenarios = forecast.scenarios || {
-    best: { jobs: 0, percent: 0, label: '-' },
-    expected: { jobs: 0, percent: 0, label: '-' },
-    worst: { jobs: 0, percent: 0, label: '-' },
-  };
+  // Counts, not a probability (owner, 2026-12-07): no part of the old percentage was measured.
+  const n = (v) => v ?? 0;
+  const rows = [
+    ['Not started', n(forecast.notStarted)],
+    ['On the shop floor', n(forecast.inProcess)],
+    ['In inspection or packing', n(forecast.inQualityOrPacking)],
+    ['Ready to ship', n(forecast.readyToShip)],
+    ['On hold', n(forecast.onHold)],
+  ];
   const risks = forecast.risks || [];
 
   return (
     <Paper sx={{ p: 2 }}>
-      <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>Day Completion Forecast</Typography>
+      <Typography variant="h6" fontWeight={600} sx={{ mb: 0.5 }}>Today's Jobs</Typography>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
+        Open jobs due by the end of today, by where they are now. Jobs finished today are counted separately.
+      </Typography>
 
-      <Box sx={{ textAlign: 'center', mb: 3 }}>
-        <Typography variant="body2" color="text.secondary" gutterBottom>
-          TODAY'S TARGET: {totalJobs} jobs • {completedToday} completed so far
-        </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'center' }}>
-          <Box sx={{ flex: 1, maxWidth: 400 }}>
-            <LinearProgress
-              variant="determinate"
-              value={probability}
-              sx={{ height: 24, borderRadius: 12 }}
-              color={probability >= 80 ? 'success' : probability >= 60 ? 'warning' : 'error'}
-            />
-          </Box>
-          <Typography variant="h4" fontWeight={700} color={probability >= 80 ? 'success.main' : probability >= 60 ? 'warning.main' : 'error.main'}>
-            {probability}%
-          </Typography>
+      <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap', mb: 2 }}>
+        <Box>
+          <Typography variant="h4" fontWeight={700}>{n(forecast.dueToday)}</Typography>
+          <Typography variant="body2" color="text.secondary">still open, due today</Typography>
         </Box>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-          Confidence: {probability}% likely to complete all {totalJobs} jobs by EOD
-        </Typography>
+        <Box>
+          <Typography variant="h4" fontWeight={700} color={n(forecast.overdue) ? 'error.main' : 'text.primary'}>{n(forecast.overdue)}</Typography>
+          <Typography variant="body2" color="text.secondary">of them past due</Typography>
+        </Box>
+        <Box>
+          <Typography variant="h4" fontWeight={700} color="success.main">{n(forecast.completedToday)}</Typography>
+          <Typography variant="body2" color="text.secondary">finished today</Typography>
+        </Box>
       </Box>
 
-      <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>Scenario Breakdown</Typography>
+      <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>Where today's open jobs are</Typography>
       <Stack spacing={0.5} sx={{ mb: 2 }}>
-        {[
-          { key: 'best', label: 'Best case:', chipColor: 'success' },
-          { key: 'expected', label: 'Expected:', chipColor: 'warning' },
-          { key: 'worst', label: 'Worst case:', chipColor: 'error' },
-        ].map(({ key, label, chipColor }) => (
-          <Box key={key} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        {rows.map(([label, count]) => (
+          <Box key={label} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Typography variant="body2">{label}</Typography>
-            <Chip label={`${scenarios[key].jobs}/${totalJobs} — ${scenarios[key].percent}%`} size="small" color={chipColor} />
-            <Typography variant="caption" color="text.secondary">[{scenarios[key].label}]</Typography>
+            <Typography variant="body2" fontWeight={600}>{count}</Typography>
           </Box>
         ))}
       </Stack>
 
-      <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>Risk Factors</Typography>
+      <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>What stands in the way</Typography>
       <Stack spacing={0.5}>
         {risks.map((risk, idx) => (
           <Typography key={idx} variant="body2" color="text.secondary">• {risk}</Typography>

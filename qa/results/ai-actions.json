@@ -1,7 +1,7 @@
 {
   "suite": "ai-actions",
-  "at": "2026-12-07T14:25:03.748Z",
-  "passed": 56,
+  "at": "2026-12-07T18:37:35.068Z",
+  "passed": 57,
   "failed": 0,
   "checks": [
     {
@@ -22,6 +22,10 @@
     },
     {
       "name": "machine load carries no made-up percentage, queue hours or confidence (owner, 2026-12-07: show honest counts)",
+      "ok": true
+    },
+    {
+      "name": "today's jobs are counts with no made-up probability or scenarios (owner, 2026-12-07)",
       "ok": true
     },
     {

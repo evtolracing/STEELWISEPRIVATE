@@ -74,7 +74,7 @@ try {
   };
   // Ten planned jobs queued at the busy saw (it reads as a bottleneck), one of them already cutting there.
   const queued = [];
-  for (let i = 0; i < 9; i += 1) queued.push(await mkJob({ workCenterId: busy.id, steps: [{ status: 'SCHEDULED', at: busy.id }], priority: i === 0 ? 5 : 3 }));
+  for (let i = 0; i < 9; i += 1) queued.push(await mkJob({ workCenterId: busy.id, steps: [{ status: 'SCHEDULED', at: busy.id }], priority: i === 0 ? 5 : 3, scheduledEnd: i === 1 ? new Date(Date.now() + 60_000) : null }));
   const cutting = await mkJob({ status: 'IN_PROCESS', workCenterId: busy.id, steps: [{ status: 'IN_PROCESS', at: busy.id }] });
   // The idle saw has one waiting job and no steps, so it reads as under-used.
   await mkJob({ status: 'ORDERED', workCenterId: idle.id });
@@ -94,6 +94,8 @@ try {
   const busyRow = (cockpit.body?.workCenterUtilization || []).find((w) => w.id === busy.code);
   check('the busy saw shows its real counts: 9 steps waiting, 1 running', busyRow && busyRow.stepsQueued === 9 && busyRow.stepsRunning === 1 && busyRow.status === 'bottleneck', JSON.stringify(busyRow));
   check('machine load carries no made-up percentage, queue hours or confidence (owner, 2026-12-07: show honest counts)', !JSON.stringify(cockpit.body?.workCenterUtilization || []).match(/"(utilization|queue)":/) && !recs.some((r) => 'confidence' in r), JSON.stringify(busyRow));
+  const fc = cockpit.body?.forecast || {};
+  check('today\'s jobs are counts with no made-up probability or scenarios (owner, 2026-12-07)', !('probability' in fc) && !('scenarios' in fc) && Number.isInteger(fc.dueToday) && ['notStarted', 'inProcess', 'inQualityOrPacking', 'readyToShip', 'onHold'].reduce((n, k) => n + fc[k], 0) <= fc.dueToday && fc.overdue <= fc.dueToday && fc.notStarted >= 1, JSON.stringify(fc).slice(0, 300));
   check('the rebalance says why in counts', rebalance && /9 steps waiting/.test(rebalance.why), rebalance?.why);
   check('the scheduler at QA-L01 is not shown QA-L02 machines', !(cockpit.body?.workCenterUtilization || []).some((w) => w.id === far.code), 'QA-L02 saw listed');
 

@@ -1,0 +1,63 @@
+# AI actions audit, 2026-12-07
+
+The owner asked: "Do a full run audit and make sure AI processes are correct." Every AI-driven or automatic action in
+STEELWISE was found in the code, run end to end on the local QA database (`steelwise_qa`, never production) and checked
+for: does it do what its label says, does it follow the real workflow, does it change the right records and nothing
+else, are permissions respected, and does the result show where it should.
+
+Evidence: `qa/sim/ai-actions.mjs` (55 checks, run by `qa/tools/run-gates.sh`), `qa/sim/assistant-lookups.mjs`
+(35 checks), `qa/sim/start-to-floor.mjs` (19 checks), `src/backend/test/aiActions.test.js` (5 tests).
+Before the fixes, 13 of the AI action checks failed; after them all pass.
+
+## Each action and where it stands
+
+| # | Action (where) | Verdict | What was checked |
+|---|---|---|---|
+| 1 | Assistant lookups (top bar robot, Qwen) | Works | Reads as the person who asked: same records, branch limits and refusals as the screens (assistant-lookups, 35/35). |
+| 2 | Assistant changes with Confirm (order hold/confirm/cancel, credit release, job stage, shipment dispatch/deliver, quote send/accept/reject) | Works | Nothing changes until Confirm; only the person it was proposed to can confirm; a role the screen refuses is refused; a token works once; two audit rows. A job moved by the assistant now also queues its tag (fixed, see AI-08). Skipping the shop floor by hand is being fixed in "Fix Ops Cockpit expedite skipping shop floor". |
+| 3 | Ops Cockpit: Rebalance bottleneck | **Fixed** | It changed only the machine named on the job; the job's steps stayed in the busy machine's Shop Floor queue, so nothing moved on the floor (AI-01). Now the waiting steps move to the target; a step being cut stays; offline, locked, other-kind and other-branch targets are refused with the reason. |
+| 4 | Ops Cockpit: Expedite job | Being fixed elsewhere | Priority goes up and the status does not change in this run. The Waiting QC jump Eli saw, and the Shop Floor queue order, are owned by "Fix Ops Cockpit expedite skipping shop floor". |
+| 5 | Ops Cockpit: Review allocated material | Works | Lists the allocated coils and changes none. |
+| 6 | Ops Cockpit: Accept with modifications | **Fixed** | The edited action was logged but the original target was used (AI-02). The edited target is now the one used, under the same rules. |
+| 7 | Ops Cockpit: answer after Accept | **Fixed** | Said "accepted and executed" even when nothing changed; a target at another branch did nothing silently (AI-03). Now it says what moved, or that nothing changed and why. |
+| 8 | Ops Cockpit: Dismiss, Explain, History | **Fixed** | Worked, but the audit rows did not say who (AI-04). Explain works without the AI service (fallback text) and changes nothing. |
+| 9 | Ops Cockpit: machine load figures | **Fixed in part, decision needed** | A machine cutting a job read as idle (step status name mismatch, AI-05, fixed). The "utilization %", "queue hours" and "confidence %" are rough fixed formulas, not measured: see decision 1. |
+| 10 | AI schedule optimizer: Preview, Analysis, What-if | Works | Changes nothing; reads only the person's branch. |
+| 11 | AI schedule optimizer: Apply Schedule | **Fixed** | Any login could apply it, auditors and sales clerks included (AI-06). It changed only the job's machine and times, not the Shop Floor queue (AI-07). It ignored machines out of service (AI-09). It left no audit row. All fixed. |
+| 12 | Run Dispatch (auto-placing waiting steps) | Works | Planners only, own branch only, online machines only, no job status changed. |
+| 13 | Starting a job places its steps | Works | start-to-floor 19/19. |
+| 14 | Daily background run | Works | Refuses a caller without the secret; does its work (partner events, clean-up, system checks and alerts); records when it ran; changes no job or step. The host still needs `CRON_SECRET` set (Eli's setting). |
+| 15 | Automatic tags on job moves | **Fixed** | Moves through the job route (the assistant, the job screens) queued no tag; the boards did (AI-08). One waiting tag per kind per job. |
+| 16 | Routing suggestion (BOM "AI suggest") | Works, label note | Saves nothing. It is keyword rules, not an AI model. |
+| 17 | Executive cockpit, forecast, digital twin, simulation | Works (light check) | Leadership only; answers from records. |
+| 18 | Executive question box | Works as labelled | Says plainly it is not built and gives no figures. |
+| 19 | AI usage reset | **Fixed** | Any login could reset the figures (AI-10). System administrators only now. |
+| 20 | Price recommendation and price override API | **Fixed in part, decision needed** | No screen uses them. An override request was recorded as whoever the form named (AI-11, fixed: the signed-in person). See decision 3. |
+| 21 | Demand shaping tips | Owned elsewhere | Eli decided on 2026-12-07 how discounts apply; being fixed in its own thread. |
+| 22 | Order pipeline "auto-advance" | Not live | Demo scaffolding; no screen uses it. Its own thread waits on Eli. |
+
+## Defects fixed in this change
+
+| ID | Sev | What was wrong | Fix | Proof |
+|---|---|---|---|---|
+| AI-01 | P1 | Ops Cockpit Rebalance moved nothing on the Shop Floor. | `lib/queueMoves.js` moves the waiting steps with the job. | ai-actions: "queued steps are now in the idle saw's Shop Floor queue" |
+| AI-02 | P2 | Accept with modifications used the original target. | The edited action is parsed. | ai-actions: "accept with modifications moves the work to the saw the person typed" |
+| AI-03 | P2 | "Accepted and executed" when nothing changed. | `changedCount` and a true message; the screen warns. | ai-actions: "another branch's saw moves nothing and says why" |
+| AI-04 | P2 | Cockpit audit rows had no user. | `userId` on accept, dismiss, explain. | ai-actions: two audit checks |
+| AI-05 | P2 | A machine cutting a job read as idle. | IN_PROCESS steps counted. | ai-actions: "a saw with a step being cut shows as in use" |
+| AI-06 | P1 | Anyone could apply the AI schedule. | `dispatch:edit` (permission matrix) and the scheduling roles (built-in rules). | ai-actions: auditor and clerk refused; unit test |
+| AI-07 | P1 | Applied schedule moved nothing on the Shop Floor. | Steps of the machine's kind move with the job. | ai-actions: "not-started steps follow it" |
+| AI-08 | P2 | No tag queued for moves through POST /api/jobs/:id/status. | Same print hook as the boards. | ai-actions: two tag checks |
+| AI-09 | P2 | Apply ignored a machine out of service or locked out. | Locked machines are offline in Apply, as in Preview. | ai-actions: "cannot put work on a saw that is out of service" |
+| AI-10 | P3 | Anyone could reset the AI usage figures. | System administrators only. | ai-actions; unit test |
+| AI-11 | P2 | Price override recorded as whoever the form named. | The signed-in person. | ai-actions |
+
+## Decisions for the owner
+
+1. **Ops Cockpit figures.** "Utilization %" is the number of queued steps squeezed into a percentage (9 steps reads as 90%,
+   a "bottleneck"), "queue hours" assume 1.5 hours a step, and "confidence" is a fixed 75 to 95%. None is measured.
+   Recommended: show them as what they are (steps queued, no confidence figure) until step times are recorded; the
+   alternative is a real load figure from step time estimates and each machine's hours.
+2. **Expedite wording** "assign dedicated operator": nothing assigns an operator. For the expedite thread.
+3. **Price recommendation and override API**: no screen uses them. Keep for a future screen, or retire.
+4. **Daily run on the host**: set `CRON_SECRET` on Vercel so the 09:17 UTC run happens.

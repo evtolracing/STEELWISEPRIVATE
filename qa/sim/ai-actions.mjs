@@ -124,6 +124,12 @@ try {
     check(`a rebalance to an ${what} saw moves nothing and says why`, r.status !== 500 && pre === await snapshot() && !(r.body?.results || []).some((x) => x.action === 'reassigned') && why.test(said), `${r.status} ${said}`);
   }
 
+  // Accept with modifications: the target the person typed is the one used.
+  const mod = await send('POST', '/api/ops-cockpit/recommendations/accept', scheduler.token, { recommendation: rec, modifications: { action: `Move jobs to ${running.code} (same type, lower utilization)` } });
+  const modMoved = (mod.body?.results || []).filter((x) => x.action === 'reassigned');
+  const modSteps = (await Promise.all((await prisma.job.findMany({ where: { jobNumber: { in: modMoved.map((m) => m.jobNumber) } }, select: { id: true } })).map((j) => stepsOf(j.id)))).flat();
+  check('accept with modifications moves the work to the saw the person typed', mod.status === 200 && modMoved.length > 0 && modMoved.every((m) => m.to === running.code) && modSteps.every((st) => st.assignedWorkCenterId === running.id), `${mod.status} ${JSON.stringify(mod.body?.results)}`);
+
   // Expedite: priority up, status unchanged. (The shop-floor queue order is the expedite fix's own test.)
   const hot = await mkJob({ status: 'SCHEDULED', steps: [{ status: 'SCHEDULED', at: busy.id }], priority: 3 });
   const exp = await send('POST', '/api/ops-cockpit/recommendations/accept', scheduler.token, { recommendation: { id: 7, title: `Expedite ${(await prisma.job.findUnique({ where: { id: hot.id } })).jobNumber} (QA)`, action: 'Prioritize in queue, assign dedicated operator' } });
@@ -167,6 +173,14 @@ try {
   check('applying the schedule moves the waiting job to the chosen saw with its times', app.status === 200 && app.body?.appliedCount === 1 && w2.workCenterId === idle.id && w2.scheduledStart?.toISOString() === start, `${app.status} ${JSON.stringify(app.body)}`);
   check('the job\'s not-started steps follow it to the chosen saw on the Shop Floor', ws.every((s) => s.assignedWorkCenterId === idle.id && s.status === 'SCHEDULED'), JSON.stringify(ws.map((s) => [s.status, s.assignedWorkCenterId === idle.id ? 'IDLE' : s.assignedWorkCenterId === busy.id ? 'BUSY' : s.assignedWorkCenterId])));
   check('a job being cut is skipped, not moved', (await prisma.job.findUnique({ where: { id: inProc.id } })).workCenterId === busy.id && (await stepsOf(inProc.id))[0].assignedWorkCenterId === busy.id && app.body?.skipped?.some((s) => s.id === inProc.id), JSON.stringify(app.body?.skipped));
+  // A saw that is out of service (its machine record says so) is offline for the AI schedule, as in the preview.
+  const lockedSaw = await wc('LOCK', a);
+  const aType = await prisma.assetType.findFirst() || await prisma.assetType.create({ data: { code: `QAAI-${T}`, name: 'QA saw' } });
+  const asset = await prisma.asset.create({ data: { assetNumber: `QAAI-${T}`, name: 'QA AI locked saw', assetTypeId: aType.id, siteId: a.id, workCenterId: lockedSaw.id, status: 'OUT_OF_SERVICE' } });
+  made.assets = [asset.id];
+  const waiting2 = await mkJob({ status: 'SCHEDULED', workCenterId: busy.id, steps: [{ status: 'SCHEDULED', at: busy.id }] });
+  const lockApply = await send('POST', '/api/v1/ai/work-order-optimize/apply', scheduler.token, { optimizedJobs: [{ id: waiting2.id, workCenterId: lockedSaw.id, scheduledStart: start }] });
+  check('the AI schedule cannot put work on a saw that is out of service', lockApply.status === 200 && lockApply.body?.appliedCount === 0 && (await prisma.job.findUnique({ where: { id: waiting2.id } })).workCenterId === busy.id && (await stepsOf(waiting2.id))[0].assignedWorkCenterId === busy.id, `${lockApply.status} ${JSON.stringify(lockApply.body)}`);
   check('a QA-L01 scheduler cannot schedule a QA-L02 job', (await prisma.job.findUnique({ where: { id: farJob.id } })).scheduledStart === null && app.body?.skipped?.some((s) => s.id === farJob.id), JSON.stringify(app.body?.skipped));
 
   // ── 3. Run Dispatch (auto-placing waiting steps) ───────────────────────────────────────────────────
@@ -228,6 +242,7 @@ try {
   await prisma.pricingOverride.deleteMany({ where: { id: { in: made.overrides } } }).catch(() => {});
   await prisma.printQueueJob.deleteMany({ where: { jobId: { in: made.jobs } } }).catch(() => {});
   await prisma.job.deleteMany({ where: { id: { in: made.jobs } } }).catch((e) => console.log('cleanup jobs', e.message.slice(-160)));
+  await prisma.asset.deleteMany({ where: { id: { in: made.assets || [] } } }).catch((e) => console.log('cleanup assets', e.message.slice(-160)));
   await prisma.workCenter.deleteMany({ where: { id: { in: made.wcs } } }).catch((e) => console.log('cleanup machines', e.message.slice(-160)));
   await prisma.workCenterType.deleteMany({ where: { id: KIND } }).catch(() => {});
   await prisma.userLocation.deleteMany({ where: { userId: { in: made.users } } }).catch(() => {});

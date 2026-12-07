@@ -216,9 +216,9 @@ if (wcRow) {
   const wcName = await A.patch(`/api/work-centers/${wcRow.id}`, { name: 'QA phase 2 saw B' }, 'admin');
   check('changing a work center\'s name works', wcName.status === 200 && (await prisma.workCenter.findUnique({ where: { id: wcRow.id } })).name === 'QA phase 2 saw B', `${wcName.status}`);
 }
-const session = await A.post('/api/pos/sessions', { userId: boss.id, entryPoint: 'COUNTER' }, 'csr');
 const csrUser = await prisma.user.findUnique({ where: { email: 'qa-csr@qa.test' } });
-check('a counter session belongs to the person signed in, whatever user id the browser sends', session.status === 201 && JSON.stringify(session.body).includes(csrUser.id) && !JSON.stringify(session.body).includes(boss.id), `${session.status} ${JSON.stringify(session.body).slice(0, 160)}`);
+const session = await A.post('/api/pos/sessions', { userId: boss.id, entryPoint: 'COUNTER' }, 'csr');
+check('the retired counter engine opens no session and says where counter sales are', session.status === 410 && session.body?.code === 'RETIRED', `${session.status}`);
 
 // ── Counter sale and stock (B-025, owner's decision 6) ──
 const csrHome = csrUser.homeLocationId;

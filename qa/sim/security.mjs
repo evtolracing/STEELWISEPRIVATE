@@ -452,15 +452,6 @@ section('Error replies do not expose internals', { pass: leaks.size === 0, summa
     const mult = Number(level.multiplier); const list = Number(each.basePriceCwt); const listCwt = Number(cwt.basePriceCwt);
     const near = (a, b, tol = 0.006) => Number.isFinite(Number(a)) && Math.abs(Number(a) - b) <= tol;
     const setTier = (data) => prisma.customerPricingTier.upsert({ where: { customerId: company.id }, update: data, create: { customerId: company.id, tierCode: 'A', marginFloor: 10, marginTarget: 18, ...data } });
-    // A counter session with one each-priced and one weight-priced line for the given customer.
-    const counter = async (customerId) => {
-      const s = await call('POST', '/api/pos/sessions', csrT, { userId: csrUser.id, entryPoint: 'counter', terminalId: `QA-PRICE-${Date.now()}` });
-      const sid = s.body?.sessionId; const go = (trigger, payload) => call('POST', `/api/pos/sessions/${sid}/transition`, csrT, { trigger, payload });
-      await go('start_order'); await call('POST', `/api/pos/sessions/${sid}/customers/select`, csrT, { customerId }); await go('continue');
-      let last = null;
-      for (const [p, unit, quantity] of [[each, 'EA', 3], [cwt, 'LB', 250]]) { await go('search_product'); await go('product_selected', { productId: p.id }); last = await call('POST', `/api/pos/sessions/${sid}/products/add`, csrT, { productId: p.id, quantity, unit, description: p.name, unitPrice: 0.01, priceUnit: 'CWT' }); }
-      return { sid, lines: last?.body?.context?.lines || [] };
-    };
     try {
       await setTier({ tierCode: 'A', isActive: true, effectiveFrom: new Date(Date.now() - 86400000), effectiveUntil: null });
       const want = +(list * mult).toFixed(4); const wantTotal = Math.round(want * 3 * 100) / 100;
@@ -490,22 +481,13 @@ section('Error replies do not expose internals', { pass: leaks.size === 0, summa
       const qsWalkIn = await call('POST', '/api/pos/quick-sale/price', csrT, { sale: { items: [{ productId: each.id, quantity: 3 }] } });
       check('quick sale: a walk-in pays list', near(qsWalkIn.body?.subtotal, Math.round(list * 3 * 100) / 100), `${qsWalkIn.body?.subtotal}`);
 
-      // Counter session: catalog price at the customer's level, in the product's own unit.
-      const tiered = await counter(company.id);
-      check('counter session: each-priced line at the contract price', near(tiered.lines[0]?.unitPrice, want) && near(tiered.lines[0]?.extendedPrice, wantTotal) && tiered.lines[0]?.priceUnit === 'EACH', JSON.stringify(tiered.lines[0])?.slice(0, 200));
-      check('counter session: weight-priced line at the contract price', near(tiered.lines[1]?.unitPrice, +(listCwt * mult).toFixed(4)) && near(tiered.lines[1]?.extendedPrice, Math.round(listCwt * mult * 2.5 * 100) / 100) && tiered.lines[1]?.priceUnit === 'CWT', JSON.stringify(tiered.lines[1])?.slice(0, 200));
-      const retail = await counter(retailCustomer.id);
-      check('counter session: a customer with no tier pays the catalog list price', near(retail.lines[0]?.unitPrice, list) && near(retail.lines[1]?.unitPrice, listCwt) && near(retail.lines[1]?.extendedPrice, Math.round(listCwt * 2.5 * 100) / 100), `each ${retail.lines[0]?.unitPrice} (list ${list}), cwt ${retail.lines[1]?.unitPrice} (list ${listCwt})`);
-
-      // Counter discounts stay within the sale and only a manager approves.
-      const d = (body, token = csrT) => call('POST', `/api/pos/sessions/${retail.sid}/pricing/discount`, token, body);
-      check('counter discount: more than 100 percent is refused', (await d({ type: 'PERCENTAGE', value: 150 })).status === 400, 'accepted');
-      check('counter discount: a negative amount is refused', (await d({ type: 'FIXED', value: -50, amount: -50 })).status === 400, 'accepted');
-      check('counter discount: more than the sale is refused', (await d({ type: 'FIXED', value: 1e6, amount: 1e6 })).status === 400, 'accepted');
-      const ok = await d({ type: 'PERCENTAGE', value: 5 });
-      check('counter discount: 5 percent is accepted', ok.status === 200 && ok.body?.discount?.id, `status ${ok.status}`);
-      const approve = await call('POST', `/api/pos/sessions/${retail.sid}/pricing/discount/${ok.body?.discount?.id}/approve`, csrT, { approverId: 'anyone', approverPin: '0000' });
-      check('counter discount: a clerk cannot approve by typing a PIN', approve.status === 403, `status ${approve.status}`);
+      // The counter workflow engine was a fourth channel with its own pricing code. It is retired (2026-12-06):
+      // it prices nothing and discounts nothing, so there is no second answer to disagree with the others.
+      for (const [method, url, body] of [['POST', '/api/pos/sessions', { userId: csrUser.id, entryPoint: 'counter' }], ['POST', '/api/pos/pricing/line', { productId: each.id, quantity: 3 }], ['POST', '/api/pos/sessions/none/pricing/discount', { type: 'PERCENTAGE', value: 5 }], ['POST', '/api/pos/sessions/none/pricing/discount/none/approve', { approverId: 'anyone', approverPin: '0000' }]]) {
+        const r = await call(method, url, csrT, body);
+        check(`retired counter engine: ${method} ${url} is closed`, r.status === 410 && r.body?.code === 'RETIRED', `status ${r.status}`);
+      }
+      void cwt; void listCwt;
 
       // An expired or switched-off tier pays list in every channel.
       for (const [what, data] of [['expired', { effectiveUntil: new Date(Date.now() - 3600000) }], ['not yet started', { effectiveUntil: null, effectiveFrom: new Date(Date.now() + 86400000) }], ['switched off', { effectiveFrom: new Date(Date.now() - 86400000), isActive: false }]]) {

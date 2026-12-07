@@ -184,7 +184,7 @@ const LEDGER_COMPANY_READS = /^\/api\/ledger\/(chart|periods|reconciliations|ext
 // Changing requests. First match wins. [test(path, method), area, action]; no action = by the request's method.
 const CHANGES = [
   [(p) => any(p, ASK_FREELY) || p === '/api/ops-cockpit/recommendations/explain', null],
-  [(p) => any(p, ['/api/pos/validation', '/api/pos/quick-sale/lookup', '/api/pos/quick-sale/price']), 'counterSales', 'ask'],
+  [(p) => any(p, ['/api/pos/quick-sale/lookup', '/api/pos/quick-sale/price']), 'counterSales', 'ask'],
   [(p) => any(p, ['/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest']), 'recipes', 'ask'],
   [(p) => under(p, '/api/v1/pipeline/simulate'), 'sales', 'ask'],
 

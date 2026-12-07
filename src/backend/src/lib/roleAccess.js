@@ -148,7 +148,7 @@ export const ruledPath = (path) => SAME_RECORDS.reduce((p, [from, to]) => p.repl
 // Requests that ask a question and change no record: signing in, asking the assistant, pricing a
 // basket, checking a form. Read-only roles may send these; every other change is refused for them.
 export const ASK_ONLY_PREFIXES = [
-  '/api/auth', '/api/ai', '/api/v1/ai', '/api/pricing', '/api/pos/validation',
+  '/api/auth', '/api/ai', '/api/v1/ai', '/api/pricing',
   '/api/pos/quick-sale/lookup', '/api/pos/quick-sale/price',
   '/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest', '/api/v1/pipeline/simulate', '/api/ops-cockpit/recommendations/explain',
 ];

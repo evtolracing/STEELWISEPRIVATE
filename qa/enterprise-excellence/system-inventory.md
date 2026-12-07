@@ -1,6 +1,6 @@
 # System inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 0288328. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 2069eef. Do not edit by hand: change the source and rerun.
 
 Every figure here is counted from the code or measured in a test run. The module map itself (which files make a module, and its classification) is written by hand in `qa/tools/excellence-modules.mjs`.
 
@@ -14,10 +14,10 @@ Every figure here is counted from the code or measured in a test run. The module
 | API routes that change data | 483 |
 | Database tables in the schema | 198 |
 | Enumerations | 96 |
-| Migrations | 69 |
+| Migrations | 70 |
 | Screens (routes in the browser) | 139 |
-| Frontend source files | 362 (82,678 lines) |
-| Server route code | 30,434 lines |
+| Frontend source files | 362 (82,655 lines) |
+| Server route code | 30,417 lines |
 | Background jobs, queues, schedules, event bus | 0 |
 | Email or text providers | 0 |
 | Outside services called | 4 (three AI providers, one voice provider) plus partner webhooks |
@@ -135,7 +135,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Requests for quote, quotes, accept and convert to an order
 - **Screens:** 3 (3 real): /commercial/demand-shaping, /sales/rfq-inbox, /sales/dashboard
 - **Server:** `src/backend/src/routes/rfqs.js`, `src/backend/src/routes/quotes.js`, `src/backend/src/routes/salesRoutes.js`, `src/backend/src/routes/salesDashboard.js`; served at /api/sales-dashboard, /api/rfqs, /api/quotes, /api/sales
-- **Routes:** 18, of which 9 change data. Returned a success in a test this session: 16 of 18; of the changing routes, 7 of 9
+- **Routes:** 18, of which 9 change data. Returned a success in a test this session: 17 of 18; of the changing routes, 8 of 9
 - **Tables:** RFQ, Quote, User, Organization, Location, Order
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Customers, products, pricing
@@ -498,7 +498,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Screens:** 3 (3 real): /optimization//, /planning//, /planning//workflow
 - **Server:** `src/backend/src/routes/optimizationV1.js`, `src/backend/src/lib/capacityPlan.js`; served at /api/v1/ai/work-order-optimize
 - **Routes:** 4, of which 3 change data. Returned a success in a test this session: 4 of 4; of the changing routes, 3 of 3
-- **Tables:** Job, WorkCenter
+- **Tables:** Job, WorkCenter, AuditLog
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Jobs, work centers, routings
 - **Feeds:** Schedule
@@ -542,7 +542,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Assets, maintenance orders, lockout of a machine from scheduling
 - **Screens:** 5 (5 real): /maintenance/dashboard, /maintenance/work-orders, /maintenance/assets, /maintenance/pm-schedules, /maintenance/parts
 - **Server:** `src/backend/src/routes/maintenanceOrders.js`, `src/backend/src/routes/assets.js`; served at /api/maintenance-orders, /api/assets
-- **Routes:** 17, of which 9 change data. Returned a success in a test this session: 14 of 17; of the changing routes, 8 of 9
+- **Routes:** 17, of which 9 change data. Returned a success in a test this session: 15 of 17; of the changing routes, 8 of 9
 - **Tables:** MaintenanceOrder, Asset, AssetType, WorkCenter
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Work centers
@@ -712,7 +712,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Top-bar assistant, chat, quote assistant, text to speech
 - **Screens:** none
 - **Server:** `src/backend/src/routes/ai.js`, `src/backend/src/routes/aiAssistant.js`, `src/backend/src/routes/tts.js`; served at /api/ai, /api/ai/tts, /api/ai/assistant
-- **Routes:** 15, of which 11 change data. Returned a success in a test this session: 6 of 15; of the changing routes, 2 of 11
+- **Routes:** 15, of which 11 change data. Returned a success in a test this session: 7 of 15; of the changing routes, 3 of 11
 - **Tables:** AuditLog
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Read access to records; outside providers
@@ -758,7 +758,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Role dashboard, operations cockpit, sales and pricing dashboards, exception events
 - **Screens:** 2 (2 real): /ops-cockpit, /role-dashboard//
 - **Server:** `src/backend/src/routes/dashboard.js`, `src/backend/src/routes/opsCockpit.js`, `src/backend/src/routes/analyticsV1.js`, `src/backend/src/routes/eventsV1.js`, `src/backend/src/routes/demandShaping.js`, `src/backend/src/routes/compressionMetrics.js`; served at /api/demand-shaping, /api/metrics/compression, /api/dashboard, /api/v1/analytics, /api/v1/events, /api/ops-cockpit
-- **Routes:** 29, of which 9 change data. Returned a success in a test this session: 25 of 29; of the changing routes, 5 of 9
+- **Routes:** 29, of which 9 change data. Returned a success in a test this session: 27 of 29; of the changing routes, 7 of 9
 - **Tables:** DemandSuggestionEvent, Location, DispatchOperation, Order, Inventory, QCHold, Coil, Shipment, Job, RFQ, Quote, Organization, WorkCenter, ExceptionEvent, MaterialMovement, Grade, AuditLog
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Every operational module
@@ -856,10 +856,10 @@ Finding B-014.
 
 | File | Lines | Pieces of state (useState) |
 |---|---:|---:|
-| src/frontend/src/help/manualContent.js | 3559 | 0 |
+| src/frontend/src/help/manualContent.js | 3560 | 0 |
 | src/frontend/src/router/AppRouter.jsx | 1523 | 0 |
 | src/frontend/src/pages/Admin/StaffManagementPage.jsx | 1333 | 35 |
-| src/frontend/src/pages/OpsCockpit/OpsCockpitPage.jsx | 1093 | 14 |
+| src/frontend/src/pages/OpsCockpit/OpsCockpitPage.jsx | 1069 | 14 |
 | src/frontend/src/components/jobs/ModernJobCard.jsx | 1001 | 6 |
 | src/frontend/src/apps/bom/BomRecipeEditorPage.jsx | 969 | 23 |
 | src/frontend/src/components/layout/HeaderAIAssistant.jsx | 953 | 12 |
@@ -876,13 +876,13 @@ Finding B-014.
 | src/frontend/src/components/layout/PrintQueueDrawer.jsx | 690 | 12 |
 | src/frontend/src/components/MapComponent.jsx | 679 | 4 |
 | src/frontend/src/pages/Maintenance/AssetRegistry.jsx | 654 | 19 |
-| src/backend/src/routes/jobs.js | 1379 | |
+| src/backend/src/routes/jobs.js | 1382 | |
 | src/backend/src/routes/safety.js | 1222 | |
 | src/backend/src/routes/productionQuality.js | 1190 | |
 | src/backend/src/routes/stopWork.js | 991 | |
 | src/backend/src/routes/supplierQuality.js | 960 | |
 | src/backend/src/routes/dispatchRoutes.js | 872 | |
-| src/backend/src/routes/opsCockpit.js | 869 | |
+| src/backend/src/routes/opsCockpit.js | 824 | |
 | src/backend/src/routes/staff.js | 787 | |
 | src/backend/src/routes/intakeOrders.js | 755 | |
 | src/backend/src/routes/bomV1.js | 734 | |

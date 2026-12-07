@@ -1,6 +1,6 @@
 # Module dependency map
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 0288328. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 2069eef. Do not edit by hand: change the source and rerun.
 
 Two views. The first is the business flow, written by hand in the module map. The second is measured: which tables more than one module touches, and which shared code files the route files import. A change to a shared table or a shared file needs the tests of every module listed beside it.
 
@@ -64,7 +64,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 
 | Table | Modules | Count |
 |---|---|---:|
-| AuditLog | Sign-in and sessions; Users, roles and branches; Settings, tax rates and online settings; Customers; Order entry; Sales orders; Pricing and customer tiers; Counter quick sale; Web store; Routings and processing recipes; Stock items and stock levels; Purchase orders and supply position; Jobs, job board and schedule; Coil work orders; Quality inspections; Shipping; Returns; Partner API; AI assistant and voice; Operations cockpit and dashboards | 20 |
+| AuditLog | Sign-in and sessions; Users, roles and branches; Settings, tax rates and online settings; Customers; Order entry; Sales orders; Pricing and customer tiers; Counter quick sale; Web store; Routings and processing recipes; Stock items and stock levels; Purchase orders and supply position; Jobs, job board and schedule; Coil work orders; Planning and optimization; Quality inspections; Shipping; Returns; Partner API; AI assistant and voice; Operations cockpit and dashboards | 21 |
 | Location | Sign-in and sessions; Users, roles and branches; Staff and operators; Settings, tax rates and online settings; RFQs and quotes; Order entry; Web store; Stock items and stock levels; Receiving; Purchase orders and supply position; Interbranch transfers; Dispatch, work centers and shop-floor operations; Shipping; Operations cockpit and dashboards | 14 |
 | Order | Users, roles and branches; RFQs and quotes; Order entry; Sales orders; Counter quick sale; Web store; Purchase orders and supply position; Jobs, job board and schedule; Shipping; Returns; Partner API; Operations cockpit and dashboards | 12 |
 | Job | Order entry; Web store; Customer specifications; Jobs, job board and schedule; Coil work orders; Dispatch, work centers and shop-floor operations; Planning and optimization; Quality inspections; Material tracking, packages and drop tags; Shipping; Operations cockpit and dashboards | 11 |
@@ -159,6 +159,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | lib/jobPriority.js | jobs.js, opsCockpit.js | 2 |
 | lib/jobHistory.js | jobs.js, shipments.js | 2 |
 | lib/productionRules.js | operationsRoutes.js, qcRoutes.js | 2 |
+| lib/queueMoves.js | opsCockpit.js, optimizationV1.js | 2 |
 | lib/orderCloseout.js | orders.js, returns.js | 2 |
 | lib/accessFacts.js | roles.js, userAccess.js | 2 |
 | lib/userAccess.js | roles.js, userAccess.js | 2 |

@@ -1,12 +1,12 @@
 # Testing gap analysis
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 0288328. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 2069eef. Do not edit by hand: change the source and rerun.
 
 ## What exists
 
 | Kind | Where | Size | Runs on GitHub |
 |---|---|---|:-:|
-| Unit tests | src/backend/test (80 files) | 834 tests | yes |
+| Unit tests | src/backend/test (81 files) | 839 tests | yes |
 | Order-to-cash simulation with database checks and reconciliation | qa/sim/run.mjs | 50 jobs per cycle, 3 cycles per gate run | no |
 | Security and safeguards sweep | qa/sim/security.mjs | 20 sections | no |
 | Baseline probe (Phase 1) | qa/sim/baseline-probe.mjs | 4 sections over every write route | no |
@@ -23,9 +23,9 @@ Measured from the server's request log during the full gate run of this session 
 
 | Measure | Count |
 |---|---:|
-| Routes that returned a success | 719 of 876 (82%) |
-| Changing routes that returned a success | 373 of 483 (77%) |
-| Routes called at all (including refusals) | 863 of 876 |
+| Routes that returned a success | 733 of 876 (84%) |
+| Changing routes that returned a success | 384 of 483 (80%) |
+| Routes called at all (including refusals) | 872 of 876 |
 | Screens operated by a browser suite (not just opened) | about 30 of 139 |
 | Screens opened without a crash | 125 of 125 that take no record id |
 
@@ -34,19 +34,19 @@ Measured from the server's request log during the full gate run of this session 
 | Module | Changing routes | With a success-path test | Without |
 |---|---:|---:|---:|
 | Material tracking, packages and drop tags | 33 | 20 | 13 |
-| AI assistant and voice | 11 | 2 | 9 |
+| AI assistant and voice | 11 | 3 | 8 |
 | Jobs, job board and schedule | 26 | 19 | 7 |
 | Order hub and intake pipeline | 5 | 0 | 5 |
 | Partner API | 20 | 15 | 5 |
-| Operations cockpit and dashboards | 9 | 5 | 4 |
 | Counter quick sale | 6 | 3 | 3 |
 | Executive tools | 11 | 8 | 3 |
 | Stop work | 7 | 4 | 3 |
 | Staff and operators | 9 | 7 | 2 |
 | Settings, tax rates and online settings | 6 | 4 | 2 |
-| RFQs and quotes | 9 | 7 | 2 |
 | Financial ledger | 25 | 23 | 2 |
+| Operations cockpit and dashboards | 9 | 7 | 2 |
 | Customers | 4 | 3 | 1 |
+| RFQs and quotes | 9 | 8 | 1 |
 | Customer account pages | 1 | 0 | 1 |
 | Stock items and stock levels | 13 | 12 | 1 |
 | Remnants | 4 | 3 | 1 |
@@ -77,7 +77,7 @@ Measured from the server's request log during the full gate run of this session 
 - **Data isolation between runs.** The simulation, sweep and probes share one QA database and leave their records behind; the gate script rebuilds the database first. A test run on a database that was not rebuilt can pass or fail for reasons left by an earlier run.
 - **Refusal-heavy.** The sweep proves that 557 routes refuse a missing token and 534 refuse a customer, which is right, but most of those routes are never made to succeed.
 - **Browser checks read text.** They assert that a row or a message appears. They do not check layout, keyboard use or what a screen reader would say.
-- **Unit tests cover rules that were moved into `lib/`.** 80 files, none of which needs a database. Rules still inside route handlers (dispatch, operations, staff, quality, drop tags, order hub) cannot be unit tested where they are (B-014).
+- **Unit tests cover rules that were moved into `lib/`.** 81 files, none of which needs a database. Rules still inside route handlers (dispatch, operations, staff, quality, drop tags, order hub) cannot be unit tested where they are (B-014).
 - **No concurrency test outside order to cash.** Reservation, dispatch, payment and return races are tested. Nothing tests two requests at once on the second stock list, operations, counter sessions or user edits.
 - **No cross-branch test**, because there is no cross-branch rule to test (B-003).
 - **One flake seen in earlier sessions and not since**: none recorded in this session; all gates passed on two consecutive full runs before any change.

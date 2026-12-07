@@ -1,7 +1,7 @@
 {
  "seed": 8002,
  "base": "http://localhost:3011",
- "at": "2026-12-07T04:09:20.602Z",
+ "at": "2026-12-07T19:59:47.326Z",
  "scenarios": [
   {
    "id": "S8002-01",
@@ -186,7 +186,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 508
+   "ms": 445
   },
   {
    "id": "S8002-02",
@@ -371,7 +371,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 494
+   "ms": 434
   },
   {
    "id": "S8002-03",
@@ -556,7 +556,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 454
+   "ms": 366
   },
   {
    "id": "S8002-04",
@@ -741,7 +741,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 490
+   "ms": 354
   },
   {
    "id": "S8002-05",
@@ -936,7 +936,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 491
+   "ms": 383
   },
   {
    "id": "S8002-06",
@@ -1155,7 +1155,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 545
+   "ms": 460
   },
   {
    "id": "S8002-07",
@@ -1384,7 +1384,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 547
+   "ms": 452
   },
   {
    "id": "S8002-08",
@@ -1663,7 +1663,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 869
+   "ms": 681
   },
   {
    "id": "S8002-09",
@@ -1932,7 +1932,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 839
+   "ms": 681
   },
   {
    "id": "S8002-10",
@@ -2211,7 +2211,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 880
+   "ms": 700
   },
   {
    "id": "S8002-11",
@@ -2506,7 +2506,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 976
+   "ms": 811
   },
   {
    "id": "S8002-12",
@@ -2775,7 +2775,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 921
+   "ms": 756
   },
   {
    "id": "S8002-13",
@@ -2960,7 +2960,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 476
+   "ms": 349
   },
   {
    "id": "S8002-14",
@@ -3213,7 +3213,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 696
+   "ms": 522
   },
   {
    "id": "S8002-15",
@@ -3398,7 +3398,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 419
+   "ms": 357
   },
   {
    "id": "S8002-16",
@@ -3651,7 +3651,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 707
+   "ms": 580
   },
   {
    "id": "S8002-17",
@@ -3846,7 +3846,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 473
+   "ms": 397
   },
   {
    "id": "S8002-18",
@@ -4083,7 +4083,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 692
+   "ms": 500
   },
   {
    "id": "S8002-19",
@@ -4140,7 +4140,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 317
+   "ms": 222
   },
   {
    "id": "S8002-20",
@@ -4197,7 +4197,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 263
+   "ms": 204
   },
   {
    "id": "S8002-21",
@@ -4254,7 +4254,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 287
+   "ms": 205
   },
   {
    "id": "S8002-22",
@@ -4311,7 +4311,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 72
+   "ms": 44
   },
   {
    "id": "S8002-23",
@@ -4368,7 +4368,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 64
+   "ms": 43
   },
   {
    "id": "S8002-24",
@@ -4517,7 +4517,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 516
+   "ms": 367
   },
   {
    "id": "S8002-25",
@@ -4666,7 +4666,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 504
+   "ms": 420
   },
   {
    "id": "S8002-26",
@@ -4795,7 +4795,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 403
+   "ms": 352
   },
   {
    "id": "S8002-27",
@@ -4924,7 +4924,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 400
+   "ms": 373
   },
   {
    "id": "S8002-28",
@@ -5053,7 +5053,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 449
+   "ms": 315
   },
   {
    "id": "S8002-29",
@@ -5202,7 +5202,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 492
+   "ms": 400
   },
   {
    "id": "S8002-30",
@@ -5243,7 +5243,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 28
+   "ms": 24
   },
   {
    "id": "S8002-31",
@@ -5276,7 +5276,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 12
+   "ms": 11
   },
   {
    "id": "S8002-32",
@@ -5356,7 +5356,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 14
+   "ms": 11
   },
   {
    "id": "S8002-34",
@@ -5389,7 +5389,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 12
+   "ms": 10
   },
   {
    "id": "S8002-35",
@@ -5600,7 +5600,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 533
+   "ms": 438
   },
   {
    "id": "S8002-36",
@@ -5665,7 +5665,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 93
+   "ms": 54
   },
   {
    "id": "S8002-37",
@@ -5746,7 +5746,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 145
+   "ms": 86
   },
   {
    "id": "S8002-38",
@@ -5877,7 +5877,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 307
+   "ms": 257
   },
   {
    "id": "S8002-39",
@@ -5954,7 +5954,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 141
+   "ms": 90
   },
   {
    "id": "S8002-40",
@@ -6223,7 +6223,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 645
+   "ms": 483
   },
   {
    "id": "S8002-41",
@@ -6482,7 +6482,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 630
+   "ms": 469
   },
   {
    "id": "S8002-42",
@@ -6677,7 +6677,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 578
+   "ms": 470
   },
   {
    "id": "S8002-43",
@@ -6878,7 +6878,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 592
+   "ms": 479
   },
   {
    "id": "S8002-44",
@@ -7127,7 +7127,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 451
+   "ms": 367
   },
   {
    "id": "S8002-45",
@@ -7392,7 +7392,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 775
+   "ms": 600
   },
   {
    "id": "S8002-46",
@@ -7667,7 +7667,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 722
+   "ms": 647
   },
   {
    "id": "S8002-47",
@@ -7958,7 +7958,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 758
+   "ms": 586
   },
   {
    "id": "S8002-48",
@@ -8249,7 +8249,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 748
+   "ms": 636
   },
   {
    "id": "S8002-49",
@@ -8368,7 +8368,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 199
+   "ms": 145
   },
   {
    "id": "S8002-50",
@@ -8471,7 +8471,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 189
+   "ms": 130
   }
  ],
  "concurrency": {
@@ -8495,7 +8495,7 @@
    {
     "name": "one shipment dispatched three times at once: counted once",
     "pass": true,
-    "detail": "statuses 409,200,409; line shipped 7200 of 7200; on hand 12000 → 4800"
+    "detail": "statuses 409,409,200; line shipped 7200 of 7200; on hand 12000 → 4800"
    },
    {
     "name": "10 simultaneous jobs all saved with distinct numbers",
@@ -8515,13 +8515,13 @@
    {
     "name": "one return received three times at once: counted once, one credit",
     "pass": true,
-    "detail": "statuses 200,409,409; 1 credit memo(s); source coil on hand 4800 → 6600"
+    "detail": "statuses 409,200,409; 1 credit memo(s); source coil on hand 4800 → 6600"
    }
   ]
  },
  "reconciliation": {
   "pass": true,
-  "invoices": 84,
+  "invoices": 133,
   "returns": 4,
   "stockItems": 323,
   "orders": 177,
@@ -8536,7 +8536,7 @@
   "problemCount": 0,
   "stockProblems": 0,
   "demoSeedDataProblems": {
-   "count": 52,
+   "count": 50,
    "examples": [
     "SO-P1001: fully shipped but status is CONFIRMED",
     "SO-P1003: fully shipped but status is CONFIRMED",

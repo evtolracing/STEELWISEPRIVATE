@@ -1,7 +1,7 @@
 {
  "app": "http://localhost:5199",
- "at": "2026-11-20T11:20:49.321Z",
- "checks": 23,
+ "at": "2026-12-07T21:20:38.406Z",
+ "checks": 36,
  "failed": 0,
  "results": [
   {
@@ -26,6 +26,71 @@
   },
   {
    "name": "units: no script errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cost: a receipt with no purchase order leaves the item with no cost",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cost: a clerk may not list stock by cost",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cost: a clerk is not offered the cost filter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cost: a manager is offered the filter, with the number of items the server counts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cost: the filter says how many items have no cost",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cost: the item with no cost is on the filtered list",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cost: the item says it has no cost on file",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cost: the dialog works out what the stock on hand is worth",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cost: after a reload the item shows its cost",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cost: the server holds the cost",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cost: the item has left the no-cost list",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cost: an unknown cost filter is refused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "cost: no script errors",
    "ok": true,
    "detail": ""
   },

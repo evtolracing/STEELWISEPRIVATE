@@ -1,6 +1,6 @@
 # Quality scorecard
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 0288328. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 2069eef. Do not edit by hand: change the source and rerun.
 
 The scores are a judgement from the evidence named beside them, not a measurement. They are carried from `qa/module-quality-scorecard.md` (each was set when its workstream audited the group) and changed in Phase 1 only where Phase 1 produced new evidence. A category with no evidence is NOT VERIFIED and is left out of the weighted figure, which is why no weighted figure here should be read as "out of 100 across everything". A score never overrides an open P0 or P1: the last column is the gate.
 
@@ -24,12 +24,12 @@ The scores are a judgement from the evidence named beside them, not a measuremen
 
 | Module group | Weighted score | Share of the weights that has evidence | Open P0 or P1 | Changing routes with a success-path test | Meets the gate |
 |---|---:|---:|---:|---|:-:|
-| Platform infrastructure | 82 | 90% | 1 | 2 of 11 | No |
-| Sales and customer operations | 80 | 100% | 1 | 40 of 52 | No |
+| Platform infrastructure | 82 | 90% | 1 | 3 of 11 | No |
+| Sales and customer operations | 80 | 100% | 1 | 41 of 52 | No |
 | Inventory and purchasing | 77 | 100% | 1 | 53 of 55 | No |
 | Manufacturing and processing | 82 | 100% | 0 | 80 of 101 | No |
 | Logistics and financial operations | 86 | 100% | 1 | 60 of 69 | No |
-| Enterprise experience | 60 | 92% | 0 | 46 of 60 | No |
+| Enterprise experience | 60 | 92% | 0 | 48 of 60 | No |
 
 No group meets the target of 95, and every group has at least one open P0 or P1 finding. Lowest: enterprise experience, then manufacturing.
 
@@ -45,7 +45,7 @@ The groups hide large differences. Classification and test reach per module:
 | Staff and operators | PARTIALLY IMPLEMENTED | 7 of 9 | B-012, B-014 |
 | Settings, tax rates and online settings | PARTIALLY IMPLEMENTED | 4 of 6 | D-035 |
 | Customers | IMPLEMENTED AND VERIFIED | 3 of 4 | S-009 |
-| RFQs and quotes | IMPLEMENTED AND VERIFIED | 7 of 9 | B-012 |
+| RFQs and quotes | IMPLEMENTED AND VERIFIED | 8 of 9 | B-012 |
 | Order entry | IMPLEMENTED AND VERIFIED | 7 of 7 |  |
 | Sales orders | IMPLEMENTED AND VERIFIED | 4 of 4 |  |
 | Pricing and customer tiers | IMPLEMENTED AND VERIFIED | 2 of 2 | S-009 |
@@ -83,10 +83,10 @@ The groups hide large differences. Classification and test reach per module:
 | Financial ledger | IMPLEMENTED AND VERIFIED | 23 of 25 | W-001 to W-027 |
 | Sales tax | IMPLEMENTED AND VERIFIED | n/a | F-008, D-035 |
 | Request safeguards | IMPLEMENTED AND VERIFIED | n/a | E-017 |
-| AI assistant and voice | IMPLEMENTED BUT NOT VERIFIED | 2 of 11 | H-012 |
+| AI assistant and voice | IMPLEMENTED BUT NOT VERIFIED | 3 of 11 | H-012 |
 | Help manual | IMPLEMENTED BUT NOT VERIFIED | n/a |  |
 | Background work, notifications, schedules | PARTIALLY IMPLEMENTED | n/a | B-019, D-034, H-015 |
-| Operations cockpit and dashboards | IMPLEMENTED BUT NOT VERIFIED | 5 of 9 | B-012 |
+| Operations cockpit and dashboards | IMPLEMENTED BUT NOT VERIFIED | 7 of 9 | B-012 |
 | Executive tools | PLACEHOLDER OR MOCK | 8 of 11 |  |
 | Stop work | DISCONNECTED | 4 of 7 |  |
 | Safety, training, contractors, customer quality, supplier quality, production quality, provenance | PLACEHOLDER OR MOCK | n/a | B-017 |
@@ -112,7 +112,7 @@ Modules: Request safeguards; AI assistant and voice; Help manual; Background wor
 | Accessibility | 3% | 72 | Phase 9, measured by tool on every screen: controls with no name 613 to 0, fields with no label 280 to 0, one main heading, a visible focus ring, a skip link, announcements, reduced motion; 87 rows and cards open from the keyboard. Held at 72: not a WCAG certificate; no screen reader, switch or voice user; focus return after a dialog verified on the main dialogs only (V-029). Was null (No evidence gathered) |
 | **Weighted over the 90% that has evidence** | | **82** | Target 95 |
 
-Changing routes with a success-path test: 2 of 11. Open findings against these modules: 5, of which P0 or P1: 1 (B-019).
+Changing routes with a success-path test: 3 of 11. Open findings against these modules: 5, of which P0 or P1: 1 (B-019).
 
 ### Sales and customer operations
 
@@ -133,7 +133,7 @@ Modules: Customers; RFQs and quotes; Order entry; Sales orders; Pricing and cust
 | Accessibility | 3% | 68 | Phase 9, measured by tool on every screen of the group: 0 controls with no name, 0 fields with no label, one main heading, text contrast corrected in the theme, rows open from the keyboard, forms say what is required and what is wrong. Held at 68: not a WCAG certificate; no screen reader, switch or voice user; no real device. Was null (New screens use labelled tables and controls. No keyboard or contrast audit was run) |
 | **Weighted over the 100% that has evidence** | | **80** | Target 95 |
 
-Changing routes with a success-path test: 40 of 52. Open findings against these modules: 7, of which P0 or P1: 1 (S-010).
+Changing routes with a success-path test: 41 of 52. Open findings against these modules: 7, of which P0 or P1: 1 (S-010).
 
 ### Inventory and purchasing
 
@@ -217,5 +217,5 @@ Modules: Sign-in and sessions; Users, roles and branches; Access control; Staff 
 | Accessibility | 3% | 60 | Phase 9, measured by tool: 0 controls with no name and 0 fields with no label on the sample screens too. Held at 60: the hard-to-read texts that remain are on these screens (V-011); they are to be rebuilt (owner decision 4); no assistive technology user. Was null (No evidence gathered) |
 | **Weighted over the 92% that has evidence** | | **60** | Target 95 |
 
-Changing routes with a success-path test: 46 of 60. Open findings against these modules: 4, of which P0 or P1: 0.
+Changing routes with a success-path test: 48 of 60. Open findings against these modules: 4, of which P0 or P1: 0.
 

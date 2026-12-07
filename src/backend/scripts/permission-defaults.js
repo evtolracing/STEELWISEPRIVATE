@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { apiRoleDenial, COST_VIEWERS, EXTERNAL_ROLES, MONEY_MANAGERS, STAFF_GROUPS, staffGroupOf } from '../src/lib/roleAccess.js';
-import { ADDED_IN } from '../src/lib/permissionCatalog.js';
+import { ADDED_IN, RETIRED } from '../src/lib/permissionCatalog.js';
 
 // The role-name lists four routes kept to themselves until phase 5 (stock corrections, quality hold
 // release, operators' pay, drop tag overrides). They live here now: the built-in default of each role.
@@ -220,8 +220,26 @@ export const SEED_END = '-- BUILT-IN ROLES: END';
  * version: the catalog version the database update was written for. Database update 19 was written for
  * version 1; permissions added since reach a saved role through lib/roleStore.js, not through SQL.
  */
+// Who held each retired permission in database update 19, and the permission it came right after in their list
+// ('' when it came first).
+// History only: a seed written for a catalog older than the retirement puts it back where it was.
+const RETIRED_HOLDERS = {
+  'sales:ask': {
+    ...Object.fromEntries(['EXECUTIVE', 'CFO', 'COO', 'CIO', 'DIVISION_DIRECTOR', 'BRANCH_MANAGER', 'SALES_DIRECTOR', 'SALES_REP', 'CSR',
+      'ESTIMATOR', 'CREDIT_MANAGER', 'OPS_MANAGER', 'SUPPORT_AGENT', 'ADMIN', 'SERVICE_CENTER'].map((r) => [r, 'sales:delete'])),
+    DATA_ANALYST: 'sales:view', AUDITOR: '',
+  },
+};
+function grantsAt(role, version) {
+  const grants = role.grants.filter((p) => !(ADDED_IN[p] > version));
+  for (const [p, retiredIn] of Object.entries(RETIRED)) {
+    const after = RETIRED_HOLDERS[p]?.[role.name];
+    if (version < retiredIn && after !== undefined && (after === '' || grants.includes(after))) grants.splice(after === '' ? 0 : grants.indexOf(after) + 1, 0, p);
+  }
+  return grants;
+}
 export function seedSql(version = 1) {
-  const rows = BUILTIN_ROLES.map((r) => `  (gen_random_uuid()::text, ${q(r.name)}, ${q(r.displayName)}, '[]'::jsonb, ${q(JSON.stringify(r.grants.filter((p) => !(ADDED_IN[p] > version))))}::jsonb, ${q(r.audience)}, ${q(r.branchScope)}, ${q(r.name)}, true, true, CURRENT_TIMESTAMP)`);
+  const rows = BUILTIN_ROLES.map((r) => `  (gen_random_uuid()::text, ${q(r.name)}, ${q(r.displayName)}, '[]'::jsonb, ${q(JSON.stringify(grantsAt(r, version)))}::jsonb, ${q(r.audience)}, ${q(r.branchScope)}, ${q(r.name)}, true, true, CURRENT_TIMESTAMP)`);
   return [
     SEED_BEGIN,
     'INSERT INTO "Role" ("id", "name", "displayName", "permissions", "grants", "audience", "branchScope", "baseRole", "isSystem", "isActive", "updatedAt") VALUES',

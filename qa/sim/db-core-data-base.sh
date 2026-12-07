@@ -27,6 +27,10 @@ OLD="'DEMO-JAX','JAX-WH','DET-A','DEMO-DET','DEMO-KZO','DET-B','GR-YARD','DEMO-G
 $P -c "UPDATE \"Location\" SET \"isActive\" = false, \"createdAt\" = TIMESTAMP '2026-01-01' WHERE code IN ($OLD)" >/dev/null
 for f in 20261124070000_move_old_stock_to_real_branches 20261126053000_move_old_machines_to_real_branches 20261126080000_product_weight_per_foot; do $P -f "$DIR/$f.sql" >/dev/null 2>&1; done
 for f in $PARTS; do $P -f "$DIR/$f" >/dev/null 2>&1 || { echo "FAILED: $f"; exit 1; }; done
+# The live site's later rewording of the retired stock note (20261206210000, D-004): the parts above wrote the old
+# words again, so the rewording runs after them, as it did on the live site.
+$P -c "DELETE FROM _prisma_migrations WHERE migration_name = '20261206210000_stock_history_wording'" >/dev/null
+$P -f "$DIR/20261206210000_stock_history_wording.sql" >/dev/null 2>&1 || { echo "FAILED: 20261206210000_stock_history_wording"; exit 1; }
 # The clean-ups the live site has had since the demonstration seed: run again now that the seed rows exist.
 for f in 20261121200000_cancel_demo_jobs 20261122213000_retire_test_orders_and_demo_locations 20261122230000_release_stock_of_cancelled_test_orders; do
   $P -c "DELETE FROM _prisma_migrations WHERE migration_name = '$f'" >/dev/null; $P -f "$DIR/$f.sql" >/dev/null 2>&1

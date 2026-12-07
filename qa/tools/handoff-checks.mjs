@@ -49,6 +49,13 @@ const checks = [
   { kind: 'defect', from: 'Shipping', to: 'Invoicing', name: 'shipments delivered more than a day ago whose order has no live invoice',
     sql: `SELECT s."shipmentNumber" AS ref FROM "Shipment" s JOIN "Order" o ON o.id = s."orderId" WHERE s.status = 'DELIVERED' AND COALESCE(s."deliveredAt", s."updatedAt") < now() - interval '1 day'
             AND o."orderType" = 'SO' AND NOT EXISTS (SELECT 1 FROM "Invoice" i WHERE i."orderId" = s."orderId" AND i.kind = 'INVOICE' AND i.status <> 'CANCELLED')` },
+  // The live server's own check "shipped goods invoiced" (lib/opsChecks.js, SHIPPED_NOT_INVOICED) counts the same; on
+  // 2026-12-07 it raised 51 demonstration orders the copy did not have (D-023).
+  { kind: 'defect', from: 'Shipping', to: 'Invoicing', name: 'sales orders with goods shipped that are on no invoice line',
+    sql: `SELECT DISTINCT o."orderNumber" AS ref FROM "OrderLine" l JOIN "Order" o ON o.id = l."orderId" AND o."orderType" = 'SO'
+            LEFT JOIN (SELECT il."orderLineId", SUM(il.quantity) AS q FROM "InvoiceLine" il JOIN "Invoice" i ON i.id = il."invoiceId"
+                        WHERE i.kind = 'INVOICE' AND i.status <> 'CANCELLED' AND il."orderLineId" IS NOT NULL GROUP BY il."orderLineId") b ON b."orderLineId" = l.id
+           WHERE l."qtyShipped" - COALESCE(b.q, 0) > 0.000001 AND o."updatedAt" < now() - interval '15 minutes'` },
   { kind: 'watch', from: 'Shipping', to: 'Shipping', name: 'shipments in transit for more than 14 days',
     sql: `SELECT s."shipmentNumber" AS ref FROM "Shipment" s WHERE s.status = 'IN_TRANSIT' AND COALESCE(s."shippedAt", s."updatedAt") < now() - interval '14 days'` },
   { kind: 'defect', from: 'Shipping', to: 'Sales orders', name: 'sales orders marked complete with a line not fully shipped',

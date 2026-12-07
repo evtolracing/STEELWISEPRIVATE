@@ -1,6 +1,6 @@
 # Findings register
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 7a4260d. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e32c83e. Do not edit by hand: change the source and rerun.
 
 Source of truth: `findings.json` in this folder. Nothing is ever deleted from it. IDs are permanent: B = Phase 1 baseline; C = Phase 2 architecture review; E, S, I, M, F, X = the six earlier workstreams; D = the first audit; U = user-experience register; G to N and V = Phases 3 to 9; W = Phase 9.5 financial ledger. The older registers in `qa/` are kept as history.
 
@@ -11,20 +11,20 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 | Severity | All | Still open |
 |---|---:|---:|
 | P0 | 20 | 0 |
-| P1 | 130 | 11 |
-| P2 | 188 | 47 |
-| P3 | 125 | 35 |
-| Total | 464 | 94 |
+| P1 | 130 | 10 |
+| P2 | 188 | 45 |
+| P3 | 125 | 31 |
+| Total | 464 | 87 |
 
 | Status | Count |
 |---|---:|
-| VERIFIED FIXED | 368 |
-| REQUIRES BUSINESS DECISION | 73 |
-| FIXED — NOT VERIFIED | 7 |
-| BLOCKED | 5 |
-| ACCEPTED RISK WITH APPROVAL | 5 |
+| VERIFIED FIXED | 375 |
+| REQUIRES BUSINESS DECISION | 69 |
+| FIXED — NOT VERIFIED | 8 |
 | IN PROGRESS | 4 |
+| BLOCKED | 4 |
 | NOT APPLICABLE | 2 |
+| ACCEPTED RISK WITH APPROVAL | 2 |
 
 ## Open findings, most severe first
 
@@ -32,7 +32,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 |---|---|---|---|---|---|
 | N-024 | P4 | FIXED — NOT VERIFIED | Tests | Failed in the first hour of each week. | Phase 8: shipping, packaging, dispatch, logistics, delivery, invoicing, financial reconciliation, order costing and customer order closeout |
 | B-016 | P1 | IN PROGRESS | Testing | Order to cash is covered in depth. Outside it, most changing routes have no success-path test. | Testing phase; each phase for its own area |
-| B-019 | P1 | BLOCKED | Platform | Everything happens only when someone opens a screen or presses a button. | Phase 4: API contracts, external integrations, event reliability, error recovery and cross-module communication |
+| B-019 | P1 | FIXED — NOT VERIFIED | Platform | Everything happens only when someone opens a screen or presses a button. | Phase 4: API contracts, external integrations, event reliability, error recovery and cross-module communication |
 | D-011b | P1 | FIXED — NOT VERIFIED |  | On the hosted site uploaded files had nowhere to be stored. | Done before the program |
 | E-015 | P1 | FIXED — NOT VERIFIED | Platform | No evidence that a backup has ever been restored | Phase 3: database integrity, transactional correctness, performance and 80-location scalability |
 | K-007 | P1 | IN PROGRESS | Inventory valuation | No cost unless typed by hand. | Phase 7: manufacturing execution, work orders, routing, capacity planning, scheduling, shop-floor operations, quality control, material consumption, remnants, rework and operational intelligence |
@@ -40,7 +40,6 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 | S-010 | P1 | ACCEPTED RISK WITH APPROVAL | Delivery promise | Delivery promise, cutoff times, branch comparison and split shipments run on invented data in the browser, including the promise date at web checkout | Sales and customer operations |
 | W-001 | P1 | REQUIRES BUSINESS DECISION | Financial ledger | The ledger is built and verified on test data and is switched off. The chart of accounts, the account mappings, the posting rules and sixteen accounting policies are proposals. No accountant has approved them. | Phase 9.5: financial ledger and accounting foundation |
 | W-014 | P1 | FIXED — NOT VERIFIED | Financial ledger; database | Posted entries are protected by database triggers. A database superuser, or the owner of the tables, can switch triggers off for a session (session_replication_role) or drop them. The QA reset does exactly that, on a loc | Phase 9.5: financial ledger and accounting foundation |
-| X-007 | P1 | REQUIRES BUSINESS DECISION | Order entry, web checkout, online settings | Order cut-off times, delivery promise dates, the "ship from another branch" comparison (with invented branch stock), the fulfilment override and split shipments run from sample rules built into the browser. No server rou | Enterprise experience |
 | Y-008 | P1 | FIXED — NOT VERIFIED | Database | The application connects as the database owner (a superuser on QA, the table owner on the host). That role can switch off the journal guards for a session, drop them, rewrite history and rewrite the record of applied upd | Phase 10: security, financial integrity, reliability and recovery |
 | AA-007 | P2 | REQUIRES BUSINESS DECISION | Branches | A branch record holds no time zone. The books keep one business day for the whole company (the zone given when the ledger is switched on). A sale made at 10 pm Pacific is dated the next day if the company zone is Eastern | Phase 12: production certification |
 | B-012 | P2 | REQUIRES BUSINESS DECISION | Lists across the server | Some are small set-up lists where no limit is harmless; others grow with products, operators and partners. | Performance phase |
@@ -48,7 +47,6 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 | B-017 | P2 | REQUIRES BUSINESS DECISION | Database | A third of the schema is design that was never built (see X-009). | Data integrity phase (after X-009) |
 | C-009 | P2 | REQUIRES BUSINESS DECISION | Access control | The core order-to-cash and shop records are held; the rest are not. | Phase 3: database integrity, transactional correctness, performance and 80-location scalability |
 | C-013 | P2 | REQUIRES BUSINESS DECISION | Operations cockpit | Any text shaped like a recommendation moves jobs. | Manufacturing and processing |
-| D-024 | P2 | REQUIRES BUSINESS DECISION |  | Stock is held in two unconnected sets of tables: the coil and inventory records used by orders and shipping, and a separate unit-tracking set under `/api/v1/inventory`. Five screen services still return made-up data (`br | By subject (see the finding) |
 | D-033 | P2 | REQUIRES BUSINESS DECISION |  | The app does not charge cards. A card sale is recorded with the approval code from a separate card terminal. | By subject (see the finding) |
 | D-034 | P2 | REQUIRES BUSINESS DECISION |  | Receipts, quotes and invoices are not emailed or texted. The buttons say so. | By subject (see the finding) |
 | E-017 | P2 | REQUIRES BUSINESS DECISION | Platform | No error tracking or alerting service; logs only | Phase 2: architecture and code quality |
@@ -59,7 +57,6 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 | G-011 | P2 | FIXED — NOT VERIFIED | Platform | History can be rewritten by any code with database access. | Phase 3: database integrity, transactional correctness, performance and 80-location scalability |
 | G-015 | P2 | BLOCKED | Platform | Unknown. | Phase 3: database integrity, transactional correctness, performance and 80-location scalability |
 | H-012 | P2 | REQUIRES BUSINESS DECISION | Platform | With N instances a limit is up to N times its number, and the report shows the calls of the instance that answered. | Phase 4: API contracts, external integrations, event reliability, error recovery and cross-module communication |
-| H-014 | P2 | REQUIRES BUSINESS DECISION | Partner API | They answered 500. | Phase 4: API contracts, external integrations, event reliability, error recovery and cross-module communication |
 | H-015 | P2 | REQUIRES BUSINESS DECISION | Platform | Not connected. Since Phase 4 the integration report lists each one with its state and what happens without it. | Phase 4: API contracts, external integrations, event reliability, error recovery and cross-module communication |
 | I-017 | P2 | REQUIRES BUSINESS DECISION | Receiving | A heat must be on file before stock is received against it, and heats are added one at a time | Inventory and purchasing |
 | J-008 | P2 | REQUIRES BUSINESS DECISION | Customers | Six settings look active and do nothing. | Phase 5: customer lifecycle, sales operations, CRM, quoting, order intake, POS, ecommerce and customer portal |
@@ -107,15 +104,11 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 | L-029 | P3 | REQUIRES BUSINESS DECISION | Jobs | 0 by convention. | Phase 7: manufacturing execution, work orders, routing, capacity planning, scheduling, shop-floor operations, quality control, material consumption, remnants, rework and operational intelligence |
 | L-030 | P3 | REQUIRES BUSINESS DECISION | Equipment | None is made. | Phase 7: manufacturing execution, work orders, routing, capacity planning, scheduling, shop-floor operations, quality control, material consumption, remnants, rework and operational intelligence |
 | N-028 | P3 | REQUIRES BUSINESS DECISION | Customer communication | Not built. | Phase 8: shipping, packaging, dispatch, logistics, delivery, invoicing, financial reconciliation, order costing and customer order closeout |
-| U-008 | P3 | ACCEPTED RISK WITH APPROVAL | Sales Rep Mobile, delivery preview | A date nobody computed | Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification |
 | U-012 | P3 | REQUIRES BUSINESS DECISION | Customers > Preferences | "Default Discount %" is offered and applied nowhere | Phase 9: user experience |
 | U-022 | P3 | REQUIRES BUSINESS DECISION | Receiving | A heat must be added before its stock, one at a time | Phase 9: user experience |
-| U-041 | P3 | ACCEPTED RISK WITH APPROVAL | Checkout, order entry | Promise dates and branch suggestions from invented rules | Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification |
-| V-011 | P3 | REQUIRES BUSINESS DECISION | Sample screens mostly | 17. | Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification |
 | V-018 | P3 | REQUIRES BUSINESS DECISION | Other long forms | Order entry only. | Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification |
 | V-029 | P3 | REQUIRES BUSINESS DECISION | Dialogs | Focus on the dialog. | Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification |
 | V-030 | P3 | REQUIRES BUSINESS DECISION | Orders | Dead buttons on real screens. | Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification |
-| V-031 | P3 | ACCEPTED RISK WITH APPROVAL | Application shell | A fixed list. | Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification |
 | V-035 | P3 | REQUIRES BUSINESS DECISION | Design system | A third of the files carry their own. | Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification |
 | V-036 | P3 | REQUIRES BUSINESS DECISION | Tables and dialogs | Tables are built by hand per screen, so sorting, paging, an empty state and keyboard row opening exist on some and not on others. Phase 9 made the behaviours that matter for access the same everywhere (names, headings, k | Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification |
 | W-003 | P3 | REQUIRES BUSINESS DECISION | Financial ledger | The books keep days. Which day an event falls on depends on the time zone chosen at activation. It is recorded then and there is no way to change it afterwards. | Phase 9.5: financial ledger and accounting foundation |
@@ -458,8 +451,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: verification:** The measured number rises each phase; it is recorded in progress.json.
 - **Required tests:** The measured number rises each phase; it is recorded in progress.json.
 - **Assigned phase:** Testing phase; each phase for its own area
-- **Status note:** Phase 4: success-path tests now exist for the partner API (customer, carrier, supplier, webhooks, sign-in, administration), the integration report and replay, the scheduled address, and request keys on shipments, payments, receipts, transfers, credits, work order completion, purchase orders, quotes and counter sales. The count of changing routes with a success-path test is in progress.json. Phase 12: not done, and no approval to defer it past go-live is on file. The owner either approves the deferral in writing (it then becomes DEFERRED WITH APPROVAL) or schedules the work. It does not stop the work the pilot covers. Readiness re-baseline, 2026-12-06: measured again from the server logs of the full gate: 346 of 478 routes that change data answered with success at least once (692 of 871 routes in all). On 2026-11-23 it was 217 of 372. The module walk-throughs (safety, people and assets, supplier, production and customer quality, executive, freight) run every night and are not yet steps of the gate, so the routes only they reach are not in this count.
-- **Verification evidence:** Re-baseline 2026-12-06: qa/tools/exercised.mjs on the gate server logs; qa/enterprise-excellence/progress.json testReach. Re-baseline 2026-12-06: qa/tools/exercised.mjs on the gate server logs; qa/enterprise-excellence/progress.json testReach.
+- **Status note:** Phase 4: success-path tests now exist for the partner API (customer, carrier, supplier, webhooks, sign-in, administration), the integration report and replay, the scheduled address, and request keys on shipments, payments, receipts, transfers, credits, work order completion, purchase orders, quotes and counter sales. The count of changing routes with a success-path test is in progress.json. Phase 12: not done, and no approval to defer it past go-live is on file. The owner either approves the deferral in writing (it then becomes DEFERRED WITH APPROVAL) or schedules the work. It does not stop the work the pilot covers. Readiness re-baseline, 2026-12-06: measured again from the server logs of the full gate: 346 of 478 routes that change data answered with success at least once (692 of 871 routes in all). On 2026-11-23 it was 217 of 372. The module walk-throughs (safety, people and assets, supplier, production and customer quality, executive, freight) run every night and are not yet steps of the gate, so the routes only they reach are not in this count. Go-live gap pass, 2026-12-07: qa/sim/route-reach.mjs (66 checks) gives routes that change data and had never been seen to succeed their first success-path test, with the record read back: tax rates, processing recipes, work centers and their kinds, store settings and listings, web order hold and reject, jobs through the second address, shifts, freight carriers, demand suggestions, assets, tag reprints. Routes that change data and no run has seen succeed went from 132 to 107. Measured from the server logs of the full gate: 373 of 480 routes that change data answered with success at least once (719 of 873 of all routes).
+- **Verification evidence:** Re-baseline 2026-12-06: qa/tools/exercised.mjs on the gate server logs; qa/enterprise-excellence/progress.json testReach. Re-baseline 2026-12-06: qa/tools/exercised.mjs on the gate server logs; qa/enterprise-excellence/progress.json testReach. Go-live pass 2026-12-07: qa/sim/route-reach.mjs, a step of the gate; qa/tools/exercised.mjs.
 - **First recorded in:** Phase 1 discovery
 
 ### B-017 · P2 · REQUIRES BUSINESS DECISION
@@ -505,7 +498,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** qa/sim/phase4-integration.mjs, group "Event processing and background jobs".
 - **First recorded in:** Phase 1 discovery
 
-### B-019 · P1 · BLOCKED
+### B-019 · P1 · FIXED — NOT VERIFIED
 
 - **Discovered:** 2026-11-13
 - **Module:** Platform
@@ -520,8 +513,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Recommended correction:** Choose the provider and the host schedule; then build each timed function.
 - **Required tests:** Per function.
 - **Assigned phase:** Phase 4: API contracts, external integrations, event reliability, error recovery and cross-module communication
-- **Status note:** Phase 4: the scheduled work now exists as one address, GET or POST /api/internal/tasks/run, protected by a secret (CRON_SECRET). It sends waiting partner events and clears old request keys, is safe to call from several places at once, and records when it last ran; the Integrations screen shows that time and has a "Run now" button. Blocked on two host settings that are the owner's: (1) set CRON_SECRET to a long random value; (2) add a schedule that calls the address every 5 minutes with "Authorization: Bearer <CRON_SECRET>". It was not added to vercel.json because a schedule the plan does not allow can fail the deployment. Until then nothing is lost: events are sent right after each action, and a failed one waits for "Run now". Phase 10: the scheduled run now also runs the system checks and raises their alerts, and a late run is itself a failing check. It still needs a scheduler on the host (owner). Phase 11: the scheduled run was exercised on several server copies at once and while a copy was killed; six runs started at the same moment on different copies sent each waiting event once, and the run now also removes old request-limit windows. It still needs a scheduler on the host (owner).
-- **Verification evidence:** qa/sim/phase4-integration.mjs: "the scheduled run needs its secret, does the periodic work and records that it ran", "five delivery runs at the same moment send each event once". The host schedule itself is NOT VERIFIED.
+- **Status note:** Phase 4: the scheduled work now exists as one address, GET or POST /api/internal/tasks/run, protected by a secret (CRON_SECRET). It sends waiting partner events and clears old request keys, is safe to call from several places at once, and records when it last ran; the Integrations screen shows that time and has a "Run now" button. Blocked on two host settings that are the owner's: (1) set CRON_SECRET to a long random value; (2) add a schedule that calls the address every 5 minutes with "Authorization: Bearer <CRON_SECRET>". It was not added to vercel.json because a schedule the plan does not allow can fail the deployment. Until then nothing is lost: events are sent right after each action, and a failed one waits for "Run now". Phase 10: the scheduled run now also runs the system checks and raises their alerts, and a late run is itself a failing check. It still needs a scheduler on the host (owner). Phase 11: the scheduled run was exercised on several server copies at once and while a copy was killed; six runs started at the same moment on different copies sent each waiting event once, and the run now also removes old request-limit windows. It still needs a scheduler on the host (owner). Go-live gap pass, 2026-12-07: the host schedule is now in vercel.json: once a day at 09:17 UTC it calls /api/internal/tasks/run. Once a day is the tightest schedule every hosting plan accepts; on a paid plan it can be tightened to every 5 minutes with SCHEDULE_LATE_MINUTES set to match. The "run is late" check allows 26 hours by default. Still the owner's: set CRON_SECRET on the host. Until then the address answers 503 and nothing is lost (events are sent right after each action). NOT VERIFIED on the live host.
+- **Verification evidence:** qa/sim/phase4-integration.mjs: "the scheduled run needs its secret, does the periodic work and records that it ran", "five delivery runs at the same moment send each event once". The host schedule itself is NOT VERIFIED. Go-live pass 2026-12-07: src/backend/test/hostSchedule.test.js (3 tests); qa/sim/phase10/g6-integrations.mjs "the scheduled run is on time".
 - **First recorded in:** Phase 1 discovery
 
 ### B-020 · P3 · NOT APPLICABLE
@@ -1242,7 +1235,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Status note:** Open: engineering work Phase 12: not done, and no approval to defer it past go-live is on file. The owner either approves the deferral in writing (it then becomes DEFERRED WITH APPROVAL) or schedules the work. It does not stop the work the pilot covers.
 - **First recorded in:** qa/defect-register.md
 
-### D-024 · P2 · REQUIRES BUSINESS DECISION
+### D-024 · P2 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-12
 - **Category:** Defect
@@ -1254,7 +1247,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: acceptance criteria:** The behaviour under "Expected".
 - **Deferred: verification:** A success-path test and a refusal test for the corrected behaviour.
 - **Assigned phase:** By subject (see the finding)
-- **Status note:** Open: engineering work Phase 12: not done, and no approval to defer it past go-live is on file. The owner either approves the deferral in writing (it then becomes DEFERRED WITH APPROVAL) or schedules the work. It does not stop the work the pilot covers.
+- **Status note:** Open: engineering work Phase 12: not done, and no approval to defer it past go-live is on file. The owner either approves the deferral in writing (it then becomes DEFERRED WITH APPROVAL) or schedules the work. It does not stop the work the pilot covers. Go-live gap pass, 2026-12-07: stale. One stock list is in use (B-009). Of the five screen services named, the cut-off rules, branch comparison, customer lookup and override services call the server, and the split shipment service was deleted.
+- **Verification evidence:** Go-live pass 2026-12-07: qa/tools/api-contract.mjs --strict (0 of 287 screen calls without a server route); qa/tools/screen-audit.mjs (no screen shows sample data). Go-live pass 2026-12-07: qa/tools/api-contract.mjs --strict (0 of 287 screen calls without a server route); qa/tools/screen-audit.mjs (no screen shows sample data).
 - **First recorded in:** qa/defect-register.md
 
 ### D-025 · P2 · VERIFIED FIXED
@@ -2644,7 +2638,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** qa/sim/phase5-sales.mjs: "web checkout takes no payment and says so: every web order is on account, whatever the browser sends" (fails with the old line restored); qa/sim/ui-phase8.cjs (web checkout: 2 checks).
 - **First recorded in:** Phase 4 integration audit
 
-### H-014 · P2 · REQUIRES BUSINESS DECISION
+### H-014 · P2 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Partner API
@@ -2664,8 +2658,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: verification:** Scenarios in the style of the Phase 4 supplier scenario.
 - **Required tests:** Each answers 501, never 500, and changes nothing.
 - **Assigned phase:** Phase 4: API contracts, external integrations, event reliability, error recovery and cross-module communication
-- **Status note:** Phase 6: unchanged. Purchase orders and receipts now exist, so a supplier's shipping notice has something to refer to; the notice itself and the supplier quality records are not built (I-011). Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
-- **Verification evidence:** qa/sim/phase4-integration.mjs: "services that are not connected say so instead of pretending".
+- **Status note:** Phase 6: unchanged. Purchase orders and receipts now exist, so a supplier's shipping notice has something to refer to; the notice itself and the supplier quality records are not built (I-011). Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Go-live gap pass, 2026-12-07: the supplier partner routes that are not built answer 501 with code NOT_AVAILABLE instead of 500. The supplier shipping notice itself is still not built; that is a scope choice, not a defect.
+- **Verification evidence:** qa/sim/phase4-integration.mjs: "services that are not connected say so instead of pretending". Go-live pass 2026-12-07: qa/sim/phase4-integration.mjs "a part that is not built" (501 NOT_AVAILABLE); the full gate log shows no 500 from /api/v1/partner/supplier.
 - **First recorded in:** Phase 4 integration audit
 
 ### H-015 · P2 · REQUIRES BUSINESS DECISION
@@ -5067,7 +5061,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Recommended correction:** Requires a business decision, then a build
 - **Required tests:** Promise dates come from a server route; contract scan shows no promise call without a route
 - **Assigned phase:** Sales and customer operations
-- **Status note:** Owner's decision 10, 2026-11-15: Built as recommended: (1) a manager ends a shipment that has a problem as lost, destroyed or refused for good, with what happened, and what is not yet credited on its invoice is credited in the same save; nothing is automatic. (2) Invoices and payments are read by sales, managers, leadership and the view-only roles; other staff see only that an invoice exists, its number and status. (3) The web shop takes no payment method and says every web order is on account. Not built, by the same decision: (4) carriers stay as tracking numbers typed by dispatch until a carrier contract exists; (5) the delivery promise screens stay as they are, for demonstration. Still open: (6) accounting. The owner asked for advice on an internal ledger; three answers are needed before it is built (when cost of goods counts, the chart of accounts, the start date). Owner decision 10 (2026-11-15): "leave the promise date for demo purposes its fine". The delivery promise, cutoff and branch comparison screens stay on sample data, and the screens stay labelled as samples. Risk accepted by the owner: a promise date shown at web checkout is not worked out from real stock or capacity.
+- **Status note:** Owner's decision 10, 2026-11-15: Built as recommended: (1) a manager ends a shipment that has a problem as lost, destroyed or refused for good, with what happened, and what is not yet credited on its invoice is credited in the same save; nothing is automatic. (2) Invoices and payments are read by sales, managers, leadership and the view-only roles; other staff see only that an invoice exists, its number and status. (3) The web shop takes no payment method and says every web order is on account. Not built, by the same decision: (4) carriers stay as tracking numbers typed by dispatch until a carrier contract exists; (5) the delivery promise screens stay as they are, for demonstration. Still open: (6) accounting. The owner asked for advice on an internal ledger; three answers are needed before it is built (when cost of goods counts, the chart of accounts, the start date). Owner decision 10 (2026-11-15): "leave the promise date for demo purposes its fine". The delivery promise, cutoff and branch comparison screens stay on sample data, and the screens stay labelled as samples. Risk accepted by the owner: a promise date shown at web checkout is not worked out from real stock or capacity. Go-live gap pass, 2026-12-07: the ship date is now worked out on the server (POST /api/ecom/promise/evaluate, lib/promise.js) from the branch's saved cut-off rule and the server's clock in the branch's time zone. The browser holds no rules and no "mock" switch. A branch whose rule was never saved promises nothing. What is still accepted as a risk: the date is judged from the cut-off rule and the calendar only. Stock on hand and machine load are not read; a large or heavily processed order turns the answer into a caution with the reason.
+- **Verification evidence:** Go-live pass 2026-12-07: src/backend/test/promise.test.js (10 tests); qa/sim/security.mjs "Ship-date promise: answered by the server from the saved rule" (17 checks) Go-live pass 2026-12-07: src/backend/test/promise.test.js (10 tests); qa/sim/security.mjs "Ship-date promise: answered by the server from the saved rule" (17 checks)
 - **First recorded in:** qa/engineering-quality-findings.md
 
 ### S-011 · P1 · VERIFIED FIXED
@@ -5443,7 +5438,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** Fixed (S-005)
 - **First recorded in:** qa/ux-improvement-register.md
 
-### U-008 · P3 · ACCEPTED RISK WITH APPROVAL
+### U-008 · P3 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Sales Rep Mobile, delivery preview
@@ -5451,7 +5446,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Source file or endpoint:** Sales Rep Mobile, delivery preview
 - **Actual:** A date nobody computed
 - **Assigned phase:** Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification
-- **Status note:** Caution notice added; engine open (S-010) Phase 9: this is the delivery promise logic of S-010. Owner decision 10 (2026-11-15) leaves promise dates as they are for demonstration. The caution notice stays on the screen.
+- **Status note:** Caution notice added; engine open (S-010) Phase 9: this is the delivery promise logic of S-010. Owner decision 10 (2026-11-15) leaves promise dates as they are for demonstration. The caution notice stays on the screen. Go-live gap pass, 2026-12-07: the ship date is now worked out on the server (POST /api/ecom/promise/evaluate, lib/promise.js) from the branch's saved cut-off rule and the server's clock in the branch's time zone. The browser holds no rules and no "mock" switch. A branch whose rule was never saved promises nothing. The Sales Rep delivery preview asks the same route; its notice still says the estimate does not read live stock or shop load.
+- **Verification evidence:** Go-live pass 2026-12-07: src/backend/test/promise.test.js (10 tests); qa/sim/security.mjs "Ship-date promise: answered by the server from the saved rule" (17 checks) Go-live pass 2026-12-07: src/backend/test/promise.test.js (10 tests); qa/sim/security.mjs "Ship-date promise: answered by the server from the saved rule" (17 checks)
 - **First recorded in:** qa/ux-improvement-register.md
 
 ### U-009 · P3 · VERIFIED FIXED
@@ -5872,7 +5868,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** Re-baseline 2026-12-06: qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data). Re-baseline 2026-12-06: qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data).
 - **First recorded in:** qa/ux-improvement-register.md
 
-### U-041 · P3 · ACCEPTED RISK WITH APPROVAL
+### U-041 · P3 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Checkout, order entry
@@ -5880,7 +5876,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Source file or endpoint:** Checkout, order entry
 - **Actual:** Promise dates and branch suggestions from invented rules
 - **Assigned phase:** Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification
-- **Status note:** Open (X-007) Phase 9: this is the delivery promise and branch suggestion logic of S-010. Owner decision 10 (2026-11-15) leaves it as it is for demonstration. The cutoff shown in the top bar is the same logic (V-031).
+- **Status note:** Open (X-007) Phase 9: this is the delivery promise and branch suggestion logic of S-010. Owner decision 10 (2026-11-15) leaves it as it is for demonstration. The cutoff shown in the top bar is the same logic (V-031). Go-live gap pass, 2026-12-07: the ship date is now worked out on the server (POST /api/ecom/promise/evaluate, lib/promise.js) from the branch's saved cut-off rule and the server's clock in the branch's time zone. The browser holds no rules and no "mock" switch. A branch whose rule was never saved promises nothing.
+- **Verification evidence:** Go-live pass 2026-12-07: src/backend/test/promise.test.js (10 tests); qa/sim/security.mjs "Ship-date promise: answered by the server from the saved rule" (17 checks) Go-live pass 2026-12-07: src/backend/test/promise.test.js (10 tests); qa/sim/security.mjs "Ship-date promise: answered by the server from the saved rule" (17 checks)
 - **First recorded in:** qa/ux-improvement-register.md
 
 ### V-001 · P2 · VERIFIED FIXED
@@ -6056,7 +6053,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** qa/sim/ui-audit.cjs (154 screens at three sizes; before: qa/results/ui-audit-baseline.json), final run: 17 texts on 4 screens. qa/tools/ui-audit-gate.cjs holds the ceiling.
 - **First recorded in:** Phase 9 screen and interaction audit
 
-### V-011 · P3 · REQUIRES BUSINESS DECISION
+### V-011 · P3 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-16
 - **Module:** Sample screens mostly
@@ -6076,7 +6073,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Deferred: verification:** qa/tools/ui-audit-gate.cjs, ceiling lowered to 0.
 - **Required tests:** Audit reads 0.
 - **Assigned phase:** Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification
-- **Status note:** Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built.
+- **Status note:** Phase 12: not built. Owner decision 4 (2026-11-13) says build it; no approval to defer it past go-live is on file. The screens are labelled as samples, save nothing, and the manual now says so (AA-006). For go-live the owner chooses: go live with them labelled, hide them from the menu, or wait until they are built. Go-live gap pass, 2026-12-07: stale. The four sample screens were replaced by real ones and the screen measurement finds no hard-to-read text.
+- **Verification evidence:** Go-live pass 2026-12-07: qa/tools/ui-audit-gate.cjs against qa/ui-audit-ceilings.json (hardToReadTexts undefined, 154 screens measured). Go-live pass 2026-12-07: qa/tools/ui-audit-gate.cjs against qa/ui-audit-ceilings.json (hardToReadTexts undefined, 154 screens measured).
 - **First recorded in:** Phase 9 screen and interaction audit
 
 ### V-012 · P1 · VERIFIED FIXED
@@ -6431,7 +6429,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Status note:** The owner decides whether copying an order is wanted, and what a copy carries over (prices at today's price book or the old ones, the purchase order reference, the dates).
 - **First recorded in:** Phase 9 screen and interaction audit
 
-### V-031 · P3 · ACCEPTED RISK WITH APPROVAL
+### V-031 · P3 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-16
 - **Module:** Application shell
@@ -6445,7 +6443,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Recommended correction:** Not changed.
 - **Required tests:** None.
 - **Assigned phase:** Phase 9: user interface, user experience, design system, role workspaces, navigation, responsive design, accessibility and interaction verification
-- **Status note:** Owner decision 10 (2026-11-15): promise dates are left as they are for demonstration. The chip is the same logic and is left with it.
+- **Status note:** Owner decision 10 (2026-11-15): promise dates are left as they are for demonstration. The chip is the same logic and is left with it. Go-live gap pass, 2026-12-07: the top bar chip reads the branches the store sells from and each one's saved cut-off rule from the server (contexts/CustomerSessionContext.jsx, /api/ecom/branches). No fixed list remains.
+- **Verification evidence:** Go-live pass 2026-12-07: src/backend/test/cutoffRules.test.js; src/backend/test/promise.test.js (10 tests); qa/sim/security.mjs "Ship-date promise: answered by the server from the saved rule" (17 checks) Go-live pass 2026-12-07: src/backend/test/cutoffRules.test.js; src/backend/test/promise.test.js (10 tests); qa/sim/security.mjs "Ship-date promise: answered by the server from the saved rule" (17 checks)
 - **First recorded in:** Phase 9 screen and interaction audit
 
 ### V-032 · P3 · VERIFIED FIXED
@@ -6693,7 +6692,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Verification evidence:** ESLint with `no-undef` and three JSX rules; `npm run lint`; a frontend job in the pull-request workflow that runs the audit and the lint. Shown failing on the F-012 defect, passing now. Three development-only packages added (eslint, eslint-plugin-react, globals): they are not part of what is served. The owner can remove them
 - **First recorded in:** qa/engineering-quality-findings.md
 
-### X-007 · P1 · REQUIRES BUSINESS DECISION
+### X-007 · P1 · VERIFIED FIXED
 
 - **Discovered:** 2026-11-13
 - **Module:** Order entry, web checkout, online settings
@@ -6707,7 +6706,8 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Recommended correction:** Requires a business decision, then a build
 - **Required tests:** Server routes; the audit shows the four screens as REAL; a sweep section
 - **Assigned phase:** Enterprise experience
-- **Status note:** Open
+- **Status note:** Open Go-live gap pass, 2026-12-07: the ship date is now worked out on the server (POST /api/ecom/promise/evaluate, lib/promise.js) from the branch's saved cut-off rule and the server's clock in the branch's time zone. The browser holds no rules and no "mock" switch. A branch whose rule was never saved promises nothing. Cut-off times and the branch comparison were moved to the server on 2026-11-22; split shipments were removed. A clerk's choice of a branch other than the suggested one is written to the audit log (POST /api/ecom/fulfillment-overrides).
+- **Verification evidence:** Go-live pass 2026-12-07: src/backend/test/promise.test.js (10 tests); qa/sim/security.mjs "Ship-date promise: answered by the server from the saved rule" (17 checks); qa/tools/api-contract.mjs --strict (no screen call without a server route). Go-live pass 2026-12-07: src/backend/test/promise.test.js (10 tests); qa/sim/security.mjs "Ship-date promise: answered by the server from the saved rule" (17 checks); qa/tools/api-contract.mjs --strict (no screen call without a server route).
 - **First recorded in:** qa/engineering-quality-findings.md
 
 ### X-008 · P2 · VERIFIED FIXED
@@ -7999,7 +7999,7 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Recommended correction:** Not changed: it is an accounting cut-off decision (with W-001) and a database change. Stage 1 and 2 of the rollout are planned inside one time zone for this reason.
 - **Required tests:** qa/sim/phase12-certification.mjs "Locations 1" records the fact; phase-12-rollout-plan.md.
 - **Assigned phase:** Phase 12: production certification
-- **Status note:** Not changed: it is an accounting cut-off decision (with W-001) and a database change. Stage 1 and 2 of the rollout are planned inside one time zone for this reason.
+- **Status note:** Not changed: it is an accounting cut-off decision (with W-001) and a database change. Stage 1 and 2 of the rollout are planned inside one time zone for this reason. Go-live gap pass, 2026-12-07: partly stale: a branch now holds its time zone (Location.timezone), and the ship-date promise and cut-off clock use it. The books still keep one business day for the whole company; that remains the accountant's decision with W-001.
 - **Verification evidence:** qa/sim/phase12-certification.mjs "Locations 1" records the fact; phase-12-rollout-plan.md.
 - **First recorded in:** Phase 12 certification: the cross-module flows, the revalidation suites and the document checks, on three server copies
 

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T00:37:54.915Z",
+ "at": "2026-12-07T02:18:51.503Z",
  "base": "http://localhost:3011",
  "scenarios": 74,
  "passed": 74,
@@ -87,7 +87,7 @@
     }
    ],
    "pass": true,
-   "ms": 35
+   "ms": 34
   },
   {
    "group": "Inventory receiving and adjustments",
@@ -119,7 +119,7 @@
     }
    ],
    "pass": true,
-   "ms": 11
+   "ms": 10
   },
   {
    "group": "Inventory receiving and adjustments",
@@ -143,7 +143,7 @@
     }
    ],
    "pass": true,
-   "ms": 17
+   "ms": 16
   },
   {
    "group": "Inventory receiving and adjustments",
@@ -179,7 +179,7 @@
     }
    ],
    "pass": true,
-   "ms": 33
+   "ms": 29
   },
   {
    "group": "Inventory receiving and adjustments",
@@ -199,7 +199,7 @@
     }
    ],
    "pass": true,
-   "ms": 29
+   "ms": 34
   },
   {
    "group": "Inventory receiving and adjustments",
@@ -214,48 +214,48 @@
      "ok": true
     },
     {
-     "what": "UP-MXCJJYM6-7: movement marked UPLOAD",
+     "what": "UP-MXCN5RCK-7: movement marked UPLOAD",
      "ok": true
     },
     {
-     "what": "UP-MXCJJYM6-7: on hand = available + reserved + on hold",
+     "what": "UP-MXCN5RCK-7: on hand = available + reserved + on hold",
      "ok": true
     },
     {
-     "what": "UP-MXCJJYM6-7: reserved quantity equals the reservations on file",
+     "what": "UP-MXCN5RCK-7: reserved quantity equals the reservations on file",
      "ok": true
     },
     {
-     "what": "UP-MXCJJYM6-7: on hand equals what the movement ledger adds up to",
+     "what": "UP-MXCN5RCK-7: on hand equals what the movement ledger adds up to",
      "ok": true
     },
     {
-     "what": "UP-MXCJJYM6-7: the item and its stock row name the same branch",
+     "what": "UP-MXCN5RCK-7: the item and its stock row name the same branch",
      "ok": true
     },
     {
-     "what": "UP-MXCJJYM6-8: movement marked UPLOAD",
+     "what": "UP-MXCN5RCK-8: movement marked UPLOAD",
      "ok": true
     },
     {
-     "what": "UP-MXCJJYM6-8: on hand = available + reserved + on hold",
+     "what": "UP-MXCN5RCK-8: on hand = available + reserved + on hold",
      "ok": true
     },
     {
-     "what": "UP-MXCJJYM6-8: reserved quantity equals the reservations on file",
+     "what": "UP-MXCN5RCK-8: reserved quantity equals the reservations on file",
      "ok": true
     },
     {
-     "what": "UP-MXCJJYM6-8: on hand equals what the movement ledger adds up to",
+     "what": "UP-MXCN5RCK-8: on hand equals what the movement ledger adds up to",
      "ok": true
     },
     {
-     "what": "UP-MXCJJYM6-8: the item and its stock row name the same branch",
+     "what": "UP-MXCN5RCK-8: the item and its stock row name the same branch",
      "ok": true
     }
    ],
    "pass": true,
-   "ms": 42
+   "ms": 39
   },
   {
    "group": "Inventory receiving and adjustments",
@@ -315,7 +315,7 @@
     }
    ],
    "pass": true,
-   "ms": 61
+   "ms": 66
   },
   {
    "group": "Inventory receiving and adjustments",
@@ -335,7 +335,7 @@
     }
    ],
    "pass": true,
-   "ms": 28
+   "ms": 27
   },
   {
    "group": "Inventory receiving and adjustments",
@@ -407,7 +407,7 @@
     }
    ],
    "pass": true,
-   "ms": 71
+   "ms": 79
   },
   {
    "group": "Reservations and material consumption",
@@ -423,7 +423,7 @@
     }
    ],
    "pass": true,
-   "ms": 60
+   "ms": 54
   },
   {
    "group": "Reservations and material consumption",
@@ -459,7 +459,7 @@
     }
    ],
    "pass": true,
-   "ms": 70
+   "ms": 72
   },
   {
    "group": "Reservations and material consumption",
@@ -531,7 +531,7 @@
     }
    ],
    "pass": true,
-   "ms": 138
+   "ms": 127
   },
   {
    "group": "Reservations and material consumption",
@@ -579,7 +579,7 @@
     }
    ],
    "pass": true,
-   "ms": 172
+   "ms": 129
   },
   {
    "group": "Reservations and material consumption",
@@ -615,7 +615,7 @@
     }
    ],
    "pass": true,
-   "ms": 150
+   "ms": 146
   },
   {
    "group": "Reservations and material consumption",
@@ -631,7 +631,7 @@
     }
    ],
    "pass": true,
-   "ms": 65
+   "ms": 62
   },
   {
    "group": "Reservations and material consumption",
@@ -663,7 +663,7 @@
     }
    ],
    "pass": true,
-   "ms": 140
+   "ms": 130
   },
   {
    "group": "Reservations and material consumption",
@@ -727,7 +727,7 @@
     }
    ],
    "pass": true,
-   "ms": 196
+   "ms": 173
   },
   {
    "group": "Work orders, scrap and remnants",
@@ -799,7 +799,7 @@
     }
    ],
    "pass": true,
-   "ms": 94
+   "ms": 92
   },
   {
    "group": "Work orders, scrap and remnants",
@@ -819,7 +819,7 @@
     }
    ],
    "pass": true,
-   "ms": 53
+   "ms": 48
   },
   {
    "group": "Work orders, scrap and remnants",
@@ -843,7 +843,7 @@
     }
    ],
    "pass": true,
-   "ms": 83
+   "ms": 77
   },
   {
    "group": "Work orders, scrap and remnants",
@@ -867,7 +867,7 @@
     }
    ],
    "pass": true,
-   "ms": 54
+   "ms": 50
   },
   {
    "group": "Work orders, scrap and remnants",
@@ -887,7 +887,7 @@
     }
    ],
    "pass": true,
-   "ms": 45
+   "ms": 30
   },
   {
    "group": "Work orders, scrap and remnants",
@@ -967,7 +967,7 @@
     }
    ],
    "pass": true,
-   "ms": 58
+   "ms": 63
   },
   {
    "group": "Work orders, scrap and remnants",
@@ -979,7 +979,7 @@
     }
    ],
    "pass": true,
-   "ms": 35
+   "ms": 39
   },
   {
    "group": "Work orders, scrap and remnants",
@@ -1111,7 +1111,7 @@
     }
    ],
    "pass": true,
-   "ms": 61
+   "ms": 63
   },
   {
    "group": "Work orders, scrap and remnants",
@@ -1155,7 +1155,7 @@
     }
    ],
    "pass": true,
-   "ms": 121
+   "ms": 135
   },
   {
    "group": "Work orders, scrap and remnants",
@@ -1251,7 +1251,7 @@
     }
    ],
    "pass": true,
-   "ms": 237
+   "ms": 258
   },
   {
    "group": "Interbranch transfers",
@@ -1307,7 +1307,7 @@
     }
    ],
    "pass": true,
-   "ms": 61
+   "ms": 64
   },
   {
    "group": "Interbranch transfers",
@@ -1323,7 +1323,7 @@
     }
    ],
    "pass": true,
-   "ms": 21
+   "ms": 20
   },
   {
    "group": "Interbranch transfers",
@@ -1351,7 +1351,7 @@
     }
    ],
    "pass": true,
-   "ms": 30
+   "ms": 31
   },
   {
    "group": "Interbranch transfers",
@@ -1387,7 +1387,7 @@
     }
    ],
    "pass": true,
-   "ms": 51
+   "ms": 61
   },
   {
    "group": "Interbranch transfers",
@@ -1419,7 +1419,7 @@
     }
    ],
    "pass": true,
-   "ms": 51
+   "ms": 55
   },
   {
    "group": "Interbranch transfers",
@@ -1451,7 +1451,7 @@
     }
    ],
    "pass": true,
-   "ms": 75
+   "ms": 78
   },
   {
    "group": "Interbranch transfers",
@@ -1519,7 +1519,7 @@
     }
    ],
    "pass": true,
-   "ms": 132
+   "ms": 173
   },
   {
    "group": "Interbranch transfers",
@@ -1555,7 +1555,7 @@
     }
    ],
    "pass": true,
-   "ms": 76
+   "ms": 79
   },
   {
    "group": "Interbranch transfers",
@@ -1571,7 +1571,7 @@
     }
    ],
    "pass": true,
-   "ms": 116
+   "ms": 105
   },
   {
    "group": "Orders, invoicing and financial records",
@@ -1607,7 +1607,7 @@
     }
    ],
    "pass": true,
-   "ms": 101
+   "ms": 110
   },
   {
    "group": "Orders, invoicing and financial records",
@@ -1639,7 +1639,7 @@
     }
    ],
    "pass": true,
-   "ms": 158
+   "ms": 183
   },
   {
    "group": "Orders, invoicing and financial records",
@@ -1679,7 +1679,7 @@
     }
    ],
    "pass": true,
-   "ms": 136
+   "ms": 151
   },
   {
    "group": "Orders, invoicing and financial records",
@@ -1719,7 +1719,7 @@
     }
    ],
    "pass": true,
-   "ms": 155
+   "ms": 174
   },
   {
    "group": "Orders, invoicing and financial records",
@@ -1743,7 +1743,7 @@
     }
    ],
    "pass": true,
-   "ms": 11
+   "ms": 13
   },
   {
    "group": "Orders, invoicing and financial records",
@@ -1759,7 +1759,7 @@
     }
    ],
    "pass": true,
-   "ms": 12
+   "ms": 14
   },
   {
    "group": "Orders, invoicing and financial records",
@@ -1799,7 +1799,7 @@
     }
    ],
    "pass": true,
-   "ms": 75
+   "ms": 76
   },
   {
    "group": "Orders, invoicing and financial records",
@@ -1839,7 +1839,7 @@
     }
    ],
    "pass": true,
-   "ms": 108
+   "ms": 122
   },
   {
    "group": "Orders, invoicing and financial records",
@@ -1891,7 +1891,7 @@
     }
    ],
    "pass": true,
-   "ms": 128
+   "ms": 117
   },
   {
    "group": "Orders, invoicing and financial records",
@@ -1927,7 +1927,7 @@
     }
    ],
    "pass": true,
-   "ms": 243
+   "ms": 278
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -1959,7 +1959,7 @@
     }
    ],
    "pass": true,
-   "ms": 81
+   "ms": 93
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -1991,7 +1991,7 @@
     }
    ],
    "pass": true,
-   "ms": 234
+   "ms": 265
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2195,7 +2195,7 @@
     }
    ],
    "pass": true,
-   "ms": 448
+   "ms": 522
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2303,7 +2303,7 @@
     }
    ],
    "pass": true,
-   "ms": 341
+   "ms": 416
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2323,7 +2323,7 @@
     }
    ],
    "pass": true,
-   "ms": 25
+   "ms": 28
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2347,7 +2347,7 @@
     }
    ],
    "pass": true,
-   "ms": 219
+   "ms": 228
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2391,7 +2391,7 @@
     }
    ],
    "pass": true,
-   "ms": 116
+   "ms": 145
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2415,7 +2415,7 @@
     }
    ],
    "pass": true,
-   "ms": 22
+   "ms": 40
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2451,7 +2451,7 @@
     }
    ],
    "pass": true,
-   "ms": 130
+   "ms": 164
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2467,7 +2467,7 @@
     }
    ],
    "pass": true,
-   "ms": 114
+   "ms": 143
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2483,7 +2483,7 @@
     }
    ],
    "pass": true,
-   "ms": 128
+   "ms": 148
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2515,7 +2515,7 @@
     }
    ],
    "pass": true,
-   "ms": 107
+   "ms": 116
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2531,7 +2531,7 @@
     }
    ],
    "pass": true,
-   "ms": 24
+   "ms": 26
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2551,7 +2551,7 @@
     }
    ],
    "pass": true,
-   "ms": 21
+   "ms": 22
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2595,7 +2595,7 @@
     }
    ],
    "pass": true,
-   "ms": 209
+   "ms": 224
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2655,7 +2655,7 @@
     }
    ],
    "pass": true,
-   "ms": 129
+   "ms": 146
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2675,7 +2675,7 @@
     }
    ],
    "pass": true,
-   "ms": 238
+   "ms": 213
   },
   {
    "group": "Concurrency, retries and failure recovery",
@@ -2686,7 +2686,7 @@
      "ok": true
     },
     {
-     "what": "a reconciliation read taken 73 times during the burst never saw the books out of balance",
+     "what": "a reconciliation read taken 75 times during the burst never saw the books out of balance",
      "ok": true
     },
     {
@@ -2755,7 +2755,7 @@
     }
    ],
    "pass": true,
-   "ms": 477
+   "ms": 532
   },
   {
    "group": "Stock corrections, invoice numbers and retention",
@@ -2807,7 +2807,7 @@
     }
    ],
    "pass": true,
-   "ms": 55
+   "ms": 59
   },
   {
    "group": "Stock corrections, invoice numbers and retention",
@@ -2895,7 +2895,7 @@
     }
    ],
    "pass": true,
-   "ms": 104
+   "ms": 108
   },
   {
    "group": "Stock corrections, invoice numbers and retention",
@@ -2939,7 +2939,7 @@
     }
    ],
    "pass": true,
-   "ms": 70
+   "ms": 69
   },
   {
    "group": "Stock corrections, invoice numbers and retention",
@@ -2971,7 +2971,7 @@
     }
    ],
    "pass": true,
-   "ms": 134
+   "ms": 145
   },
   {
    "group": "Stock corrections, invoice numbers and retention",
@@ -2999,7 +2999,7 @@
     }
    ],
    "pass": true,
-   "ms": 956
+   "ms": 1105
   },
   {
    "group": "Stock corrections, invoice numbers and retention",
@@ -3039,7 +3039,7 @@
     }
    ],
    "pass": true,
-   "ms": 189
+   "ms": 210
   },
   {
    "group": "Stock corrections, invoice numbers and retention",
@@ -3083,7 +3083,7 @@
     }
    ],
    "pass": true,
-   "ms": 90
+   "ms": 95
   }
  ]
 }

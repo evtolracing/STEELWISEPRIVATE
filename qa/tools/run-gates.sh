@@ -26,7 +26,7 @@ fi
 echo "== simulation"
 for seed in 8001 8002 8003; do node qa/sim/run.mjs --base http://localhost:3011 --seed $seed --out qa/results/final-$seed.json 2>&1 | tail -3; done
 echo "== database checks after the simulation"; node qa/tools/db-facts.mjs | sed -n '/"checks"/,$p'
-echo "== sweep"; node qa/sim/security.mjs --base http://localhost:3011 2>&1 | grep -v "^    " | tail -26
+echo "== sweep"; node qa/sim/security.mjs --base http://localhost:3011 2>&1 | grep -v "^    " | tail -28
 echo "== branch boundary"; node qa/sim/branch-boundary.mjs --base http://localhost:3011 2>&1 | tail -8
 echo "== phase 2 integrity"; node qa/sim/phase2-integrity.mjs --base http://localhost:3011 2>&1 | tail -8
 echo "== phase 3 database scenarios"; node qa/sim/phase3-db.mjs --base http://localhost:3011 2>&1 | tail -12
@@ -42,6 +42,7 @@ echo "== unit"; (cd src/backend && npm test 2>&1 | grep -E "^not ok|^# (tests|pa
 curl -s -m2 -o /dev/null http://localhost:5199 || { (cd src/frontend && nohup npx vite --port 5199 --strictPort > "$LOGS/vite.log" 2>&1 &); wait_for http://localhost:5199; }
 for t in ui-experience ui-shipping ui-shop ui-sales ui-inventory ui-integration ui-phase5 ui-phase6 ui-phase7 ui-phase8; do echo "== $t"; node qa/sim/$t.cjs 2>&1 | grep "✗\|checks,"; done
 # Role matrix: the roles API and screens, and one person's roles and exceptions (phases 2 to 4).
+echo "== route reach (B-016)"; node qa/sim/route-reach.mjs --base http://localhost:3011 | tail -6
 echo "== role matrix"; node qa/sim/roles.mjs --base http://localhost:3011 | tail -4; node qa/sim/user-access.mjs --base http://localhost:3011 | tail -4; node qa/sim/role-rights.mjs --base http://localhost:3011 | tail -4; node qa/sim/ui-roles.cjs 2>&1 | tail -4; node qa/sim/ui-user-access.cjs 2>&1 | tail -4; node qa/sim/ui-role-rights.cjs 2>&1 | tail -4; node qa/sim/ui-view-controls.cjs 2>&1 | tail -2
 echo "== new order to dispatch"; node qa/sim/ui-order-flow.cjs 2>&1 | tail -6
 echo "== shop floor to shipping"; node qa/sim/ui-floor-to-ship.cjs 2>&1 | tail -6

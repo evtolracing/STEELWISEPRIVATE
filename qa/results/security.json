@@ -1,13 +1,13 @@
 {
  "base": "http://localhost:3011",
- "at": "2026-12-07T00:37:21.467Z",
- "endpointsInInventory": 906,
- "endpointsSwept": 906,
+ "at": "2026-12-07T02:18:17.218Z",
+ "endpointsInInventory": 849,
+ "endpointsSwept": 849,
  "sections": {
   "No access without signing in": {
    "pass": true,
-   "summary": "866 routes tried with no token, 0 did not refuse (40 documented public or partner routes skipped)",
-   "tested": 866,
+   "summary": "809 routes tried with no token, 0 did not refuse (40 documented public or partner routes skipped)",
+   "tested": 809,
    "findings": []
   },
   "Partner API needs a partner token": {
@@ -23,8 +23,8 @@
   },
   "Customer logins are held to the store": {
    "pass": true,
-   "summary": "841 staff routes tried as a customer, 0 not refused",
-   "tested": 841,
+   "summary": "784 staff routes tried as a customer, 0 not refused",
+   "tested": 784,
    "findings": []
   },
   "Customers and divisions cannot see each other": {
@@ -40,8 +40,8 @@
   },
   "Read routes do not crash on bad input": {
    "pass": true,
-   "summary": "1140 reads, 0 server errors",
-   "tested": 1140,
+   "summary": "1077 reads, 0 server errors",
+   "tested": 1077,
    "byFile": {},
    "findings": []
   },
@@ -114,6 +114,11 @@
   "Contractor registry: changed only by the people who manage contractors": {
    "pass": true,
    "summary": "11 checks, 0 problems",
+   "findings": []
+  },
+  "Ship-date promise: answered by the server from the saved rule": {
+   "pass": true,
+   "summary": "17 checks, 0 problems",
    "findings": []
   }
  },

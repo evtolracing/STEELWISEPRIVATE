@@ -1,6 +1,6 @@
 # Module dependency map
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 7a4260d. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e32c83e. Do not edit by hand: change the source and rerun.
 
 Two views. The first is the business flow, written by hand in the module map. The second is measured: which tables more than one module touches, and which shared code files the route files import. A change to a shared table or a shared file needs the tests of every module listed beside it.
 
@@ -23,7 +23,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | Counter session flow (older) | Products, customers | None found |
 | Web store | Products, pricing, tax, customers | Sales orders |
 | Customer account pages | Sign-in, sales orders, documents | None |
-| Promise dates, cut-offs, branch comparison, split shipments | None | Order entry, web checkout |
+| Promise dates, cut-offs, branch comparison | Branches, cut-off rules, stock | Order entry, web checkout |
 | Order hub and intake pipeline | None | None |
 | Mobile rep |  |  |
 | Products, grades and heats | Access control | Stock, pricing, order entry, receiving |
@@ -64,7 +64,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 
 | Table | Modules | Count |
 |---|---|---:|
-| AuditLog | Sign-in and sessions; Users, roles and branches; Settings, tax rates and online settings; Customers; Order entry; Sales orders; Pricing and customer tiers; Counter quick sale; Stock items and stock levels; Purchase orders and supply position; Jobs, job board and schedule; Coil work orders; Quality inspections; Shipping; Returns; Partner API; AI assistant and voice; Operations cockpit and dashboards | 18 |
+| AuditLog | Sign-in and sessions; Users, roles and branches; Settings, tax rates and online settings; Customers; Order entry; Sales orders; Pricing and customer tiers; Counter quick sale; Web store; Stock items and stock levels; Purchase orders and supply position; Jobs, job board and schedule; Coil work orders; Quality inspections; Shipping; Returns; Partner API; AI assistant and voice; Operations cockpit and dashboards | 19 |
 | Location | Sign-in and sessions; Users, roles and branches; Staff and operators; Settings, tax rates and online settings; RFQs and quotes; Order entry; Web store; Stock items and stock levels; Receiving; Purchase orders and supply position; Interbranch transfers; Dispatch, work centers and shop-floor operations; Shipping; Operations cockpit and dashboards | 14 |
 | Order | Users, roles and branches; RFQs and quotes; Order entry; Sales orders; Counter quick sale; Web store; Purchase orders and supply position; Jobs, job board and schedule; Shipping; Returns; Partner API; Operations cockpit and dashboards | 12 |
 | Job | Order entry; Web store; Customer specifications; Jobs, job board and schedule; Coil work orders; Dispatch, work centers and shop-floor operations; Planning and optimization; Quality inspections; Material tracking, packages and drop tags; Shipping; Operations cockpit and dashboards | 11 |
@@ -179,6 +179,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | services/templateService.js | dropTagRoutes.js | 1 |
 | services/ecomService.js | ecom.js | 1 |
 | lib/branchComparison.js | ecom.js | 1 |
+| lib/promise.js | ecom.js | 1 |
 | services/cockpitService.js | executive.js | 1 |
 | services/simulationService.js | executive.js | 1 |
 | services/digitalTwinService.js | executive.js | 1 |

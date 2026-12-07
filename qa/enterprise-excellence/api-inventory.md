@@ -1,8 +1,8 @@
 # API inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 7a4260d. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e32c83e. Do not edit by hand: change the source and rerun.
 
-871 routes in 87 route files, served at 89 mount points. 478 change data.
+873 routes in 87 route files, served at 89 mount points. 480 change data.
 
 ## What the columns mean
 
@@ -15,11 +15,11 @@ Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 7a4260d. Do not
 
 | Measure | Count |
 |---|---:|
-| Routes that returned a success in a test | 692 of 871 |
-| Changing routes that returned a success in a test | 346 of 478 |
+| Routes that returned a success in a test | 719 of 873 |
+| Changing routes that returned a success in a test | 373 of 480 |
 | Changing handlers with two or more database writes and no transaction | 27 |
 | Read routes with a list query that has no row limit | 87 |
-| Handlers with no try/catch of their own | 451 (many use a shared wrapper) |
+| Handlers with no try/catch of their own | 453 (many use a shared wrapper) |
 | Routes that use raw SQL | 13 |
 | Calls the screens make that have no server route | 0 |
 
@@ -74,7 +74,7 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `GET /api/coils/:id/history` | coils.js:116 |
 | `GET /api/inventory/locations` | inventory.js:278 |
 | `GET /api/orders/online` | onlineOrders.js:55 |
-| `GET /api/ecom/branches` | ecom.js:37 |
+| `GET /api/ecom/branches` | ecom.js:38 |
 | `GET /api/processing-recipes` | processingRecipes.js:67 |
 | `GET /api/processing-recipes/routing-templates` | processingRecipes.js:81 |
 | `GET /api/demand-shaping/analytics` | demandShaping.js:191 |
@@ -307,8 +307,8 @@ Mounted at /api/orders/online. Tables: OnlineOrder, Job, Order, Organization, Lo
 | `GET /api/orders/online` | yes |  |  | yes |  |  |
 | `POST /api/orders/online/:id/accept` | yes | 2 | yes | yes |  |  |
 | `POST /api/orders/online/:id/work-orders` | yes |  |  |  |  |  |
-| `POST /api/orders/online/:id/hold` |  | 1 |  |  |  |  |
-| `POST /api/orders/online/:id/reject` |  | 1 |  |  |  |  |
+| `POST /api/orders/online/:id/hold` | yes | 1 |  |  |  |  |
+| `POST /api/orders/online/:id/reject` | yes | 1 |  |  |  |  |
 
 ### remnants.js (9 routes, 48 lines)
 
@@ -320,7 +320,7 @@ Mounted at /api/remnants. Tables: through a service or none.
 | `GET /api/remnants/stats` | yes |  |  |  |  |  |
 | `GET /api/remnants/suggestions` | yes |  |  |  |  |  |
 | `POST /api/remnants/pricing` | yes |  |  |  |  |  |
-| `POST /api/remnants/pricing/batch` | yes |  |  |  |  |  |
+| `POST /api/remnants/pricing/batch` |  |  |  |  |  |  |
 | `GET /api/remnants/pricing/floor` | yes |  |  |  |  |  |
 | `GET /api/remnants/:id` |  |  |  |  |  |  |
 | `POST /api/remnants/:id/reserve` | yes |  |  |  |  |  |
@@ -346,9 +346,9 @@ Mounted at /api/ecom/my-orders, /api/enterprise. Tables: through a service or no
 | `GET /api/enterprise/documents/:docId/download` |  |  |  |  |  |  |
 | `POST /api/enterprise/documents/bulk-download` |  |  |  |  |  |  |
 
-### ecom.js (17 routes, 130 lines)
+### ecom.js (19 routes, 154 lines)
 
-Mounted at /api/ecom, /api/admin/catalog. Tables: Location, Inventory.
+Mounted at /api/ecom, /api/admin/catalog. Tables: Location, Inventory, AuditLog.
 
 | Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
 |---|:-:|---:|:-:|:-:|:-:|---|
@@ -356,6 +356,8 @@ Mounted at /api/ecom, /api/admin/catalog. Tables: Location, Inventory.
 | `POST /api/ecom/branch-comparison` | yes |  |  | yes |  |  |
 | `GET /api/ecom/cutoff-rules` | yes |  |  |  |  |  |
 | `GET /api/ecom/cutoff-rules/:locationId` | yes |  |  |  |  |  |
+| `POST /api/ecom/promise/evaluate` | yes |  |  |  |  |  |
+| `POST /api/ecom/fulfillment-overrides` | yes | 1 |  |  | yes |  |
 | `GET /api/ecom/catalog` | yes |  |  |  |  |  |
 | `GET /api/ecom/catalog/divisions` | yes |  |  |  |  |  |
 | `GET /api/ecom/catalog/families` |  |  |  |  |  |  |
@@ -367,8 +369,8 @@ Mounted at /api/ecom, /api/admin/catalog. Tables: Location, Inventory.
 | `POST /api/ecom/checkout/submit` | yes |  |  |  |  | requireLinkedCustomer |
 | `POST /api/ecom/checkout/quote` | yes |  |  |  |  | requireLinkedCustomer |
 | `GET /api/admin/catalog` | yes |  |  |  |  |  |
-| `PATCH /api/admin/catalog/:productId/visibility` |  |  |  |  |  |  |
-| `PATCH /api/admin/catalog/:productId/metadata` |  |  |  |  |  |  |
+| `PATCH /api/admin/catalog/:productId/visibility` | yes |  |  |  |  |  |
+| `PATCH /api/admin/catalog/:productId/metadata` | yes |  |  |  |  |  |
 
 ### processingRecipes.js (7 routes, 143 lines)
 
@@ -379,10 +381,10 @@ Mounted at /api/processing-recipes. Tables: ProcessingRecipe, RecipeRoutingTempl
 | `GET /api/processing-recipes` | yes |  |  | yes |  |  |
 | `GET /api/processing-recipes/routing-templates` | yes |  |  | yes |  |  |
 | `GET /api/processing-recipes/:id` |  |  |  |  |  |  |
-| `POST /api/processing-recipes` |  | 1 |  |  |  |  |
-| `PUT /api/processing-recipes/:id` |  | 1 |  |  |  |  |
-| `DELETE /api/processing-recipes/:id` |  | 1 |  |  |  |  |
-| `POST /api/processing-recipes/:id/activate` |  | 1 |  |  |  |  |
+| `POST /api/processing-recipes` | yes | 1 |  |  |  |  |
+| `PUT /api/processing-recipes/:id` | yes | 1 |  |  |  |  |
+| `DELETE /api/processing-recipes/:id` | yes | 1 |  |  |  |  |
+| `POST /api/processing-recipes/:id/activate` | yes | 1 |  |  |  |  |
 
 ### demandShaping.js (6 routes, 273 lines)
 
@@ -391,8 +393,8 @@ Mounted at /api/demand-shaping. Tables: DemandSuggestionEvent, Location, Dispatc
 | Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
 |---|:-:|---:|:-:|:-:|:-:|---|
 | `POST /api/demand-shaping/suggestions` | yes | 2 |  | yes |  |  |
-| `POST /api/demand-shaping/accept` |  |  |  |  |  |  |
-| `POST /api/demand-shaping/dismiss` |  |  |  |  |  |  |
+| `POST /api/demand-shaping/accept` | yes |  |  |  |  |  |
+| `POST /api/demand-shaping/dismiss` | yes |  |  |  |  |  |
 | `GET /api/demand-shaping/analytics` | yes |  |  | yes |  |  |
 | `GET /api/demand-shaping/config` | yes |  |  |  |  |  |
 | `PUT /api/demand-shaping/config` | yes |  |  |  |  |  |
@@ -489,7 +491,7 @@ Mounted at /api/shipments/freight. Tables: FreightCarrier, FreightCarrierRate, S
 | `GET /api/shipments/freight/carriers` | yes |  |  | yes |  |  |
 | `POST /api/shipments/freight/carriers` | yes | 1 |  |  |  |  |
 | `PUT /api/shipments/freight/carriers/:id` | yes | 1 |  |  |  |  |
-| `DELETE /api/shipments/freight/carriers/:id` |  | 1 |  |  |  |  |
+| `DELETE /api/shipments/freight/carriers/:id` | yes | 1 |  |  |  |  |
 | `POST /api/shipments/freight/carriers/:id/rates` | yes | 1 |  |  |  |  |
 | `PUT /api/shipments/freight/rates/:rateId` | yes | 1 |  |  |  |  |
 | `DELETE /api/shipments/freight/rates/:rateId` | yes | 1 |  |  |  |  |
@@ -622,8 +624,8 @@ Mounted at /api/tax-rates. Tables: SalesTaxRate, Location.
 | Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
 |---|:-:|---:|:-:|:-:|:-:|---|
 | `GET /api/tax-rates` | yes |  |  | yes |  |  |
-| `PUT /api/tax-rates/:state` |  | 1 |  |  |  |  |
-| `DELETE /api/tax-rates/:state` |  | 1 |  |  |  |  |
+| `PUT /api/tax-rates/:state` | yes | 1 |  |  |  |  |
+| `DELETE /api/tax-rates/:state` | yes | 1 |  |  |  |  |
 
 ### overrides.js (6 routes, 183 lines)
 
@@ -668,7 +670,7 @@ Mounted at /api/customers. Tables: Organization, AuditLog, CustomerPreference, C
 | `PATCH /api/customers/:id` | yes | 3 | yes |  | yes |  |
 | `GET /api/customers/:id/preferences` | yes |  |  |  |  |  |
 | `PUT /api/customers/:id/preferences` | yes | 3 | yes |  | yes |  |
-| `DELETE /api/customers/:id/preferences` | yes | 1 |  |  |  |  |
+| `DELETE /api/customers/:id/preferences` |  | 1 |  |  |  |  |
 
 ### rfqs.js (5 routes, 133 lines)
 
@@ -708,8 +710,8 @@ Mounted at /api/work-centers, /api/v1/work-centers. Tables: WorkCenter, Location
 | `GET /api/work-centers/:id/schedule` | yes |  |  | yes |  |  |
 | `GET /api/v1/work-centers` | yes |  |  | yes |  |  |
 | `GET /api/v1/work-centers/:id` |  |  |  |  |  |  |
-| `POST /api/v1/work-centers` |  | 1 |  |  |  |  |
-| `PATCH /api/v1/work-centers/:id` |  | 1 |  |  |  |  |
+| `POST /api/v1/work-centers` | yes | 1 |  |  |  |  |
+| `PATCH /api/v1/work-centers/:id` | yes | 1 |  |  |  |  |
 | `GET /api/v1/work-centers/:id/schedule` | yes |  |  | yes |  |  |
 
 ### jobs.js (46 routes, 1358 lines)
@@ -746,7 +748,7 @@ Mounted at /api/jobs, /api/v1/jobs. Tables: Job, JobBoardPosition, WorkCenter, D
 | `PUT /api/v1/jobs/board-order` |  | 1 | yes | yes |  |  |
 | `GET /api/v1/jobs/sla-risk` | yes |  |  | yes |  |  |
 | `GET /api/v1/jobs/:id` |  |  |  |  |  |  |
-| `POST /api/v1/jobs` |  | 1 |  |  |  |  |
+| `POST /api/v1/jobs` | yes | 1 |  |  |  |  |
 | `GET /api/v1/jobs/:id/material` |  |  |  |  |  |  |
 | `GET /api/v1/jobs/:id/cost` |  |  |  |  |  |  |
 | `GET /api/v1/jobs/:id/plan/defaults` |  |  |  |  |  |  |
@@ -754,13 +756,13 @@ Mounted at /api/jobs, /api/v1/jobs. Tables: Job, JobBoardPosition, WorkCenter, D
 | `GET /api/v1/jobs/:id/plan/change` |  |  |  |  |  |  |
 | `PUT /api/v1/jobs/:id/plan/change` |  | 7 | yes |  | yes |  |
 | `POST /api/v1/jobs/:id/plan` |  | 3 | yes | yes |  |  |
-| `POST /api/v1/jobs/:id/status` |  |  | yes |  |  |  |
-| `PATCH /api/v1/jobs/:id` |  |  |  |  |  |  |
-| `PATCH /api/v1/jobs/:id/status` |  |  | yes |  |  |  |
-| `PUT /api/v1/jobs/:id` |  |  |  |  |  |  |
-| `POST /api/v1/jobs/:id/assign` |  |  | yes |  | yes |  |
-| `POST /api/v1/jobs/:id/start` |  |  | yes |  |  |  |
-| `POST /api/v1/jobs/:id/complete` |  |  | yes |  |  |  |
+| `POST /api/v1/jobs/:id/status` | yes |  | yes |  |  |  |
+| `PATCH /api/v1/jobs/:id` | yes |  |  |  |  |  |
+| `PATCH /api/v1/jobs/:id/status` | yes |  | yes |  |  |  |
+| `PUT /api/v1/jobs/:id` | yes |  |  |  |  |  |
+| `POST /api/v1/jobs/:id/assign` | yes |  | yes |  | yes |  |
+| `POST /api/v1/jobs/:id/start` | yes |  | yes |  |  |  |
+| `POST /api/v1/jobs/:id/complete` | yes |  | yes |  |  |  |
 | `POST /api/v1/jobs/:id/ship` |  |  | yes |  |  |  |
 | `GET /api/v1/jobs/:id/history` |  |  |  |  |  |  |
 | `GET /api/v1/jobs/stats/summary` | yes |  |  |  |  |  |
@@ -903,9 +905,9 @@ Mounted at /api/v1/dispatch. Tables: WorkCenterType, WorkCenter, DispatchDivisio
 | `GET /api/v1/dispatch/work-center-types/:id` | yes |  |  |  |  |  |
 | `POST /api/v1/dispatch/work-center-types` | yes | 1 |  |  |  |  |
 | `PATCH /api/v1/dispatch/work-center-types/:id` | yes | 1 |  |  |  |  |
-| `DELETE /api/v1/dispatch/work-center-types/:id` |  | 2 |  | yes |  |  |
+| `DELETE /api/v1/dispatch/work-center-types/:id` | yes | 2 |  | yes |  |  |
 | `GET /api/v1/dispatch/divisions` | yes |  |  |  |  |  |
-| `POST /api/v1/dispatch/divisions` |  | 1 |  |  |  |  |
+| `POST /api/v1/dispatch/divisions` | yes | 1 |  |  |  |  |
 | `POST /api/v1/dispatch/work-centers` | yes | 1 |  | yes |  |  |
 | `PATCH /api/v1/dispatch/work-centers/:id` | yes | 1 |  |  |  |  |
 | `DELETE /api/v1/dispatch/work-centers/:id` | yes | 1 |  |  |  |  |
@@ -991,7 +993,7 @@ Mounted at /api/safety/stop-work. Tables: through a service or none.
 | `POST /api/safety/stop-work/:id/evidence` | yes |  |  |  |  |  |
 | `POST /api/safety/stop-work/:id/clearance` | yes |  |  |  |  |  |
 | `GET /api/safety/stop-work/:id/audit` |  |  |  |  |  |  |
-| `POST /api/safety/stop-work/validate-assignment` | yes |  |  |  |  |  |
+| `POST /api/safety/stop-work/validate-assignment` |  |  |  |  |  |  |
 | `POST /api/safety/stop-work/check-override` |  |  |  |  |  |  |
 | `GET /api/safety/stop-work/stats/summary` | yes |  |  |  |  |  |
 
@@ -1092,7 +1094,7 @@ Mounted at /api/executive. Tables: through a service or none.
 | `GET /api/executive/forecast` | yes |  |  |  |  |  |
 | `GET /api/executive/forecast/snapshots` | yes |  |  |  |  |  |
 | `GET /api/executive/forecast/snapshots/:id` | yes |  |  |  |  |  |
-| `POST /api/executive/forecast/snapshot` | yes |  |  |  |  |  |
+| `POST /api/executive/forecast/snapshot` |  |  |  |  |  |  |
 | `GET /api/executive/decisions` | yes |  |  |  |  |  |
 | `GET /api/executive/decisions/options` | yes |  |  |  |  |  |
 | `GET /api/executive/decisions/stats` | yes |  |  |  |  |  |
@@ -1112,11 +1114,11 @@ Mounted at /api/admin/online-settings. Tables: Location, AppSetting, AuditLog.
 | Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
 |---|:-:|---:|:-:|:-:|:-:|---|
 | `GET /api/admin/online-settings/rules` | yes |  |  |  |  |  |
-| `PUT /api/admin/online-settings/rules` | yes |  |  | yes |  |  |
+| `PUT /api/admin/online-settings/rules` |  |  |  | yes |  |  |
 | `GET /api/admin/online-settings/cutoff-rules` | yes |  |  |  |  |  |
 | `PUT /api/admin/online-settings/cutoff-rules/:locationId` | yes | 2 | yes |  | yes |  |
 | `GET /api/admin/online-settings/processes` | yes |  |  |  |  |  |
-| `PUT /api/admin/online-settings/processes` |  |  |  |  |  |  |
+| `PUT /api/admin/online-settings/processes` | yes |  |  |  |  |  |
 
 ### integrations.js (5 routes, 97 lines)
 
@@ -1168,7 +1170,7 @@ Mounted at /api/drop-tags. Tables: through a service or none.
 | `POST /api/drop-tags/templates` |  |  |  |  |  |  |
 | `PUT /api/drop-tags/templates/:id` |  |  |  |  |  |  |
 | `POST /api/drop-tags/templates/:id/preview` |  |  |  |  |  |  |
-| `POST /api/drop-tags/templates/seed` | yes |  |  |  |  |  |
+| `POST /api/drop-tags/templates/seed` |  |  |  |  |  |  |
 | `GET /api/drop-tags/:id` | yes |  |  |  |  |  |
 | `POST /api/drop-tags/validate` |  |  |  |  |  |  |
 | `POST /api/drop-tags` | yes |  |  |  |  |  |
@@ -1211,9 +1213,9 @@ Mounted at /api/staff. Tables: Operator, WorkCenterType, Location, WorkCenter, D
 | `PATCH /api/staff/operators/:operatorId/skills/:skillId` |  | 1 |  |  |  |  |
 | `DELETE /api/staff/operators/:operatorId/skills/:skillId` |  | 1 |  |  |  |  |
 | `GET /api/staff/shifts` | yes |  |  | yes |  |  |
-| `POST /api/staff/shifts` |  | 1 |  |  |  |  |
-| `PATCH /api/staff/shifts/:id` |  | 1 |  |  |  |  |
-| `DELETE /api/staff/shifts/:id` |  | 1 |  |  |  |  |
+| `POST /api/staff/shifts` | yes | 1 |  |  |  |  |
+| `PATCH /api/staff/shifts/:id` | yes | 1 |  |  |  |  |
+| `DELETE /api/staff/shifts/:id` | yes | 1 |  |  |  |  |
 | `GET /api/staff/stats` | yes |  |  |  |  |  |
 | `GET /api/staff/available` |  |  |  | yes |  |  |
 
@@ -1392,9 +1394,9 @@ Mounted at /api/assets. Tables: Asset, AssetType, WorkCenter.
 | `GET /api/assets/types` | yes |  |  | yes |  |  |
 | `POST /api/assets/seed-from-work-centers` | yes | 2 |  | yes |  |  |
 | `GET /api/assets/:id` |  |  |  |  |  |  |
-| `POST /api/assets` |  | 1 |  |  |  |  |
+| `POST /api/assets` | yes | 1 |  |  |  |  |
 | `PATCH /api/assets/:id` | yes | 1 |  |  |  |  |
-| `DELETE /api/assets/:id` |  | 1 |  |  |  |  |
+| `DELETE /api/assets/:id` | yes | 1 |  |  |  |  |
 
 ### training.js (14 routes, 420 lines)
 
@@ -1453,7 +1455,7 @@ Mounted at /api/maintenance. Tables: PMTemplate, PMSchedule, Asset, MaintenanceO
 | `POST /api/maintenance/pm-templates` | yes | 1 |  |  |  |  |
 | `PATCH /api/maintenance/pm-templates/:id` |  | 1 |  |  |  |  |
 | `GET /api/maintenance/pm-schedules` | yes |  |  | yes |  |  |
-| `POST /api/maintenance/pm-schedules/generate-due` | yes |  |  |  |  |  |
+| `POST /api/maintenance/pm-schedules/generate-due` |  |  |  |  |  |  |
 | `POST /api/maintenance/pm-schedules` |  | 2 |  |  |  |  |
 | `PATCH /api/maintenance/pm-schedules/:id` |  | 1 |  |  |  |  |
 | `GET /api/maintenance/pm-schedules/:id/history` | yes |  |  |  |  |  |
@@ -1506,7 +1508,7 @@ Mounted at /api/print-queue. Tables: Job.
 | `POST /api/print-queue/:id/printed` | yes |  |  |  |  |  |
 | `POST /api/print-queue/:id/skip` | yes |  |  |  |  |  |
 | `POST /api/print-queue/trigger` | yes |  |  |  |  |  |
-| `POST /api/print-queue/:id/reprint` |  |  |  |  |  |  |
+| `POST /api/print-queue/:id/reprint` | yes |  |  |  |  |  |
 | `POST /api/print-queue/trigger-shipment` | yes |  |  |  |  |  |
 
 ### partner/partnerAuthRoutes.js (1 routes, 49 lines)

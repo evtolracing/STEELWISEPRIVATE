@@ -43,6 +43,7 @@ import { getWorkCenterTypes, getLocations, getDivisions, getWorkCenters } from '
 import { getJobPlan, getJobPlanDefaults } from '../../services/jobsApi'
 import { stepFieldLabels, startingDetails, detailsToSend, filledFromText } from './stepFields'
 import SpecOverridePanel from '../shared/SpecOverridePanel'
+import { SearchableTextField } from '../common/SearchableSelect'
 
 const SKILL_LEVELS = [
   { value: 'NOVICE', label: 'Novice' },
@@ -488,8 +489,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
           </Typography>
         )}
         <Stack direction="row" spacing={2} sx={{ mb: 3 }}>
-          <TextField
-            select
+          <SearchableTextField
             label="Division"
             value={division}
             onChange={(e) => {
@@ -507,7 +507,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
             {divisions.length === 0 && (
               <MenuItem value="METALS">Metals</MenuItem>
             )}
-          </TextField>
+          </SearchableTextField>
           <TextField
             select
             label="Form"
@@ -520,8 +520,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
               <MenuItem key={f} value={f}>{f}</MenuItem>
             ))}
           </TextField>
-          <TextField
-            select
+          <SearchableTextField
             label="Location"
             value={locationId}
             onChange={(e) => setLocationId(e.target.value)}
@@ -537,7 +536,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
             {locations.length === 0 && (
               <MenuItem value="" disabled>No locations available</MenuItem>
             )}
-          </TextField>
+          </SearchableTextField>
           <TextField
             label="Due Date"
             type="date"
@@ -642,8 +641,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
                   primary={
                     <Stack spacing={1.25} sx={{ pr: 12, py: 0.5 }}>
                     <Stack direction="row" spacing={1} alignItems="center">
-                      <TextField
-                        select
+                      <SearchableTextField
                         label="Work Center Type"
                         value={op.workCenterType}
                         onChange={(e) => updateOperation(op.id, 'workCenterType', e.target.value)}
@@ -666,9 +664,8 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
                             </Box>
                           </MenuItem>
                         ))}
-                      </TextField>
-                      <TextField
-                        select
+                      </SearchableTextField>
+                      <SearchableTextField
                         label="Work Center"
                         value={op.workCenterId || ''}
                         onChange={(e) => updateOperation(op.id, 'workCenterId', e.target.value)}
@@ -693,7 +690,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
                             </Box>
                           </MenuItem>
                         ))}
-                      </TextField>
+                      </SearchableTextField>
                       <TextField
                         label="Operation Name"
                         value={op.name}

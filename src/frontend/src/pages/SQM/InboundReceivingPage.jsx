@@ -11,6 +11,7 @@ import {
 } from '@mui/material'
 import { MoveToInbox as InboundIcon, Refresh as RefreshIcon, FactCheck as InspectIcon } from '@mui/icons-material'
 import { SQ, call, query, fmtDate, fmtQty, fmtSize, StatusChip, useLoad, useDebounced, useToast, PageHeader, Tiles, EmptyRow, Pager, Field } from './qualityKit'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const LIMIT = 25
 const STATES = [['AWAITING', 'Awaiting inspection'], ['PENDING', 'Inspection started'], ['IN_PROGRESS', 'Being inspected'], ['PASSED', 'Passed'], ['CONDITIONAL', 'Accepted with deviation'], ['FAILED', 'Failed']]
@@ -96,10 +97,10 @@ export default function InboundReceivingPage() {
             <MenuItem value="">Any</MenuItem>
             {STATES.map(([k, label]) => <MenuItem key={k} value={k}>{label}</MenuItem>)}
           </TextField>
-          <TextField size="small" select label="Supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} sx={{ minWidth: 240 }}>
+          <SearchableTextField size="small" label="Supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)} sx={{ minWidth: 240 }}>
             <MenuItem value="">Any</MenuItem>
             {(options.data?.suppliers || []).map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
-          </TextField>
+          </SearchableTextField>
         </Stack>
       </Paper>
       <TableContainer component={Paper} variant="outlined">

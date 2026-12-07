@@ -13,6 +13,7 @@ import { Add as AddIcon, DeleteOutline as RemoveIcon } from '@mui/icons-material
 import { NewNcrDialog } from './NCRManagement'
 import { LookupField, ResultChip, dateTime, day, errorText, fmt, labelOf, limitsText, newKey, pct, pq, useAddressParams, useOptions } from './shared'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const frequencyText = (c, options) => (c.frequency === 'EVERY_N' ? `Every ${c.frequencyN} pieces` : labelOf(options.frequencies, c.frequency))
 const inLimits = (c, reading, target) => {
@@ -117,15 +118,15 @@ function RecordTab({ options, reloadOptions }) {
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6} md={3}><LookupField type="job" label="Job" value={job} onChange={pickJob} disabled={Boolean(saved)} /></Grid>
           <Grid item xs={12} sm={6} md={3}>
-            <TextField select fullWidth size="small" label="Work center" value={workCenterId} onChange={(e) => pickCenter(e.target.value)} disabled={Boolean(saved)}>
+            <SearchableTextField fullWidth size="small" label="Work center" value={workCenterId} onChange={(e) => pickCenter(e.target.value)} disabled={Boolean(saved)}>
               <MenuItem value="">None</MenuItem>
               {options.workCenters.map((w) => <MenuItem key={w.id} value={w.id}>{w.code} · {w.name}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           </Grid>
           <Grid item xs={12} sm={6} md={3}>
-            <TextField select fullWidth size="small" required label="Inspection plan" value={planId} onChange={(e) => setPlanId(e.target.value)} disabled={Boolean(saved)}>
+            <SearchableTextField fullWidth size="small" required label="Inspection plan" value={planId} onChange={(e) => setPlanId(e.target.value)} disabled={Boolean(saved)}>
               {options.plans.map((p) => <MenuItem key={p.id} value={p.id}>{p.planNumber} · {p.name}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           </Grid>
           <Grid item xs={6} sm={3} md={2}>
             <TextField select fullWidth size="small" label="Stage" value={stage} onChange={(e) => setStage(e.target.value)} disabled={Boolean(saved)}>
@@ -280,14 +281,14 @@ function RecordsTab({ options, params, update }) {
         <TextField select size="small" label="Result" value={filter.result} onChange={(e) => setFilter({ result: e.target.value })} sx={{ width: 140 }}>
           <MenuItem value="">Any result</MenuItem><MenuItem value="PASS">Passed</MenuItem><MenuItem value="FAIL">Failed</MenuItem>
         </TextField>
-        <TextField select size="small" label="Plan" value={filter.planId} onChange={(e) => setFilter({ planId: e.target.value })} sx={{ width: 240 }}>
+        <SearchableTextField size="small" label="Plan" value={filter.planId} onChange={(e) => setFilter({ planId: e.target.value })} sx={{ width: 240 }}>
           <MenuItem value="">Any plan</MenuItem>
           {options.plans.map((p) => <MenuItem key={p.id} value={p.id}>{p.planNumber} · {p.name}</MenuItem>)}
-        </TextField>
-        <TextField select size="small" label="Work center" value={filter.workCenterId} onChange={(e) => setFilter({ workCenterId: e.target.value })} sx={{ width: 220 }}>
+        </SearchableTextField>
+        <SearchableTextField size="small" label="Work center" value={filter.workCenterId} onChange={(e) => setFilter({ workCenterId: e.target.value })} sx={{ width: 220 }}>
           <MenuItem value="">Any work center</MenuItem>
           {options.workCenters.map((w) => <MenuItem key={w.id} value={w.id}>{w.code} · {w.name}</MenuItem>)}
-        </TextField>
+        </SearchableTextField>
         <TextField size="small" type="date" label="From" value={filter.from} onChange={(e) => setFilter({ from: e.target.value })} InputLabelProps={{ shrink: true }} />
         <TextField size="small" type="date" label="To" value={filter.to} onChange={(e) => setFilter({ to: e.target.value })} InputLabelProps={{ shrink: true }} />
       </Stack>

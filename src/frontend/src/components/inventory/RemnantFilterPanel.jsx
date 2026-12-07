@@ -28,6 +28,7 @@ import {
 import {
   AGING_BUCKET, REMNANT_CONDITION, REMNANT_TYPE,
 } from '../../services/remnantInventoryApi'
+import { SearchableSelect } from '../common/SearchableSelect'
 
 const SORT_OPTIONS = [
   { value: 'cutDate-desc', label: 'Newest First' },
@@ -142,10 +143,10 @@ export default function RemnantFilterPanel({ filters = {}, facets = {}, onChange
         </AccordionSummary>
         <AccordionDetails sx={{ pt: 0 }}>
           <FormControl fullWidth size="small">
-            <Select inputProps={{ 'aria-label': 'Grade' }} value={filters.grade || ''} displayEmpty onChange={e => update('grade', e.target.value)}>
+            <SearchableSelect inputProps={{ 'aria-label': 'Grade' }} value={filters.grade || ''} displayEmpty onChange={e => update('grade', e.target.value)}>
               <MenuItem value="">All Grades</MenuItem>
               {(facets.grades || []).map(g => <MenuItem key={g} value={g}>{g}</MenuItem>)}
-            </Select>
+            </SearchableSelect>
           </FormControl>
         </AccordionDetails>
       </Accordion>
@@ -157,10 +158,10 @@ export default function RemnantFilterPanel({ filters = {}, facets = {}, onChange
         </AccordionSummary>
         <AccordionDetails sx={{ pt: 0 }}>
           <FormControl fullWidth size="small">
-            <Select inputProps={{ 'aria-label': 'Form' }} value={filters.form || ''} displayEmpty onChange={e => update('form', e.target.value)}>
+            <SearchableSelect inputProps={{ 'aria-label': 'Form' }} value={filters.form || ''} displayEmpty onChange={e => update('form', e.target.value)}>
               <MenuItem value="">All Forms</MenuItem>
               {(facets.forms || []).map(f => <MenuItem key={f} value={f}>{f}</MenuItem>)}
-            </Select>
+            </SearchableSelect>
           </FormControl>
         </AccordionDetails>
       </Accordion>
@@ -172,10 +173,10 @@ export default function RemnantFilterPanel({ filters = {}, facets = {}, onChange
         </AccordionSummary>
         <AccordionDetails sx={{ pt: 0 }}>
           <FormControl fullWidth size="small">
-            <Select inputProps={{ 'aria-label': 'Location' }} value={filters.location || ''} displayEmpty onChange={e => update('location', e.target.value)}>
+            <SearchableSelect inputProps={{ 'aria-label': 'Location' }} value={filters.location || ''} displayEmpty onChange={e => update('location', e.target.value)}>
               <MenuItem value="">All Locations</MenuItem>
               {(facets.locations || []).map(l => <MenuItem key={l} value={l}>{l.replace(/_/g, ' ')}</MenuItem>)}
-            </Select>
+            </SearchableSelect>
           </FormControl>
         </AccordionDetails>
       </Accordion>

@@ -107,7 +107,7 @@ router.get('/options', handle('load quality options', async (req, res) => {
 }));
 
 const LOOKUPS = ['job', 'coil', 'heat', 'order', 'customer'];
-async function lookup(type, q, take = 12) {
+async function lookup(type, q, take = 50) { // the list opens with 50 showing and narrows as you type (owner, 2026-12-05)
   const contains = { contains: q, mode: 'insensitive' };
   if (type === 'job') {
     const rows = await prisma.job.findMany({

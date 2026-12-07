@@ -48,6 +48,7 @@ import ResetPasswordDialog from './ResetPasswordDialog';
 import UserAccessDialog from './UserAccessDialog';
 import RetentionNotice from '../../components/common/RetentionNotice';
 import { ask } from '../../utils/ask'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 const roleColorMap = {
   System: 'error',
@@ -306,7 +307,7 @@ export default function UserManagementPage() {
           />
           <FormControl size="small" sx={{ minWidth: 180 }}>
             <InputLabel>Role</InputLabel>
-            <Select
+            <SearchableSelect
               value={roleFilter}
               label="Role"
               onChange={(e) => setRoleFilter(e.target.value)}
@@ -317,7 +318,7 @@ export default function UserManagementPage() {
                   {role.label}
                 </MenuItem>
               ))}
-            </Select>
+            </SearchableSelect>
           </FormControl>
           <FormControl size="small" sx={{ minWidth: 120 }}>
             <InputLabel>Status</InputLabel>

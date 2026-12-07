@@ -13,11 +13,14 @@ import {
 } from '@mui/icons-material'
 import { searchCustomers, createWalkInCustomer } from '../../services/intakeCustomersApi'
 
+const LIST_SIZE = 100
+
 export default function CustomerLookupDialog({ open, onClose, onSelect }) {
   const [tab, setTab] = useState(0) // 0=search, 1=walk-in
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(false)
+  const [total, setTotal] = useState(0)
   // walk-in form
   const [wiName, setWiName] = useState('')
   const [wiPhone, setWiPhone] = useState('')
@@ -26,20 +29,23 @@ export default function CustomerLookupDialog({ open, onClose, onSelect }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
 
+  // The list opens with the accounts showing, A to Z, and narrows as you type (owner, 2026-12-05: every customer or
+  // material dropdown opens populated, scrolls, and has search at the top).
   const doSearch = useCallback(async (q) => {
-    if (!q || q.length < 2) { setResults([]); return }
     setLoading(true)
     try {
-      const { data } = await searchCustomers(q)
+      const { data, meta } = await searchCustomers(q.trim(), { limit: LIST_SIZE })
       setResults(data || [])
-    } catch { setResults([]) }
+      setTotal(meta?.total ?? (data || []).length)
+    } catch { setResults([]); setTotal(0) }
     finally { setLoading(false) }
   }, [])
 
   useEffect(() => {
-    const t = setTimeout(() => doSearch(query), 300)
+    if (!open || tab !== 0) return undefined
+    const t = setTimeout(() => doSearch(query), query ? 300 : 0)
     return () => clearTimeout(t)
-  }, [query, doSearch])
+  }, [open, tab, query, doSearch])
 
   useEffect(() => {
     if (open) { setQuery(''); setResults([]); setTab(0); setError(null); setWiName(''); setWiPhone(''); setWiEmail(''); setWiCompany('') }
@@ -80,8 +86,11 @@ export default function CustomerLookupDialog({ open, onClose, onSelect }) {
               InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment>, endAdornment: loading ? <CircularProgress size={18} /> : null }}
               sx={{ mb: 1 }}
             />
-            {results.length === 0 && query.length >= 2 && !loading && (
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 2, textAlign: 'center' }}>No customers found.</Typography>
+            {results.length === 0 && !loading && (
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 2, textAlign: 'center' }}>{query.trim() ? 'No customers found.' : 'No customer accounts yet.'}</Typography>
+            )}
+            {total > results.length && (
+              <Typography variant="caption" color="text.secondary" data-testid="customer-lookup-more">Showing {results.length} of {total.toLocaleString()}. Type to narrow the list.</Typography>
             )}
             <List dense sx={{ maxHeight: 260, overflow: 'auto' }}>
               {results.map(c => (

@@ -16,6 +16,7 @@ import { ArrowBack as BackIcon, Lock as LockIcon, WarningAmber as SensitiveIcon 
 import client from '../../api/client'
 import { navSections } from '../../config/navigation'
 import { sectionForPath } from '../../config/roleAccess'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 const R = '/users/roles'
 const errorText = (e, fallback) => e?.response?.data?.error || fallback
@@ -141,10 +142,10 @@ function NewRoleDialog({ roles, onClose, onStart }) {
           <TextField label="What it is for (optional)" value={description} onChange={(e) => setDescription(e.target.value.slice(0, 300))} />
           <FormControl>
             <InputLabel id="copy-from">Start from</InputLabel>
-            <Select labelId="copy-from" label="Start from" value={from} onChange={(e) => setFrom(e.target.value)}>
+            <SearchableSelect labelId="copy-from" label="Start from" value={from} onChange={(e) => setFrom(e.target.value)}>
               <MenuItem value="">An empty role</MenuItem>
               {roles.filter((r) => !r.locked && r.audience === 'STAFF').map((r) => <MenuItem key={r.id} value={r.id}>A copy of {r.displayName}</MenuItem>)}
-            </Select>
+            </SearchableSelect>
           </FormControl>
         </Stack>
       </DialogContent>
@@ -261,10 +262,10 @@ function RoleEditor({ catalog, role, roles, notice, onBack, onSaved }) {
           )}
           <FormControl size="small" sx={{ minWidth: 220 }}>
             <InputLabel id="compare">Compare with</InputLabel>
-            <Select labelId="compare" label="Compare with" value={compareId} onChange={(e) => setCompareId(e.target.value)} inputProps={{ 'data-testid': 'compare-with' }}>
+            <SearchableSelect labelId="compare" label="Compare with" value={compareId} onChange={(e) => setCompareId(e.target.value)} inputProps={{ 'data-testid': 'compare-with' }}>
               <MenuItem value="">Nothing</MenuItem>
               {roles.filter((r) => r.id !== role.id).map((r) => <MenuItem key={r.id} value={r.id}>{r.displayName}</MenuItem>)}
-            </Select>
+            </SearchableSelect>
           </FormControl>
         </Stack>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>

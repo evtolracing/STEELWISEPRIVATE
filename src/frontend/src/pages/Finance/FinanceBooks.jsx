@@ -10,6 +10,7 @@ import {
 import { Add as AddIcon, DeleteOutline as RemoveIcon } from '@mui/icons-material'
 import client from '../../api/client'
 import { AskDialog, Notices, money, today, useAction, useLoad, when } from './financeShared'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const KIND = { SYSTEM: 'From a business event', MANUAL: 'Written by hand', REVERSAL: 'Reversal', OPENING: 'Opening balance' }
 const dateField = (label, value, set) => <TextField size="small" type="date" label={label} InputLabelProps={{ shrink: true }} value={value} onChange={(e) => set(e.target.value)} />
@@ -168,9 +169,9 @@ function NewEntryDialog({ open, can, onClose, onSaved }) {
         </Stack>
         {lines.map((l, i) => (
           <Stack key={i} direction="row" spacing={1} sx={{ mb: 1 }} alignItems="center">
-            <TextField select size="small" label="Account" sx={{ flex: 1 }} value={l.accountCode} onChange={(e) => set(i, 'accountCode', e.target.value)}>
+            <SearchableTextField size="small" label="Account" sx={{ flex: 1 }} value={l.accountCode} onChange={(e) => set(i, 'accountCode', e.target.value)}>
               {accounts.map((a) => <MenuItem key={a.code} value={a.code}>{a.code} {a.name}{a.isControl ? ' (control account)' : ''}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
             <TextField size="small" type="number" label="Debit" sx={{ width: 140 }} inputProps={{ min: 0, step: '0.01' }} value={l.debit} onChange={(e) => set(i, 'debit', e.target.value)} />
             <TextField size="small" type="number" label="Credit" sx={{ width: 140 }} inputProps={{ min: 0, step: '0.01' }} value={l.credit} onChange={(e) => set(i, 'credit', e.target.value)} />
             <IconButton aria-label={`Remove line ${i + 1}`} disabled={lines.length <= 2} onClick={() => setLines(lines.filter((_, j) => j !== i))}><RemoveIcon /></IconButton>

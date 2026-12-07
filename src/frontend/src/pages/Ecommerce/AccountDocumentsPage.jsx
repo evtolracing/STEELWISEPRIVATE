@@ -23,6 +23,7 @@ import {
   DOC_TYPE_LABELS, DOC_TYPE_COLORS,
 } from '../../services/customerAccountApi'
 import useEnterpriseAccount from '../../hooks/useEnterpriseAccount'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 function fmtDate(d) {
   if (!d) return '—'
@@ -151,10 +152,10 @@ export default function AccountDocumentsPage() {
           </FormControl>
           <FormControl size="small" sx={{ minWidth: 140 }}>
             <InputLabel>Branch</InputLabel>
-            <Select value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)} label="Branch">
+            <SearchableSelect value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)} label="Branch">
               <MenuItem value="">All Branches</MenuItem>
               {branches.map(b => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
-            </Select>
+            </SearchableSelect>
           </FormControl>
           <IconButton aria-label="Refresh" onClick={load} size="small"><Refresh /></IconButton>
         </Box>

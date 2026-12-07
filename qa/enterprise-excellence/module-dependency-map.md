@@ -1,6 +1,6 @@
 # Module dependency map
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e32c83e. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 90f83fa. Do not edit by hand: change the source and rerun.
 
 Two views. The first is the business flow, written by hand in the module map. The second is measured: which tables more than one module touches, and which shared code files the route files import. A change to a shared table or a shared file needs the tests of every module listed beside it.
 
@@ -115,6 +115,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | lib/workflowRules.js | intakeOrders.js, inventory.js, jobs.js, orders.js, rfqs.js, shipments.js | 6 |
 | services/webhookService.js | integrations.js, orders.js, carrierRoutes.js, customerRoutes.js, webhookRoutes.js, shipments.js | 6 |
 | middleware/partnerAuth.js | adminRoutes.js, carrierRoutes.js, common.js, customerRoutes.js, partnerAuthRoutes.js, supplierRoutes.js | 6 |
+| lib/settings.js | compressionMetrics.js, demandShaping.js, intakeOrders.js, onlineSettings.js, operationsRoutes.js | 5 |
 | services/billing.js | creditRequests.js, invoices.js, quickSale.js, returns.js, shipments.js | 5 |
 | lib/workCenterGuard.js | dispatchRoutes.js, jobs.js, operationsRoutes.js, optimizationV1.js, workCenters.js | 5 |
 | lib/productionView.js | dispatchRoutes.js, jobs.js, materialTrackingRoutes.js, qcRoutes.js, workOrders.js | 5 |
@@ -125,7 +126,6 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | lib/permissions.js | auth.js, contractors.js, customerQuality.js, userAccess.js | 4 |
 | services/intakeCatalogService.js | coils.js, intakePricing.js, inventory.js, products.js | 4 |
 | lib/holds.js | coils.js, productionQuality.js, returns.js, supplierQuality.js | 4 |
-| lib/settings.js | compressionMetrics.js, demandShaping.js, onlineSettings.js, operationsRoutes.js | 4 |
 | services/peopleAssets.js | contractors.js, maintenance.js, maintenanceOrders.js, training.js | 4 |
 | lib/creditControl.js | intakeOrders.js, onlineOrders.js, orders.js, quotes.js | 4 |
 | lib/jobNumbers.js | intakeOrders.js, jobs.js, opsCockpit.js, workOrders.js | 4 |
@@ -186,6 +186,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | services/forecastService.js | executive.js | 1 |
 | services/decisionService.js | executive.js | 1 |
 | lib/freightRules.js | freight.js | 1 |
+| lib/demandDiscounts.js | intakeOrders.js | 1 |
 | lib/integrationReport.js | integrations.js | 1 |
 | lib/receiving.js | inventory.js | 1 |
 | lib/receivingRules.js | inventory.js | 1 |

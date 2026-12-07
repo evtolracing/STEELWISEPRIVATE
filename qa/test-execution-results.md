@@ -1,6 +1,6 @@
 # Test execution results
 
-Generated 2026-12-07T03:30:39.916Z by `qa/tools/report.mjs` from the files in `qa/results/`. Nothing here is typed by hand.
+Generated 2026-12-07T07:35:26.658Z by `qa/tools/report.mjs` from the files in `qa/results/`. Nothing here is typed by hand.
 
 All runs were against the local QA database `steelwise_qa` (80 test branches, 280 work centers, 323 stock items, 16 test customers). No production system was touched.
 
@@ -50,13 +50,13 @@ All runs were against the local QA database `steelwise_qa` (80 test branches, 28
 ### Simultaneous-request probes (last final cycle)
 
 - Pass: 10 simultaneous orders all saved with distinct numbers. statuses 201,201,201,201,201,201,201,201,201,201; 10 distinct
-- Pass: two reservations racing for the same stock: exactly one wins. statuses 201,409; available 2640
+- Pass: two reservations racing for the same stock: exactly one wins. statuses 409,201; available 2640
 - Pass: two shipments racing for the same order line: exactly one is created. statuses 201,409
 - Pass: one shipment dispatched three times at once: counted once. statuses 200,409,409; line shipped 3960 of 3960; on hand 6600 → 2640
 - Pass: 10 simultaneous jobs all saved with distinct numbers. statuses 201,201,201,201,201,201,201,201,201,201
 - Pass: one shipment invoiced three more times at once: billed once. statuses 409,409,409; 1 invoice(s), 3960 billed of 3960 shipped
 - Pass: three full payments at once on one invoice: taken once. statuses 201,409,409; paid 2574 of 2574
-- Pass: one return received three times at once: counted once, one credit. statuses 200,409,409; 1 credit memo(s); source coil on hand 2640 → 3630
+- Pass: one return received three times at once: counted once, one credit. statuses 409,409,200; 1 credit memo(s); source coil on hand 2640 → 3630
 
 The reconciliation also found 52 inconsistencies in the demo seed orders (created by the seed script, not by the app). Examples: SO-P1001: fully shipped but status is CONFIRMED; SO-P1003: fully shipped but status is CONFIRMED; SO-C2001 line 1: shipped 7 ≠ shipments that left 0.
 
@@ -76,7 +76,7 @@ The reconciliation also found 52 inconsistencies in the demo seed orders (create
 
 ## Security, isolation and robustness sweep
 
-Run 2026-12-07T02:18:17.218Z. 849 of 849 routes swept.
+Run 2026-12-07T06:17:06.131Z. 849 of 849 routes swept.
 
 | Check | Result | Detail |
 |---|---|---|
@@ -105,7 +105,7 @@ Run 2026-12-07T02:18:17.218Z. 849 of 849 routes swept.
 
 ## Screen check
 
-Run 2026-12-07T02:53:32.910Z as qa-admin@qa.test. Every route in the app's router was opened in a real browser (Chromium).
+Run 2026-12-07T06:59:58.811Z as qa-admin@qa.test. Every route in the app's router was opened in a real browser (Chromium).
 
 - Screens opened: 133
 - OK: 133
@@ -117,8 +117,8 @@ Run 2026-12-07T02:53:32.910Z as qa-admin@qa.test. Every route in the app's route
 |---|---|
 | `GET /api/shipments/:id → 404` | `/logistics/shipments/:id`, `/freight/pod/:shipmentId`, `/shipping/:id` |
 | `GET /api/heats/:id → 404` | `/heats/:id` |
-| `GET /api/coils/:id/history → 404` | `/units/:id` |
 | `GET /api/coils/:id → 404` | `/units/:id` |
+| `GET /api/coils/:id/history → 404` | `/units/:id` |
 | `GET /api/work-orders/:id → 404` | `/work-orders/:id` |
 | `GET /api/qc/inspections/:id → 404` | `/qc/inspect/:id` |
 | `GET /api/jobs/:id/history → 404` | `/jobs/:id` |
@@ -133,7 +133,7 @@ Screens with an id in the address were opened with an id that does not exist, so
 
 ## Sales screens operated in a browser
 
-Run 2026-12-07T02:22:59.187Z with `qa/sim/ui-sales.cjs`: Sales Rep Mobile, Sales Dashboard, Pricing and Credit Holds were used as a clerk and as a manager, and what they showed was compared with the database.
+Run 2026-12-07T06:23:41.246Z with `qa/sim/ui-sales.cjs`: Sales Rep Mobile, Sales Dashboard, Pricing and Credit Holds were used as a clerk and as a manager, and what they showed was compared with the database.
 
 - Checks: 24
 - Failed: 0
@@ -200,7 +200,7 @@ Run 2026-11-20T11:20:49.321Z with `qa/sim/ui-inventory.cjs`: stock items, heats 
 
 ## Shop screens operated in a browser
 
-Run 2026-12-07T02:22:41.058Z with `qa/sim/ui-shop.cjs`: the job, schedule, time tracking and work order screens were used as an operator and as a manager, and what they showed was compared with the server.
+Run 2026-12-07T06:23:19.209Z with `qa/sim/ui-shop.cjs`: the job, schedule, time tracking and work order screens were used as an operator and as a manager, and what they showed was compared with the server.
 
 - Checks: 30
 - Failed: 0
@@ -240,7 +240,7 @@ Run 2026-12-07T02:22:41.058Z with `qa/sim/ui-shop.cjs`: the job, schedule, time 
 
 ## Shipping and invoice screens operated in a browser
 
-Run 2026-12-07T02:22:15.090Z with `qa/sim/ui-shipping.cjs`: a shipment was created, dispatched, delivered and cancelled as shipping staff, and a payment recorded as a manager; what the screens showed was compared with the server.
+Run 2026-12-07T06:22:47.289Z with `qa/sim/ui-shipping.cjs`: a shipment was created, dispatched, delivered and cancelled as shipping staff, and a payment recorded as a manager; what the screens showed was compared with the server.
 
 - Checks: 27
 - Failed: 0
@@ -277,7 +277,7 @@ Run 2026-12-07T02:22:15.090Z with `qa/sim/ui-shipping.cjs`: a shipment was creat
 
 ## Sample notices and invented figures checked in a browser
 
-Run 2026-12-07T02:21:59.353Z with `qa/sim/ui-experience.cjs`.
+Run 2026-12-07T06:22:26.935Z with `qa/sim/ui-experience.cjs`.
 
 - Checks: 26
 - Failed: 0

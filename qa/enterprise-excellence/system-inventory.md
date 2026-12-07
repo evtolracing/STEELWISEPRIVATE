@@ -1,6 +1,6 @@
 # System inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e32c83e. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 721661f. Do not edit by hand: change the source and rerun.
 
 Every figure here is counted from the code or measured in a test run. The module map itself (which files make a module, and its classification) is written by hand in `qa/tools/excellence-modules.mjs`.
 
@@ -10,14 +10,14 @@ Every figure here is counted from the code or measured in a test run. The module
 |---|---:|
 | Modules | 51 |
 | Server route files | 87 |
-| API routes (each address counted; two route files are mounted twice) | 873 |
-| API routes that change data | 480 |
-| Database tables in the schema | 197 |
+| API routes (each address counted; two route files are mounted twice) | 880 |
+| API routes that change data | 485 |
+| Database tables in the schema | 199 |
 | Enumerations | 96 |
-| Migrations | 65 |
+| Migrations | 66 |
 | Screens (routes in the browser) | 139 |
-| Frontend source files | 358 (81,632 lines) |
-| Server route code | 30,424 lines |
+| Frontend source files | 359 (81,948 lines) |
+| Server route code | 30,618 lines |
 | Background jobs, queues, schedules, event bus | 0 |
 | Email or text providers | 0 |
 | Outside services called | 4 (three AI providers, one voice provider) plus partner webhooks |
@@ -542,7 +542,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Assets, maintenance orders, lockout of a machine from scheduling
 - **Screens:** 5 (5 real): /maintenance/dashboard, /maintenance/work-orders, /maintenance/assets, /maintenance/pm-schedules, /maintenance/parts
 - **Server:** `src/backend/src/routes/maintenanceOrders.js`, `src/backend/src/routes/assets.js`; served at /api/maintenance-orders, /api/assets
-- **Routes:** 17, of which 9 change data. Returned a success in a test this session: 14 of 17; of the changing routes, 8 of 9
+- **Routes:** 17, of which 9 change data. Returned a success in a test this session: 15 of 17; of the changing routes, 8 of 9
 - **Tables:** MaintenanceOrder, Asset, AssetType, WorkCenter
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Work centers
@@ -856,7 +856,7 @@ Finding B-014.
 
 | File | Lines | Pieces of state (useState) |
 |---|---:|---:|
-| src/frontend/src/help/manualContent.js | 3547 | 0 |
+| src/frontend/src/help/manualContent.js | 3556 | 0 |
 | src/frontend/src/router/AppRouter.jsx | 1523 | 0 |
 | src/frontend/src/pages/Admin/StaffManagementPage.jsx | 1337 | 35 |
 | src/frontend/src/pages/OpsCockpit/OpsCockpitPage.jsx | 1093 | 14 |
@@ -878,7 +878,7 @@ Finding B-014.
 | src/frontend/src/pages/Maintenance/AssetRegistry.jsx | 653 | 19 |
 | src/backend/src/routes/jobs.js | 1358 | |
 | src/backend/src/routes/safety.js | 1222 | |
-| src/backend/src/routes/productionQuality.js | 996 | |
+| src/backend/src/routes/productionQuality.js | 1190 | |
 | src/backend/src/routes/stopWork.js | 991 | |
 | src/backend/src/routes/supplierQuality.js | 960 | |
 | src/backend/src/routes/opsCockpit.js | 874 | |
@@ -897,12 +897,12 @@ Finding B-014.
 | Files over 1,000 lines | 5 |
 | TypeScript files | 0 |
 | Icon-only buttons | 218 |
-| aria-label attributes | 270 |
+| aria-label attributes | 273 |
 | Browser alert or confirm calls | 0 in 0 files |
 | Timers started (setInterval, setTimeout) | 51 |
 | Timers cleared | 41 |
 | console.log calls | 3 |
-| Dialogs | 166 |
+| Dialogs | 169 |
 | Frontend unit test files | 0 |
 
 ## Not yet placed in a module

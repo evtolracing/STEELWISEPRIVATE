@@ -69,6 +69,7 @@ Evidence files are in `qa/results/`. "Sim" is `qa/sim/run.mjs`, "Sweep" is `qa/s
 
 | ID | Sev | What is wrong | Note |
 |---|---|---|---|
+| D-053 | P3 | The supplier quality walk-through (`qa/sim/ui-supplier-quality.cjs`) fails at "Clicking the checkbox did not change its state" on a CAR action row (`CARManagementPage.jsx`): 3 of 3 runs on `main` on 2026-12-07, and in the gate of the SPC pull request. Not caused by that change. | Found while running the gate for D-049 to D-052. Needs the checkbox's state handling or the walk-through's wait looked at. |
 | D-036 | P2 | Sales Dashboard fixed in Phase 2 Workstream 2 (S-012): it now counts from the database. The Order Hub RFQ pages remain a separate console, not in the menu. | Order Hub needs a decision (S-021). |
 | D-020 | P2 | 155 of 352 distinct API calls written in the screens have no server route (`qa/api-contract.md`). Largest groups: work centers, jobs, QA/QC, pricing, BOMs, provenance. | Many are helper functions no page uses. The screen check shows which pages actually hit a missing route when they open. Buttons inside pages were not clicked. |
 | D-023 | P3 | The demo seed data contains 49 inconsistent orders (shipped quantities with no shipment, fully shipped orders still marked confirmed). | Seed script, not app behaviour. Matters only because the demo site shows them. |

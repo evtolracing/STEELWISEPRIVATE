@@ -2809,6 +2809,34 @@
    "file": "src/backend/src/routes/productionQuality.js"
   },
   {
+   "ep": "GET /api/production-quality/spc/limits/preview",
+   "file": "src/backend/src/routes/productionQuality.js"
+  },
+  {
+   "ep": "POST /api/production-quality/spc/limits",
+   "file": "src/backend/src/routes/productionQuality.js"
+  },
+  {
+   "ep": "DELETE /api/production-quality/spc/limits/:id",
+   "file": "src/backend/src/routes/productionQuality.js"
+  },
+  {
+   "ep": "GET /api/production-quality/spc/alerts",
+   "file": "src/backend/src/routes/productionQuality.js"
+  },
+  {
+   "ep": "POST /api/production-quality/spc/alerts/acknowledge",
+   "file": "src/backend/src/routes/productionQuality.js"
+  },
+  {
+   "ep": "POST /api/production-quality/spc/violations/:id/maintenance-order",
+   "file": "src/backend/src/routes/productionQuality.js"
+  },
+  {
+   "ep": "POST /api/production-quality/spc/scan",
+   "file": "src/backend/src/routes/productionQuality.js"
+  },
+  {
    "ep": "GET /api/production-quality/dashboard",
    "file": "src/backend/src/routes/productionQuality.js"
   },
@@ -4474,13 +4502,13 @@
   },
   {
    "name": "InspectionCharacteristic",
-   "fields": 17,
+   "fields": 19,
    "fks": 1,
    "status": null
   },
   {
    "name": "InspectionRecord",
-   "fields": 19,
+   "fields": 20,
    "fks": 1,
    "status": null
   },
@@ -4489,6 +4517,18 @@
    "fields": 10,
    "fks": 2,
    "status": null
+  },
+  {
+   "name": "SpcControlLimit",
+   "fields": 19,
+   "fks": 1,
+   "status": null
+  },
+  {
+   "name": "SpcViolation",
+   "fields": 24,
+   "fks": 2,
+   "status": "String"
   },
   {
    "name": "Nonconformance",

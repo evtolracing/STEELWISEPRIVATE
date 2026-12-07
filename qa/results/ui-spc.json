@@ -1,0 +1,264 @@
+{
+  "ranAt": "2026-12-07T07:33:18.012Z",
+  "app": "http://localhost:5199",
+  "api": "http://localhost:3001",
+  "passed": 51,
+  "failed": 0,
+  "checks": [
+    {
+      "what": "data pack: the server counts its inspections as made-up",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "data pack: its own rule breaks raise no shop-floor alert",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "scan: the data pack's rule breaks are stored, marked, and alert nobody",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "record: an inspection at the edge of its limits is saved and passes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "record: the save says which control charts it broke",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "record: one shop-floor alert per broken chart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "record: the alert is on the alert channel (Integrations page)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "page: the data-pack notice is shown with the server's count",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "page: the made-up charts are marked in the list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "alerts: the new alerts are waiting, not marked as data pack",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC alerts: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC alerts: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC alerts: no server error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "acknowledge: a note is required",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "acknowledge: the server has it acknowledged with the note and who",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "acknowledge: it leaves the waiting list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCR: the dialog comes filled in from the alert",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCR: the alert is answered by the NCR",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "NCR: the NCR names the machine and its defect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "work order: the alert is answered by the work order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "work order: it is quality-related, on the machine's asset, and linked to the violation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "feed: every shop-floor alert of the three charts is cleared",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "alerts: none of the three waits any more",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "alerts: the \"All\" view keeps the answered ones, with their NCR and work order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC alerts answered: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC alerts answered: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC alerts answered: no server error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "lock: the dialog shows the limits before anything is locked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "lock: the server has the limits locked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "lock: the page says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "lock: a shorter period and another baseline choice are judged against the same locked limits",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "lock: it survives a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "recalculate: a baseline that broke rules is refused until a reason is given",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "recalculate: the server refuses it too without the person saying they mean it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "recalculate: the server has the new limits from every inspection, with the reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "unlock: the chart works its limits out from the baseline again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "unlock: the page offers to lock again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC limits: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC limits: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "SPC limits: no server error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: a plan for the check is made",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: the screen says the machine's chart flagged the inspection",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: \"Open the chart\" opens that machine's chart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspection flagged: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspection flagged: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspection flagged: no server error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "inspections: data-pack inspections are marked in the list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "dashboard: the alerts waiting are counted apart from the data pack's",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "quality dashboard: no sample, demo or mock wording",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "quality dashboard: the browser logged no error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "quality dashboard: no server error",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

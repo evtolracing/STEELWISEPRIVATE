@@ -1,8 +1,8 @@
 # API inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e32c83e. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 721661f. Do not edit by hand: change the source and rerun.
 
-873 routes in 87 route files, served at 89 mount points. 480 change data.
+880 routes in 87 route files, served at 89 mount points. 485 change data.
 
 ## What the columns mean
 
@@ -15,11 +15,11 @@ Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e32c83e. Do not
 
 | Measure | Count |
 |---|---:|
-| Routes that returned a success in a test | 719 of 873 |
-| Changing routes that returned a success in a test | 373 of 480 |
+| Routes that returned a success in a test | 725 of 880 |
+| Changing routes that returned a success in a test | 376 of 485 |
 | Changing handlers with two or more database writes and no transaction | 27 |
 | Read routes with a list query that has no row limit | 87 |
-| Handlers with no try/catch of their own | 453 (many use a shared wrapper) |
+| Handlers with no try/catch of their own | 460 (many use a shared wrapper) |
 | Routes that use raw SQL | 13 |
 | Calls the screens make that have no server route | 0 |
 
@@ -126,7 +126,7 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `GET /api/supplier-quality/scorecards` | supplierQuality.js:876 |
 | `GET /api/customer-quality/summary` | customerQuality.js:31 |
 | `GET /api/customer-quality/options` | customerQuality.js:47 |
-| `GET /api/production-quality/options` | productionQuality.js:64 |
+| `GET /api/production-quality/options` | productionQuality.js:65 |
 | `GET /api/material-tracking/custody-log` | materialTrackingRoutes.js:79 |
 | `GET /api/material-tracking/jobs/:jobId/tags` | materialTrackingRoutes.js:179 |
 | `GET /api/material-tracking/jobs/:jobId/packages` | materialTrackingRoutes.js:201 |
@@ -1305,7 +1305,7 @@ Mounted at /api/customer-quality. Tables: CustomerClaim, CorrectiveActionRequest
 | `GET /api/customer-quality/cars/:id` | yes |  |  |  |  |  |
 | `POST /api/customer-quality/cars` | yes | 2 | yes |  |  |  |
 | `PUT /api/customer-quality/cars/:id` | yes |  | yes |  |  |  |
-| `POST /api/customer-quality/cars/:id/claims` | yes | 1 |  |  |  |  |
+| `POST /api/customer-quality/cars/:id/claims` |  | 1 |  |  |  |  |
 | `DELETE /api/customer-quality/cars/:id/claims/:claimId` |  | 1 |  |  |  |  |
 | `POST /api/customer-quality/cars/:id/actions` | yes | 1 |  |  |  |  |
 | `PUT /api/customer-quality/cars/:id/actions/:actionId` | yes | 1 |  |  |  |  |
@@ -1315,12 +1315,12 @@ Mounted at /api/customer-quality. Tables: CustomerClaim, CorrectiveActionRequest
 | `POST /api/customer-quality/cars/:id/steps/:step/reopen` |  |  | yes |  |  |  |
 | `POST /api/customer-quality/cars/:id/verification` |  |  | yes |  |  |  |
 | `POST /api/customer-quality/cars/:id/close` |  |  | yes |  |  |  |
-| `POST /api/customer-quality/cars/:id/cancel` | yes |  | yes |  |  |  |
+| `POST /api/customer-quality/cars/:id/cancel` |  |  | yes |  |  |  |
 | `POST /api/customer-quality/cars/:id/scar` | yes | 3 |  |  |  |  |
 
-### productionQuality.js (26 routes, 996 lines)
+### productionQuality.js (33 routes, 1190 lines)
 
-Mounted at /api/production-quality. Tables: WorkCenter, InspectionPlan, WorkCenterType, Job, Coil, Heat, Order, Organization, InspectionCharacteristic, InspectionRecord, TestResult, AuditLog, Nonconformance, QCHold, InspectionMeasurement, JobInspection, OrderLineAllocation, MaterialMovement, WorkOrder, Shipment, TraceEvent.
+Mounted at /api/production-quality. Tables: WorkCenter, InspectionPlan, WorkCenterType, Job, Coil, Heat, Order, Organization, InspectionCharacteristic, InspectionRecord, TestResult, AuditLog, Nonconformance, QCHold, SpcViolation, SpcControlLimit, Asset, MaintenanceOrder, JobInspection, InspectionMeasurement, OrderLineAllocation, MaterialMovement, WorkOrder, Shipment, TraceEvent.
 
 | Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
 |---|:-:|---:|:-:|:-:|:-:|---|
@@ -1339,14 +1339,21 @@ Mounted at /api/production-quality. Tables: WorkCenter, InspectionPlan, WorkCent
 | `POST /api/production-quality/test-results` | yes | 1 |  |  |  |  |
 | `GET /api/production-quality/ncrs` | yes |  |  |  |  |  |
 | `GET /api/production-quality/ncrs/:id` | yes | 3 |  |  |  |  |
-| `POST /api/production-quality/ncrs` | yes | 3 | yes |  |  |  |
+| `POST /api/production-quality/ncrs` | yes | 4 | yes |  |  |  |
 | `PATCH /api/production-quality/ncrs/:id` | yes | 2 | yes |  |  |  |
 | `POST /api/production-quality/ncrs/:id/propose` | yes |  |  |  |  |  |
 | `POST /api/production-quality/ncrs/:id/mrb` | yes | 1 |  |  |  |  |
 | `POST /api/production-quality/ncrs/:id/close` | yes |  |  |  |  |  |
-| `POST /api/production-quality/ncrs/:id/cancel` | yes |  |  | yes |  |  |
+| `POST /api/production-quality/ncrs/:id/cancel` | yes |  |  |  |  |  |
 | `GET /api/production-quality/spc/series` | yes |  |  |  |  |  |
 | `GET /api/production-quality/spc/chart` | yes |  |  |  |  |  |
+| `GET /api/production-quality/spc/limits/preview` | yes |  |  |  |  |  |
+| `POST /api/production-quality/spc/limits` | yes | 1 |  |  |  |  |
+| `DELETE /api/production-quality/spc/limits/:id` | yes | 1 |  |  |  |  |
+| `GET /api/production-quality/spc/alerts` | yes |  |  |  |  |  |
+| `POST /api/production-quality/spc/alerts/acknowledge` | yes | 1 |  |  |  |  |
+| `POST /api/production-quality/spc/violations/:id/maintenance-order` | yes | 2 | yes |  |  |  |
+| `POST /api/production-quality/spc/scan` | yes |  |  |  |  |  |
 | `GET /api/production-quality/dashboard` | yes |  |  |  |  |  |
 | `GET /api/production-quality/trace/search` | yes |  |  |  |  |  |
 | `GET /api/production-quality/trace` | yes |  |  |  |  |  |
@@ -1376,7 +1383,7 @@ Mounted at /api/maintenance-orders. Tables: MaintenanceOrder, Asset.
 | `GET /api/maintenance-orders` | yes |  |  |  |  |  |
 | `GET /api/maintenance-orders/stats` | yes |  |  |  |  |  |
 | `GET /api/maintenance-orders/assets/list` | yes |  |  | yes |  |  |
-| `GET /api/maintenance-orders/:id` |  |  |  |  |  |  |
+| `GET /api/maintenance-orders/:id` | yes |  |  |  |  |  |
 | `POST /api/maintenance-orders` | yes | 1 | yes |  |  |  |
 | `PATCH /api/maintenance-orders/:id` | yes | 1 |  |  |  |  |
 | `PUT /api/maintenance-orders/:id/start` | yes | 1 |  |  |  |  |

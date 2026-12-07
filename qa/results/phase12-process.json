@@ -1,5 +1,5 @@
 {
- "ranAt": "2026-12-07T03:12:11.752Z",
+ "ranAt": "2026-12-07T07:23:21.879Z",
  "checks": 23,
  "failed": 0,
  "results": [
@@ -7,13 +7,13 @@
    "finding": "M-013",
    "what": "/api/jobs with no database does not answer 200",
    "ok": true,
-   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"1efb2bd4-469f-4b13-9042-d8569f914eb5\"}"
+   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"53da4587-1ded-4394-bd6c-ad709bb29120\"}"
   },
   {
    "finding": "M-013",
    "what": "/api/jobs with no database carries no invented record",
    "ok": true,
-   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"1efb2bd4-469f-4b13-9042-d8569f914eb5\"}"
+   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"53da4587-1ded-4394-bd6c-ad709bb29120\"}"
   },
   {
    "finding": "M-013",
@@ -25,13 +25,13 @@
    "finding": "AA-001",
    "what": "/api/dashboard with no database does not answer 200",
    "ok": true,
-   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"0ebcdb6e-1e63-4d1b-ae0d-06b2ecebfe25\"}"
+   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"7ff34980-a21c-419d-bccb-4b80b4d717d9\"}"
   },
   {
    "finding": "AA-001",
    "what": "/api/dashboard with no database carries no invented record",
    "ok": true,
-   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"0ebcdb6e-1e63-4d1b-ae0d-06b2ecebfe25\"}"
+   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"7ff34980-a21c-419d-bccb-4b80b4d717d9\"}"
   },
   {
    "finding": "AA-001",
@@ -43,13 +43,13 @@
    "finding": "AA-001",
    "what": "/api/dashboard/kpis with no database does not answer 200",
    "ok": true,
-   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"3e5684cc-e082-4485-a103-69e2768c0852\"}"
+   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"02115fce-9098-453f-808e-4bdd67ed29c8\"}"
   },
   {
    "finding": "AA-001",
    "what": "/api/dashboard/kpis with no database carries no invented record",
    "ok": true,
-   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"3e5684cc-e082-4485-a103-69e2768c0852\"}"
+   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"02115fce-9098-453f-808e-4bdd67ed29c8\"}"
   },
   {
    "finding": "AA-001",
@@ -97,13 +97,13 @@
    "finding": "E-010",
    "what": "within 5 seconds",
    "ok": true,
-   "detail": "593 ms"
+   "detail": "687 ms"
   },
   {
    "finding": "E-010",
    "what": "it says so in its log",
    "ok": true,
-   "detail": "nfigured. Add QWEN_API_KEY to the environment variables\n🚀 SteelWise API running on port 3392\nShutdown signal received, closing server gracefully\nServer closed\n"
+   "detail": "\":\"warn\",\"msg\":\"request\",\"id\":\"798f046f-2183-4172-9517-ea11a6fb0423\",\"method\":\"POST\",\"path\":\"/api/auth/login\",\"status\":401,\"ms\":1055,\"slow\":true}\nServer closed\n"
   },
   {
    "finding": "E-010",

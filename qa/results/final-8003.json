@@ -1,7 +1,7 @@
 {
  "seed": 8003,
  "base": "http://localhost:3011",
- "at": "2026-12-07T02:18:16.421Z",
+ "at": "2026-12-07T06:17:04.595Z",
  "scenarios": [
   {
    "id": "S8003-01",
@@ -212,7 +212,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 371
+   "ms": 822
   },
   {
    "id": "S8003-02",
@@ -407,7 +407,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 343
+   "ms": 840
   },
   {
    "id": "S8003-03",
@@ -592,7 +592,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 306
+   "ms": 672
   },
   {
    "id": "S8003-04",
@@ -787,7 +787,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 313
+   "ms": 634
   },
   {
    "id": "S8003-05",
@@ -982,7 +982,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 367
+   "ms": 642
   },
   {
    "id": "S8003-06",
@@ -1211,7 +1211,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 430
+   "ms": 736
   },
   {
    "id": "S8003-07",
@@ -1456,7 +1456,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 459
+   "ms": 774
   },
   {
    "id": "S8003-08",
@@ -1735,7 +1735,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 685
+   "ms": 1262
   },
   {
    "id": "S8003-09",
@@ -2030,7 +2030,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 771
+   "ms": 1207
   },
   {
    "id": "S8003-10",
@@ -2325,7 +2325,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 660
+   "ms": 1359
   },
   {
    "id": "S8003-11",
@@ -2578,7 +2578,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 530
+   "ms": 1007
   },
   {
    "id": "S8003-12",
@@ -2857,7 +2857,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 648
+   "ms": 1167
   },
   {
    "id": "S8003-13",
@@ -3042,7 +3042,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 324
+   "ms": 537
   },
   {
    "id": "S8003-14",
@@ -3337,7 +3337,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 669
+   "ms": 1221
   },
   {
    "id": "S8003-15",
@@ -3532,7 +3532,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 314
+   "ms": 631
   },
   {
    "id": "S8003-16",
@@ -3759,7 +3759,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 437
+   "ms": 949
   },
   {
    "id": "S8003-17",
@@ -3954,7 +3954,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 354
+   "ms": 694
   },
   {
    "id": "S8003-18",
@@ -4207,7 +4207,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 571
+   "ms": 987
   },
   {
    "id": "S8003-19",
@@ -4264,7 +4264,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 199
+   "ms": 432
   },
   {
    "id": "S8003-20",
@@ -4321,7 +4321,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 192
+   "ms": 464
   },
   {
    "id": "S8003-21",
@@ -4378,7 +4378,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 196
+   "ms": 342
   },
   {
    "id": "S8003-22",
@@ -4435,7 +4435,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 46
+   "ms": 102
   },
   {
    "id": "S8003-23",
@@ -4492,7 +4492,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 42
+   "ms": 83
   },
   {
    "id": "S8003-24",
@@ -4621,7 +4621,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 320
+   "ms": 685
   },
   {
    "id": "S8003-25",
@@ -4750,7 +4750,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 296
+   "ms": 620
   },
   {
    "id": "S8003-26",
@@ -4899,7 +4899,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 344
+   "ms": 753
   },
   {
    "id": "S8003-27",
@@ -5028,7 +5028,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 292
+   "ms": 546
   },
   {
    "id": "S8003-28",
@@ -5177,7 +5177,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 343
+   "ms": 587
   },
   {
    "id": "S8003-29",
@@ -5306,7 +5306,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 275
+   "ms": 481
   },
   {
    "id": "S8003-30",
@@ -5347,7 +5347,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 17
+   "ms": 30
   },
   {
    "id": "S8003-31",
@@ -5380,7 +5380,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 7
+   "ms": 13
   },
   {
    "id": "S8003-32",
@@ -5427,7 +5427,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 36
+   "ms": 73
   },
   {
    "id": "S8003-33",
@@ -5460,7 +5460,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 8
+   "ms": 15
   },
   {
    "id": "S8003-34",
@@ -5493,7 +5493,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 7
+   "ms": 13
   },
   {
    "id": "S8003-35",
@@ -5704,7 +5704,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 355
+   "ms": 684
   },
   {
    "id": "S8003-36",
@@ -5769,7 +5769,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 48
+   "ms": 79
   },
   {
    "id": "S8003-37",
@@ -5850,7 +5850,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 75
+   "ms": 114
   },
   {
    "id": "S8003-38",
@@ -5981,7 +5981,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 229
+   "ms": 409
   },
   {
    "id": "S8003-39",
@@ -6058,7 +6058,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 78
+   "ms": 143
   },
   {
    "id": "S8003-40",
@@ -6271,22 +6271,6 @@
      "ok": true
     },
     {
-     "name": "INV-000102: total = subtotal + tax + freight",
-     "ok": true
-    },
-    {
-     "name": "INV-000102: subtotal = its lines",
-     "ok": true
-    },
-    {
-     "name": "INV-000102: paid = its payments",
-     "ok": true
-    },
-    {
-     "name": "INV-000102: never paid more than billed",
-     "ok": true
-    },
-    {
      "name": "INV-000103: total = subtotal + tax + freight",
      "ok": true
     },
@@ -6300,6 +6284,22 @@
     },
     {
      "name": "INV-000103: never paid more than billed",
+     "ok": true
+    },
+    {
+     "name": "INV-000102: total = subtotal + tax + freight",
+     "ok": true
+    },
+    {
+     "name": "INV-000102: subtotal = its lines",
+     "ok": true
+    },
+    {
+     "name": "INV-000102: paid = its payments",
+     "ok": true
+    },
+    {
+     "name": "INV-000102: never paid more than billed",
      "ok": true
     },
     {
@@ -6317,7 +6317,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 420
+   "ms": 765
   },
   {
    "id": "S8003-41",
@@ -6520,22 +6520,6 @@
      "ok": true
     },
     {
-     "name": "INV-000104: total = subtotal + tax + freight",
-     "ok": true
-    },
-    {
-     "name": "INV-000104: subtotal = its lines",
-     "ok": true
-    },
-    {
-     "name": "INV-000104: paid = its payments",
-     "ok": true
-    },
-    {
-     "name": "INV-000104: never paid more than billed",
-     "ok": true
-    },
-    {
      "name": "INV-000105: total = subtotal + tax + freight",
      "ok": true
     },
@@ -6549,6 +6533,22 @@
     },
     {
      "name": "INV-000105: never paid more than billed",
+     "ok": true
+    },
+    {
+     "name": "INV-000104: total = subtotal + tax + freight",
+     "ok": true
+    },
+    {
+     "name": "INV-000104: subtotal = its lines",
+     "ok": true
+    },
+    {
+     "name": "INV-000104: paid = its payments",
+     "ok": true
+    },
+    {
+     "name": "INV-000104: never paid more than billed",
      "ok": true
     },
     {
@@ -6566,7 +6566,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 407
+   "ms": 804
   },
   {
    "id": "S8003-42",
@@ -6761,7 +6761,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 396
+   "ms": 796
   },
   {
    "id": "S8003-43",
@@ -6962,7 +6962,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 407
+   "ms": 743
   },
   {
    "id": "S8003-44",
@@ -7193,7 +7193,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 289
+   "ms": 655
   },
   {
    "id": "S8003-45",
@@ -7458,7 +7458,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 475
+   "ms": 988
   },
   {
    "id": "S8003-46",
@@ -7723,7 +7723,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 486
+   "ms": 980
   },
   {
    "id": "S8003-47",
@@ -7988,7 +7988,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 510
+   "ms": 1020
   },
   {
    "id": "S8003-48",
@@ -8263,7 +8263,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 480
+   "ms": 997
   },
   {
    "id": "S8003-49",
@@ -8382,7 +8382,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 140
+   "ms": 232
   },
   {
    "id": "S8003-50",
@@ -8485,7 +8485,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 115
+   "ms": 214
   }
  ],
  "concurrency": {
@@ -8499,7 +8499,7 @@
    {
     "name": "two reservations racing for the same stock: exactly one wins",
     "pass": true,
-    "detail": "statuses 201,409; available 2640"
+    "detail": "statuses 409,201; available 2640"
    },
    {
     "name": "two shipments racing for the same order line: exactly one is created",
@@ -8529,7 +8529,7 @@
    {
     "name": "one return received three times at once: counted once, one credit",
     "pass": true,
-    "detail": "statuses 200,409,409; 1 credit memo(s); source coil on hand 2640 → 3630"
+    "detail": "statuses 409,409,200; 1 credit memo(s); source coil on hand 2640 → 3630"
    }
   ]
  },

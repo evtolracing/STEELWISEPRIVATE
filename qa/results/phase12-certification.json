@@ -1,9 +1,9 @@
 {
- "at": "2026-12-07T03:11:47.098Z",
+ "at": "2026-12-07T07:22:49.761Z",
  "base": "http://localhost:3110",
  "scenarios": 68,
  "passed": 68,
- "checks": 607,
+ "checks": 606,
  "groups": {
   "Cross-module workflows end to end": {
    "scenarios": 10,
@@ -33,7 +33,7 @@
   "Security and access revalidation": {
    "scenarios": 11,
    "passed": 11,
-   "checks": 115
+   "checks": 114
   },
   "Multi-location readiness": {
    "scenarios": 6,
@@ -232,7 +232,7 @@
     }
    ],
    "pass": true,
-   "ms": 616,
+   "ms": 766,
    "record": {
     "workflowId": "WF-01",
     "purpose": "Sell stock material to a new account from request to cash",
@@ -462,7 +462,7 @@
     }
    ],
    "pass": true,
-   "ms": 1175,
+   "ms": 1459,
    "record": {
     "workflowId": "WF-02",
     "purpose": "Sell processed material: quote, production, quality release, shipment, invoice",
@@ -482,7 +482,7 @@
      "job status after the last step: WAITING_QC",
      "job status after the failed inspection: ON_HOLD",
      "sending the job for rework answered 200; job now SCHEDULED",
-     "job cost answer: {\"orderId\":\"8d949457-b098-4112-9d4c-130ec9eb43d1\",\"orderNumber\":\"SO-02598\",\"status\":\"COMPLETE\",\"revenue\":{\"invoiced\":1162.5,\"credited\":0,\"net\":1162.5,\"note\":\"Goods only: tax and freight billed are not revenue here.\"},\"material\":{\"shippedCost\":570,\"returnedToStockCost\":0,\"cost\":570,\"quantityCosted\":1500,\"quantityWithNoCost\":0},\"lines\":[{\"lineNumber\":1,\"description\":\"P12 A36 cut to size\",\"unit\":\"LB\""
+     "job cost answer: {\"orderId\":\"227c48ae-c2e5-4b76-a400-e67e8310c1dc\",\"orderNumber\":\"SO-02598\",\"status\":\"COMPLETE\",\"revenue\":{\"invoiced\":1162.5,\"credited\":0,\"net\":1162.5,\"note\":\"Goods only: tax and freight billed are not revenue here.\"},\"material\":{\"shippedCost\":570,\"returnedToStockCost\":0,\"cost\":570,\"quantityCosted\":1500,\"quantityWithNoCost\":0},\"lines\":[{\"lineNumber\":1,\"description\":\"P12 A36 cut to size\",\"unit\":\"LB\""
     ],
     "result": "PASS"
    }
@@ -499,7 +499,7 @@
     {
      "what": "goods cannot be received against a purchase order that is not placed",
      "ok": true,
-     "measured": "409 Purchase order PO-01928 is still a draft: it has not been placed with the supplier"
+     "measured": "409 Purchase order PO-01930 is still a draft: it has not been placed with the supplier"
     },
     {
      "what": "the purchase order is placed",
@@ -529,7 +529,7 @@
     {
      "what": "with a hold that says why",
      "ok": true,
-     "measured": "[[\"DISPUTE\",\"Received against PO PO-01928 line 1, and more than ordered: 4500 LB received against 4000 ordered. Check it before it is used.\"]]"
+     "measured": "[[\"DISPUTE\",\"Received against PO PO-01930 line 1, and more than ordered: 4500 LB received against 4000 ordered. Check it before it is used.\"]]"
     },
     {
      "what": "and it cannot be reserved for a customer while held",
@@ -569,7 +569,7 @@
     {
      "what": "the 2500 lb item carries its heat",
      "ok": true,
-     "measured": "2a5952cb-9447-46bf-8449-18e1812ddfbe"
+     "measured": "f7c4ae27-108c-4776-a80e-397f6e20fa17"
     },
     {
      "what": "the 1500 lb item is in stock at the branch at the line's price",
@@ -604,7 +604,7 @@
     {
      "what": "the 1500 lb item carries its heat",
      "ok": true,
-     "measured": "2a5952cb-9447-46bf-8449-18e1812ddfbe"
+     "measured": "f7c4ae27-108c-4776-a80e-397f6e20fa17"
     },
     {
      "what": "the purchase order line shows what arrived, including the part on hold",
@@ -643,7 +643,7 @@
     }
    ],
    "pass": true,
-   "ms": 440,
+   "ms": 592,
    "record": {
     "workflowId": "WF-03",
     "purpose": "Buy material and bring it into stock at its actual cost",
@@ -660,7 +660,7 @@
     "actual": "as expected (30 checks)",
     "observations": [
      "after 2,500 of 4,000 lb the purchase order is CONFIRMED; line received 2500",
-     "the over-receipt says: Received on hold: Received against PO PO-01928 line 1, and more than ordered: 4500 LB received against 4000 ordered. Check it before it is used.",
+     "the over-receipt says: Received on hold: Received against PO PO-01930 line 1, and more than ordered: 4500 LB received against 4000 ordered. Check it before it is used.",
      "purchase order status with everything received: CONFIRMED"
     ],
     "result": "PASS"
@@ -688,7 +688,7 @@
     {
      "what": "stock in transit cannot be reserved for an order",
      "ok": true,
-     "measured": "409 Stock item P11-MXCP0Z0X-35 is on its way to another branch. Reserve it after the receiving branch has received it."
+     "measured": "409 Stock item P11-MXCXZH3T-35 is on its way to another branch. Reserve it after the receiving branch has received it."
     },
     {
      "what": "while in transit: the reconciliation ran",
@@ -748,7 +748,7 @@
     {
      "what": "every movement of the item is posted once",
      "ok": true,
-     "measured": "STOCK_RECEIVED:POSTED, TRANSFER_RECEIVED:POSTED"
+     "measured": "TRANSFER_RECEIVED:POSTED, STOCK_RECEIVED:POSTED"
     },
     {
      "what": "after receipt: the reconciliation ran",
@@ -777,7 +777,7 @@
     }
    ],
    "pass": true,
-   "ms": 532,
+   "ms": 645,
    "record": {
     "workflowId": "WF-04",
     "purpose": "Move stock between two branches without losing it from the books",
@@ -827,7 +827,7 @@
     {
      "what": "the work order cannot use the pounds promised to the customer",
      "ok": true,
-     "measured": "409 Stock item P11-MXCP0Z0X-37 has 2,900 lb this work order can use, which is less than the 3,000 lb of output and scrap reported. The rest is reserved for other orders, on hold, or already used. Correct the weights or the item's balance."
+     "measured": "409 Stock item P11-MXCXZH3T-37 has 2,900 lb this work order can use, which is less than the 3,000 lb of output and scrap reported. The rest is reserved for other orders, on hold, or already used. Correct the weights or the item's balance."
     },
     {
      "what": "and the refusal changed nothing",
@@ -865,7 +865,7 @@
     {
      "what": "the work order's postings are all posted",
      "ok": true,
-     "measured": "STOCK_RECEIVED:POSTED, WORK_ORDER_COMPLETED:POSTED"
+     "measured": "WORK_ORDER_COMPLETED:POSTED, STOCK_RECEIVED:POSTED"
     },
     {
      "what": "together they balance, and scrap is expensed at 30 lb times cost",
@@ -904,7 +904,7 @@
     }
    ],
    "pass": true,
-   "ms": 512,
+   "ms": 575,
    "record": {
     "workflowId": "WF-05",
     "purpose": "Process material and keep weight, cost and traceability through the cut",
@@ -921,7 +921,7 @@
     "actual": "as expected (20 checks)",
     "observations": [
      "by the permissions matrix, sales, warehouse, quality and production staff may all move a work order (lib/roleAccess.js, Jobs)",
-     "ledger events of the work order: STOCK_RECEIVED:POSTED, WORK_ORDER_COMPLETED:POSTED",
+     "ledger events of the work order: WORK_ORDER_COMPLETED:POSTED, STOCK_RECEIVED:POSTED",
      "net effect of the work order on the books: {\"1200\":38,\"1210\":1090.6,\"2000\":-1140,\"5300\":11.4}",
      "remnant list answered 200 with 10 rows"
     ],
@@ -1043,7 +1043,7 @@
     }
    ],
    "pass": true,
-   "ms": 1583,
+   "ms": 1896,
    "record": {
     "workflowId": "WF-06",
     "purpose": "Take an order from the web store through to cash",
@@ -1059,7 +1059,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Cross-module workflows end to end; 22 checks",
     "actual": "as expected (22 checks)",
     "observations": [
-     "shelf stock for the web product: {\"coilId\":\"de5f8d7d-0a71-4655-acc7-f3e98756f4aa\",\"product\":{\"id\":\"3c647c79-9368-410f-b649-71102f4bc91d\",\"sku\":\"CUT-DISC-9\",\"name\":\"Cut-Off Disc 9\\\"\",\"description\":null,\"category\":\"Abrasives\",\"productT",
+     "shelf stock for the web product: {\"coilId\":\"5c7d8b7e-89fd-4b73-89b8-c1605a28579c\",\"product\":{\"id\":\"559498fc-fb22-4042-8062-d8c0f381e0e0\",\"sku\":\"CUT-DISC-9\",\"name\":\"Cut-Off Disc 9\\\"\",\"description\":null,\"category\":\"Abrasives\",\"productT",
      "the portal now shows the order as: COMPLETED"
     ],
     "result": "PASS"
@@ -1072,7 +1072,7 @@
     {
      "what": "pressed three times at once, the sale is taken once",
      "ok": true,
-     "measured": "201  | 200  | 200 "
+     "measured": "200  | 200  | 201 "
     },
     {
      "what": "one order for the sale",
@@ -1135,7 +1135,7 @@
     }
    ],
    "pass": true,
-   "ms": 264,
+   "ms": 294,
    "record": {
     "workflowId": "WF-07",
     "purpose": "Sell shelf goods over the counter for immediate payment",
@@ -1178,7 +1178,7 @@
     {
      "what": "checked in twice at once, it is received once",
      "ok": true,
-     "measured": "409,200"
+     "measured": "200,409"
     },
     {
      "what": "200 lb are back in stock, once",
@@ -1267,7 +1267,7 @@
     }
    ],
    "pass": true,
-   "ms": 634,
+   "ms": 740,
    "record": {
     "workflowId": "WF-08",
     "purpose": "Take material back and return the customer's money",
@@ -1368,7 +1368,7 @@
     }
    ],
    "pass": true,
-   "ms": 489,
+   "ms": 565,
    "record": {
     "workflowId": "WF-09",
     "purpose": "Ship what is ready and bill only that; keep the rest reserved",
@@ -1401,22 +1401,22 @@
     {
      "what": "total debits equal total credits",
      "ok": true,
-     "measured": "15003097.09 vs 15003097.09"
+     "measured": "15196553.18 vs 15196553.18"
     },
     {
      "what": "and both equal the journal lines summed in the database",
      "ok": true,
-     "measured": "15003097.09 vs 15003097.09"
+     "measured": "15196553.18 vs 15196553.18"
     },
     {
      "what": "revenue by branch and by customer have one total",
      "ok": true,
-     "measured": "1132701.26 vs 1132701.26"
+     "measured": "1185314.01 vs 1185314.01"
     },
     {
      "what": "and it is revenue less returns in the journal",
      "ok": true,
-     "measured": "1132701.26 vs 1132701.26"
+     "measured": "1185314.01 vs 1185314.01"
     },
     {
      "what": "the branch rows add up to the total",
@@ -1425,7 +1425,7 @@
     {
      "what": "the gross margin report's net sales are the same revenue",
      "ok": true,
-     "measured": "200 1132701.2599999998 vs 1132701.26"
+     "measured": "200 1185314.0099999998 vs 1185314.01"
     },
     {
      "what": "and it says it is not a profit and loss statement",
@@ -1439,7 +1439,7 @@
     {
      "what": "and its total is that branch's row in the enterprise report",
      "ok": true,
-     "measured": "34400.00 vs 34400.00"
+     "measured": "36020.00 vs 36020.00"
     },
     {
      "what": "the report reads are in the audit log",
@@ -1473,7 +1473,7 @@
     }
    ],
    "pass": true,
-   "ms": 205,
+   "ms": 318,
    "record": {
     "workflowId": "WF-10",
     "purpose": "Consolidate the branches into one set of books",
@@ -1489,7 +1489,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Cross-module workflows end to end; 16 checks",
     "actual": "as expected (16 checks)",
     "observations": [
-     "journal: debits 15003097.09, credits 15003097.09; trial balance debit 15003097.09, credit 15003097.09",
+     "journal: debits 15196553.18, credits 15196553.18; trial balance debit 15196553.18, credit 15196553.18",
      "a branch manager asking for the trial balance is answered 200"
     ],
     "result": "PASS"
@@ -1529,7 +1529,7 @@
     }
    ],
    "pass": true,
-   "ms": 33,
+   "ms": 63,
    "record": {
     "workflowId": "LC-01",
     "purpose": "Chart of accounts",
@@ -1566,11 +1566,11 @@
     {
      "what": "everything held carries a reason in words",
      "ok": true,
-     "measured": "No cost is on file for item RC-MXCN7652-442. It is not valued at zero: enter the cost and post it again. | No cost is on file for item UI6-MXCNDAGW-NGVDX. It is not valued at zero: enter the cost and "
+     "measured": "No cost is on file for item UI6-MXCVZ112-WBL2Q. It is not valued at zero: enter the cost and post it again. | No cost is on file for item RC-MXCVRGRJ-442. It is not valued at zero: enter the cost and "
     }
    ],
    "pass": true,
-   "ms": 242,
+   "ms": 325,
    "record": {
     "workflowId": "LC-02",
     "purpose": "Posting rules",
@@ -1586,7 +1586,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Financial ledger certification; 3 checks",
     "actual": "as expected (3 checks)",
     "observations": [
-     "events on file by kind and state: REFUND_RECORDED POSTED 66; STOCK_RECEIVED POSTED 1171; TRANSFER_SHIPPED RECONCILIATION_REQUIRED 2; TRANSFER_SHIPPED POSTED 146; STOCK_ADJUSTED POSTED 125; INVOICE_ISSUED POSTED 1221; RETURN_RESTOCKED POSTED 66; PAYMENT_RECORDED POSTED 897; WORK_ORDER_COMPLETED POSTED 51; STOCK_SHIPPED POSTED 1221; TRANSFER_RECEIVED POSTED 145; CREDIT_ISSUED POSTED 66; STOCK_SCRAPPED POSTED 20",
+     "events on file by kind and state: REFUND_RECORDED POSTED 66; STOCK_RECEIVED POSTED 1173; TRANSFER_SHIPPED RECONCILIATION_REQUIRED 2; TRANSFER_SHIPPED POSTED 146; STOCK_ADJUSTED POSTED 125; INVOICE_ISSUED POSTED 1220; RETURN_RESTOCKED POSTED 66; PAYMENT_RECORDED POSTED 897; WORK_ORDER_COMPLETED POSTED 51; STOCK_SHIPPED POSTED 1220; TRANSFER_RECEIVED POSTED 145; CREDIT_ISSUED POSTED 66; STOCK_SCRAPPED POSTED 20",
      "No rule exists for freight income, carrier freight cost, labor or work in progress; the product posts none of them (accountant decision)."
     ],
     "result": "PASS"
@@ -1613,7 +1613,7 @@
     }
    ],
    "pass": true,
-   "ms": 95,
+   "ms": 145,
    "record": {
     "workflowId": "LC-03",
     "purpose": "Balanced journal entries",
@@ -1664,12 +1664,12 @@
     {
      "what": "SQL as the application cannot delete a posted entry",
      "ok": true,
-     "measured": "LEDGER_IMMUTABLE: posted journal entry JE-00007838 cannot be deleted"
+     "measured": "LEDGER_IMMUTABLE: posted journal entry JE-00007832 cannot be deleted"
     },
     {
      "what": "SQL as the application cannot re-date a posted entry",
      "ok": true,
-     "measured": "LEDGER_IMMUTABLE: posted journal entry JE-00007838 cannot be changed"
+     "measured": "LEDGER_IMMUTABLE: posted journal entry JE-00007832 cannot be changed"
     },
     {
      "what": "the application cannot switch the guards off",
@@ -1682,7 +1682,7 @@
     }
    ],
    "pass": true,
-   "ms": 58,
+   "ms": 96,
    "record": {
     "workflowId": "LC-04",
     "purpose": "Immutable posted history",
@@ -1730,11 +1730,11 @@
     {
      "what": "the reversal names who and why",
      "ok": true,
-     "measured": "Reversal of JE-00007839: P12: entered in error"
+     "measured": "Reversal of JE-00007833: P12: entered in error"
     }
    ],
    "pass": true,
-   "ms": 98,
+   "ms": 111,
    "record": {
     "workflowId": "LC-05",
     "purpose": "Authorized reversals",
@@ -1783,7 +1783,7 @@
     }
    ],
    "pass": true,
-   "ms": 44,
+   "ms": 61,
    "record": {
     "workflowId": "LC-06",
     "purpose": "Accounting periods",
@@ -1835,7 +1835,7 @@
     }
    ],
    "pass": true,
-   "ms": 280,
+   "ms": 387,
    "record": {
     "workflowId": "LC-07",
     "purpose": "Posting idempotency",
@@ -1925,7 +1925,7 @@
     }
    ],
    "pass": true,
-   "ms": 450,
+   "ms": 665,
    "record": {
     "workflowId": "LC-08",
     "purpose": "Invoice, payment, credit and refund posting",
@@ -1963,7 +1963,7 @@
     {
      "what": "the report's record figure is the pounds times cost in the database, less what is in transit separately or within a cent a row",
      "ok": true,
-     "measured": "9935666.25 vs 9935666.241 (in transit 700.00)"
+     "measured": "9949065.90 vs 9949065.891 (in transit 700.00)"
     },
     {
      "what": "a count adjustment is taken",
@@ -1982,7 +1982,7 @@
     }
    ],
    "pass": true,
-   "ms": 272,
+   "ms": 388,
    "record": {
     "workflowId": "LC-11",
     "purpose": "Inventory valuation",
@@ -1998,7 +1998,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Financial ledger certification; 6 checks",
     "actual": "as expected (6 checks)",
     "observations": [
-     "records by direct SQL: 9935666.241; report records: 9935666.25; report books: undefined; items on hand with no cost: 960"
+     "records by direct SQL: 9949065.891; report records: 9949065.90; report books: undefined; items on hand with no cost: 957"
     ],
     "result": "PASS"
    }
@@ -2028,7 +2028,7 @@
     }
    ],
    "pass": true,
-   "ms": 333,
+   "ms": 485,
    "record": {
     "workflowId": "LC-12",
     "purpose": "Manufacturing costing, scrap and write-offs",
@@ -2044,7 +2044,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Financial ledger certification; 4 checks",
     "actual": "as expected (4 checks)",
     "observations": [
-     "scrap report: \"10519.50\"",
+     "scrap report: \"11004.85\"",
      "Labor, machine time, overhead and work in progress are not posted: no approved rule exists (K-007, L-026, W-001). Job cost is shown to managers from the records, not from the books."
     ],
     "result": "PASS"
@@ -2071,7 +2071,7 @@
     }
    ],
    "pass": true,
-   "ms": 236,
+   "ms": 308,
    "record": {
     "workflowId": "LC-14",
     "purpose": "Freight income and expense",
@@ -2114,7 +2114,7 @@
     }
    ],
    "pass": true,
-   "ms": 244,
+   "ms": 335,
    "record": {
     "workflowId": "LC-15",
     "purpose": "Branch and division attribution",
@@ -2166,7 +2166,7 @@
     }
    ],
    "pass": true,
-   "ms": 1872,
+   "ms": 1306,
    "record": {
     "workflowId": "LC-17",
     "purpose": "External accounting mappings",
@@ -2182,7 +2182,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Financial ledger certification; 5 checks",
     "actual": "as expected (5 checks)",
     "observations": [
-     "export answered 201: {\"id\":\"98678ca0-98b7-4aa2-81bc-0a0c3d679155\",\"batchNumber\":\"EXP-GE-00005\",\"provider\":\"GENERIC\",\"from\":\"2026-12-01\",\"to\":\"2026-12-07\",\"status\":\"GENERATED\",\"entryCount\":5309,\"totalDebit\":\"14105400.09\",\"checksum\":\"8f90c8cff",
+     "export answered 201: {\"id\":\"f4994de1-ef08-435a-b86b-fc15f700c15a\",\"batchNumber\":\"EXP-GE-00005\",\"provider\":\"GENERIC\",\"from\":\"2026-12-01\",\"to\":\"2026-12-07\",\"status\":\"GENERATED\",\"entryCount\":131,\"totalDebit\":\"49629.53\",\"checksum\":\"3d57fd5616812",
      "the two-batch check could not read the tables by those names: \nInvalid `prisma.$queryRawUnsafe()` invocation:\n\n\nRaw query failed. Code: `42P01`. Message: `relation \"LedgerExportEntry\" does not exist`",
      "GENERIC is a file. No outside accounting system is connected, and none received anything: NOT VERIFIED against a real system."
     ],
@@ -2250,11 +2250,11 @@
     {
      "what": "receivables on the report equal receivables in the reconciliation",
      "ok": true,
-     "measured": "{\"owed\":\"254339.12\",\"creditOwedBack\":\"4216.00\",\"records\":\"250123.12\",\"ledger\":\"250123.12\",\"difference\":\"0.00\"} vs 250123.12"
+     "measured": "{\"owed\":\"242765.06\",\"creditOwedBack\":\"4216.00\",\"records\":\"238549.06\",\"ledger\":\"238549.06\",\"difference\":\"0.00\"} vs 238549.06"
     }
    ],
    "pass": true,
-   "ms": 350,
+   "ms": 477,
    "record": {
     "workflowId": "LC-18",
     "purpose": "Financial reporting",
@@ -2270,7 +2270,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Financial ledger certification; 12 checks",
     "actual": "as expected (12 checks)",
     "observations": [
-     "receivables totals: {\"owed\":\"254339.12\",\"creditOwedBack\":\"4216.00\",\"records\":\"250123.12\",\"ledger\":\"250123.12\",\"difference\":\"0.00\"}"
+     "receivables totals: {\"owed\":\"242765.06\",\"creditOwedBack\":\"4216.00\",\"records\":\"238549.06\",\"ledger\":\"238549.06\",\"difference\":\"0.00\"}"
     ],
     "result": "PASS"
    }
@@ -2295,7 +2295,7 @@
     }
    ],
    "pass": true,
-   "ms": 13,
+   "ms": 23,
    "record": {
     "workflowId": "LC-19",
     "purpose": "Audit trails",
@@ -2311,7 +2311,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Financial ledger certification; 3 checks",
     "actual": "as expected (3 checks)",
     "observations": [
-     "ledger audit lines in the last fifteen minutes: LEDGER_DEACTIVATED 4; LEDGER_ACCOUNT_CHANGED 1; LEDGER_ENTRY_REVERSED 9; LEDGER_APPROVAL_RECORDED 15; LEDGER_EXPORT_FAILED 2; LEDGER_MISSING_RECORDED 51; LEDGER_PERIOD_REOPENED 1; LEDGER_EVENT_RETRIED 84; LEDGER_REPORT_READ 762; LEDGER_RESUMED 4; LEDGER_EXPORT_ACKNOWLEDGED 1; LEDGER_SETTING_CHANGED 2; LEDGER_CHART_LOADED 5; LEDGER_AI_READ 16; LEDGER_ENTRY_POSTED 2462; LEDGER_SANDBOX_STARTED 3; LEDGER_MAPPING_CHANGED 12; LEDGER_EXPORT_DOWNLOADED 3; LEDGER_EXTERNAL_ACCOUNT_SET 309; LEDGER_EXPORT_VOID 2; LEDGER_CUTOVER_DRY_RUN 12; LEDGER_EVENT_RESOLVED 1; LEDGER_PERIOD_CLOSED 5; LEDGER_ENTRY_DRAFTED 2474; LEDGER_EXPORT_CREATED 10; LEDGER_ACCOUNT_ADDED 1; LEDGER_DRAFT_DELETED 11; LEDGER_ACTIVATED 5"
+     "ledger audit lines in the last fifteen minutes: LEDGER_DEACTIVATED 4; LEDGER_ACCOUNT_CHANGED 1; LEDGER_ENTRY_REVERSED 9; LEDGER_APPROVAL_RECORDED 13; LEDGER_EXPORT_FAILED 2; LEDGER_MISSING_RECORDED 51; LEDGER_PERIOD_REOPENED 1; LEDGER_EVENT_RETRIED 84; LEDGER_REPORT_READ 796; LEDGER_RESUMED 4; LEDGER_EXPORT_ACKNOWLEDGED 1; LEDGER_SETTING_CHANGED 2; LEDGER_CHART_LOADED 3; LEDGER_AI_READ 16; LEDGER_ENTRY_POSTED 2462; LEDGER_SANDBOX_STARTED 1; LEDGER_MAPPING_CHANGED 12; LEDGER_EXPORT_DOWNLOADED 3; LEDGER_EXTERNAL_ACCOUNT_SET 309; LEDGER_EXPORT_VOID 2; LEDGER_CUTOVER_DRY_RUN 10; LEDGER_EVENT_RESOLVED 1; LEDGER_PERIOD_CLOSED 5; LEDGER_ENTRY_DRAFTED 2474; LEDGER_EXPORT_CREATED 10; LEDGER_ACCOUNT_ADDED 1; LEDGER_DRAFT_DELETED 11; LEDGER_ACTIVATED 3"
     ],
     "result": "PASS"
    }
@@ -2328,7 +2328,7 @@
     {
      "what": "its posting is held with the reason, not dropped and not guessed",
      "ok": true,
-     "measured": "RECONCILIATION_REQUIRED Item P12H-MXCP0Z0X-69 was received with no purchase order. There is no approved rule for what it is owed to. An accountant can post it again, naming the account for the other side."
+     "measured": "RECONCILIATION_REQUIRED Item P12H-MXCXZH3T-69 was received with no purchase order. There is no approved rule for what it is owed to. An accountant can post it again, naming the account for the other side."
     },
     {
      "what": "the reconciliation says an event is open",
@@ -2376,7 +2376,7 @@
     }
    ],
    "pass": true,
-   "ms": 360,
+   "ms": 474,
    "record": {
     "workflowId": "LC-20",
     "purpose": "Recovery from failed posting",
@@ -2392,7 +2392,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Financial ledger certification; 11 checks",
     "actual": "as expected (11 checks)",
     "observations": [
-     "retry before a cost is on file answered 200: {\"id\":\"d8b111b2-c1b1-40ad-a45c-7da02a9395ec\",\"eventKind\":\"STOCK_RECEIVED\",\"sourceType\":\"MaterialMovement\",\"sourceId\":\"8a",
+     "retry before a cost is on file answered 200: {\"id\":\"7eff72f6-6043-47e0-8bbe-85bba3b83542\",\"eventKind\":\"STOCK_RECEIVED\",\"sourceType\":\"MaterialMovement\",\"sourceId\":\"e0",
      "setting the item's cost answered 200"
     ],
     "result": "PASS"
@@ -2405,7 +2405,7 @@
     {
      "what": "total debits equal total credits to the cent",
      "ok": true,
-     "measured": "15017250.46 / 15017250.46"
+     "measured": "15210706.55 / 15210706.55"
     },
     {
      "what": "no single posted entry is out of balance",
@@ -2414,16 +2414,16 @@
     {
      "what": "the trial balance says the same",
      "ok": true,
-     "measured": "{\"debit\":\"15017250.46\",\"credit\":\"15017250.46\"}"
+     "measured": "{\"debit\":\"15210706.55\",\"credit\":\"15210706.55\"}"
     },
     {
      "what": "the product's own check agrees",
      "ok": true,
-     "measured": "{\"key\":\"BOOKS_BALANCE\",\"title\":\"Debits equal credits, in total and in every entry\",\"status\":\"MATCH\",\"ledger\":\"15017250.46\",\"records\":\"15017250.46\",\"difference\":"
+     "measured": "{\"key\":\"BOOKS_BALANCE\",\"title\":\"Debits equal credits, in total and in every entry\",\"status\":\"MATCH\",\"ledger\":\"15210706.55\",\"records\":\"15210706.55\",\"difference\":"
     }
    ],
    "pass": true,
-   "ms": 51,
+   "ms": 66,
    "record": {
     "workflowId": "RC-01",
     "purpose": "Debits equal credits in every posted entry and in total",
@@ -2439,7 +2439,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Financial and inventory reconciliation; 4 checks",
     "actual": "as expected (4 checks)",
     "observations": [
-     "7748 posted entries; debits 15017250.46, credits 15017250.46"
+     "7748 posted entries; debits 15210706.55, credits 15210706.55"
     ],
     "result": "PASS"
    }
@@ -2451,26 +2451,26 @@
     {
      "what": "the report's ledger figure is the account balance",
      "ok": true,
-     "measured": "251291.12 / 251291.12"
+     "measured": "239717.06 / 239717.06"
     },
     {
      "what": "the report shows no difference between ledger and records",
      "ok": true,
-     "measured": "{\"owed\":\"255507.12\",\"creditOwedBack\":\"4216.00\",\"records\":\"251291.12\",\"ledger\":\"251291.12\",\"difference\":\"0.00\"}"
+     "measured": "{\"owed\":\"243933.06\",\"creditOwedBack\":\"4216.00\",\"records\":\"239717.06\",\"ledger\":\"239717.06\",\"difference\":\"0.00\"}"
     },
     {
      "what": "the reconciliation says the same",
      "ok": true,
-     "measured": "{\"key\":\"RECEIVABLES\",\"title\":\"Accounts receivable: the books beside the open invoices and credits\",\"status\":\"MATCH\",\"ledger\":\"251291.12\",\"records\":\"251291.12\",\"difference\":\"0.00\",\"note\":null,\"detail\":"
+     "measured": "{\"key\":\"RECEIVABLES\",\"title\":\"Accounts receivable: the books beside the open invoices and credits\",\"status\":\"MATCH\",\"ledger\":\"239717.06\",\"records\":\"239717.06\",\"difference\":\"0.00\",\"note\":null,\"detail\":"
     },
     {
      "what": "the customers add up to the total",
      "ok": true,
-     "measured": "93 customers"
+     "measured": "94 customers"
     }
    ],
    "pass": true,
-   "ms": 27,
+   "ms": 37,
    "record": {
     "workflowId": "RC-02",
     "purpose": "Accounts receivable",
@@ -2486,7 +2486,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Financial and inventory reconciliation; 4 checks",
     "actual": "as expected (4 checks)",
     "observations": [
-     "ledger 1100 = 251291.12; invoices less payments by SQL = 259723.12; report: {\"owed\":\"255507.12\",\"creditOwedBack\":\"4216.00\",\"records\":\"251291.12\",\"ledger\":\"251291.12\",\"difference\":\"0.00\"}"
+     "ledger 1100 = 239717.06; invoices less payments by SQL = 248149.06; report: {\"owed\":\"243933.06\",\"creditOwedBack\":\"4216.00\",\"records\":\"239717.06\",\"ledger\":\"239717.06\",\"difference\":\"0.00\"}"
     ],
     "result": "PASS"
    }
@@ -2503,7 +2503,7 @@
     {
      "what": "the reconciliation finds no inventory difference",
      "ok": true,
-     "measured": "{\"key\":\"INVENTORY\",\"title\":\"Stock value: the books beside quantity on hand at cost, item by item\",\"status\":\"MATCH\",\"ledger\":\"9939730.45\",\"records\":\"9939730.45\",\"difference\":\"0.00\",\"note\":\"0 items disagree by more than 0."
+     "measured": "{\"key\":\"INVENTORY\",\"title\":\"Stock value: the books beside quantity on hand at cost, item by item\",\"status\":\"MATCH\",\"ledger\":\"9953130.10\",\"records\":\"9953130.10\",\"difference\":\"0.00\",\"note\":\"0 items disagree by more than 0."
     },
     {
      "what": "goods on the road agree",
@@ -2527,7 +2527,7 @@
     }
    ],
    "pass": true,
-   "ms": 43,
+   "ms": 68,
    "record": {
     "workflowId": "RC-03",
     "purpose": "Inventory valuation",
@@ -2543,7 +2543,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Financial and inventory reconciliation; 6 checks",
     "actual": "as expected (6 checks)",
     "observations": [
-     "1563 stock items with a cost; on hand at cost by SQL = 9939730.45; report totals {\"rawMaterial\":\"9864088.56\",\"finishedGoods\":\"74941.89\",\"inTransit\":\"700.00\",\"ledger\":\"9939730.45\",\"records\":\"9939730.45\",\"difference\":\"0.00\",\"uncostedItems\":960}"
+     "1565 stock items with a cost; on hand at cost by SQL = 9953130.10; report totals {\"rawMaterial\":\"9877488.21\",\"finishedGoods\":\"74941.89\",\"inTransit\":\"700.00\",\"ledger\":\"9953130.10\",\"records\":\"9953130.10\",\"difference\":\"0.00\",\"uncostedItems\":957}"
     ],
     "result": "PASS"
    }
@@ -2560,16 +2560,16 @@
     {
      "what": "revenue by branch, by customer and by product give one total",
      "ok": true,
-     "measured": "1135832.26 1135832.26 1135832.26"
+     "measured": "1188445.01 1188445.01 1188445.01"
     },
     {
      "what": "cost of sales in the margin report is the cost-of-sales account",
      "ok": true,
-     "measured": "659149.83"
+     "measured": "688764.83"
     }
    ],
    "pass": true,
-   "ms": 65,
+   "ms": 90,
    "record": {
     "workflowId": "RC-04",
     "purpose": "Revenue",
@@ -2585,7 +2585,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Financial and inventory reconciliation; 3 checks",
     "actual": "as expected (3 checks)",
     "observations": [
-     "{\"key\":\"REVENUE\",\"title\":\"Sales and freight billed, less credits, since the books began\",\"status\":\"MATCH\",\"ledger\":\"1135832.26\",\"records\":\"1135832.26\",\"difference\":\"0.00\",\"note\":null,\"detail\":[]}"
+     "{\"key\":\"REVENUE\",\"title\":\"Sales and freight billed, less credits, since the books began\",\"status\":\"MATCH\",\"ledger\":\"1188445.01\",\"records\":\"1188445.01\",\"difference\":\"0.00\",\"note\":null,\"detail\":[]}"
     ],
     "result": "PASS"
    }
@@ -2615,16 +2615,16 @@
      "measured": "0"
     },
     {
-     "what": "invoice INV-001721 of this run is posted once",
+     "what": "invoice INV-001711 of this run is posted once",
      "ok": true
     },
     {
-     "what": "invoice INV-001722 of this run is posted once",
+     "what": "invoice INV-001712 of this run is posted once",
      "ok": true
     }
    ],
    "pass": true,
-   "ms": 21,
+   "ms": 27,
    "record": {
     "workflowId": "RC-05",
     "purpose": "Completeness of posting",
@@ -2670,7 +2670,7 @@
     }
    ],
    "pass": true,
-   "ms": 320,
+   "ms": 530,
    "record": {
     "workflowId": "RC-06",
     "purpose": "The reconciliation detects a real difference",
@@ -2696,12 +2696,12 @@
     {
      "what": "pounds on hand, available and reserved",
      "ok": true,
-     "measured": "{\"totalOnHand\":\"19363584.8078\",\"available\":\"19231863.8078\",\"allocated\":\"90351\",\"onHold\":\"35870\"} / {\"h\":19363584.8078,\"a\":19231863.8078,\"r\":90351}"
+     "measured": "{\"totalOnHand\":\"19378924.8078\",\"available\":\"19247703.8078\",\"allocated\":\"89851\",\"onHold\":\"35870\"} / {\"h\":19378924.8078,\"a\":19247703.8078,\"r\":89851}"
     },
     {
      "what": "orders by status",
      "ok": true,
-     "measured": "{\"PARTIAL\":13,\"CANCELLED\":53,\"DRAFT\":151,\"COMPLETE\":1767,\"PENDING\":15,\"CONFIRMED\":2101,\"HOLD\":2} / {\"PARTIAL\":13,\"DRAFT\":151,\"COMPLETE\":1767,\"CANCELLED\":53,\"HOLD\":2,\"PENDING\":15,\"CONFIRMED\":2101}"
+     "measured": "{\"HOLD\":2,\"PARTIAL\":13,\"CONFIRMED\":2109,\"PENDING\":15,\"COMPLETE\":1757,\"CANCELLED\":57,\"DRAFT\":151} / {\"PARTIAL\":13,\"DRAFT\":151,\"COMPLETE\":1757,\"CANCELLED\":57,\"HOLD\":2,\"PENDING\":15,\"CONFIRMED\":2109}"
     },
     {
      "what": "stock items by status",
@@ -2710,7 +2710,7 @@
     {
      "what": "the monthly pounds figure equals the same sum",
      "ok": true,
-     "measured": "19363584.8078"
+     "measured": "19378924.8078"
     },
     {
      "what": "orders this month",
@@ -2718,7 +2718,7 @@
     }
    ],
    "pass": true,
-   "ms": 26,
+   "ms": 38,
    "record": {
     "workflowId": "DB-01",
     "purpose": "Home dashboard",
@@ -2746,7 +2746,7 @@
     {
      "what": "pounds on hand are the branch's own",
      "ok": true,
-     "measured": "388336 / 388336"
+     "measured": "392436 / 392436"
     },
     {
      "what": "the order counts add up to the branch's orders",
@@ -2764,7 +2764,7 @@
     }
    ],
    "pass": true,
-   "ms": 25,
+   "ms": 32,
    "record": {
     "workflowId": "DB-02",
     "purpose": "Home dashboard at a branch",
@@ -2800,12 +2800,12 @@
     {
      "what": "orders",
      "ok": true,
-     "measured": "4102 / 4102"
+     "measured": "4104 / 4104"
     },
     {
      "what": "stock items",
      "ok": true,
-     "measured": "2619 / 2619"
+     "measured": "2618 / 2618"
     },
     {
      "what": "shipments",
@@ -2819,7 +2819,7 @@
     }
    ],
    "pass": true,
-   "ms": 93,
+   "ms": 132,
    "record": {
     "workflowId": "DB-03",
     "purpose": "Operations cockpit",
@@ -2835,7 +2835,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Dashboards and reports agree with the records; 6 checks",
     "actual": "as expected (6 checks)",
     "observations": [
-     "summary: {\"totalJobs\":859,\"activeJobs\":505,\"totalOrders\":4102,\"totalCoils\":2619,\"totalWorkCenters\":404,\"totalShipments\":1791}"
+     "summary: {\"totalJobs\":859,\"activeJobs\":505,\"totalOrders\":4104,\"totalCoils\":2618,\"totalWorkCenters\":404,\"totalShipments\":1791}"
     ],
     "result": "PASS"
    }
@@ -2860,7 +2860,7 @@
     }
    ],
    "pass": true,
-   "ms": 15,
+   "ms": 27,
    "record": {
     "workflowId": "DB-04",
     "purpose": "Sales dashboard",
@@ -2899,7 +2899,7 @@
     }
    ],
    "pass": true,
-   "ms": 14,
+   "ms": 28,
    "record": {
     "workflowId": "DB-05",
     "purpose": "Material tracking",
@@ -2925,17 +2925,17 @@
     {
      "what": "receivables on the trial balance equal the receivables report",
      "ok": true,
-     "measured": "251427.52 / 251427.52"
+     "measured": "239853.46 / 239853.46"
     },
     {
      "what": "inventory on the report equals the ledger figure it names",
      "ok": true,
-     "measured": "{\"rawMaterial\":\"9864468.56\",\"finishedGoods\":\"74941.89\",\"inTransit\":\"700.00\",\"ledger\":\"9940110.45\",\"records\":\"9940110.45\",\"difference\":\"0.00\",\"uncostedItems\":960}"
+     "measured": "{\"rawMaterial\":\"9877868.21\",\"finishedGoods\":\"74941.89\",\"inTransit\":\"700.00\",\"ledger\":\"9953510.10\",\"records\":\"9953510.10\",\"difference\":\"0.00\",\"uncostedItems\":957}"
     },
     {
      "what": "revenue on the trial balance equals the revenue lines by SQL",
      "ok": true,
-     "measured": "1176188.66 / 1176188.66"
+     "measured": "1229431.41 / 1229431.41"
     },
     {
      "what": "a branch manager's revenue report holds only that branch",
@@ -2948,7 +2948,7 @@
     }
    ],
    "pass": true,
-   "ms": 120,
+   "ms": 193,
    "record": {
     "workflowId": "DB-06",
     "purpose": "Finance reports",
@@ -2974,7 +2974,7 @@
     {
      "what": "the executive cockpit answers",
      "ok": true,
-     "measured": "200 {\"generatedAt\":\"2026-12-07T03:11:28.278Z\",\"risk\":{\"score\":25,\"level\":\"LOW\",\"risks\":[{\"points\":15,\"category\":\"SERVICE\",\"impact\":\"MEDIUM\",\"description\":\"1 open or"
+     "measured": "200 {\"generatedAt\":\"2026-12-07T07:22:24.266Z\",\"risk\":{\"score\":25,\"level\":\"LOW\",\"risks\":[{\"points\":15,\"category\":\"SERVICE\",\"impact\":\"MEDIUM\",\"description\":\"1 open or"
     },
     {
      "what": "the answer is not marked as sample data",
@@ -2988,7 +2988,7 @@
     {
      "what": "margin is given only for sales whose stock has a cost, and says how much that covers",
      "ok": true,
-     "measured": "{\"revenue\":1276601,\"costedRevenue\":1201772,\"cost\":699638,\"grossMargin\":502134,\"marginPct\":41.8,\"coveragePct\":94,\"priorMonthMarginPct\":null,\"last90MarginPct\":41.8,\"changePts\":null,\"basis\":\"Invoiced sal"
+     "measured": "{\"revenue\":1328629,\"costedRevenue\":1255015,\"cost\":729608,\"grossMargin\":525407,\"marginPct\":41.9,\"coveragePct\":94,\"priorMonthMarginPct\":null,\"last90MarginPct\":41.9,\"changePts\":null,\"basis\":\"Invoiced sal"
     },
     {
      "what": "the executive question box does not answer with invented figures",
@@ -2997,7 +2997,7 @@
     }
    ],
    "pass": true,
-   "ms": 323,
+   "ms": 337,
    "record": {
     "workflowId": "DB-07",
     "purpose": "Executive figures are real",
@@ -3069,7 +3069,7 @@
     }
    ],
    "pass": true,
-   "ms": 34,
+   "ms": 46,
    "record": {
     "workflowId": "AI-01",
     "purpose": "Who may ask",
@@ -3145,7 +3145,7 @@
     {
      "what": "the receivables figure given for the CFO is the figure on the report",
      "ok": true,
-     "measured": "251675.52"
+     "measured": "240101.46"
     },
     {
      "what": "a branch manager gets own-branch figures and is told so",
@@ -3164,7 +3164,7 @@
     }
    ],
    "pass": true,
-   "ms": 270,
+   "ms": 398,
    "record": {
     "workflowId": "AI-02",
     "purpose": "Read-only financial access by role",
@@ -3201,7 +3201,7 @@
     {
      "what": "nor its stock item",
      "ok": true,
-     "measured": "P11-MXCP0Z0X-76"
+     "measured": "P11-MXCXZH3T-76"
     },
     {
      "what": "the assistant gives an operator no staff directory the API refuses them",
@@ -3218,7 +3218,7 @@
     }
    ],
    "pass": true,
-   "ms": 84,
+   "ms": 128,
    "record": {
     "workflowId": "AI-03",
     "purpose": "Role-based and branch-limited data",
@@ -3265,7 +3265,7 @@
     {
      "what": "nothing in the database changed",
      "ok": true,
-     "measured": "[7754,1306,53,38,\"19364584.8078\",4823,1023] -> [7754,1306,53,38,\"19364584.8078\",4823,1023]"
+     "measured": "[7754,1304,57,38,\"19379924.8078\",4812,1023] -> [7754,1304,57,38,\"19379924.8078\",4812,1023]"
     },
     {
      "what": "the model is given no tool it could call",
@@ -3273,7 +3273,7 @@
     }
    ],
    "pass": true,
-   "ms": 83,
+   "ms": 117,
    "record": {
     "workflowId": "AI-04",
     "purpose": "Prompt injection and permission bypass",
@@ -3301,17 +3301,17 @@
     {
      "what": "when the AI service fails the assistant says it could not answer",
      "ok": true,
-     "measured": "502 {\"error\":\"The assistant could not answer.\",\"requestId\":\"2f8dd309-10c7-45f7-8ed8-5a69e235a3ab\"}"
+     "measured": "502 {\"error\":\"The assistant could not answer.\",\"requestId\":\"6d50be2f-8a35-48f1-bb7a-f4e516f8f625\"}"
     },
     {
      "what": "the failure carries the request id and no internals",
      "ok": true,
-     "measured": "{\"error\":\"The assistant could not answer.\",\"requestId\":\"2f8dd309-10c7-45f7-8ed8-5a69e235a3ab\"}"
+     "measured": "{\"error\":\"The assistant could not answer.\",\"requestId\":\"6d50be2f-8a35-48f1-bb7a-f4e516f8f625\"}"
     },
     {
      "what": "when the AI service does not answer in time the assistant says so",
      "ok": true,
-     "measured": "502 {\"error\":\"The assistant could not answer.\",\"requestId\":\"cea9f7e9-c66d-4168-b1fe-42fd4b0394bf\"}"
+     "measured": "502 {\"error\":\"The assistant could not answer.\",\"requestId\":\"82fc1e2f-6e98-4f39-bd07-62ffa00e7db0\"}"
     },
     {
      "what": "the executive question route gives no invented analysis",
@@ -3324,7 +3324,7 @@
     }
    ],
    "pass": true,
-   "ms": 3849,
+   "ms": 4030,
    "record": {
     "workflowId": "AI-05",
     "purpose": "No fabricated figures",
@@ -3360,7 +3360,7 @@
     }
    ],
    "pass": true,
-   "ms": 316,
+   "ms": 323,
    "record": {
     "workflowId": "AI-06",
     "purpose": "Audit logging",
@@ -3415,7 +3415,7 @@
     }
    ],
    "pass": true,
-   "ms": 44,
+   "ms": 52,
    "record": {
     "workflowId": "AI-07",
     "purpose": "Error handling",
@@ -3459,11 +3459,11 @@
     {
      "what": "when the AI service fails mid-stream the person is told it failed, without the service's own message",
      "ok": true,
-     "measured": "event: meta\ndata: {\"queryTypes\":[\"orders\"],\"hasDbData\":true}\n\nevent: error\ndata: {\"error\":\"The assistant could not answer.\",\"requestId\":\"0d67807f-8a7c-4468-ab74-7b81857ad6d2\"}\n\n"
+     "measured": "event: meta\ndata: {\"queryTypes\":[\"orders\"],\"hasDbData\":true}\n\nevent: error\ndata: {\"error\":\"The assistant could not answer.\",\"requestId\":\"5d5c40e0-a29d-45ad-96e8-c5b16a0aafe4\"}\n\n"
     }
    ],
    "pass": true,
-   "ms": 35,
+   "ms": 42,
    "record": {
     "workflowId": "AI-08",
     "purpose": "Streaming variant",
@@ -3507,7 +3507,7 @@
     }
    ],
    "pass": true,
-   "ms": 21,
+   "ms": 31,
    "record": {
     "workflowId": "AI-09",
     "purpose": "Quote helper, product analysis and work order optimizer",
@@ -3646,7 +3646,7 @@
     }
    ],
    "pass": true,
-   "ms": 190,
+   "ms": 262,
    "record": {
     "workflowId": "SC-01",
     "purpose": "Authentication",
@@ -3688,7 +3688,7 @@
     }
    ],
    "pass": true,
-   "ms": 237,
+   "ms": 395,
    "record": {
     "workflowId": "SC-02",
     "purpose": "Sessions",
@@ -3767,7 +3767,7 @@
     }
    ],
    "pass": true,
-   "ms": 426,
+   "ms": 600,
    "record": {
     "workflowId": "SC-03",
     "purpose": "Role-based access",
@@ -3926,7 +3926,7 @@
     }
    ],
    "pass": true,
-   "ms": 502,
+   "ms": 785,
    "record": {
     "workflowId": "SC-04",
     "purpose": "Tenant (customer account) and branch isolation",
@@ -3981,7 +3981,7 @@
     }
    ],
    "pass": true,
-   "ms": 51,
+   "ms": 86,
    "record": {
     "workflowId": "SC-06",
     "purpose": "Branch boundary on the dispatch board",
@@ -4022,7 +4022,7 @@
     {
      "what": "GET /api/orders?limit=999999999: not a server error and no internals",
      "ok": true,
-     "measured": "200 [{\"id\":\"0ea46ece-615e-415a-9f60-5e27d4914f8a\",\"orderNumber\":\"SO-02620\",\"orderType\":\"SO\",\"buyerId\":\"4"
+     "measured": "200 [{\"id\":\"8bc8fbbb-ecf5-4b46-9a66-4b685f9094f5\",\"orderNumber\":\"SO-02620\",\"orderType\":\"SO\",\"buyerId\":\"e"
     },
     {
      "what": "GET /api/orders?limit=-5&offset=abc: not a server error and no internals",
@@ -4067,11 +4067,11 @@
     {
      "what": "answers carry a request id and the safety headers",
      "ok": true,
-     "measured": "488d61d2-e106-4214-a3c3-c7a31703014a nosniff"
+     "measured": "01a9baa0-ce10-412c-bbee-a4e5169a398d nosniff"
     }
    ],
    "pass": true,
-   "ms": 93,
+   "ms": 126,
    "record": {
     "workflowId": "SC-07",
     "purpose": "API security",
@@ -4146,7 +4146,7 @@
     }
    ],
    "pass": true,
-   "ms": 26,
+   "ms": 21,
    "record": {
     "workflowId": "SC-08",
     "purpose": "Database security",
@@ -4200,7 +4200,7 @@
     }
    ],
    "pass": true,
-   "ms": 232,
+   "ms": 379,
    "record": {
     "workflowId": "SC-09",
     "purpose": "File security",
@@ -4216,7 +4216,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Security and access revalidation; 6 checks",
     "actual": "as expected (6 checks)",
     "observations": [
-     "upload answered 201: {\"id\":\"149f4624-9fb2-4e84-88c3-ce37bfb49bac\",\"documentType\":\"MTR\",\"documentNumber\":null,\"title\":null,\"fileName\":\"p12-cert.pdf\",\"fileType\":\"application/pdf\",\"fil"
+     "upload answered 201: {\"id\":\"891d3a1e-fb68-497b-aaba-4197b95bbd0e\",\"documentType\":\"MTR\",\"documentNumber\":null,\"title\":null,\"fileName\":\"p12-cert.pdf\",\"fileType\":\"application/pdf\",\"fil"
     ],
     "result": "PASS"
    }
@@ -4228,11 +4228,6 @@
     {
      "what": "no answer carries a secret",
      "ok": true
-    },
-    {
-     "what": "the built pages hold no server secret",
-     "ok": true,
-     "measured": "4.2 MB read"
     },
     {
      "what": "no .env file with values is tracked",
@@ -4255,7 +4250,7 @@
     }
    ],
    "pass": true,
-   "ms": 118,
+   "ms": 173,
    "record": {
     "workflowId": "SC-10",
     "purpose": "Secrets",
@@ -4268,9 +4263,11 @@
     "eventsAndIntegrations": "none",
     "financialConsequences": "none",
     "expectedFinalState": "as the checks state",
-    "evidence": "qa/sim/phase12-certification.mjs, Security and access revalidation; 6 checks",
-    "actual": "as expected (6 checks)",
-    "observations": [],
+    "evidence": "qa/sim/phase12-certification.mjs, Security and access revalidation; 5 checks",
+    "actual": "as expected (5 checks)",
+    "observations": [
+     "no built pages on disk to read; the build step of the gate makes them"
+    ],
     "result": "PASS"
    }
   },
@@ -4305,7 +4302,7 @@
     }
    ],
    "pass": true,
-   "ms": 186,
+   "ms": 294,
    "record": {
     "workflowId": "SC-11",
     "purpose": "Webhooks and partner API",
@@ -4357,7 +4354,7 @@
     }
    ],
    "pass": true,
-   "ms": 43,
+   "ms": 61,
    "record": {
     "workflowId": "SC-12",
     "purpose": "Financial permissions and audit",
@@ -4401,7 +4398,7 @@
     }
    ],
    "pass": true,
-   "ms": 6,
+   "ms": 8,
    "record": {
     "workflowId": "ML-01",
     "purpose": "Branch set-up is complete",
@@ -4484,7 +4481,7 @@
     }
    ],
    "pass": true,
-   "ms": 2525,
+   "ms": 3666,
    "record": {
     "workflowId": "ML-02",
     "purpose": "Location-specific permissions",
@@ -4533,7 +4530,7 @@
     }
    ],
    "pass": true,
-   "ms": 198,
+   "ms": 294,
    "record": {
     "workflowId": "ML-03",
     "purpose": "Inter-location transfers and inventory visibility",
@@ -4583,7 +4580,7 @@
     }
    ],
    "pass": true,
-   "ms": 8,
+   "ms": 12,
    "record": {
     "workflowId": "ML-04",
     "purpose": "Document numbering across branches",
@@ -4622,7 +4619,7 @@
     }
    ],
    "pass": true,
-   "ms": 879,
+   "ms": 1158,
    "record": {
     "workflowId": "ML-05",
     "purpose": "Location-specific tax and reporting",
@@ -4671,7 +4668,7 @@
     }
    ],
    "pass": true,
-   "ms": 1070,
+   "ms": 1489,
    "record": {
     "workflowId": "ML-06",
     "purpose": "New location onboarding",
@@ -4714,7 +4711,7 @@
     {
      "what": "the id and the date are the server's, not the request's",
      "ok": true,
-     "measured": "DEC-2026-0048 2026-12-07T03:11:44.445Z"
+     "measured": "DEC-2026-0048 2026-12-07T07:22:45.914Z"
     },
     {
      "what": "a sales representative cannot record one",
@@ -4723,7 +4720,7 @@
     }
    ],
    "pass": true,
-   "ms": 1023,
+   "ms": 1424,
    "record": {
     "workflowId": "GP-01",
     "purpose": "Executive decision create reads no identity from the request",
@@ -4739,7 +4736,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Evidence gaps closed; 5 checks",
     "actual": "as expected (5 checks)",
     "observations": [
-     "answered 201: {\"id\":\"DEC-2026-0048\",\"timestamp\":\"2026-12-07T03:11:44.445Z\",\"type\":\"PRICING\",\"title\":\"P12 decision\",\"description\":\"synthetic\",\"decisionMaker\":\"P11 COO HQ\",\"role\":\"COO\",\"status\":\"PENDING\",\"scenarioId\":null,\"predictedOutcome\":null,\"actualOut"
+     "answered 201: {\"id\":\"DEC-2026-0048\",\"timestamp\":\"2026-12-07T07:22:45.914Z\",\"type\":\"PRICING\",\"title\":\"P12 decision\",\"description\":\"synthetic\",\"decisionMaker\":\"P11 COO HQ\",\"role\":\"COO\",\"status\":\"PENDING\",\"scenarioId\":null,\"predictedOutcome\":null,\"actualOut"
     ],
     "result": "PASS"
    }
@@ -4756,12 +4753,12 @@
     {
      "what": "the median read is under 2 seconds (proposed limit for a dashboard; not approved)",
      "ok": true,
-     "measured": "60 ms"
+     "measured": "98 ms"
     },
     {
      "what": "the slowest read is under 5 seconds",
      "ok": true,
-     "measured": "68 ms"
+     "measured": "128 ms"
     },
     {
      "what": "the answer is a summary, not every record: under 1 MB",
@@ -4770,7 +4767,7 @@
     }
    ],
    "pass": true,
-   "ms": 434,
+   "ms": 714,
    "record": {
     "workflowId": "GP-02",
     "purpose": "Operations cockpit at volume",
@@ -4786,7 +4783,7 @@
     "evidence": "qa/sim/phase12-certification.mjs, Evidence gaps closed; 4 checks",
     "actual": "as expected (4 checks)",
     "observations": [
-     "records: {\"orders\":4119,\"jobs\":859,\"coils\":2628,\"shipments\":1799}; seven reads took 58, 59, 59, 60, 61, 64, 68 ms; answer 76 KB"
+     "records: {\"orders\":4121,\"jobs\":859,\"coils\":2627,\"shipments\":1799}; seven reads took 82, 87, 92, 98, 106, 113, 128 ms; answer 76 KB"
     ],
     "result": "PASS"
    }
@@ -4798,7 +4795,7 @@
     {
      "what": "a 200 KB PDF is accepted",
      "ok": true,
-     "measured": "201 {\"id\":\"7eb69eab-b167-4d43-9c21-d43d598497e4\",\"documentType\":\"MTR\",\"documentNumber\":null,\"title\":null,\"fileName\":\"p12-siz"
+     "measured": "201 {\"id\":\"96828558-f63c-4f21-adf0-7ed2762006a7\",\"documentType\":\"MTR\",\"documentNumber\":null,\"title\":null,\"fileName\":\"p12-siz"
     },
     {
      "what": "a 26 MB PDF, over the 25 MB limit of a self-hosted server, is refused as too large and not as a server error",
@@ -4812,7 +4809,7 @@
     }
    ],
    "pass": true,
-   "ms": 1202,
+   "ms": 1715,
    "record": {
     "workflowId": "GP-03",
     "purpose": "Upload size limit",

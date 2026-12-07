@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T02:20:58.218Z",
+ "at": "2026-12-07T06:21:18.668Z",
  "base": "http://localhost:3011",
  "scenarios": 155,
  "passed": 155,
@@ -60,7 +60,7 @@
     }
    ],
    "pass": true,
-   "ms": 96
+   "ms": 190
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -76,7 +76,7 @@
     }
    ],
    "pass": true,
-   "ms": 22
+   "ms": 37
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -96,7 +96,7 @@
     }
    ],
    "pass": true,
-   "ms": 93
+   "ms": 158
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -112,7 +112,7 @@
     }
    ],
    "pass": true,
-   "ms": 113
+   "ms": 202
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -128,7 +128,7 @@
     }
    ],
    "pass": true,
-   "ms": 102
+   "ms": 140
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -148,7 +148,7 @@
     }
    ],
    "pass": true,
-   "ms": 112
+   "ms": 176
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -172,7 +172,7 @@
     }
    ],
    "pass": true,
-   "ms": 112
+   "ms": 196
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -192,7 +192,7 @@
     }
    ],
    "pass": true,
-   "ms": 106
+   "ms": 183
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -216,7 +216,7 @@
     }
    ],
    "pass": true,
-   "ms": 107
+   "ms": 174
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -240,7 +240,7 @@
     }
    ],
    "pass": true,
-   "ms": 83
+   "ms": 146
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -264,7 +264,7 @@
     }
    ],
    "pass": true,
-   "ms": 173
+   "ms": 282
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -284,7 +284,7 @@
     }
    ],
    "pass": true,
-   "ms": 132
+   "ms": 195
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -308,7 +308,7 @@
     }
    ],
    "pass": true,
-   "ms": 221
+   "ms": 293
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -332,7 +332,7 @@
     }
    ],
    "pass": true,
-   "ms": 154
+   "ms": 244
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -356,7 +356,7 @@
     }
    ],
    "pass": true,
-   "ms": 170
+   "ms": 270
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -380,7 +380,7 @@
     }
    ],
    "pass": true,
-   "ms": 198
+   "ms": 291
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -404,7 +404,7 @@
     }
    ],
    "pass": true,
-   "ms": 236
+   "ms": 352
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -420,7 +420,7 @@
     }
    ],
    "pass": true,
-   "ms": 216
+   "ms": 305
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -440,7 +440,7 @@
     }
    ],
    "pass": true,
-   "ms": 198
+   "ms": 317
   },
   {
    "group": "Finished goods release, picking and packaging",
@@ -464,7 +464,7 @@
     }
    ],
    "pass": true,
-   "ms": 126
+   "ms": 192
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -488,7 +488,7 @@
     }
    ],
    "pass": true,
-   "ms": 148
+   "ms": 236
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -516,7 +516,7 @@
     }
    ],
    "pass": true,
-   "ms": 153
+   "ms": 256
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -540,7 +540,7 @@
     }
    ],
    "pass": true,
-   "ms": 210
+   "ms": 373
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -560,7 +560,7 @@
     }
    ],
    "pass": true,
-   "ms": 276
+   "ms": 417
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -576,7 +576,7 @@
     }
    ],
    "pass": true,
-   "ms": 133
+   "ms": 236
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -592,7 +592,7 @@
     }
    ],
    "pass": true,
-   "ms": 101
+   "ms": 140
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -612,7 +612,7 @@
     }
    ],
    "pass": true,
-   "ms": 189
+   "ms": 232
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -628,7 +628,7 @@
     }
    ],
    "pass": true,
-   "ms": 191
+   "ms": 270
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -640,7 +640,7 @@
     }
    ],
    "pass": true,
-   "ms": 71
+   "ms": 103
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -664,7 +664,7 @@
     }
    ],
    "pass": true,
-   "ms": 105
+   "ms": 169
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -680,7 +680,7 @@
     }
    ],
    "pass": true,
-   "ms": 91
+   "ms": 152
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -704,7 +704,7 @@
     }
    ],
    "pass": true,
-   "ms": 104
+   "ms": 149
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -724,7 +724,7 @@
     }
    ],
    "pass": true,
-   "ms": 191
+   "ms": 252
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -748,7 +748,7 @@
     }
    ],
    "pass": true,
-   "ms": 180
+   "ms": 248
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -768,7 +768,7 @@
     }
    ],
    "pass": true,
-   "ms": 192
+   "ms": 240
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -796,7 +796,7 @@
     }
    ],
    "pass": true,
-   "ms": 181
+   "ms": 230
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -828,7 +828,7 @@
     }
    ],
    "pass": true,
-   "ms": 164
+   "ms": 211
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -848,7 +848,7 @@
     }
    ],
    "pass": true,
-   "ms": 153
+   "ms": 193
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -864,7 +864,7 @@
     }
    ],
    "pass": true,
-   "ms": 89
+   "ms": 137
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -896,7 +896,7 @@
     }
    ],
    "pass": true,
-   "ms": 127
+   "ms": 185
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -932,7 +932,7 @@
     }
    ],
    "pass": true,
-   "ms": 201
+   "ms": 289
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -948,7 +948,7 @@
     }
    ],
    "pass": true,
-   "ms": 170
+   "ms": 218
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -968,7 +968,7 @@
     }
    ],
    "pass": true,
-   "ms": 64
+   "ms": 86
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -984,7 +984,7 @@
     }
    ],
    "pass": true,
-   "ms": 102
+   "ms": 140
   },
   {
    "group": "Shipment creation, partial shipments and backorders",
@@ -1004,7 +1004,7 @@
     }
    ],
    "pass": true,
-   "ms": 145
+   "ms": 150
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1024,7 +1024,7 @@
     }
    ],
    "pass": true,
-   "ms": 157
+   "ms": 212
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1048,7 +1048,7 @@
     }
    ],
    "pass": true,
-   "ms": 167
+   "ms": 227
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1064,7 +1064,7 @@
     }
    ],
    "pass": true,
-   "ms": 167
+   "ms": 222
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1084,7 +1084,7 @@
     }
    ],
    "pass": true,
-   "ms": 205
+   "ms": 230
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1112,7 +1112,7 @@
     }
    ],
    "pass": true,
-   "ms": 174
+   "ms": 258
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1132,7 +1132,7 @@
     }
    ],
    "pass": true,
-   "ms": 168
+   "ms": 237
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1152,7 +1152,7 @@
     }
    ],
    "pass": true,
-   "ms": 187
+   "ms": 246
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1196,7 +1196,7 @@
     }
    ],
    "pass": true,
-   "ms": 276
+   "ms": 341
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1216,7 +1216,7 @@
     }
    ],
    "pass": true,
-   "ms": 209
+   "ms": 303
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1232,7 +1232,7 @@
     }
    ],
    "pass": true,
-   "ms": 205
+   "ms": 289
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1252,7 +1252,7 @@
     }
    ],
    "pass": true,
-   "ms": 129
+   "ms": 193
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1272,7 +1272,7 @@
     }
    ],
    "pass": true,
-   "ms": 285
+   "ms": 426
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1292,7 +1292,7 @@
     }
    ],
    "pass": true,
-   "ms": 281
+   "ms": 384
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1312,7 +1312,7 @@
     }
    ],
    "pass": true,
-   "ms": 176
+   "ms": 254
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1332,7 +1332,7 @@
     }
    ],
    "pass": true,
-   "ms": 5,
+   "ms": 7,
    "status": "NOT APPLICABLE"
   },
   {
@@ -1357,7 +1357,7 @@
     }
    ],
    "pass": true,
-   "ms": 4,
+   "ms": 8,
    "status": "NOT APPLICABLE"
   },
   {
@@ -1378,7 +1378,7 @@
     }
    ],
    "pass": true,
-   "ms": 0,
+   "ms": 1,
    "status": "NOT APPLICABLE"
   },
   {
@@ -1407,7 +1407,7 @@
     }
    ],
    "pass": true,
-   "ms": 167
+   "ms": 276
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1427,7 +1427,7 @@
     }
    ],
    "pass": true,
-   "ms": 182
+   "ms": 328
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1443,7 +1443,7 @@
     }
    ],
    "pass": true,
-   "ms": 94
+   "ms": 158
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1467,7 +1467,7 @@
     }
    ],
    "pass": true,
-   "ms": 102
+   "ms": 179
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1487,7 +1487,7 @@
     }
    ],
    "pass": true,
-   "ms": 143
+   "ms": 193
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1515,7 +1515,7 @@
     }
    ],
    "pass": true,
-   "ms": 93
+   "ms": 163
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1543,7 +1543,7 @@
     }
    ],
    "pass": true,
-   "ms": 403
+   "ms": 674
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1555,7 +1555,7 @@
     }
    ],
    "pass": true,
-   "ms": 6
+   "ms": 13
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1579,7 +1579,7 @@
     }
    ],
    "pass": true,
-   "ms": 253
+   "ms": 401
   },
   {
    "group": "Dispatch, carriers, freight and delivery",
@@ -1616,7 +1616,7 @@
     }
    ],
    "pass": true,
-   "ms": 325
+   "ms": 459
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1644,7 +1644,7 @@
     }
    ],
    "pass": true,
-   "ms": 134
+   "ms": 202
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1664,7 +1664,7 @@
     }
    ],
    "pass": true,
-   "ms": 391
+   "ms": 583
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1684,7 +1684,7 @@
     }
    ],
    "pass": true,
-   "ms": 184
+   "ms": 237
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1708,7 +1708,7 @@
     }
    ],
    "pass": true,
-   "ms": 270
+   "ms": 390
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1720,7 +1720,7 @@
     }
    ],
    "pass": true,
-   "ms": 261
+   "ms": 406
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1744,7 +1744,7 @@
     }
    ],
    "pass": true,
-   "ms": 126
+   "ms": 230
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1768,7 +1768,7 @@
     }
    ],
    "pass": true,
-   "ms": 135
+   "ms": 271
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1788,7 +1788,7 @@
     }
    ],
    "pass": true,
-   "ms": 173
+   "ms": 300
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1812,7 +1812,7 @@
     }
    ],
    "pass": true,
-   "ms": 139
+   "ms": 230
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1840,7 +1840,7 @@
     }
    ],
    "pass": true,
-   "ms": 183
+   "ms": 302
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1860,7 +1860,7 @@
     }
    ],
    "pass": true,
-   "ms": 160
+   "ms": 312
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1876,7 +1876,7 @@
     }
    ],
    "pass": true,
-   "ms": 177
+   "ms": 276
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1904,7 +1904,7 @@
     }
    ],
    "pass": true,
-   "ms": 192
+   "ms": 385
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1928,7 +1928,7 @@
     }
    ],
    "pass": true,
-   "ms": 340
+   "ms": 519
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1948,7 +1948,7 @@
     }
    ],
    "pass": true,
-   "ms": 176
+   "ms": 239
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -1976,7 +1976,7 @@
     }
    ],
    "pass": true,
-   "ms": 446
+   "ms": 575
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -2004,7 +2004,7 @@
     }
    ],
    "pass": true,
-   "ms": 618
+   "ms": 850
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -2024,7 +2024,7 @@
     }
    ],
    "pass": true,
-   "ms": 375
+   "ms": 535
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -2048,7 +2048,7 @@
     }
    ],
    "pass": true,
-   "ms": 145
+   "ms": 180
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -2068,7 +2068,7 @@
     }
    ],
    "pass": true,
-   "ms": 170
+   "ms": 210
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -2084,7 +2084,7 @@
     }
    ],
    "pass": true,
-   "ms": 320
+   "ms": 441
   },
   {
    "group": "Invoicing, payments and accounting sync",
@@ -2108,7 +2108,7 @@
     }
    ],
    "pass": true,
-   "ms": 147,
+   "ms": 197,
    "status": "NOT APPLICABLE"
   },
   {
@@ -2133,7 +2133,7 @@
     }
    ],
    "pass": true,
-   "ms": 148,
+   "ms": 220,
    "status": "NOT APPLICABLE"
   },
   {
@@ -2154,7 +2154,7 @@
     }
    ],
    "pass": true,
-   "ms": 1,
+   "ms": 0,
    "status": "NOT APPLICABLE"
   },
   {
@@ -2183,7 +2183,7 @@
     }
    ],
    "pass": true,
-   "ms": 8
+   "ms": 9
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2207,7 +2207,7 @@
     }
    ],
    "pass": true,
-   "ms": 144
+   "ms": 189
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2223,7 +2223,7 @@
     }
    ],
    "pass": true,
-   "ms": 270
+   "ms": 360
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2243,7 +2243,7 @@
     }
    ],
    "pass": true,
-   "ms": 140
+   "ms": 188
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2267,7 +2267,7 @@
     }
    ],
    "pass": true,
-   "ms": 145
+   "ms": 196
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2283,7 +2283,7 @@
     }
    ],
    "pass": true,
-   "ms": 191
+   "ms": 245
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2299,7 +2299,7 @@
     }
    ],
    "pass": true,
-   "ms": 149
+   "ms": 176
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2319,7 +2319,7 @@
     }
    ],
    "pass": true,
-   "ms": 145
+   "ms": 207
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2339,7 +2339,7 @@
     }
    ],
    "pass": true,
-   "ms": 216
+   "ms": 289
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2355,7 +2355,7 @@
     }
    ],
    "pass": true,
-   "ms": 196
+   "ms": 373
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2375,7 +2375,7 @@
     }
    ],
    "pass": true,
-   "ms": 222
+   "ms": 241
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2395,7 +2395,7 @@
     }
    ],
    "pass": true,
-   "ms": 384
+   "ms": 584
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2419,7 +2419,7 @@
     }
    ],
    "pass": true,
-   "ms": 150,
+   "ms": 236,
    "status": "NOT APPLICABLE"
   },
   {
@@ -2440,7 +2440,7 @@
     }
    ],
    "pass": true,
-   "ms": 74
+   "ms": 107
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2468,7 +2468,7 @@
     }
    ],
    "pass": true,
-   "ms": 213
+   "ms": 318
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2492,7 +2492,7 @@
     }
    ],
    "pass": true,
-   "ms": 250
+   "ms": 382
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2516,7 +2516,7 @@
     }
    ],
    "pass": true,
-   "ms": 188
+   "ms": 292
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2532,7 +2532,7 @@
     }
    ],
    "pass": true,
-   "ms": 158
+   "ms": 231
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2568,7 +2568,7 @@
     }
    ],
    "pass": true,
-   "ms": 671
+   "ms": 897
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2588,7 +2588,7 @@
     }
    ],
    "pass": true,
-   "ms": 202
+   "ms": 228
   },
   {
    "group": "Costing, reconciliation and closeout",
@@ -2628,7 +2628,7 @@
     }
    ],
    "pass": true,
-   "ms": 11
+   "ms": 21
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2648,7 +2648,7 @@
     }
    ],
    "pass": true,
-   "ms": 182
+   "ms": 225
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2672,7 +2672,7 @@
     }
    ],
    "pass": true,
-   "ms": 276
+   "ms": 378
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2692,7 +2692,7 @@
     }
    ],
    "pass": true,
-   "ms": 195
+   "ms": 289
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2724,7 +2724,7 @@
     }
    ],
    "pass": true,
-   "ms": 206
+   "ms": 393
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2744,7 +2744,7 @@
     }
    ],
    "pass": true,
-   "ms": 206
+   "ms": 332
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2764,7 +2764,7 @@
     }
    ],
    "pass": true,
-   "ms": 231
+   "ms": 344
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2784,7 +2784,7 @@
     }
    ],
    "pass": true,
-   "ms": 212
+   "ms": 328
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2796,7 +2796,7 @@
     }
    ],
    "pass": true,
-   "ms": 220
+   "ms": 318
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2816,7 +2816,7 @@
     }
    ],
    "pass": true,
-   "ms": 280
+   "ms": 318
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2848,7 +2848,7 @@
     }
    ],
    "pass": true,
-   "ms": 309
+   "ms": 328
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2876,7 +2876,7 @@
     }
    ],
    "pass": true,
-   "ms": 313
+   "ms": 351
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2896,7 +2896,7 @@
     }
    ],
    "pass": true,
-   "ms": 250
+   "ms": 287
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2912,7 +2912,7 @@
     }
    ],
    "pass": true,
-   "ms": 260
+   "ms": 768
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2932,7 +2932,7 @@
     }
    ],
    "pass": true,
-   "ms": 171
+   "ms": 263
   },
   {
    "group": "Returns, credits, refunds and adjustments",
@@ -2952,7 +2952,7 @@
     }
    ],
    "pass": true,
-   "ms": 164
+   "ms": 299
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -2964,7 +2964,7 @@
     }
    ],
    "pass": true,
-   "ms": 449
+   "ms": 513
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -2980,7 +2980,7 @@
     }
    ],
    "pass": true,
-   "ms": 221
+   "ms": 302
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -2992,7 +2992,7 @@
     }
    ],
    "pass": true,
-   "ms": 272
+   "ms": 318
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3008,7 +3008,7 @@
     }
    ],
    "pass": true,
-   "ms": 177
+   "ms": 215
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3024,7 +3024,7 @@
     }
    ],
    "pass": true,
-   "ms": 176
+   "ms": 246
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3040,7 +3040,7 @@
     }
    ],
    "pass": true,
-   "ms": 166
+   "ms": 265
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3056,7 +3056,7 @@
     }
    ],
    "pass": true,
-   "ms": 191
+   "ms": 266
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3072,7 +3072,7 @@
     }
    ],
    "pass": true,
-   "ms": 263
+   "ms": 309
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3100,7 +3100,7 @@
     }
    ],
    "pass": true,
-   "ms": 264
+   "ms": 360
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3116,7 +3116,7 @@
     }
    ],
    "pass": true,
-   "ms": 604
+   "ms": 784
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3136,7 +3136,7 @@
     }
    ],
    "pass": true,
-   "ms": 337
+   "ms": 469
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3152,7 +3152,7 @@
     }
    ],
    "pass": true,
-   "ms": 1599
+   "ms": 1632
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3172,7 +3172,7 @@
     }
    ],
    "pass": true,
-   "ms": 185
+   "ms": 282
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3192,7 +3192,7 @@
     }
    ],
    "pass": true,
-   "ms": 144
+   "ms": 228
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3208,7 +3208,7 @@
     }
    ],
    "pass": true,
-   "ms": 140
+   "ms": 221
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3240,7 +3240,7 @@
     }
    ],
    "pass": true,
-   "ms": 249
+   "ms": 180
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3268,7 +3268,7 @@
     }
    ],
    "pass": true,
-   "ms": 336
+   "ms": 291
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3284,7 +3284,7 @@
     }
    ],
    "pass": true,
-   "ms": 112
+   "ms": 130
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3295,7 +3295,7 @@
      "ok": true
     },
     {
-     "what": "outcomes: 3 shipped, 3 cancelled",
+     "what": "outcomes: 0 shipped, 6 cancelled",
      "ok": true
     },
     {
@@ -3304,7 +3304,7 @@
     }
    ],
    "pass": true,
-   "ms": 6879
+   "ms": 6973
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3320,7 +3320,7 @@
     }
    ],
    "pass": true,
-   "ms": 171
+   "ms": 249
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3352,7 +3352,7 @@
     }
    ],
    "pass": true,
-   "ms": 353
+   "ms": 487
   },
   {
    "group": "Concurrency, security, exceptions and recovery",
@@ -3384,7 +3384,7 @@
     }
    ],
    "pass": true,
-   "ms": 9
+   "ms": 10
   }
  ]
 }

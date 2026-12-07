@@ -1,8 +1,8 @@
 {
- "at": "2026-12-07T07:13:44.260Z",
+ "at": "2026-12-07T05:55:47.387Z",
  "database": "postgresql://localhost:5432/steelwise_qa",
- "tables": 200,
- "totalRows": 78120,
+ "tables": 198,
+ "totalRows": 78257,
  "emptyTables": [
   "ApprovalDecision",
   "ApprovalRequest",
@@ -88,8 +88,6 @@
   "ShipmentStop",
   "SparePart",
   "SparePartTransaction",
-  "SpcControlLimit",
-  "SpcViolation",
   "StopWorkAudit",
   "StopWorkEvent",
   "StopWorkEvidence",
@@ -113,7 +111,7 @@
   },
   {
    "table": "AppSetting",
-   "rows": 4
+   "rows": 5
   },
   {
    "table": "ApprovalDecision",
@@ -137,7 +135,7 @@
   },
   {
    "table": "AuditLog",
-   "rows": 18889
+   "rows": 18932
   },
   {
    "table": "BomOperation",
@@ -157,7 +155,7 @@
   },
   {
    "table": "Coil",
-   "rows": 2026
+   "rows": 2029
   },
   {
    "table": "CommodityPrice",
@@ -189,7 +187,7 @@
   },
   {
    "table": "DemandSuggestionEvent",
-   "rows": 1298
+   "rows": 1299
   },
   {
    "table": "DispatchDivision",
@@ -197,15 +195,15 @@
   },
   {
    "table": "DispatchJob",
-   "rows": 307
+   "rows": 311
   },
   {
    "table": "DispatchOperation",
-   "rows": 462
+   "rows": 466
   },
   {
    "table": "DispatchTimeLog",
-   "rows": 387
+   "rows": 389
   },
   {
    "table": "Division",
@@ -313,7 +311,7 @@
   },
   {
    "table": "Inventory",
-   "rows": 2026
+   "rows": 2029
   },
   {
    "table": "InventoryAdjustment",
@@ -337,31 +335,31 @@
   },
   {
    "table": "Invoice",
-   "rows": 1409
+   "rows": 1414
   },
   {
    "table": "InvoiceLine",
-   "rows": 1423
+   "rows": 1428
   },
   {
    "table": "Job",
-   "rows": 805
+   "rows": 809
   },
   {
    "table": "JobBoardPosition",
-   "rows": 5
+   "rows": 6
   },
   {
    "table": "JobInspection",
-   "rows": 334
+   "rows": 335
   },
   {
    "table": "JournalEntry",
-   "rows": 5893
+   "rows": 5891
   },
   {
    "table": "JournalLine",
-   "rows": 12183
+   "rows": 12180
   },
   {
    "table": "LabelTemplate",
@@ -373,7 +371,7 @@
   },
   {
    "table": "LedgerEvent",
-   "rows": 3609
+   "rows": 3607
   },
   {
    "table": "LedgerExportBatch",
@@ -429,7 +427,7 @@
   },
   {
    "table": "MaterialMovement",
-   "rows": 3729
+   "rows": 3738
   },
   {
    "table": "MeterReading",
@@ -445,23 +443,23 @@
   },
   {
    "table": "Operator",
-   "rows": 128
+   "rows": 129
   },
   {
    "table": "OperatorSkill",
-   "rows": 131
+   "rows": 132
   },
   {
    "table": "Order",
-   "rows": 2904
+   "rows": 2902
   },
   {
    "table": "OrderLine",
-   "rows": 2933
+   "rows": 2931
   },
   {
    "table": "OrderLineAllocation",
-   "rows": 149
+   "rows": 144
   },
   {
    "table": "Organization",
@@ -501,7 +499,7 @@
   },
   {
    "table": "Payment",
-   "rows": 1187
+   "rows": 1188
   },
   {
    "table": "PipelineRun",
@@ -549,7 +547,7 @@
   },
   {
    "table": "QCHold",
-   "rows": 61
+   "rows": 60
   },
   {
    "table": "Quote",
@@ -577,7 +575,7 @@
   },
   {
    "table": "RateWindow",
-   "rows": 1116
+   "rows": 1134
   },
   {
    "table": "RecipeRoutingTemplate",
@@ -788,14 +786,6 @@
    "rows": 0
   },
   {
-   "table": "SpcControlLimit",
-   "rows": 0
-  },
-  {
-   "table": "SpcViolation",
-   "rows": 0
-  },
-  {
    "table": "StockTransfer",
    "rows": 214
   },
@@ -885,30 +875,30 @@
   },
   {
    "table": "WebhookDelivery",
-   "rows": 3983
+   "rows": 4023
   },
   {
    "table": "WorkCenter",
-   "rows": 404
+   "rows": 405
   },
   {
    "table": "WorkCenterType",
-   "rows": 56
+   "rows": 58
   },
   {
    "table": "WorkOrder",
-   "rows": 140
+   "rows": 141
   },
   {
    "table": "WorkOrderOutput",
-   "rows": 171
+   "rows": 174
   },
   {
    "table": "_prisma_migrations",
    "rows": 66
   }
  ],
- "indexes": 750,
+ "indexes": 742,
  "views": [],
  "triggers": [
   "\"JournalEntry\".JournalEntry_guard",
@@ -1087,8 +1077,8 @@
  ],
  "fkNoIndex": [],
  "constraintCounts": {
-  "foreign key": 228,
-  "primary key": 200,
+  "foreign key": 225,
+  "primary key": 198,
   "check": 92
  },
  "checkConstraints": [
@@ -1708,7 +1698,7 @@
   "invoice total differs from subtotal + tax + freight": 0,
   "invoice paid amount differs from its payments": 1,
   "orders with no lines (not draft or cancelled), outside seed and fixture orders": 4,
-  "jobs with no order and no order line": 195,
+  "jobs with no order and no order line": 199,
   "stock items (coils) with no heat": 16,
   "stock items with no location": 0,
   "shipments delivered with no proof of delivery name": 52,

@@ -1,8 +1,8 @@
 # API inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 721661f. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit fe33a90. Do not edit by hand: change the source and rerun.
 
-880 routes in 87 route files, served at 89 mount points. 485 change data.
+874 routes in 86 route files, served at 88 mount points. 481 change data.
 
 ## What the columns mean
 
@@ -15,11 +15,11 @@ Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 721661f. Do not
 
 | Measure | Count |
 |---|---:|
-| Routes that returned a success in a test | 725 of 880 |
-| Changing routes that returned a success in a test | 376 of 485 |
+| Routes that returned a success in a test | 719 of 874 |
+| Changing routes that returned a success in a test | 373 of 481 |
 | Changing handlers with two or more database writes and no transaction | 27 |
-| Read routes with a list query that has no row limit | 87 |
-| Handlers with no try/catch of their own | 460 (many use a shared wrapper) |
+| Read routes with a list query that has no row limit | 88 |
+| Handlers with no try/catch of their own | 463 (many use a shared wrapper) |
 | Routes that use raw SQL | 13 |
 | Calls the screens make that have no server route | 0 |
 
@@ -75,8 +75,9 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `GET /api/inventory/locations` | inventory.js:278 |
 | `GET /api/orders/online` | onlineOrders.js:55 |
 | `GET /api/ecom/branches` | ecom.js:38 |
-| `GET /api/processing-recipes` | processingRecipes.js:67 |
-| `GET /api/processing-recipes/routing-templates` | processingRecipes.js:81 |
+| `GET /api/processing-recipes` | processingRecipes.js:69 |
+| `GET /api/processing-recipes/routing-templates` | processingRecipes.js:83 |
+| `GET /api/processing-recipes/operations` | processingRecipes.js:116 |
 | `GET /api/demand-shaping/analytics` | demandShaping.js:191 |
 | `GET /api/processing/operations` | intakeProcessing.js:20 |
 | `GET /api/processing/templates` | intakeProcessing.js:43 |
@@ -372,14 +373,18 @@ Mounted at /api/ecom, /api/admin/catalog. Tables: Location, Inventory, AuditLog.
 | `PATCH /api/admin/catalog/:productId/visibility` | yes |  |  |  |  |  |
 | `PATCH /api/admin/catalog/:productId/metadata` | yes |  |  |  |  |  |
 
-### processingRecipes.js (7 routes, 143 lines)
+### processingRecipes.js (11 routes, 191 lines)
 
-Mounted at /api/processing-recipes. Tables: ProcessingRecipe, RecipeRoutingTemplate.
+Mounted at /api/processing-recipes. Tables: ProcessingRecipe, RecipeRoutingTemplate, AppSetting, AuditLog, ProcessingOperation.
 
 | Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
 |---|:-:|---:|:-:|:-:|:-:|---|
 | `GET /api/processing-recipes` | yes |  |  | yes |  |  |
 | `GET /api/processing-recipes/routing-templates` | yes |  |  | yes |  |  |
+| `GET /api/processing-recipes/time-factors` | yes |  |  |  |  |  |
+| `PUT /api/processing-recipes/time-factors` | yes | 2 | yes |  | yes |  |
+| `GET /api/processing-recipes/operations` | yes |  |  | yes |  |  |
+| `PUT /api/processing-recipes/operations/:id` | yes | 2 | yes |  | yes |  |
 | `GET /api/processing-recipes/:id` |  |  |  |  |  |  |
 | `POST /api/processing-recipes` | yes | 1 |  |  |  |  |
 | `PUT /api/processing-recipes/:id` | yes | 1 |  |  |  |  |
@@ -960,23 +965,6 @@ Mounted at /api/v1/ingest. Tables: through a service or none.
 |---|:-:|---:|:-:|:-:|:-:|---|
 | `POST /api/v1/ingest/email-rfq` |  |  |  |  |  |  |
 
-### pipelineRoutes.js (10 routes, 417 lines)
-
-Mounted at /api/v1/pipeline. Tables: through a service or none.
-
-| Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
-|---|:-:|---:|:-:|:-:|:-:|---|
-| `GET /api/v1/pipeline/stages` | yes |  |  |  |  |  |
-| `POST /api/v1/pipeline/simulate` |  |  |  |  |  |  |
-| `POST /api/v1/pipeline` |  |  |  |  |  |  |
-| `GET /api/v1/pipeline/:id` |  |  |  |  |  |  |
-| `POST /api/v1/pipeline/:id/advance` |  |  |  |  |  |  |
-| `POST /api/v1/pipeline/:id/auto-advance` |  |  |  |  |  |  |
-| `GET /api/v1/pipeline` | yes |  |  |  |  |  |
-| `POST /api/v1/pipeline/:id/approve` |  |  |  |  |  |  |
-| `GET /api/v1/pipeline/:id/analysis` |  |  |  |  |  |  |
-| `POST /api/v1/pipeline/:id/pricing-recommendation` |  |  |  |  |  |  |
-
 ### stopWork.js (13 routes, 991 lines)
 
 Mounted at /api/safety/stop-work. Tables: through a service or none.
@@ -1347,13 +1335,13 @@ Mounted at /api/production-quality. Tables: WorkCenter, InspectionPlan, WorkCent
 | `POST /api/production-quality/ncrs/:id/cancel` | yes |  |  |  |  |  |
 | `GET /api/production-quality/spc/series` | yes |  |  |  |  |  |
 | `GET /api/production-quality/spc/chart` | yes |  |  |  |  |  |
-| `GET /api/production-quality/spc/limits/preview` | yes |  |  |  |  |  |
-| `POST /api/production-quality/spc/limits` | yes | 1 |  |  |  |  |
-| `DELETE /api/production-quality/spc/limits/:id` | yes | 1 |  |  |  |  |
-| `GET /api/production-quality/spc/alerts` | yes |  |  |  |  |  |
-| `POST /api/production-quality/spc/alerts/acknowledge` | yes | 1 |  |  |  |  |
-| `POST /api/production-quality/spc/violations/:id/maintenance-order` | yes | 2 | yes |  |  |  |
-| `POST /api/production-quality/spc/scan` | yes |  |  |  |  |  |
+| `GET /api/production-quality/spc/limits/preview` |  |  |  |  |  |  |
+| `POST /api/production-quality/spc/limits` |  | 1 |  |  |  |  |
+| `DELETE /api/production-quality/spc/limits/:id` |  | 1 |  |  |  |  |
+| `GET /api/production-quality/spc/alerts` |  |  |  |  |  |  |
+| `POST /api/production-quality/spc/alerts/acknowledge` |  | 1 |  |  |  |  |
+| `POST /api/production-quality/spc/violations/:id/maintenance-order` |  | 2 | yes |  |  |  |
+| `POST /api/production-quality/spc/scan` |  |  |  |  |  |  |
 | `GET /api/production-quality/dashboard` | yes |  |  |  |  |  |
 | `GET /api/production-quality/trace/search` | yes |  |  |  |  |  |
 | `GET /api/production-quality/trace` | yes |  |  |  |  |  |
@@ -1383,7 +1371,7 @@ Mounted at /api/maintenance-orders. Tables: MaintenanceOrder, Asset.
 | `GET /api/maintenance-orders` | yes |  |  |  |  |  |
 | `GET /api/maintenance-orders/stats` | yes |  |  |  |  |  |
 | `GET /api/maintenance-orders/assets/list` | yes |  |  | yes |  |  |
-| `GET /api/maintenance-orders/:id` | yes |  |  |  |  |  |
+| `GET /api/maintenance-orders/:id` |  |  |  |  |  |  |
 | `POST /api/maintenance-orders` | yes | 1 | yes |  |  |  |
 | `PATCH /api/maintenance-orders/:id` | yes | 1 |  |  |  |  |
 | `PUT /api/maintenance-orders/:id/start` | yes | 1 |  |  |  |  |

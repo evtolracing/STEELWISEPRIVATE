@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T07:08:08.832Z",
+ "at": "2026-12-07T05:49:54.470Z",
  "base": "http://localhost:3011",
  "scenarios": 7,
  "passed": 7,
@@ -34,7 +34,7 @@
     }
    ],
    "pass": true,
-   "ms": 63
+   "ms": 65
   },
   {
    "group": "Finance ledger sandbox",
@@ -94,7 +94,7 @@
     }
    ],
    "pass": true,
-   "ms": 196
+   "ms": 274
   },
   {
    "group": "Finance ledger sandbox",
@@ -130,7 +130,7 @@
     }
    ],
    "pass": true,
-   "ms": 49
+   "ms": 77
   },
   {
    "group": "Finance ledger sandbox",
@@ -154,7 +154,7 @@
     }
    ],
    "pass": true,
-   "ms": 25
+   "ms": 35
   },
   {
    "group": "Finance ledger sandbox",
@@ -242,7 +242,7 @@
     }
    ],
    "pass": true,
-   "ms": 615
+   "ms": 778
   },
   {
    "group": "Finance ledger sandbox",
@@ -270,7 +270,7 @@
     }
    ],
    "pass": true,
-   "ms": 30
+   "ms": 40
   },
   {
    "group": "Finance ledger sandbox",
@@ -302,7 +302,7 @@
     }
    ],
    "pass": true,
-   "ms": 87
+   "ms": 97
   }
  ]
 }

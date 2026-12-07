@@ -48,6 +48,7 @@ echo "== new order to dispatch"; node qa/sim/ui-order-flow.cjs 2>&1 | tail -6
 echo "== shop floor to shipping"; node qa/sim/ui-floor-to-ship.cjs 2>&1 | tail -6
 echo "== time tracking"; node qa/sim/ui-time-tracking.cjs 2>&1 | tail -6
 echo "== production screens"; node qa/sim/ui-production-overview.cjs 2>&1 | tail -6
+echo "== processing time factors"; node qa/sim/ui-processing-times.cjs 2>&1 | tail -4
 echo "== cancel demo jobs (database update, on a copy)"; PGPASSWORD=${PGPASSWORD:-password} qa/sim/db-cancel-demo-jobs.sh 2>&1 | tail -6
 echo "== first five locations (database update, on a copy)"; PGPASSWORD=${PGPASSWORD:-password} qa/sim/db-first-five-locations.sh 2>&1 | tail -8
 echo "== retire test data (database update, on a copy)"; PGPASSWORD=${PGPASSWORD:-password} qa/sim/db-retire-test-data.sh 2>&1 | tail -8

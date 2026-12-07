@@ -1,5 +1,5 @@
 {
- "ranAt": "2026-12-07T07:23:21.879Z",
+ "ranAt": "2026-12-07T06:05:23.128Z",
  "checks": 23,
  "failed": 0,
  "results": [
@@ -7,13 +7,13 @@
    "finding": "M-013",
    "what": "/api/jobs with no database does not answer 200",
    "ok": true,
-   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"53da4587-1ded-4394-bd6c-ad709bb29120\"}"
+   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"7a7556f1-2a60-4508-ba96-6f6ba146b45d\"}"
   },
   {
    "finding": "M-013",
    "what": "/api/jobs with no database carries no invented record",
    "ok": true,
-   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"53da4587-1ded-4394-bd6c-ad709bb29120\"}"
+   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"7a7556f1-2a60-4508-ba96-6f6ba146b45d\"}"
   },
   {
    "finding": "M-013",
@@ -25,13 +25,13 @@
    "finding": "AA-001",
    "what": "/api/dashboard with no database does not answer 200",
    "ok": true,
-   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"7ff34980-a21c-419d-bccb-4b80b4d717d9\"}"
+   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"f00dcd0c-7c10-4e3a-ab6d-39d85fecafb3\"}"
   },
   {
    "finding": "AA-001",
    "what": "/api/dashboard with no database carries no invented record",
    "ok": true,
-   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"7ff34980-a21c-419d-bccb-4b80b4d717d9\"}"
+   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"f00dcd0c-7c10-4e3a-ab6d-39d85fecafb3\"}"
   },
   {
    "finding": "AA-001",
@@ -43,13 +43,13 @@
    "finding": "AA-001",
    "what": "/api/dashboard/kpis with no database does not answer 200",
    "ok": true,
-   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"02115fce-9098-453f-808e-4bdd67ed29c8\"}"
+   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"33b9eefe-0ac6-4cf7-b6d5-36a6181bef74\"}"
   },
   {
    "finding": "AA-001",
    "what": "/api/dashboard/kpis with no database carries no invented record",
    "ok": true,
-   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"02115fce-9098-453f-808e-4bdd67ed29c8\"}"
+   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"33b9eefe-0ac6-4cf7-b6d5-36a6181bef74\"}"
   },
   {
    "finding": "AA-001",
@@ -97,13 +97,13 @@
    "finding": "E-010",
    "what": "within 5 seconds",
    "ok": true,
-   "detail": "687 ms"
+   "detail": "686 ms"
   },
   {
    "finding": "E-010",
    "what": "it says so in its log",
    "ok": true,
-   "detail": "\":\"warn\",\"msg\":\"request\",\"id\":\"798f046f-2183-4172-9517-ea11a6fb0423\",\"method\":\"POST\",\"path\":\"/api/auth/login\",\"status\":401,\"ms\":1055,\"slow\":true}\nServer closed\n"
+   "detail": "\":\"warn\",\"msg\":\"request\",\"id\":\"6b7474fa-3627-494d-a27a-22d6c50ef0e1\",\"method\":\"POST\",\"path\":\"/api/auth/login\",\"status\":401,\"ms\":1052,\"slow\":true}\nServer closed\n"
   },
   {
    "finding": "E-010",

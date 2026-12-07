@@ -8416,7 +8416,7 @@
     "indexes": 2
    },
    {
-    "name": "20261207060000_demand_shaping_discounts",
+    "name": "20261207170000_demand_shaping_discounts",
     "lines": 10,
     "creates": 0,
     "drops": 0,
@@ -8496,7 +8496,7 @@
    "src/backend/prisma/upgrades/sql-editor/20261201070000_freight_carriers.sql",
    "src/backend/prisma/upgrades/sql-editor/20261206210000_stock_history_wording.sql",
    "src/backend/prisma/upgrades/sql-editor/20261206220000_contractor_invitation_indexes.sql",
-   "src/backend/prisma/upgrades/sql-editor/20261207060000_demand_shaping_discounts.sql",
+   "src/backend/prisma/upgrades/sql-editor/20261207170000_demand_shaping_discounts.sql",
    "src/backend/prisma/upgrades/sql-editor/fix-rls-app-access.sql",
    "src/backend/prisma/upgrades/supabase-sql-editor-upgrade.sql",
    "src/backend/prisma/upgrades/working-inventory/check-before.sql",

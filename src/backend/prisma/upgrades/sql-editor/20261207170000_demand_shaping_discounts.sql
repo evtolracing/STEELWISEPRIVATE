@@ -2,7 +2,7 @@
 -- Paste all of this into SQL Editor > New query and click Run.
 -- It runs as one transaction: if anything fails, nothing changes.
 -- Migrations already applied are skipped, so running it twice is safe.
--- Contains: 20261207060000_demand_shaping_discounts
+-- Contains: 20261207170000_demand_shaping_discounts
 
 BEGIN;
 
@@ -17,14 +17,14 @@ CREATE TABLE IF NOT EXISTS "_prisma_migrations" (
     "applied_steps_count" INTEGER NOT NULL DEFAULT 0
 );
 
--- 20261207060000_demand_shaping_discounts
-DO $m_93263f1f$
+-- 20261207170000_demand_shaping_discounts
+DO $m_d770e007$
 BEGIN
-  IF EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE "migration_name" = '20261207060000_demand_shaping_discounts' AND "finished_at" IS NOT NULL) THEN
-    RAISE NOTICE 'Skipping 20261207060000_demand_shaping_discounts (already applied)';
+  IF EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE "migration_name" = '20261207170000_demand_shaping_discounts' AND "finished_at" IS NOT NULL) THEN
+    RAISE NOTICE 'Skipping 20261207170000_demand_shaping_discounts (already applied)';
     RETURN;
   END IF;
-  EXECUTE $body_93263f1f$-- Demand-shaping discounts on real orders (2026-12-07). An accepted tip now takes its percentage off the order's
+  EXECUTE $body_d770e007$-- Demand-shaping discounts on real orders (2026-12-07). An accepted tip now takes its percentage off the order's
 -- line prices. Adds the line's price before that discount, and what each tip offered and asked, so an order can
 -- claim a tip that was shown. Adds columns and one index. No existing data changes. Safe to run again.
 
@@ -33,10 +33,10 @@ ALTER TABLE "DemandSuggestionEvent" ADD COLUMN IF NOT EXISTS "savingsPct" DECIMA
 ALTER TABLE "DemandSuggestionEvent" ADD COLUMN IF NOT EXISTS "actionField" TEXT;
 ALTER TABLE "DemandSuggestionEvent" ADD COLUMN IF NOT EXISTS "actionValue" TEXT;
 CREATE INDEX IF NOT EXISTS "DemandSuggestionEvent_orderId_idx" ON "DemandSuggestionEvent"("orderId");
-$body_93263f1f$;
+$body_d770e007$;
   INSERT INTO "_prisma_migrations" ("id", "checksum", "finished_at", "migration_name", "applied_steps_count")
-  VALUES (gen_random_uuid()::text, '837a1382a39111d7ad15fbb56b69d1e656625ce1eb9935f812f288b02458124e', now(), '20261207060000_demand_shaping_discounts', 1);
-END $m_93263f1f$;
+  VALUES (gen_random_uuid()::text, '837a1382a39111d7ad15fbb56b69d1e656625ce1eb9935f812f288b02458124e', now(), '20261207170000_demand_shaping_discounts', 1);
+END $m_d770e007$;
 
 -- Row Level Security on every table (blocks Supabase's public API keys).
 DO $rls$

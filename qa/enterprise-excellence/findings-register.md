@@ -1,6 +1,6 @@
 # Findings register
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e32c83e. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 5ed9f36. Do not edit by hand: change the source and rerun.
 
 Source of truth: `findings.json` in this folder. Nothing is ever deleted from it. IDs are permanent: B = Phase 1 baseline; C = Phase 2 architecture review; E, S, I, M, F, X = the six earlier workstreams; D = the first audit; U = user-experience register; G to N and V = Phases 3 to 9; W = Phase 9.5 financial ledger. The older registers in `qa/` are kept as history.
 
@@ -11,14 +11,14 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 | Severity | All | Still open |
 |---|---:|---:|
 | P0 | 20 | 0 |
-| P1 | 130 | 10 |
-| P2 | 188 | 45 |
-| P3 | 125 | 31 |
-| Total | 464 | 87 |
+| P1 | 131 | 10 |
+| P2 | 190 | 45 |
+| P3 | 126 | 31 |
+| Total | 468 | 87 |
 
 | Status | Count |
 |---|---:|
-| VERIFIED FIXED | 375 |
+| VERIFIED FIXED | 379 |
 | REQUIRES BUSINESS DECISION | 69 |
 | FIXED — NOT VERIFIED | 8 |
 | IN PROGRESS | 4 |
@@ -8092,4 +8092,76 @@ Severity: P0 critical security, financial integrity, data corruption or outage r
 - **Status note:** Fixed in the tests: the heading is waited for (5 s at most); the reconciliation is asked again for at most ten seconds, and a copy that stays down still fails. The gate log is kept with its two failures (qa/results/phase12-gate.txt). A timing fault cannot be made to fail on demand, so there is no proof by removal for this one.
 - **Verification evidence:** The stock scenario passed three times alone. Both whole suites were run again on the same build and database (qa/results/phase12-gate-reruns.txt): Phase 11 320 of 320; Phase 9 231 of 232, with scenario 113 passing. The one that failed in that rerun (210, the customers list after a server failure) had passed in the gate: run after the gate, the database also holds the customers Phase 11 adds later, and the check looked for one of its own customers on the first page. It fails every time on that database and passes in gate order. Its pattern was widened and it passed alone. So each of the 232 scenarios passed either in the final gate or, for 113, in the rerun; the suite as a whole did not pass in one run on the final code, and that is stated in phase-12-release-baseline.md.
 - **First recorded in:** Phase 12 certification: the cross-module flows, the revalidation suites and the document checks, on three server copies
+
+### AB-001 · P1 · VERIFIED FIXED
+
+- **Discovered:** 2026-12-07
+- **Module:** Order entry and processing recipes
+- **Workflow:** Order entry, processing time estimate
+- **Category:** Wrong calculation
+- **Source file or endpoint:** services/timeEstimationHelper.js (estimateFromIntakeSteps, extractUnitCount); CSR Intake line items
+- **Evidence:** services/timeEstimationHelper.js (estimateFromIntakeSteps, extractUnitCount); CSR Intake line items
+- **Expected:** Pieces are taken from the quantity only when the line counts pieces; otherwise the estimate says the count is not known
+- **Actual:** The line quantity was used as the number of pieces whatever its unit. Material lines default to pounds, so 2,000 LB with one saw cut was timed as 2,000 cuts (about 166 hours); with no recipe, 15 to 60 minutes a piece times the pounds
+- **Operational impact:** Every processing estimate on a line sold by weight or length was many times too high, and capacity risk showed HIGH
+- **Recommended correction:** processingTimeMath.js piecesOf(): pieces only for EA, PC, PCS, PCE, EACH, SET, KIT or no unit. Order entry passes the line unit. The estimate says when the piece count is not known
+- **Required tests:** src/backend/test/processingTimes.test.js "a line sold by the pound is not timed as that many pieces"
+- **Assigned phase:** Processing times, 2026-12-07
+- **Status note:** Fixed on branch claude/project-thread-8xhzxv (2026-12-07). Not merged; the database update is the owner's to apply.
+- **Verification evidence:** src/backend/test/processingTimes.test.js "a line sold by the pound is not timed as that many pieces"
+- **First recorded in:** qa/phase-reports/processing-times-2026-12-07.md
+
+### AB-002 · P2 · VERIFIED FIXED
+
+- **Discovered:** 2026-12-07
+- **Module:** Order entry and processing recipes
+- **Workflow:** Order entry, processing time estimate
+- **Category:** Unrealistic defaults
+- **Source file or endpoint:** seeds/demo/processingRecipes.js, seeds/demo/intakeSetup.js; live ProcessingRecipe and ProcessingOperation rows
+- **Evidence:** seeds/demo/processingRecipes.js, seeds/demo/intakeSetup.js; live ProcessingRecipe and ProcessingOperation rows
+- **Expected:** Typical steel service center figures, editable by the shop
+- **Actual:** Demo time standards several times typical: 6 min per press brake bend, 4 min per drilled hole, 20 min per square foot ground, 8 min per plasma unit, 5 min per deburr; per-process minutes of 15 (saw), 30 (plasma), 45 (roll), 60 (grind)
+- **Operational impact:** Estimates and the order-entry "~N min" figures far above real shop times
+- **Recommended correction:** New figures in the seeds and in migration 20261207160000_realistic_processing_times, which changes a row only while it still holds the old demo figures
+- **Required tests:** src/backend/test/processingTimes.test.js "the shipped recipe times are within typical service center ranges" and "the database update changes only rows still on the old demo figures"; SQL Editor file run twice on a copy
+- **Assigned phase:** Processing times, 2026-12-07
+- **Status note:** Fixed on branch claude/project-thread-8xhzxv (2026-12-07). Not merged; the database update is the owner's to apply.
+- **Verification evidence:** src/backend/test/processingTimes.test.js "the shipped recipe times are within typical service center ranges" and "the database update changes only rows still on the old demo figures"; SQL Editor file run twice on a copy
+- **First recorded in:** qa/phase-reports/processing-times-2026-12-07.md
+
+### AB-003 · P2 · VERIFIED FIXED
+
+- **Discovered:** 2026-12-07
+- **Module:** Order entry and processing recipes
+- **Workflow:** Order entry, processing time estimate
+- **Category:** Wrong calculation
+- **Source file or endpoint:** services/processingRecipesApi.js (estimateRecipeTime, MATERIAL_MODIFIERS, THICKNESS_BANDS, TOLERANCE_MULTIPLIER)
+- **Evidence:** services/processingRecipesApi.js (estimateRecipeTime, MATERIAL_MODIFIERS, THICKNESS_BANDS, TOLERANCE_MULTIPLIER)
+- **Expected:** Moderate factors, set-up not multiplied, a cap on the three together, editable by the shop
+- **Actual:** Material (up to x1.7), thickness (up to x2.0) and tolerance (up to x1.6) factors stacked without a limit (up to x5.4) and the material factor also multiplied set-up. They were written into the code with no screen to change them
+- **Operational impact:** Thick, tight-tolerance or stainless work estimated several times too long, with no way for the shop to correct it
+- **Recommended correction:** Factors saved as the setting processing.timeFactors (lib/processingTimeFactors.js, checked on save, audit logged), edited under Admin > Processing Recipes > Time factors; capped together at x2.0 by default; set-up not multiplied
+- **Required tests:** src/backend/test/processingTimes.test.js "material, thickness and tolerance together are capped" and "saved factors are checked"; qa/sim/ui-processing-times.cjs (10 checks)
+- **Assigned phase:** Processing times, 2026-12-07
+- **Status note:** Fixed on branch claude/project-thread-8xhzxv (2026-12-07). Not merged; the database update is the owner's to apply.
+- **Verification evidence:** src/backend/test/processingTimes.test.js "material, thickness and tolerance together are capped" and "saved factors are checked"; qa/sim/ui-processing-times.cjs (10 checks)
+- **First recorded in:** qa/phase-reports/processing-times-2026-12-07.md
+
+### AB-004 · P3 · VERIFIED FIXED
+
+- **Discovered:** 2026-12-07
+- **Module:** Order entry and processing recipes
+- **Workflow:** Order entry, processing time estimate
+- **Category:** Wrong calculation
+- **Source file or endpoint:** services/processingRecipesApi.js findMatchingRecipe; timeEstimationHelper.js extractUnitCount
+- **Evidence:** services/processingRecipesApi.js findMatchingRecipe; timeEstimationHelper.js extractUnitCount
+- **Expected:** Each process uses its own recipe; typed machine minutes are the run time; per-piece counts scale with pieces
+- **Actual:** A step took any recipe of the same operation type (a plasma step could be timed as a saw cut, a grind as a deburr). Machine minutes typed on a CNC route step were treated as a count and multiplied by 10 min each (40 min became 400). Bends and holes per piece were not multiplied by the pieces
+- **Operational impact:** Estimates for the wrong machine, or ten times too long for routed parts
+- **Recommended correction:** Recipe matched to the process by code or work center first; machine minutes used as entered; bends, holes, cut length and area are per piece
+- **Required tests:** src/backend/test/processingTimes.test.js "each process uses its own recipe", "machine minutes entered on a step are the run time", "bends and holes entered per piece are multiplied"
+- **Assigned phase:** Processing times, 2026-12-07
+- **Status note:** Fixed on branch claude/project-thread-8xhzxv (2026-12-07). Not merged; the database update is the owner's to apply.
+- **Verification evidence:** src/backend/test/processingTimes.test.js "each process uses its own recipe", "machine minutes entered on a step are the run time", "bends and holes entered per piece are multiplied"
+- **First recorded in:** qa/phase-reports/processing-times-2026-12-07.md
 

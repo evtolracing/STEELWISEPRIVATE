@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-07T03:30:40.631Z",
- "commit": "ref: refs/heads/claude/go-live-gaps-179660982926141",
+ "generated": "2026-12-07T06:17:28.506Z",
+ "commit": "ref: refs/heads/claude/project-thread-8xhzxv",
  "schema": {
   "models": [
    {
@@ -8412,6 +8412,15 @@
     "alters": 0,
     "checks": 0,
     "indexes": 2
+   },
+   {
+    "name": "20261207160000_realistic_processing_times",
+    "lines": 84,
+    "creates": 0,
+    "drops": 0,
+    "alters": 0,
+    "checks": 0,
+    "indexes": 0
    }
   ],
   "sqlEditor": [
@@ -8485,6 +8494,7 @@
    "src/backend/prisma/upgrades/sql-editor/20261201070000_freight_carriers.sql",
    "src/backend/prisma/upgrades/sql-editor/20261206210000_stock_history_wording.sql",
    "src/backend/prisma/upgrades/sql-editor/20261206220000_contractor_invitation_indexes.sql",
+   "src/backend/prisma/upgrades/sql-editor/20261207160000_realistic_processing_times.sql",
    "src/backend/prisma/upgrades/sql-editor/fix-rls-app-access.sql",
    "src/backend/prisma/upgrades/supabase-sql-editor-upgrade.sql",
    "src/backend/prisma/upgrades/working-inventory/check-before.sql",
@@ -23574,7 +23584,7 @@
     "mock": 0
    },
    "src/backend/src/routes/processingRecipes.js": {
-    "lines": 143,
+    "lines": 191,
     "routers": [
      "router"
     ],
@@ -23583,7 +23593,7 @@
       "router": "router",
       "method": "GET",
       "path": "/",
-      "line": 67,
+      "line": 69,
       "lines": 15,
       "guards": [],
       "models": [
@@ -23608,7 +23618,7 @@
       "router": "router",
       "method": "GET",
       "path": "/routing-templates",
-      "line": 81,
+      "line": 83,
       "lines": 15,
       "guards": [],
       "models": [
@@ -23633,8 +23643,108 @@
      {
       "router": "router",
       "method": "GET",
+      "path": "/time-factors",
+      "line": 97,
+      "lines": 7,
+      "guards": [],
+      "models": [],
+      "writes": 0,
+      "transaction": false,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": false,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "PUT",
+      "path": "/time-factors",
+      "line": 103,
+      "lines": 14,
+      "guards": [],
+      "models": [
+       "AppSetting",
+       "AuditLog"
+      ],
+      "writes": 2,
+      "transaction": true,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": true,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": true,
+      "scopesOrg": true,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": true,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "GET",
+      "path": "/operations",
+      "line": 116,
+      "lines": 6,
+      "guards": [],
+      "models": [
+       "ProcessingOperation"
+      ],
+      "writes": 0,
+      "transaction": false,
+      "findMany": 1,
+      "bounded": 0,
+      "listsNoTake": 1,
+      "validates": false,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": false,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "PUT",
+      "path": "/operations/:id",
+      "line": 121,
+      "lines": 17,
+      "guards": [],
+      "models": [
+       "ProcessingOperation",
+       "AuditLog"
+      ],
+      "writes": 2,
+      "transaction": true,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": true,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": true,
+      "scopesOrg": true,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": true,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "GET",
       "path": "/:id",
-      "line": 95,
+      "line": 137,
       "lines": 7,
       "guards": [],
       "models": [
@@ -23659,7 +23769,7 @@
       "router": "router",
       "method": "POST",
       "path": "/",
-      "line": 101,
+      "line": 143,
       "lines": 10,
       "guards": [],
       "models": [
@@ -23684,7 +23794,7 @@
       "router": "router",
       "method": "PUT",
       "path": "/:id",
-      "line": 110,
+      "line": 152,
       "lines": 13,
       "guards": [],
       "models": [
@@ -23709,7 +23819,7 @@
       "router": "router",
       "method": "DELETE",
       "path": "/:id",
-      "line": 122,
+      "line": 164,
       "lines": 6,
       "guards": [],
       "models": [
@@ -23734,7 +23844,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/activate",
-      "line": 127,
+      "line": 169,
       "lines": 7,
       "guards": [],
       "models": [
@@ -23758,7 +23868,9 @@
     ],
     "imports": [
      "src/backend/src/lib/db.js",
-     "src/backend/src/lib/dbText.js"
+     "src/backend/src/lib/dbText.js",
+     "src/backend/src/lib/settings.js",
+     "src/backend/src/lib/processingTimeFactors.js"
     ],
     "moduleLevelState": [],
     "usesPrisma": true,
@@ -31825,7 +31937,7 @@
     "file": "src/backend/src/routes/auth.js",
     "mount": "/api/auth",
     "exercised": {
-     "ok": 664,
+     "ok": 667,
      "refused": 123,
      "error": 0
     }
@@ -31969,7 +32081,7 @@
     "file": "src/backend/src/routes/auth.js",
     "mount": "/api/auth",
     "exercised": {
-     "ok": 2733,
+     "ok": 2743,
      "refused": 20,
      "error": 0
     }
@@ -33068,7 +33180,7 @@
     "file": "src/backend/src/routes/heats.js",
     "mount": "/api/heats",
     "exercised": {
-     "ok": 29,
+     "ok": 31,
      "refused": 5,
      "error": 0
     }
@@ -33525,8 +33637,8 @@
     "file": "src/backend/src/routes/coils.js",
     "mount": "/api/coils",
     "exercised": {
-     "ok": 47,
-     "refused": 23,
+     "ok": 46,
+     "refused": 24,
      "error": 0
     }
    },
@@ -33559,8 +33671,8 @@
     "file": "src/backend/src/routes/coils.js",
     "mount": "/api/coils",
     "exercised": {
-     "ok": 34,
-     "refused": 15,
+     "ok": 33,
+     "refused": 16,
      "error": 0
     }
    },
@@ -33965,8 +34077,8 @@
     "file": "src/backend/src/routes/inventory.js",
     "mount": "/api/inventory",
     "exercised": {
-     "ok": 147,
-     "refused": 74,
+     "ok": 146,
+     "refused": 75,
      "error": 0
     }
    },
@@ -33999,7 +34111,7 @@
     "file": "src/backend/src/routes/inventory.js",
     "mount": "/api/inventory",
     "exercised": {
-     "ok": 40,
+     "ok": 41,
      "refused": 3,
      "error": 0
     }
@@ -34032,7 +34144,7 @@
     "mount": "/api/inventory",
     "exercised": {
      "ok": 1053,
-     "refused": 70,
+     "refused": 71,
      "error": 0
     }
    },
@@ -34996,7 +35108,7 @@
     "file": "src/backend/src/routes/ecom.js",
     "mount": "/api/ecom",
     "exercised": {
-     "ok": 1413,
+     "ok": 1418,
      "refused": 1,
      "error": 0
     }
@@ -35095,7 +35207,7 @@
     "file": "src/backend/src/routes/ecom.js",
     "mount": "/api/ecom",
     "exercised": {
-     "ok": 2276,
+     "ok": 2284,
      "refused": 0,
      "error": 0
     }
@@ -35193,7 +35305,7 @@
     "file": "src/backend/src/routes/ecom.js",
     "mount": "/api/ecom",
     "exercised": {
-     "ok": 40,
+     "ok": 42,
      "refused": 0,
      "error": 0
     }
@@ -35225,7 +35337,7 @@
     "file": "src/backend/src/routes/ecom.js",
     "mount": "/api/ecom",
     "exercised": {
-     "ok": 20,
+     "ok": 22,
      "refused": 0,
      "error": 0
     }
@@ -35513,7 +35625,7 @@
     "file": "src/backend/src/routes/portal.js",
     "mount": "/api/enterprise",
     "exercised": {
-     "ok": 384,
+     "ok": 386,
      "refused": 2,
      "error": 0
     }
@@ -35810,7 +35922,7 @@
     "router": "router",
     "method": "GET",
     "path": "/",
-    "line": 67,
+    "line": 69,
     "lines": 15,
     "guards": [],
     "models": [
@@ -35835,7 +35947,7 @@
     "file": "src/backend/src/routes/processingRecipes.js",
     "mount": "/api/processing-recipes",
     "exercised": {
-     "ok": 73,
+     "ok": 76,
      "refused": 4,
      "error": 0
     }
@@ -35844,7 +35956,7 @@
     "router": "router",
     "method": "GET",
     "path": "/routing-templates",
-    "line": 81,
+    "line": 83,
     "lines": 15,
     "guards": [],
     "models": [
@@ -35870,7 +35982,7 @@
     "file": "src/backend/src/routes/processingRecipes.js",
     "mount": "/api/processing-recipes",
     "exercised": {
-     "ok": 10,
+     "ok": 12,
      "refused": 3,
      "error": 0
     }
@@ -35878,8 +35990,144 @@
    {
     "router": "router",
     "method": "GET",
+    "path": "/time-factors",
+    "line": 97,
+    "lines": 7,
+    "guards": [],
+    "models": [],
+    "writes": 0,
+    "transaction": false,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": false,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": false,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/processing-recipes/time-factors",
+    "key": "GET /api/processing-recipes/time-factors",
+    "file": "src/backend/src/routes/processingRecipes.js",
+    "mount": "/api/processing-recipes",
+    "exercised": {
+     "ok": 69,
+     "refused": 1,
+     "error": 0
+    }
+   },
+   {
+    "router": "router",
+    "method": "PUT",
+    "path": "/time-factors",
+    "line": 103,
+    "lines": 14,
+    "guards": [],
+    "models": [
+     "AppSetting",
+     "AuditLog"
+    ],
+    "writes": 2,
+    "transaction": true,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": true,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": true,
+    "scopesOrg": true,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": true,
+    "inMemory": false,
+    "full": "/api/processing-recipes/time-factors",
+    "key": "PUT /api/processing-recipes/time-factors",
+    "file": "src/backend/src/routes/processingRecipes.js",
+    "mount": "/api/processing-recipes",
+    "exercised": {
+     "ok": 2,
+     "refused": 3,
+     "error": 0
+    }
+   },
+   {
+    "router": "router",
+    "method": "GET",
+    "path": "/operations",
+    "line": 116,
+    "lines": 6,
+    "guards": [],
+    "models": [
+     "ProcessingOperation"
+    ],
+    "writes": 0,
+    "transaction": false,
+    "findMany": 1,
+    "bounded": 0,
+    "listsNoTake": 1,
+    "validates": false,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": false,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/processing-recipes/operations",
+    "key": "GET /api/processing-recipes/operations",
+    "file": "src/backend/src/routes/processingRecipes.js",
+    "mount": "/api/processing-recipes",
+    "exercised": {
+     "ok": 4,
+     "refused": 0,
+     "error": 0
+    }
+   },
+   {
+    "router": "router",
+    "method": "PUT",
+    "path": "/operations/:id",
+    "line": 121,
+    "lines": 17,
+    "guards": [],
+    "models": [
+     "ProcessingOperation",
+     "AuditLog"
+    ],
+    "writes": 2,
+    "transaction": true,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": true,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": true,
+    "scopesOrg": true,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": true,
+    "inMemory": false,
+    "full": "/api/processing-recipes/operations/:id",
+    "key": "PUT /api/processing-recipes/operations/:id",
+    "file": "src/backend/src/routes/processingRecipes.js",
+    "mount": "/api/processing-recipes",
+    "exercised": {
+     "ok": 2,
+     "refused": 1,
+     "error": 0
+    }
+   },
+   {
+    "router": "router",
+    "method": "GET",
     "path": "/:id",
-    "line": 95,
+    "line": 137,
     "lines": 7,
     "guards": [],
     "models": [
@@ -35913,7 +36161,7 @@
     "router": "router",
     "method": "POST",
     "path": "/",
-    "line": 101,
+    "line": 143,
     "lines": 10,
     "guards": [],
     "models": [
@@ -35947,7 +36195,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id",
-    "line": 110,
+    "line": 152,
     "lines": 13,
     "guards": [],
     "models": [
@@ -35981,7 +36229,7 @@
     "router": "router",
     "method": "DELETE",
     "path": "/:id",
-    "line": 122,
+    "line": 164,
     "lines": 6,
     "guards": [],
     "models": [
@@ -36015,7 +36263,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/activate",
-    "line": 127,
+    "line": 169,
     "lines": 7,
     "guards": [],
     "models": [
@@ -36076,7 +36324,7 @@
     "file": "src/backend/src/routes/demandShaping.js",
     "mount": "/api/demand-shaping",
     "exercised": {
-     "ok": 64,
+     "ok": 65,
      "refused": 4,
      "error": 0
     }
@@ -37074,8 +37322,8 @@
     "file": "src/backend/src/routes/orders.js",
     "mount": "/api/orders",
     "exercised": {
-     "ok": 1134,
-     "refused": 35,
+     "ok": 1137,
+     "refused": 32,
      "error": 0
     }
    },
@@ -37113,8 +37361,8 @@
     "file": "src/backend/src/routes/orders.js",
     "mount": "/api/orders",
     "exercised": {
-     "ok": 855,
-     "refused": 65,
+     "ok": 854,
+     "refused": 66,
      "error": 0
     }
    },
@@ -37429,7 +37677,7 @@
     "file": "src/backend/src/routes/workOrders.js",
     "mount": "/api/work-orders",
     "exercised": {
-     "ok": 111,
+     "ok": 112,
      "refused": 30,
      "error": 0
     }
@@ -37461,7 +37709,7 @@
     "file": "src/backend/src/routes/workOrders.js",
     "mount": "/api/work-orders",
     "exercised": {
-     "ok": 89,
+     "ok": 90,
      "refused": 3,
      "error": 0
     }
@@ -37493,7 +37741,7 @@
     "file": "src/backend/src/routes/workOrders.js",
     "mount": "/api/work-orders",
     "exercised": {
-     "ok": 96,
+     "ok": 97,
      "refused": 8,
      "error": 0
     }
@@ -37530,8 +37778,8 @@
     "file": "src/backend/src/routes/workOrders.js",
     "mount": "/api/work-orders",
     "exercised": {
-     "ok": 76,
-     "refused": 48,
+     "ok": 78,
+     "refused": 47,
      "error": 0
     }
    },
@@ -38206,7 +38454,7 @@
     "file": "src/backend/src/routes/shipments.js",
     "mount": "/api/shipments",
     "exercised": {
-     "ok": 272,
+     "ok": 270,
      "refused": 11,
      "error": 0
     }
@@ -38344,7 +38592,7 @@
     "file": "src/backend/src/routes/shipments.js",
     "mount": "/api/shipments",
     "exercised": {
-     "ok": 155,
+     "ok": 157,
      "refused": 27,
      "error": 0
     }
@@ -38558,8 +38806,8 @@
     "file": "src/backend/src/routes/shipments.js",
     "mount": "/api/shipments",
     "exercised": {
-     "ok": 697,
-     "refused": 70,
+     "ok": 694,
+     "refused": 73,
      "error": 0
     }
    },
@@ -38814,7 +39062,7 @@
     "file": "src/backend/src/routes/invoices.js",
     "mount": "/api/invoices",
     "exercised": {
-     "ok": 29,
+     "ok": 27,
      "refused": 88,
      "error": 1
     }
@@ -39166,7 +39414,7 @@
     "file": "src/backend/src/routes/ledger.js",
     "mount": "/api/ledger",
     "exercised": {
-     "ok": 429,
+     "ok": 445,
      "refused": 60,
      "error": 0
     }
@@ -41993,7 +42241,7 @@
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/jobs",
     "exercised": {
-     "ok": 256,
+     "ok": 255,
      "refused": 7,
      "error": 0
     }
@@ -42030,7 +42278,7 @@
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/jobs",
     "exercised": {
-     "ok": 88,
+     "ok": 90,
      "refused": 4,
      "error": 0
     }
@@ -42133,7 +42381,7 @@
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/jobs",
     "exercised": {
-     "ok": 55,
+     "ok": 59,
      "refused": 20,
      "error": 0
     }
@@ -42170,7 +42418,7 @@
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/jobs",
     "exercised": {
-     "ok": 410,
+     "ok": 414,
      "refused": 15,
      "error": 0
     }
@@ -42309,7 +42557,7 @@
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/jobs",
     "exercised": {
-     "ok": 14,
+     "ok": 17,
      "refused": 6,
      "error": 0
     }
@@ -42423,7 +42671,7 @@
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/jobs",
     "exercised": {
-     "ok": 205,
+     "ok": 209,
      "refused": 12,
      "error": 0
     }
@@ -42457,8 +42705,8 @@
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/jobs",
     "exercised": {
-     "ok": 531,
-     "refused": 200,
+     "ok": 532,
+     "refused": 199,
      "error": 0
     }
    },
@@ -42523,8 +42771,8 @@
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/jobs",
     "exercised": {
-     "ok": 7,
-     "refused": 14,
+     "ok": 6,
+     "refused": 15,
      "error": 0
     }
    },
@@ -44219,7 +44467,7 @@
     "file": "src/backend/src/routes/optimizationV1.js",
     "mount": "/api/v1/ai/work-order-optimize",
     "exercised": {
-     "ok": 12,
+     "ok": 15,
      "refused": 3,
      "error": 0
     }
@@ -45701,7 +45949,7 @@
     "file": "src/backend/src/routes/dispatchRoutes.js",
     "mount": "/api/v1/dispatch",
     "exercised": {
-     "ok": 79,
+     "ok": 81,
      "refused": 3,
      "error": 0
     }
@@ -45769,7 +46017,7 @@
     "file": "src/backend/src/routes/dispatchRoutes.js",
     "mount": "/api/v1/dispatch",
     "exercised": {
-     "ok": 46,
+     "ok": 48,
      "refused": 2,
      "error": 0
     }
@@ -45803,7 +46051,7 @@
     "file": "src/backend/src/routes/dispatchRoutes.js",
     "mount": "/api/v1/dispatch",
     "exercised": {
-     "ok": 7,
+     "ok": 8,
      "refused": 10,
      "error": 0
     }
@@ -45871,7 +46119,7 @@
     "file": "src/backend/src/routes/dispatchRoutes.js",
     "mount": "/api/v1/dispatch",
     "exercised": {
-     "ok": 112,
+     "ok": 114,
      "refused": 3,
      "error": 0
     }
@@ -45941,7 +46189,7 @@
     "file": "src/backend/src/routes/dispatchRoutes.js",
     "mount": "/api/v1/dispatch",
     "exercised": {
-     "ok": 64,
+     "ok": 65,
      "refused": 4,
      "error": 0
     }
@@ -46045,7 +46293,7 @@
     "file": "src/backend/src/routes/dispatchRoutes.js",
     "mount": "/api/v1/dispatch",
     "exercised": {
-     "ok": 92,
+     "ok": 94,
      "refused": 3,
      "error": 0
     }
@@ -46079,7 +46327,7 @@
     "file": "src/backend/src/routes/dispatchRoutes.js",
     "mount": "/api/v1/dispatch",
     "exercised": {
-     "ok": 50,
+     "ok": 52,
      "refused": 3,
      "error": 0
     }
@@ -46149,7 +46397,7 @@
     "file": "src/backend/src/routes/dispatchRoutes.js",
     "mount": "/api/v1/dispatch",
     "exercised": {
-     "ok": 29,
+     "ok": 30,
      "refused": 7,
      "error": 0
     }
@@ -46290,7 +46538,7 @@
     "file": "src/backend/src/routes/operationsRoutes.js",
     "mount": "/api/v1/operations",
     "exercised": {
-     "ok": 26,
+     "ok": 28,
      "refused": 4,
      "error": 0
     }
@@ -46326,7 +46574,7 @@
     "file": "src/backend/src/routes/operationsRoutes.js",
     "mount": "/api/v1/operations",
     "exercised": {
-     "ok": 22,
+     "ok": 24,
      "refused": 5,
      "error": 0
     }
@@ -46401,7 +46649,7 @@
     "file": "src/backend/src/routes/operationsRoutes.js",
     "mount": "/api/v1/operations",
     "exercised": {
-     "ok": 158,
+     "ok": 160,
      "refused": 38,
      "error": 0
     }
@@ -46474,7 +46722,7 @@
     "file": "src/backend/src/routes/operationsRoutes.js",
     "mount": "/api/v1/operations",
     "exercised": {
-     "ok": 130,
+     "ok": 131,
      "refused": 22,
      "error": 0
     }
@@ -52400,7 +52648,7 @@
     "file": "src/backend/src/routes/staff.js",
     "mount": "/api/staff",
     "exercised": {
-     "ok": 55,
+     "ok": 56,
      "refused": 3,
      "error": 0
     }
@@ -52852,7 +53100,7 @@
     "file": "src/backend/src/routes/qcRoutes.js",
     "mount": "/api/qc",
     "exercised": {
-     "ok": 60,
+     "ok": 62,
      "refused": 3,
      "error": 0
     }
@@ -52887,7 +53135,7 @@
     "file": "src/backend/src/routes/qcRoutes.js",
     "mount": "/api/qc",
     "exercised": {
-     "ok": 57,
+     "ok": 60,
      "refused": 3,
      "error": 0
     }
@@ -52921,7 +53169,7 @@
     "file": "src/backend/src/routes/qcRoutes.js",
     "mount": "/api/qc",
     "exercised": {
-     "ok": 54,
+     "ok": 56,
      "refused": 3,
      "error": 0
     }
@@ -52955,7 +53203,7 @@
     "file": "src/backend/src/routes/qcRoutes.js",
     "mount": "/api/qc",
     "exercised": {
-     "ok": 16,
+     "ok": 20,
      "refused": 8,
      "error": 0
     }
@@ -52992,7 +53240,7 @@
     "file": "src/backend/src/routes/qcRoutes.js",
     "mount": "/api/qc",
     "exercised": {
-     "ok": 213,
+     "ok": 214,
      "refused": 15,
      "error": 0
     }
@@ -53031,7 +53279,7 @@
     "file": "src/backend/src/routes/qcRoutes.js",
     "mount": "/api/qc",
     "exercised": {
-     "ok": 3,
+     "ok": 5,
      "refused": 8,
      "error": 0
     }
@@ -53159,8 +53407,8 @@
     "file": "src/backend/src/routes/qcRoutes.js",
     "mount": "/api/qc",
     "exercised": {
-     "ok": 2,
-     "refused": 8,
+     "ok": 3,
+     "refused": 9,
      "error": 0
     }
    },
@@ -53193,7 +53441,7 @@
     "file": "src/backend/src/routes/qcRoutes.js",
     "mount": "/api/qc",
     "exercised": {
-     "ok": 67,
+     "ok": 72,
      "refused": 3,
      "error": 0
     }
@@ -54653,7 +54901,7 @@
     "file": "src/backend/src/routes/customerQuality.js",
     "mount": "/api/customer-quality",
     "exercised": {
-     "ok": 28,
+     "ok": 26,
      "refused": 3,
      "error": 0
     }
@@ -54730,7 +54978,7 @@
     "file": "src/backend/src/routes/customerQuality.js",
     "mount": "/api/customer-quality",
     "exercised": {
-     "ok": 28,
+     "ok": 26,
      "refused": 4,
      "error": 0
     }
@@ -55006,7 +55254,7 @@
     "file": "src/backend/src/routes/customerQuality.js",
     "mount": "/api/customer-quality",
     "exercised": {
-     "ok": 25,
+     "ok": 16,
      "refused": 4,
      "error": 0
     }
@@ -55038,7 +55286,7 @@
     "file": "src/backend/src/routes/customerQuality.js",
     "mount": "/api/customer-quality",
     "exercised": {
-     "ok": 9,
+     "ok": 6,
      "refused": 5,
      "error": 0
     }
@@ -55073,7 +55321,7 @@
     "file": "src/backend/src/routes/customerQuality.js",
     "mount": "/api/customer-quality",
     "exercised": {
-     "ok": 2,
+     "ok": 1,
      "refused": 2,
      "error": 0
     }
@@ -55139,7 +55387,7 @@
     "file": "src/backend/src/routes/customerQuality.js",
     "mount": "/api/customer-quality",
     "exercised": {
-     "ok": 1,
+     "ok": 0,
      "refused": 2,
      "error": 0
     }
@@ -55467,7 +55715,7 @@
     "file": "src/backend/src/routes/customerQuality.js",
     "mount": "/api/customer-quality",
     "exercised": {
-     "ok": 1,
+     "ok": 0,
      "refused": 2,
      "error": 0
     }
@@ -56271,7 +56519,7 @@
     "file": "src/backend/src/routes/productionQuality.js",
     "mount": "/api/production-quality",
     "exercised": {
-     "ok": 16,
+     "ok": 17,
      "refused": 3,
      "error": 0
     }
@@ -56306,7 +56554,7 @@
     "file": "src/backend/src/routes/productionQuality.js",
     "mount": "/api/production-quality",
     "exercised": {
-     "ok": 5,
+     "ok": 7,
      "refused": 5,
      "error": 0
     }
@@ -59542,7 +59790,7 @@
     "file": "src/backend/src/routes/printQueue.js",
     "mount": "/api/print-queue",
     "exercised": {
-     "ok": 2681,
+     "ok": 2695,
      "refused": 5,
      "error": 0
     }
@@ -61643,6 +61891,7 @@
      "src/backend/src/routes/overrides.js",
      "src/backend/src/routes/partner/carrierRoutes.js",
      "src/backend/src/routes/partner/supplierRoutes.js",
+     "src/backend/src/routes/processingRecipes.js",
      "src/backend/src/routes/productionQuality.js",
      "src/backend/src/routes/products.js",
      "src/backend/src/routes/purchaseOrders.js",
@@ -63184,9 +63433,11 @@
    "ProcessingOperation": {
     "read": [
      "src/backend/src/routes/intakeProcessing.js",
+     "src/backend/src/routes/processingRecipes.js",
      "src/backend/src/services/ecomService.js"
     ],
     "write": [
+     "src/backend/src/routes/processingRecipes.js",
      "src/backend/src/seeds/demo/index.js"
     ]
    },
@@ -63254,6 +63505,7 @@
     "write": [
      "src/backend/src/lib/settings.js",
      "src/backend/src/routes/onlineSettings.js",
+     "src/backend/src/routes/processingRecipes.js",
      "src/backend/src/services/ledger.js",
      "src/backend/src/services/ledgerCutover.js"
     ]
@@ -66019,7 +66271,7 @@
    },
    {
     "file": "components/processing/TimeEstimatePreview.jsx",
-    "lines": 221,
+    "lines": 240,
     "reachable": true,
     "useState": 1,
     "useEffect": 0,
@@ -66029,6 +66281,24 @@
     "forms": 0,
     "ariaLabels": 1,
     "iconButtons": 1,
+    "consoleLog": 0,
+    "todo": 0,
+    "alerts": 0,
+    "timers": 0,
+    "clears": 0
+   },
+   {
+    "file": "components/processing/TimeFactorsPanel.jsx",
+    "lines": 239,
+    "reachable": true,
+    "useState": 8,
+    "useEffect": 1,
+    "ts": false,
+    "dialogs": 0,
+    "tables": 3,
+    "forms": 10,
+    "ariaLabels": 2,
+    "iconButtons": 2,
     "consoleLog": 0,
     "todo": 0,
     "alerts": 0,
@@ -66721,10 +66991,10 @@
    },
    {
     "file": "pages/Admin/RecipeEditorPage.jsx",
-    "lines": 724,
+    "lines": 733,
     "reachable": true,
-    "useState": 18,
-    "useEffect": 1,
+    "useState": 19,
+    "useEffect": 2,
     "ts": false,
     "dialogs": 1,
     "tables": 2,
@@ -68125,7 +68395,7 @@
    },
    {
     "file": "pages/Orders/CSRIntakePage.jsx",
-    "lines": 624,
+    "lines": 626,
     "reachable": true,
     "useState": 30,
     "useEffect": 3,
@@ -69709,7 +69979,25 @@
    },
    {
     "file": "services/processingRecipesApi.js",
-    "lines": 354,
+    "lines": 301,
+    "reachable": true,
+    "useState": 0,
+    "useEffect": 0,
+    "ts": false,
+    "dialogs": 0,
+    "tables": 0,
+    "forms": 0,
+    "ariaLabels": 0,
+    "iconButtons": 0,
+    "consoleLog": 0,
+    "todo": 0,
+    "alerts": 0,
+    "timers": 0,
+    "clears": 0
+   },
+   {
+    "file": "services/processingTimeMath.js",
+    "lines": 279,
     "reachable": true,
     "useState": 0,
     "useEffect": 0,
@@ -69835,7 +70123,7 @@
    },
    {
     "file": "services/timeEstimationHelper.js",
-    "lines": 234,
+    "lines": 140,
     "reachable": true,
     "useState": 0,
     "useEffect": 0,
@@ -70388,6 +70676,12 @@
    {
     "file": "src/backend/test/priceRules.test.js",
     "tests": 8,
+    "importsDb": false,
+    "mocks": 0
+   },
+   {
+    "file": "src/backend/test/processingTimes.test.js",
+    "tests": 14,
     "importsDb": false,
     "mocks": 0
    },
@@ -71234,6 +71528,11 @@
     "file": "qa/sim/ui-plan-then-start.cjs",
     "lines": 164,
     "checks": 21
+   },
+   {
+    "file": "qa/sim/ui-processing-times.cjs",
+    "lines": 89,
+    "checks": 11
    },
    {
     "file": "qa/sim/ui-production-overview.cjs",
@@ -72203,21 +72502,21 @@
   ]
  },
  "exercised": {
-  "at": "2026-12-07T03:22:06.669Z",
+  "at": "2026-12-07T06:16:36.196Z",
   "sources": [
    {
     "file": "server-3011.log",
-    "requests": 23792
+    "requests": 23806
    },
    {
     "file": "server-3001.log",
-    "requests": 14697
+    "requests": 14902
    },
    {
     "file": "server-3001-modules.log",
-    "requests": 2106
+    "requests": 2088
    }
   ],
-  "distinct": 3891
+  "distinct": 3900
  }
 }

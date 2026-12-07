@@ -417,6 +417,22 @@
    "file": "src/backend/src/routes/processingRecipes.js"
   },
   {
+   "ep": "GET /api/processing-recipes/time-factors",
+   "file": "src/backend/src/routes/processingRecipes.js"
+  },
+  {
+   "ep": "PUT /api/processing-recipes/time-factors",
+   "file": "src/backend/src/routes/processingRecipes.js"
+  },
+  {
+   "ep": "GET /api/processing-recipes/operations",
+   "file": "src/backend/src/routes/processingRecipes.js"
+  },
+  {
+   "ep": "PUT /api/processing-recipes/operations/:id",
+   "file": "src/backend/src/routes/processingRecipes.js"
+  },
+  {
    "ep": "GET /api/processing-recipes/:id",
    "file": "src/backend/src/routes/processingRecipes.js"
   },

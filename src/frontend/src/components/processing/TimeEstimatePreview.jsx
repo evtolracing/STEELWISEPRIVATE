@@ -32,6 +32,7 @@ import {
   formatMinutes,
   TOLERANCE_CLASS,
 } from '../../services/timeEstimationHelper'
+import { getTimeFactors } from '../../services/processingRecipesApi'
 
 const RISK_CONFIG = {
   LOW:    { color: 'success', icon: <GreenIcon fontSize="inherit" />, label: 'Low risk' },
@@ -47,6 +48,7 @@ const RISK_CONFIG = {
  *   toleranceClass?: string,
  *   division?: string,
  *   qty?: number,
+ *   uom?: string,            // Line unit: qty counts pieces only for EA, PC, ...
  *   form?: string,
  *   compact?: boolean,       // Single-line mode (default: true)
  *   showBreakdown?: boolean, // Show per-step details
@@ -60,6 +62,7 @@ export default function TimeEstimatePreview({
   toleranceClass = TOLERANCE_CLASS.STANDARD,
   division = 'METALS',
   qty = 1,
+  uom,
   form,
   compact = true,
   showBreakdown = false,
@@ -75,9 +78,16 @@ export default function TimeEstimatePreview({
       toleranceClass,
       division,
       qty,
+      uom,
       form,
     })
-  }, [steps, materialGrade, thickness, toleranceClass, division, qty, form])
+  }, [steps, materialGrade, thickness, toleranceClass, division, qty, uom, form])
+
+  const countNote = estimate && estimate.steps.some(s => !s.countKnown)
+    ? (estimate.pieceCountKnown
+      ? 'No cut length was entered, so a typical length per piece is used.'
+      : `This line is in ${uom || 'a unit that is not pieces'}, so the piece count is not known: times are for one piece. Enter cuts, bends or holes on the step for a full estimate.`)
+    : null
 
   if (!estimate || estimate.totalMinutes === 0) return null
 
@@ -96,6 +106,12 @@ export default function TimeEstimatePreview({
             <Typography variant="caption">Run: {estimate.steps.reduce((s, st) => s + st.runMinutes, 0)} min</Typography>
             <br />
             <Typography variant="caption">Total: {estimate.formattedTotal}</Typography>
+            {countNote && (
+              <>
+                <br />
+                <Typography variant="caption">{countNote}</Typography>
+              </>
+            )}
             {estimate.usingRecipeStandards && (
               <>
                 <br />
@@ -189,8 +205,11 @@ export default function TimeEstimatePreview({
           {/* Modifiers note */}
           {estimate.usingRecipeStandards && (
             <Typography variant="caption" color="text.secondary" sx={{ px: 1, fontStyle: 'italic' }}>
-              Estimates include material ({materialGrade || 'standard'}), thickness ({thickness || '—'}" ), and tolerance ({toleranceClass}) modifiers
+              Estimates include material ({materialGrade || 'standard'}), thickness ({thickness ? `${thickness}"` : 'not given'}) and tolerance ({toleranceClass}) factors, together at most ×{getTimeFactors().maxCombinedFactor}
             </Typography>
+          )}
+          {countNote && (
+            <Typography variant="caption" color="warning.dark" sx={{ px: 1 }}>{countNote}</Typography>
           )}
         </Stack>
       </Collapse>

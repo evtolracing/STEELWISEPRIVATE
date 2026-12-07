@@ -2,7 +2,7 @@
 -- Paste all of this into SQL Editor > New query and click Run.
 -- It runs as one transaction: if anything fails, nothing changes.
 -- Migrations already applied are skipped, so running it twice is safe.
--- Contains: 20261207060000_spc_alerts_and_limits
+-- Contains: 20261207180000_spc_alerts_and_limits
 
 BEGIN;
 
@@ -17,14 +17,14 @@ CREATE TABLE IF NOT EXISTS "_prisma_migrations" (
     "applied_steps_count" INTEGER NOT NULL DEFAULT 0
 );
 
--- 20261207060000_spc_alerts_and_limits
-DO $m_7bcc1f21$
+-- 20261207180000_spc_alerts_and_limits
+DO $m_00473be8$
 BEGIN
-  IF EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE "migration_name" = '20261207060000_spc_alerts_and_limits' AND "finished_at" IS NOT NULL) THEN
-    RAISE NOTICE 'Skipping 20261207060000_spc_alerts_and_limits (already applied)';
+  IF EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE "migration_name" = '20261207180000_spc_alerts_and_limits' AND "finished_at" IS NOT NULL) THEN
+    RAISE NOTICE 'Skipping 20261207180000_spc_alerts_and_limits (already applied)';
     RETURN;
   END IF;
-  EXECUTE $body_7bcc1f21$-- SPC alerts and locked limits (owner, 2026-12-07: "do a full fix on all of it so it works great").
+  EXECUTE $body_00473be8$-- SPC alerts and locked limits (owner, 2026-12-07: "do a full fix on all of it so it works great").
 -- Two new tables, nothing existing is changed:
 --   SpcControlLimit  control limits a quality manager locks for one chart once the process is stable;
 --                    later charts are judged against them instead of limits worked out again on every view.
@@ -108,10 +108,10 @@ DO $spc$ BEGIN
     GRANT SELECT, INSERT, UPDATE, DELETE ON "SpcControlLimit", "SpcViolation" TO steelwise_runtime;
   END IF;
 END $spc$;
-$body_7bcc1f21$;
+$body_00473be8$;
   INSERT INTO "_prisma_migrations" ("id", "checksum", "finished_at", "migration_name", "applied_steps_count")
-  VALUES (gen_random_uuid()::text, '0e78c4adc1a2ce956c0578e4219126f7cf2dbd0566897c420166b603f93c1545', now(), '20261207060000_spc_alerts_and_limits', 1);
-END $m_7bcc1f21$;
+  VALUES (gen_random_uuid()::text, '0e78c4adc1a2ce956c0578e4219126f7cf2dbd0566897c420166b603f93c1545', now(), '20261207180000_spc_alerts_and_limits', 1);
+END $m_00473be8$;
 
 -- Row Level Security on every table (blocks Supabase's public API keys).
 DO $rls$

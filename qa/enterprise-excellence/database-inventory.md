@@ -300,7 +300,7 @@ Run by `qa/tools/db-facts.mjs`. Each number is how many rows break the rule. The
 | 20261201070000_freight_carriers | 94 | 2 | 0 | 3 |
 | 20261206210000_stock_history_wording | 11 | 0 | 0 | 0 |
 | 20261206220000_contractor_invitation_indexes | 7 | 0 | 0 | 2 |
-| 20261207060000_spc_alerts_and_limits | 85 | 2 | 0 | 6 |
+| 20261207180000_spc_alerts_and_limits | 85 | 2 | 0 | 6 |
 
 SQL Editor files for the owner to apply are under `src/backend/prisma/upgrades/` (77 files). Phase 1 made no database change.
 

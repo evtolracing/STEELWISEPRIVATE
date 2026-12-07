@@ -15,7 +15,7 @@ The owner asked what the SPC charts are, was told they only watch (no alert, not
 
 ## Database change
 
-`20261207060000_spc_alerts_and_limits`: two new tables, `SpcControlLimit` and `SpcViolation`, nothing existing changed. Both follow their characteristic and inspection when those are removed, so `remove-production-quality.sql` still removes the data pack cleanly (run in this session: 168 data-pack violations removed with it). SQL Editor file `src/backend/prisma/upgrades/sql-editor/20261207060000_spc_alerts_and_limits.sql`, run twice on a copy of the QA database: first run applied, second run skipped, no drift against the schema, row level security on both tables. The owner applies it.
+`20261207180000_spc_alerts_and_limits`: two new tables, `SpcControlLimit` and `SpcViolation`, nothing existing changed. Both follow their characteristic and inspection when those are removed, so `remove-production-quality.sql` still removes the data pack cleanly (run in this session: 168 data-pack violations removed with it). SQL Editor file `src/backend/prisma/upgrades/sql-editor/20261207180000_spc_alerts_and_limits.sql`, run twice on a copy of the QA database: first run applied, second run skipped, no drift against the schema, row level security on both tables. The owner applies it.
 
 ## Evidence (all run in this session, local QA databases only)
 

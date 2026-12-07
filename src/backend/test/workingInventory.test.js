@@ -143,7 +143,7 @@ test('the SQL: stock skips started books with a notice, goes only to a switched-
   const stock = partSql(d, 'stock:JX');
   assert.match(stock, /RAISE NOTICE 'The books are already started/);
   assert.doesNotMatch(stock, /RAISE EXCEPTION/, 'a refusal would stop a migration run on a database whose books are started');
-  assert.match(stock, /"isActive" = true\n  AND NOT EXISTS \(SELECT 1 FROM "AppSetting" WHERE key = 'ledger.activation'/);
+  assert.match(stock, /"isActive" = true\n {2}AND NOT EXISTS \(SELECT 1 FROM "AppSetting" WHERE key = 'ledger.activation'/);
   assert.match(stock, /"code" = 'JX' AND "isActive" = true/);
   assert.match(stock, /ON CONFLICT \("coilNumber"\) DO NOTHING/);
   const retire = partSql(d, 'retire');

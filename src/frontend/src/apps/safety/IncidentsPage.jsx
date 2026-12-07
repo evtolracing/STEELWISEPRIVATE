@@ -13,6 +13,7 @@ import {
   EnumField, WorkCenterField,
   FormDialog,
 } from './safetyCommon'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 export const INCIDENT_TYPES = ['INJURY', 'ILLNESS', 'NEAR_MISS', 'PROPERTY_DAMAGE', 'ENVIRONMENTAL', 'VEHICLE', 'FIRE', 'SECURITY', 'OTHER']
 export const SEVERITIES = ['NEAR_MISS', 'FIRST_AID', 'MINOR', 'MODERATE', 'SERIOUS', 'SEVERE', 'FATALITY']
@@ -119,7 +120,7 @@ export default function IncidentsPage() {
           </TableHead>
           <TableBody>
             {(rows || []).map((i) => (
-              <TableRow key={i.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/safety/incidents/${i.id}`)}>
+              <TableRow tabIndex={0} onKeyDown={activateOnKey} key={i.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/safety/incidents/${i.id}`)}>
                 <TableCell><b>{i.incidentNumber}</b></TableCell>
                 <TableCell>{day(i.occurredAt)}</TableCell>
                 <TableCell sx={{ maxWidth: 360 }}>{i.title || i.description.slice(0, 80)}{i.oshaRecordable && <StatusChip value="RECORDABLE" text="OSHA recordable" color="error" sx={{ ml: 1 }} />}</TableCell>

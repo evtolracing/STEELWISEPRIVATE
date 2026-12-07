@@ -486,33 +486,16 @@ async function posEcommerce(sc, variant) {
     await step(sc, 'another customer cannot open this web order', () => A.get(`/api/ecom/my-orders/${webId}`, 'custB'), 404);
     return;
   }
-  // Counter sale through the POS session workflow (the path that saves an order).
+  // Counter order entered through Retail POS (the path that saves an order).
   const csr = await prisma.user.findUnique({ where: { email: 'qa-csr@qa.test' } });
   const customer = R.pick(ctx.customers.slice(2));
   const product = R.pick(ctx.products.filter((p) => p.priceUnit === 'CWT' && num(p.basePriceCwt) > 0));
   if (!product) { sc.result = 'BLOCKED'; sc.notes.push('no CWT-priced product in the catalog'); return; }
   const qty = R.int(2, 20) * 50;
-  const s = await step(sc, 'POS: open a counter session', () => A.post('/api/pos/sessions', { userId: csr.id, entryPoint: 'counter', terminalId: `QA-${sc.id}` }, 'csr'));
-  const sid = s.body?.sessionId;
-  if (!sid) return;
-  const go = (label, trigger, payload) => step(sc, `POS: ${label}`, () => A.post(`/api/pos/sessions/${sid}/transition`, { trigger, payload }, 'csr'));
-  await go('start order', 'start_order');
-  await step(sc, 'POS: pick the customer', () => A.post(`/api/pos/sessions/${sid}/customers/select`, { customerId: customer.id }, 'csr'));
-  await go('continue to lines', 'continue');
-  await step(sc, 'POS: refuse to submit an empty sale', () => A.post(`/api/pos/sessions/${sid}/submit`, {}, 'csr'), '4xx');
-  await go('search product', 'search_product');
-  await go('select product', 'product_selected', { productId: product.id });
-  const added = await step(sc, `POS: add ${qty} lb of ${product.sku}`, () => A.post(`/api/pos/sessions/${sid}/products/add`, { productId: product.id, quantity: qty, unit: 'LB', description: product.name }, 'csr'));
-  const line = added.body?.context?.lines?.[0];
-  check(sc, 'POS line is priced', num(line?.extendedPrice) > 0, `line ${JSON.stringify(line)?.slice(0, 160)}`);
+  // The counter workflow engine under /api/pos was a second way to make this sale (sessions kept by the server,
+  // its own pricing). It was retired on 2026-12-06. The counter order is entered through Retail POS, as the screen does.
+  await step(sc, 'POS: the retired counter engine is closed and says where to go', () => A.post('/api/pos/sessions', { userId: csr.id, entryPoint: 'counter', terminalId: `QA-${sc.id}` }, 'csr'), 410);
   const listTotal = Math.round((qty / 100) * num(product.basePriceCwt) * 100) / 100;
-  check(sc, 'POS line is the catalog list price for this product', Math.abs(num(line?.extendedPrice) - listTotal) < 0.01, `line ${line?.extendedPrice} vs list ${listTotal}`);
-  const pricing = (await A.get(`/api/pos/sessions/${sid}/pricing`, 'csr')).body;
-  check(sc, 'POS total equals the line', Math.abs(num(pricing?.summary?.subtotal) - num(line?.extendedPrice)) < 0.01 && num(pricing?.summary?.subtotal) > 0, `subtotal ${pricing?.summary?.subtotal} vs line ${line?.extendedPrice}`);
-  await go('review', 'proceed_to_review');
-  // The session's own submit is closed (S-022, Phase 5): it built orders and customers by a
-  // second set of rules. The counter order is entered through Retail POS, as the screen does.
-  await step(sc, 'POS: the old session submit is closed and says where to go', () => A.post(`/api/pos/sessions/${sid}/submit`, {}, 'csr'), 410);
   const home = await prisma.location.findUnique({ where: { id: csr.homeLocationId } });
   const perLb = num(product.basePriceCwt) / 100;
   const entered = await step(sc, 'Retail POS: enter the counter order', () => A.post('/api/orders/intake', { source: 'RETAIL', division: 'OUTLET', location: home.code, customerId: customer.id, customerName: customer.name, status: 'DRAFT', lines: [{ productId: product.id, description: product.name, qty, uom: 'LB', unitPrice: perLb }] }, 'csr'), 201);

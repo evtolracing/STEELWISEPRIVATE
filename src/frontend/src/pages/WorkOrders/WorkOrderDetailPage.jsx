@@ -116,6 +116,7 @@ export default function WorkOrderDetailPage() {
   if (!wo) {
     return (
       <Box sx={{ p: 3 }}>
+        <Typography component="h1" variant="h5" fontWeight={700} sx={{ mb: 2 }}>Work order</Typography>
         <Alert severity="error" action={<Button color="inherit" onClick={() => navigate('/work-orders')}>Work orders</Button>}>{error}</Alert>
       </Box>
     )

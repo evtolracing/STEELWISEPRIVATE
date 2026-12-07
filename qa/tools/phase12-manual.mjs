@@ -47,6 +47,13 @@ ok('online settings: says a branch with no times promises nothing', [...manual].
 ok('freight: the planner, board, inbox and proof of delivery are described from real records', says('freight-delivery', 'shipment-planner', /Plan shipment/) && says('freight-delivery', 'tracking-board', /Show more/) && says('freight-delivery', 'exception-inbox', /no proof of delivery/) && Boolean(section('freight-delivery', 'proof-of-delivery')));
 ok('freight: no carrier scan events, live rates or customer emails are promised', !/carrier scan events|Send Update to Customer|queries connected carriers/.test(JSON.stringify(manual.find((m) => m.moduleId === 'freight-delivery'))));
 ok('demand shaping: how busy a branch is, is explained', /active machines times 10 hours/.test(JSON.stringify(manual)));
+// 2026-12-06 (M-018, S-024): the Shop Floor chapter is written from the screens (START, PAUSE, COMPLETE, the Operator
+// list, Run Dispatch), and no chapter describes controls that were never built.
+ok('shop floor: the chapter describes the real buttons and the operator list', says('shop-floor', 'start-a-job', /Press START/) && says('shop-floor', 'start-a-job', /people of this branch/) && says('shop-floor', 'complete-operations', /PAUSE/) && says('shop-floor', 'the-floor', /Run Dispatch/));
+ok('stock items: finding and entering a missing cost is described', says('inventory', 'cost', /On hand with no cost on file/) && says('inventory', 'cost', /Set cost/));
+{ const never = /Clock In|[Cc]lock(ed)? (in|out) (to|of|before|and)|Edit Time|Report Issue|Submit Issue|Complete Job|timesheet approval is|signature capture|works offline/;
+  const hits = manual.filter((m) => never.test(JSON.stringify(m))).map((m) => `${m.moduleId}: ${(JSON.stringify(m).match(never) || [''])[0]}`);
+  ok('no chapter describes clocking in, issue reports, time edits or other controls that do not exist', hits.length === 0, hits.join('; ')); }
 const text = JSON.stringify(manual);
 for (const [bad, why] of [[/Alro/i, 'another company\'s name'], [/lorem ipsum/i, 'placeholder text'], [/\bTODO\b|\bTBD\b/, 'unfinished text']]) ok(`no ${why} in the manual`, !bad.test(text), (text.match(bad) || [''])[0]);
 

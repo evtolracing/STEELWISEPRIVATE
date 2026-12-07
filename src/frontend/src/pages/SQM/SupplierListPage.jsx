@@ -11,6 +11,7 @@ import {
 } from '@mui/material'
 import { Business as SupplierIcon, Add as AddIcon, Refresh as RefreshIcon, Edit as EditIcon, Delete as DeleteIcon, Close as CloseIcon } from '@mui/icons-material'
 import { SQ, call, query, fmtDate, dayValue, fmtNum, words, StatusChip, useLoad, useDebounced, useToast, PageHeader, Tiles, EmptyRow, Pager, Field, ReasonDialog } from './qualityKit'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const STATUSES = ['APPROVED', 'CONDITIONAL', 'DISQUALIFIED', 'PENDING']
 const RISKS = ['LOW', 'MEDIUM', 'HIGH']
@@ -317,7 +318,7 @@ function SupplierRecord({ id, onClose, onChanged, say }) {
                     <TableBody>
                       {s.inspections.length === 0 && <EmptyRow colSpan={4}>No incoming inspection has been recorded for this supplier.</EmptyRow>}
                       {s.inspections.map((i) => (
-                        <TableRow key={i.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/sqm/inspections?open=${i.id}`)}><TableCell>{i.inspectionNumber}</TableCell><TableCell><StatusChip value={i.status} /></TableCell><TableCell>{fmtDate(i.inspectedAt || i.createdAt)}</TableCell><TableCell align="right">{fmtNum(i.lotQty)} {String(i.unit || '').toLowerCase()}</TableCell></TableRow>
+                        <TableRow tabIndex={0} onKeyDown={activateOnKey} key={i.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/sqm/inspections?open=${i.id}`)}><TableCell>{i.inspectionNumber}</TableCell><TableCell><StatusChip value={i.status} /></TableCell><TableCell>{fmtDate(i.inspectedAt || i.createdAt)}</TableCell><TableCell align="right">{fmtNum(i.lotQty)} {String(i.unit || '').toLowerCase()}</TableCell></TableRow>
                       ))}
                     </TableBody>
                   </Table>
@@ -329,10 +330,10 @@ function SupplierRecord({ id, onClose, onChanged, say }) {
                     <TableBody>
                       {s.nonconformances.length + s.scars.length === 0 && <EmptyRow colSpan={4}>Nothing has been raised against this supplier.</EmptyRow>}
                       {s.nonconformances.map((n) => (
-                        <TableRow key={n.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/sqm/snc?open=${n.id}`)}><TableCell>{n.sncNumber}</TableCell><TableCell>{words(n.defectType)}{n.disposition && n.disposition !== 'PENDING' ? `, ${words(n.disposition).toLowerCase()}` : ''}</TableCell><TableCell><StatusChip value={n.status} /></TableCell><TableCell>{fmtDate(n.createdAt)}</TableCell></TableRow>
+                        <TableRow tabIndex={0} onKeyDown={activateOnKey} key={n.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/sqm/snc?open=${n.id}`)}><TableCell>{n.sncNumber}</TableCell><TableCell>{words(n.defectType)}{n.disposition && n.disposition !== 'PENDING' ? `, ${words(n.disposition).toLowerCase()}` : ''}</TableCell><TableCell><StatusChip value={n.status} /></TableCell><TableCell>{fmtDate(n.createdAt)}</TableCell></TableRow>
                       ))}
                       {s.scars.map((n) => (
-                        <TableRow key={n.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/sqm/scar?open=${n.id}`)}><TableCell>{n.scarNumber}</TableCell><TableCell>{n.title}</TableCell><TableCell><StatusChip value={n.status} /></TableCell><TableCell>{fmtDate(n.createdAt)}</TableCell></TableRow>
+                        <TableRow tabIndex={0} onKeyDown={activateOnKey} key={n.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/sqm/scar?open=${n.id}`)}><TableCell>{n.scarNumber}</TableCell><TableCell>{n.title}</TableCell><TableCell><StatusChip value={n.status} /></TableCell><TableCell>{fmtDate(n.createdAt)}</TableCell></TableRow>
                       ))}
                     </TableBody>
                   </Table>
@@ -422,7 +423,7 @@ export default function SupplierListPage() {
               </EmptyRow>
             )}
             {rows.map((r) => (
-              <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => setOpenId(r.id)} data-row={r.name}>
+              <TableRow tabIndex={0} onKeyDown={activateOnKey} key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => setOpenId(r.id)} data-row={r.name}>
                 <TableCell><Typography variant="body2" fontWeight={600}>{r.name}</Typography><Typography variant="caption" color="text.secondary">{r.code}</Typography></TableCell>
                 <TableCell>{words(r.type)}</TableCell>
                 <TableCell>{[r.city, r.state].filter(Boolean).join(', ')}{r.country && r.country !== 'USA' ? `, ${r.country}` : ''}</TableCell>

@@ -490,6 +490,15 @@ await scenario(G3, 'stock reserved for an order is cut for it: the pieces stay r
   ok('the 960 lb of pieces are reserved for the line; the 40 lb of scrap is not', lineRes.length === 2 && lineRes.every((a) => outs.some((x) => x.outputCoilId === a.coilId) && num(a.qtyAllocated) === 480), JSON.stringify(lineRes.map((a) => a.qtyAllocated)));
   for (const x of outs) await books(ok, x.outputCoilId, `piece ${x.sequence}`);
   await books(ok, id, 'source');
+  // The work order's job goes to inspection when the work order is completed (owner, 2026-11-25), and nothing ships until it is released.
+  const woJob = await prisma.job.findUnique({ where: { id: (await prisma.workOrder.findUnique({ where: { id: wo.id } })).jobId } });
+  ok('the work order\'s job waits for inspection', woJob?.status === 'WAITING_QC', `${woJob?.status}`);
+  const early = await dispatch((await shipment(o, L1, [[o.lines[0], 960]])).body);
+  ok('nothing ships while the job waits for inspection', early.status === 409 && /not finished/.test(early.body?.error || ''), `${early.status} ${early.body?.error}`);
+  await prisma.shipment.deleteMany({ where: { orderId: o.id, status: { in: ['PENDING', 'LOADING'] } } });
+  await prisma.jobInspection.create({ data: { inspectionNumber: `P3INSP-${run}`, jobId: woJob.id, status: 'PASSED', overallResult: 'PASS', completedAt: new Date() } });
+  const released = await A.patch(`/api/jobs/${woJob.id}/status`, { status: 'READY_TO_SHIP' });
+  ok('with a passed inspection the job is released', released.status === 200, `${released.status} ${released.body?.error}`);
   const s = await shipment(o, L1, [[o.lines[0], 960]]); const d = await dispatch(s.body);
   ok('the pieces ship', ok2(d), `${d.status} ${JSON.stringify(d.body).slice(0, 160)}`);
   const mv = await prisma.materialMovement.findMany({ where: { shipmentId: s.body.id } });

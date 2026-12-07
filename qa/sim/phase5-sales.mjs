@@ -861,17 +861,13 @@ if (want(5)) {
     ok('Retail POS with the clerk\'s own branch: Ohio tax, Ohio branch', own.status === 201 && ro.locationId === L1.id && near(ro.taxAmount, money(2 * listEach * rates.OH)), `${own.status} ${ro?.taxAmount}`);
   });
 
-  await scenario(G5, 'the unused counter-session flow no longer creates customers or orders (S-022)', async (ok) => {
+  await scenario(G5, 'the retired counter engine creates nothing and says where counter sales are (S-022)', async (ok) => {
     const nOrg = await prisma.organization.count(); const nOrd = await prisma.order.count();
-    const s = await A.post('/api/pos/sessions', { userId: users.csr.id, entryPoint: 'counter', terminalId: tag('QA-T') }, 'csr');
-    const sid = s.body?.sessionId || 'none';
-    const cust = await A.post(`/api/pos/sessions/${sid}/customers`, { name: 'QA should not exist' }, 'csr');
-    ok('creating a customer from a session: 410 with where to do it', cust.status === 410 && /Customers/.test(cust.body?.error), `${cust.status} ${JSON.stringify(cust.body)}`);
-    const sub = await A.post(`/api/pos/sessions/${sid}/submit`, {}, 'csr');
-    ok('submitting a session order: 410 with where to do it', sub.status === 410 && /Retail POS/.test(sub.body?.error));
-    ok('the other address too', (await A.post(`/api/pos/sessions/${sid}/order/submit`, {}, 'csr')).status === 410);
+    for (const [method, url, body] of [['post', '/api/pos/sessions', { userId: users.csr.id, entryPoint: 'counter', terminalId: tag('QA-T') }], ['post', '/api/pos/sessions/none/customers', { name: 'QA should not exist' }], ['post', '/api/pos/sessions/none/submit', {}], ['post', '/api/pos/sessions/none/order/submit', {}], ['get', '/api/pos/workflow/definition', undefined]]) {
+      const r = method === 'get' ? await A.get(url, 'csr') : await A.post(url, body, 'csr');
+      ok(`${method.toUpperCase()} ${url}: 410 RETIRED with where to go`, r.status === 410 && r.body?.code === 'RETIRED' && /quick-sale/.test(r.body?.error), `${r.status} ${JSON.stringify(r.body)}`);
+    }
     ok('nothing was created', (await prisma.organization.count()) === nOrg && (await prisma.order.count()) === nOrd);
-    ok('the session\'s reading steps still answer', (await A.get('/api/pos/workflow/definition', 'csr')).status === 200);
   });
 
   await scenario(G5, 'a partial return of a delivered order credits only that part, with its share of tax', async (ok) => {

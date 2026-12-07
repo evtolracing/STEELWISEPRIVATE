@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Autocomplete, Box, Chip, CircularProgress, Paper, Stack, TextField, Typography, useTheme } from '@mui/material'
 import client from '../../api/client'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const BASE = '/production-quality'
 export const pq = {
@@ -137,7 +138,7 @@ export function BarList({ rows, valueOf, format, max, emptyText = 'Nothing in th
       {rows.map((r) => {
         const v = valueOf(r)
         return (
-          <Box key={r.key ?? r.label} role="listitem" onClick={onPick ? () => onPick(r) : undefined} sx={{ cursor: onPick ? 'pointer' : 'default' }}>
+          <Box tabIndex={0} onKeyDown={activateOnKey} key={r.key ?? r.label} role="listitem" onClick={onPick ? () => onPick(r) : undefined} sx={{ cursor: onPick ? 'pointer' : 'default' }}>
             <Stack direction="row" justifyContent="space-between" spacing={2}>
               <Typography variant="body2" noWrap title={r.label}>{r.label}</Typography>
               <Typography variant="body2" fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>{format(r)}</Typography>

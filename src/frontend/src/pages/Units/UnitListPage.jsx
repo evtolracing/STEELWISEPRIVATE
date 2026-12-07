@@ -29,7 +29,9 @@ const qty = (v, unit) => (v == null ? '' : `${Number(v).toLocaleString()} ${Stri
 
 export default function UnitListPage() {
   const navigate = useNavigate()
-  const [filters, setFilters] = useState({ search: '', status: '', gradeId: '' })
+  const [filters, setFilters] = useState({ search: '', status: '', gradeId: '', cost: new URLSearchParams(window.location.search).get('cost') === 'missing' ? 'missing' : '' })
+  // The cost filter is offered only to those the server sends cost to; noCost is how many items on hand have none (K-007).
+  const [noCost, setNoCost] = useState(null)
   const [page, setPage] = useState(0)
   const [rows, setRows] = useState([])
   const [total, setTotal] = useState(0)
@@ -54,6 +56,9 @@ export default function UnitListPage() {
       setError(e.message)
     }
     setLoading(false)
+    // How many items on hand have no cost. The server answers this only for those who may see cost; for anyone
+    // else it refuses, and the filter is not offered.
+    fetch('/api/coils?cost=missing&limit=1').then((r) => setNoCost(r.ok ? Number(r.headers.get('X-Total-Count')) || 0 : null)).catch(() => setNoCost(null))
   }, [filters, page])
 
   useEffect(() => {
@@ -109,6 +114,12 @@ export default function UnitListPage() {
               <MenuItem value="">All grades</MenuItem>
               {grades.map((g) => <MenuItem key={g.id} value={g.id}>{g.code}</MenuItem>)}
             </TextField>
+            {noCost !== null && (
+              <TextField select label="Cost" size="small" value={filters.cost} onChange={setFilter('cost')} sx={{ minWidth: 250 }} data-testid="cost-filter">
+                <MenuItem value="">Any cost</MenuItem>
+                <MenuItem value="missing">On hand with no cost on file ({noCost.toLocaleString()})</MenuItem>
+              </TextField>
+            )}
             <Box sx={{ flex: 1 }} />
             <Typography variant="body2" color="text.secondary">{total.toLocaleString()} item{total === 1 ? '' : 's'}</Typography>
           </Stack>

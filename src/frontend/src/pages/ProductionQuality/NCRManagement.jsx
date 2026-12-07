@@ -9,6 +9,7 @@ import {
   Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, TextField, Typography,
 } from '@mui/material'
 import { LookupField, NcrStatusChip, SEVERITY, dateTime, day, errorText, fmt, labelOf, newKey, pq, usd, useOptions, useAddressParams } from './shared'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const COSTS = [['costScrap', 'Scrap'], ['costRework', 'Rework'], ['costSorting', 'Sorting and inspection'], ['costOther', 'Other (freight, credit, markdown)']]
 const HOLD_TEXT = {
@@ -406,7 +407,7 @@ export default function NCRManagement() {
             </TableHead>
             <TableBody>
               {rows.map((n) => (
-                <TableRow key={n.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(n.id)}>
+                <TableRow tabIndex={0} onKeyDown={activateOnKey} key={n.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(n.id)}>
                   <TableCell sx={{ whiteSpace: 'nowrap', fontWeight: 600 }}>{n.ncrNumber}</TableCell>
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>{day(n.raisedAt)}</TableCell>
                   <TableCell>{n.title}{n.severity !== 'MINOR' && <Chip size="small" sx={{ ml: 1 }} label={SEVERITY[n.severity][0]} color={SEVERITY[n.severity][1]} variant="outlined" />}</TableCell>

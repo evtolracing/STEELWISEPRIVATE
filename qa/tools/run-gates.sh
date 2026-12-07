@@ -26,7 +26,7 @@ fi
 echo "== simulation"
 for seed in 8001 8002 8003; do node qa/sim/run.mjs --base http://localhost:3011 --seed $seed --out qa/results/final-$seed.json 2>&1 | tail -3; done
 echo "== database checks after the simulation"; node qa/tools/db-facts.mjs | sed -n '/"checks"/,$p'
-echo "== sweep"; node qa/sim/security.mjs --base http://localhost:3011 2>&1 | grep -v "^    " | tail -26
+echo "== sweep"; node qa/sim/security.mjs --base http://localhost:3011 2>&1 | grep -v "^    " | tail -28
 echo "== branch boundary"; node qa/sim/branch-boundary.mjs --base http://localhost:3011 2>&1 | tail -8
 echo "== phase 2 integrity"; node qa/sim/phase2-integrity.mjs --base http://localhost:3011 2>&1 | tail -8
 echo "== phase 3 database scenarios"; node qa/sim/phase3-db.mjs --base http://localhost:3011 2>&1 | tail -12
@@ -42,6 +42,7 @@ echo "== unit"; (cd src/backend && npm test 2>&1 | grep -E "^not ok|^# (tests|pa
 curl -s -m2 -o /dev/null http://localhost:5199 || { (cd src/frontend && nohup npx vite --port 5199 --strictPort > "$LOGS/vite.log" 2>&1 &); wait_for http://localhost:5199; }
 for t in ui-experience ui-shipping ui-shop ui-sales ui-inventory ui-integration ui-phase5 ui-phase6 ui-phase7 ui-phase8; do echo "== $t"; node qa/sim/$t.cjs 2>&1 | grep "✗\|checks,"; done
 # Role matrix: the roles API and screens, and one person's roles and exceptions (phases 2 to 4).
+echo "== route reach (B-016)"; node qa/sim/route-reach.mjs --base http://localhost:3011 | tail -6
 echo "== role matrix"; node qa/sim/roles.mjs --base http://localhost:3011 | tail -4; node qa/sim/user-access.mjs --base http://localhost:3011 | tail -4; node qa/sim/role-rights.mjs --base http://localhost:3011 | tail -4; node qa/sim/ui-roles.cjs 2>&1 | tail -4; node qa/sim/ui-user-access.cjs 2>&1 | tail -4; node qa/sim/ui-role-rights.cjs 2>&1 | tail -4; node qa/sim/ui-view-controls.cjs 2>&1 | tail -2
 echo "== new order to dispatch"; node qa/sim/ui-order-flow.cjs 2>&1 | tail -6
 echo "== shop floor to shipping"; node qa/sim/ui-floor-to-ship.cjs 2>&1 | tail -6
@@ -69,7 +70,9 @@ echo "== response times of the real-data routes"; node qa/sim/perf-real-data-rou
 echo "== locations"; node qa/sim/ui-locations.cjs 2>&1 | tail -6
 echo "== phase 9 UI scenarios"; node qa/sim/phase9-ui.cjs 2>&1 | grep "✗\|Phase 9 UI"
 echo "== every screen opens"; node qa/sim/ui-smoke.cjs 2>&1 | tail -8
-echo "== every screen measured at three sizes"; node qa/sim/ui-audit.cjs --out qa/results/ui-audit.json > "$LOGS/ui-audit.log" 2>&1; node qa/tools/ui-audit-gate.cjs qa/results/ui-audit.json
+# The old result is moved away first: on 2026-12-06 the measurement stopped at start-up and the ceilings were
+# judged on a file from two weeks before. With no new file the ceilings step fails.
+echo "== every screen measured at three sizes"; mv -f qa/results/ui-audit.json "$LOGS/ui-audit.previous.json" 2>/dev/null; node qa/sim/ui-audit.cjs --out qa/results/ui-audit.json > "$LOGS/ui-audit.log" 2>&1 || { echo "✗ the screen measurement did not finish:"; tail -5 "$LOGS/ui-audit.log"; }; node qa/tools/ui-audit-gate.cjs qa/results/ui-audit.json
 # Phase 9.5 runs last of the scenarios: it starts the QA ledger, and everything above is checked with the ledger never started, as it is on the live system until the accountant approves.
 echo "== finance ledger start speed"; node qa/sim/ledger-start-speed.mjs 2>&1 | grep "✗\|start speed"
 echo "== finance ledger sandbox start UI"; node qa/sim/ledger-sandbox-start-ui.cjs 2>&1 | grep "✗\|start UI"
@@ -88,9 +91,26 @@ echo "== phase 12 certification"; node qa/sim/phase12-certification.mjs --base h
 echo "== phase 12 UI scenarios"; node qa/sim/phase12-ui.cjs 2>&1 | grep "✗\|Phase 12 UI"
 echo "== phase 12 process checks"; node qa/tools/phase12-process.mjs 2>&1 | grep "✗\|checks,"
 echo "== phase 12 manual check"; node qa/tools/phase12-manual.mjs | tail -3
-echo "== calls the tests made"; node qa/tools/exercised.mjs "$LOGS/server-3011.log" "$LOGS/server-3001.log" | sed -n '/"distinct"/,$p'
+# The module walk-throughs (safety, people and assets, supplier, production and customer quality, executive,
+# freight) operate their screens on the fixture data with the module data packs, as the nightly run does. They get
+# their own database, so the packs change nothing the steps above count, and their calls are in the record below.
+echo "== module walk-throughs"
+(
+  unset SERVER_DATABASE_URL
+  export QA_DATABASE_URL="${DATABASE_URL%/*}/steelwise_qa_modules"; export DATABASE_URL="$QA_DATABASE_URL" DIRECT_URL="$QA_DATABASE_URL"
+  fuser -k 3001/tcp >/dev/null 2>&1 || true
+  qa/tools/rebuild-qa-db.sh > "$LOGS/rebuild-modules.log" 2>&1 || { echo "✗ the module database was not built, see $LOGS/rebuild-modules.log"; exit 0; }
+  for f in safety people-assets exec-cq supplier-quality production-quality; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f "src/backend/prisma/data-pack/$f.sql" >/dev/null 2>>"$LOGS/rebuild-modules.log" || echo "✗ data pack $f did not load"; done
+  (PORT=3001 nohup qa/tools/start-qa-server.sh > "$LOGS/server-3001-modules.log" 2>&1 &); wait_for http://localhost:3001/api/health || exit 0
+  for t in ui-order-flow ui-view-controls ui-readiness-tickets ui-floor-to-ship ui-safety ui-people-assets ui-supplier-quality ui-production-quality ui-freight-sim ui-exec-cq; do
+    node "qa/sim/$t.cjs" --app http://localhost:5199 --api http://localhost:3001 > "$LOGS/$t.log" 2>&1 && echo "✓ $t: $(tail -1 "$LOGS/$t.log")" || { echo "✗ $t:"; grep "✗\|FAIL" "$LOGS/$t.log" | head -5; tail -2 "$LOGS/$t.log"; }
+  done
+  fuser -k 3001/tcp >/dev/null 2>&1 || true
+)
+echo "== calls the tests made"; node qa/tools/exercised.mjs "$LOGS/server-3011.log" "$LOGS/server-3001.log" "$LOGS/server-3001-modules.log" | sed -n '/"distinct"/,$p'
 echo "== baseline probe"; node qa/tools/discover.mjs > /dev/null; node qa/sim/baseline-probe.mjs --base http://localhost:3011 --max-crash 0 2>&1 | tail -12
 echo "== department rule coverage"; node qa/tools/access-coverage.mjs
+echo "== screen calls with no server route"; node qa/tools/api-contract.mjs --strict | tail -1
 echo "== screen audit"; node qa/tools/screen-audit.mjs | head -2
 echo "== lint, frontend"; (cd src/frontend && npx eslint src && echo LINT-OK)
 echo "== screen ratchets"; node qa/tools/frontend-checks.mjs

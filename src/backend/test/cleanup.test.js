@@ -35,11 +35,34 @@ test('SLA risk: the server grades become hot, at risk and safe, and an unknown c
   assert.equal(rows[1].customerName, 'Maumee Valley Manufacturing');
 });
 
-test('transfers name the branches by code and say how much moves', () => {
-  const [t] = transferRows([{ id: 't', fromLocationId: 'x', toLocationId: 'y', fromLocation: { code: 'DTW' }, toLocation: { code: 'JKS' }, quantity: 800, catalogItem: { unit: 'LBS' }, materialCode: 'AL-6061-100' }]);
-  assert.equal(t.from, 'DTW');
-  assert.equal(t.to, 'JKS');
-  assert.equal(t.amount, '800 LBS AL-6061-100');
+test('the dashboard transfers are the real transfers: number, branch codes, items and a plain status', () => {
+  const real = { id: 't', transferNumber: 'TRF-000012', status: 'SHIPPED', fromLocationId: 'x', toLocationId: 'y', fromLocation: { code: 'CT' }, toLocation: { code: 'JX' }, lines: [{ id: 'a' }, { id: 'b' }] };
+  const [t] = transferRows({ data: [real], meta: { total: 1 } });
+  assert.equal(t.from, 'CT');
+  assert.equal(t.to, 'JX');
+  assert.equal(t.amount, 'TRF-000012 • 2 items');
+  assert.equal(t.statusLabel, 'On its way');
+  assert.equal(transferRows([{ ...real, status: 'RECEIVED', lines: [{ id: 'a' }] }])[0].amount, 'TRF-000012 • 1 item');
+  assert.equal(transferRows([{ ...real, status: 'RECEIVED' }])[0].statusLabel, 'Received');
+});
+
+test('no screen reads the retired second stock list, and its address answers 410 for every method (B-009)', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const url = await import('node:url');
+  const here = path.dirname(url.fileURLToPath(import.meta.url));
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : /\.(js|jsx)$/.test(e.name) ? [path.join(dir, e.name)] : []));
+  const readers = walk(path.join(here, '..', '..', 'frontend', 'src')).filter((f) => /v1\/inventory/.test(fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
+  assert.deepEqual(readers.map((f) => path.basename(f)), []);
+  const { default: router } = await import('../src/routes/inventoryV1.js');
+  for (const [method, p] of [['GET', '/'], ['GET', '/transfers'], ['GET', '/summary'], ['POST', '/adjust'], ['PUT', '/INV-1'], ['DELETE', '/INV-1']]) {
+    let status; let body;
+    const res = { status(s) { status = s; return this; }, json(b) { body = b; return this; } };
+    await new Promise((done) => { router.handle({ method, url: p, path: p, headers: {} }, Object.assign(res, { end: done, json(b) { body = b; done(); return this; } }), done); });
+    assert.equal(status, 410, `${method} ${p}`);
+    assert.equal(body.code, 'RETIRED');
+    assert.match(body.error, /\/api\//);
+  }
 });
 
 test('BOM health lists what a recipe is missing, unfinished first, retired ones left out', () => {

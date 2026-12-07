@@ -120,15 +120,17 @@ export default function InspectionDetailPage() {
   const [addDefect, setAddDefect] = useState(false)
   const [resolving, setResolving] = useState(null)
   const [capaFor, setCapaFor] = useState(null)
-  const [version, setVersion] = useState(0)
   const load = useCallback(() => {
-    safetyApi.get(`/inspections/${inspectionId}`).then((x) => { setI(x); setVersion((v) => v + 1); setError(null) }).catch((e) => setError(errorText(e, 'Could not load the inspection')))
+    safetyApi.get(`/inspections/${inspectionId}`).then((x) => { setI(x); setError(null) }).catch((e) => setError(errorText(e, 'Could not load the inspection')))
   }, [inspectionId])
   useEffect(load, [load])
   const act = async (fn, msg) => { setError(null); try { await fn(); setNotice(msg); load() } catch (e) { setError(errorText(e, 'That did not save')) } }
 
   if (!i) return <SafetyPage title="Inspection" back="/safety/inspections">{error ? <Alert severity="error">{error}</Alert> : <Typography color="text.secondary">Loading…</Typography>}</SafetyPage>
   const open = ['SCHEDULED', 'IN_PROGRESS', 'OVERDUE'].includes(i.status)
+  // The checklist starts over only when what is saved changed. A reload that saved nothing new (Start, a
+  // defect resolved) must not wipe answers the inspector has already marked (D-020).
+  const checklistKey = [open, (i.responses || []).map((r) => `${r.ref}=${r.result}`).join(','), (i.defects || []).length].join('|')
 
   return (
     <SafetyPage
@@ -158,7 +160,7 @@ export default function InspectionDetailPage() {
                 {i.notes && <Grid item xs={12}><KV k="Notes" v={i.notes} /></Grid>}
               </Grid>
             </Paper>
-            <Checklist key={version} inspection={i} onDone={(m) => { setNotice(m); load() }} />
+            <Checklist key={checklistKey} inspection={i} onDone={(m) => { setNotice(m); load() }} />
             <Paper variant="outlined" sx={{ p: 2 }}>
               <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 1 }}>Defects</Typography>
               {i.defects.length ? (

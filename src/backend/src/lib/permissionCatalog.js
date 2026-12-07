@@ -168,7 +168,7 @@ export const ADDED_IN = {
 };
 /**
  * Permissions taken out of the catalog, with the version that took them out. A saved role may still list one
- * until database update 20261205090000 runs; lib/roleStore.js drops it when the role is read.
+ * until database update 20261207150000 runs; lib/roleStore.js drops it when the role is read.
  */
 export const RETIRED = { 'sales:ask': 5 };
 /** The permissions a role saved under `version` has not been asked about. */
@@ -190,7 +190,7 @@ const LEDGER_COMPANY_READS = /^\/api\/ledger\/(chart|periods|reconciliations|ext
 // Changing requests. First match wins. [test(path, method), area, action]; no action = by the request's method.
 const CHANGES = [
   [(p) => any(p, ASK_FREELY) || p === '/api/ops-cockpit/recommendations/explain', null],
-  [(p) => any(p, ['/api/pos/validation', '/api/pos/quick-sale/lookup', '/api/pos/quick-sale/price']), 'counterSales', 'ask'],
+  [(p) => any(p, ['/api/pos/quick-sale/lookup', '/api/pos/quick-sale/price']), 'counterSales', 'ask'],
   [(p) => any(p, ['/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest']), 'recipes', 'ask'],
 
   [(p) => /^\/api\/invoices\/[^/]+\/(credit|refund|cancel)$/.test(p) || /^\/api\/returns\/[^/]+\/credit$/.test(p) || /^\/api\/returns\/credit-requests\/[^/]+\/(approve|reject)$/.test(p), 'billing', 'credit'],

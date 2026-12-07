@@ -1,23 +1,78 @@
 {
-  "ranAt": "2026-11-20T12:10:59.295Z",
+  "ranAt": "2026-12-07T03:12:07.466Z",
   "app": "http://localhost:5199",
   "api": "http://localhost:3001",
-  "passed": 5,
-  "total": 5,
-  "checks": 18,
+  "passed": 4,
+  "total": 4,
+  "checks": 26,
   "results": [
     {
       "id": 1,
-      "name": "The manual says a sample chapter is a sample before anything else",
+      "name": "No chapter of the manual calls a live screen a sample",
       "status": "PASS",
       "checks": [
         {
-          "what": "the chapter on safety opens with a notice",
+          "what": "the chapter safety-ehs opens with no sample notice",
           "ok": true,
           "detail": ""
         },
         {
-          "what": "the notice says the screens are design samples and nothing is saved",
+          "what": "the chapter safety-ehs does not say its screens are design samples",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the safety chapter describes the live screens",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the chapter supplier-quality opens with no sample notice",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the chapter supplier-quality does not say its screens are design samples",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the chapter production-quality opens with no sample notice",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the chapter production-quality does not say its screens are design samples",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the chapter maintenance opens with no sample notice",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the chapter maintenance does not say its screens are design samples",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the chapter executive opens with no sample notice",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the chapter executive does not say its screens are design samples",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the chapter finance-ledger opens with no sample notice",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "the chapter finance-ledger does not say its screens are design samples",
           "ok": true,
           "detail": ""
         },
@@ -28,29 +83,10 @@
         }
       ],
       "crashed": "",
-      "ms": 5953
+      "ms": 10701
     },
     {
       "id": 2,
-      "name": "A chapter with some sample screens names them, and a chapter of real screens has no notice",
-      "status": "PASS",
-      "checks": [
-        {
-          "what": "the executive chapter names its sample screens",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "what": "the finance chapter has no sample notice",
-          "ok": true,
-          "detail": ""
-        }
-      ],
-      "crashed": "",
-      "ms": 7169
-    },
-    {
-      "id": 3,
       "name": "The manual has the chapters the real screens lacked, and they open",
       "status": "PASS",
       "checks": [
@@ -96,34 +132,29 @@
         }
       ],
       "crashed": "",
-      "ms": 5816
+      "ms": 4554
     },
     {
-      "id": 4,
-      "name": "The executive cockpit question box gives no invented answer",
+      "id": 3,
+      "name": "The executive cockpit gives no invented answer",
       "status": "PASS",
       "checks": [
         {
-          "what": "it says the box is not built",
+          "what": "there is no question box on the cockpit",
           "ok": true,
           "detail": ""
         },
         {
-          "what": "it gives no percentage, no money and no \"confidence\"",
-          "ok": true,
-          "detail": ""
-        },
-        {
-          "what": "it points to the assistant in the top bar",
+          "what": "no invented root cause or confidence",
           "ok": true,
           "detail": ""
         }
       ],
       "crashed": "",
-      "ms": 4552
+      "ms": 2052
     },
     {
-      "id": 5,
+      "id": 4,
       "name": "When time records cannot be loaded the screen says so and shows no hours",
       "status": "PASS",
       "checks": [
@@ -139,7 +170,7 @@
         }
       ],
       "crashed": "",
-      "ms": 1978
+      "ms": 1596
     }
   ]
 }

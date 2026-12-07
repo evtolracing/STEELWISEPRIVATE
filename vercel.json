@@ -11,6 +11,12 @@
       "includeFiles": "src/backend/**"
     }
   },
+  "crons": [
+    {
+      "path": "/api/internal/tasks/run",
+      "schedule": "17 9 * * *"
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",

@@ -1,17 +1,30 @@
 {
- "at": "2026-11-20T12:02:22.299Z",
+ "at": "2026-12-07T03:04:29.748Z",
  "database": "postgresql://localhost:5432/steelwise_qa",
- "tables": 175,
- "totalRows": 74589,
+ "tables": 198,
+ "totalRows": 78185,
  "emptyTables": [
   "ApprovalDecision",
   "ApprovalRequest",
   "AssetComponent",
+  "CarAction",
+  "CarClaimLink",
   "CommodityPrice",
+  "ContractorInvitation",
+  "CorrectiveActionRequest",
+  "CustomerClaim",
   "CustomerTagRequirement",
   "Division",
   "DowntimeRecord",
+  "EightDStep",
   "ForecastSnapshot",
+  "FreightCarrier",
+  "FreightCarrierRate",
+  "IncomingInspection",
+  "InspectionCharacteristic",
+  "InspectionMeasurement",
+  "InspectionPlan",
+  "InspectionRecord",
   "InventoryAdjustment",
   "LabelTemplate",
   "LedgerExportBatch",
@@ -23,9 +36,10 @@
   "MaintenanceOrderPart",
   "MaintenanceTask",
   "MeterReading",
+  "Nonconformance",
   "PMSchedule",
-  "PMTemplate",
   "PipelineRun",
+  "PosSession",
   "PricingAnalytics",
   "PricingOverride",
   "PricingRecommendation",
@@ -68,6 +82,8 @@
   "SafetyTrainingCompletion",
   "SafetyTrainingCourse",
   "SafetyVisitorSignIn",
+  "SafetyWorkHours",
+  "Scar",
   "Shift",
   "ShipmentStop",
   "SparePart",
@@ -76,6 +92,11 @@
   "StopWorkEvent",
   "StopWorkEvidence",
   "StopWorkStep",
+  "SupplierApprovalEvent",
+  "SupplierCertification",
+  "SupplierContact",
+  "SupplierNonconformance",
+  "SupplierScorecard",
   "TagIdentifier",
   "TestResult",
   "UserDivision",
@@ -90,7 +111,7 @@
   },
   {
    "table": "AppSetting",
-   "rows": 2
+   "rows": 4
   },
   {
    "table": "ApprovalDecision",
@@ -114,7 +135,7 @@
   },
   {
    "table": "AuditLog",
-   "rows": 18575
+   "rows": 18858
   },
   {
    "table": "BomOperation",
@@ -125,11 +146,31 @@
    "rows": 15
   },
   {
+   "table": "CarAction",
+   "rows": 0
+  },
+  {
+   "table": "CarClaimLink",
+   "rows": 0
+  },
+  {
    "table": "Coil",
-   "rows": 2017
+   "rows": 2027
   },
   {
    "table": "CommodityPrice",
+   "rows": 0
+  },
+  {
+   "table": "ContractorInvitation",
+   "rows": 0
+  },
+  {
+   "table": "CorrectiveActionRequest",
+   "rows": 0
+  },
+  {
+   "table": "CustomerClaim",
    "rows": 0
   },
   {
@@ -146,23 +187,23 @@
   },
   {
    "table": "DemandSuggestionEvent",
-   "rows": 1295
+   "rows": 1298
   },
   {
    "table": "DispatchDivision",
-   "rows": 2
+   "rows": 3
   },
   {
    "table": "DispatchJob",
-   "rows": 301
+   "rows": 307
   },
   {
    "table": "DispatchOperation",
-   "rows": 456
+   "rows": 462
   },
   {
    "table": "DispatchTimeLog",
-   "rows": 383
+   "rows": 387
   },
   {
    "table": "Division",
@@ -197,6 +238,10 @@
    "rows": 1
   },
   {
+   "table": "EightDStep",
+   "rows": 0
+  },
+  {
    "table": "ExceptionEvent",
    "rows": 8
   },
@@ -209,12 +254,40 @@
    "rows": 0
   },
   {
+   "table": "FreightCarrier",
+   "rows": 0
+  },
+  {
+   "table": "FreightCarrierRate",
+   "rows": 0
+  },
+  {
    "table": "Grade",
-   "rows": 9
+   "rows": 69
   },
   {
    "table": "Heat",
-   "rows": 19
+   "rows": 18
+  },
+  {
+   "table": "IncomingInspection",
+   "rows": 0
+  },
+  {
+   "table": "InspectionCharacteristic",
+   "rows": 0
+  },
+  {
+   "table": "InspectionMeasurement",
+   "rows": 0
+  },
+  {
+   "table": "InspectionPlan",
+   "rows": 0
+  },
+  {
+   "table": "InspectionRecord",
+   "rows": 0
   },
   {
    "table": "IntakeContact",
@@ -238,7 +311,7 @@
   },
   {
    "table": "Inventory",
-   "rows": 2017
+   "rows": 2027
   },
   {
    "table": "InventoryAdjustment",
@@ -262,27 +335,31 @@
   },
   {
    "table": "Invoice",
-   "rows": 1413
+   "rows": 1418
   },
   {
    "table": "InvoiceLine",
-   "rows": 1427
+   "rows": 1432
   },
   {
    "table": "Job",
-   "rows": 592
+   "rows": 805
+  },
+  {
+   "table": "JobBoardPosition",
+   "rows": 5
   },
   {
    "table": "JobInspection",
-   "rows": 331
+   "rows": 334
   },
   {
    "table": "JournalEntry",
-   "rows": 5892
+   "rows": 5891
   },
   {
    "table": "JournalLine",
-   "rows": 12180
+   "rows": 12179
   },
   {
    "table": "LabelTemplate",
@@ -294,7 +371,7 @@
   },
   {
    "table": "LedgerEvent",
-   "rows": 3608
+   "rows": 3607
   },
   {
    "table": "LedgerExportBatch",
@@ -322,7 +399,7 @@
   },
   {
    "table": "Location",
-   "rows": 166
+   "rows": 168
   },
   {
    "table": "MaintenanceAttachment",
@@ -350,15 +427,19 @@
   },
   {
    "table": "MaterialMovement",
-   "rows": 3718
+   "rows": 3739
   },
   {
    "table": "MeterReading",
    "rows": 0
   },
   {
+   "table": "Nonconformance",
+   "rows": 0
+  },
+  {
    "table": "OnlineOrder",
-   "rows": 104
+   "rows": 109
   },
   {
    "table": "Operator",
@@ -370,19 +451,19 @@
   },
   {
    "table": "Order",
-   "rows": 2896
+   "rows": 2902
   },
   {
    "table": "OrderLine",
-   "rows": 2923
+   "rows": 2931
   },
   {
    "table": "OrderLineAllocation",
-   "rows": 143
+   "rows": 144
   },
   {
    "table": "Organization",
-   "rows": 402
+   "rows": 434
   },
   {
    "table": "PMSchedule",
@@ -390,7 +471,7 @@
   },
   {
    "table": "PMTemplate",
-   "rows": 0
+   "rows": 1
   },
   {
    "table": "Package",
@@ -418,7 +499,7 @@
   },
   {
    "table": "Payment",
-   "rows": 1187
+   "rows": 1189
   },
   {
    "table": "PipelineRun",
@@ -426,7 +507,7 @@
   },
   {
    "table": "PosSession",
-   "rows": 10
+   "rows": 0
   },
   {
    "table": "PriceLevel",
@@ -446,7 +527,7 @@
   },
   {
    "table": "PrintQueueJob",
-   "rows": 20
+   "rows": 26
   },
   {
    "table": "ProcessingOperation",
@@ -462,7 +543,7 @@
   },
   {
    "table": "Product",
-   "rows": 17
+   "rows": 1415
   },
   {
    "table": "QCHold",
@@ -506,7 +587,7 @@
   },
   {
    "table": "RequestKey",
-   "rows": 115
+   "rows": 117
   },
   {
    "table": "RfidScanEvent",
@@ -665,8 +746,16 @@
    "rows": 0
   },
   {
+   "table": "SafetyWorkHours",
+   "rows": 0
+  },
+  {
    "table": "SalesTaxRate",
    "rows": 4
+  },
+  {
+   "table": "Scar",
+   "rows": 0
   },
   {
    "table": "Shift",
@@ -674,11 +763,11 @@
   },
   {
    "table": "Shipment",
-   "rows": 1334
+   "rows": 1332
   },
   {
    "table": "ShipmentItem",
-   "rows": 1305
+   "rows": 1303
   },
   {
    "table": "ShipmentStop",
@@ -698,11 +787,11 @@
   },
   {
    "table": "StockTransfer",
-   "rows": 215
+   "rows": 214
   },
   {
    "table": "StockTransferLine",
-   "rows": 221
+   "rows": 220
   },
   {
    "table": "StopWorkAudit",
@@ -722,7 +811,31 @@
   },
   {
    "table": "StoreListing",
-   "rows": 10
+   "rows": 1408
+  },
+  {
+   "table": "SupplierApprovalEvent",
+   "rows": 0
+  },
+  {
+   "table": "SupplierCertification",
+   "rows": 0
+  },
+  {
+   "table": "SupplierContact",
+   "rows": 0
+  },
+  {
+   "table": "SupplierNonconformance",
+   "rows": 0
+  },
+  {
+   "table": "SupplierProfile",
+   "rows": 32
+  },
+  {
+   "table": "SupplierScorecard",
+   "rows": 0
   },
   {
    "table": "TagIdentifier",
@@ -738,7 +851,7 @@
   },
   {
    "table": "User",
-   "rows": 1011
+   "rows": 1017
   },
   {
    "table": "UserDivision",
@@ -762,7 +875,7 @@
   },
   {
    "table": "WebhookDelivery",
-   "rows": 4023
+   "rows": 4055
   },
   {
    "table": "WorkCenter",
@@ -770,22 +883,22 @@
   },
   {
    "table": "WorkCenterType",
-   "rows": 47
+   "rows": 56
   },
   {
    "table": "WorkOrder",
-   "rows": 134
+   "rows": 140
   },
   {
    "table": "WorkOrderOutput",
-   "rows": 166
+   "rows": 172
   },
   {
    "table": "_prisma_migrations",
-   "rows": 38
+   "rows": 65
   }
  ],
- "indexes": 639,
+ "indexes": 742,
  "views": [],
  "triggers": [
   "\"JournalEntry\".JournalEntry_guard",
@@ -802,6 +915,7 @@
   "CustomerPreference.approvedGrades",
   "CustomerPreference.certRequirements",
   "CustomerPreference.shipToAddress",
+  "DispatchOperation.details",
   "Document.extractedData",
   "DowntimeRecord.impactedJobs",
   "DropTag.dimensions",
@@ -818,6 +932,7 @@
   "Grade.chemistryMin",
   "Heat.chemistry",
   "Heat.mechanicalProps",
+  "IncomingInspection.measurements",
   "IntakeJob.details",
   "IntakeOrder.lines",
   "IntakeQuote.lines",
@@ -936,6 +1051,7 @@
   "SafetyTrainingCourse.assessmentQuestions",
   "SafetyTrainingCourse.prerequisites",
   "SafetyTrainingCourse.requiredForRoles",
+  "Shipment.freightQuote",
   "SimulationScenario.baseline",
   "SimulationScenario.changes",
   "SimulationScenario.results",
@@ -961,11 +1077,17 @@
  ],
  "fkNoIndex": [],
  "constraintCounts": {
-  "foreign key": 204,
-  "primary key": 175,
-  "check": 47
+  "foreign key": 225,
+  "primary key": 198,
+  "check": 92
  },
  "checkConstraints": [
+  {
+   "table": "CarAction",
+   "name": "CarAction_actionType_check",
+   "kind": "check",
+   "def": "CHECK ((\"actionType\" = ANY (ARRAY['CONTAINMENT'::text, 'CORRECTIVE'::text, 'PREVENTIVE'::text])))"
+  },
   {
    "table": "Coil",
    "name": "Coil_heat_and_grade_unless_supply",
@@ -979,10 +1101,160 @@
    "def": "CHECK ((((\"netWeightLb\" IS NULL) OR (\"netWeightLb\" >= (0)::numeric)) AND ((\"grossWeightLb\" IS NULL) OR (\"grossWeightLb\" >= (0)::numeric))))"
   },
   {
+   "table": "ContractorInvitation",
+   "name": "ContractorInvitation_name_check",
+   "kind": "check",
+   "def": "CHECK ((length(btrim(\"visitorName\")) > 0))"
+  },
+  {
+   "table": "ContractorInvitation",
+   "name": "ContractorInvitation_status_check",
+   "kind": "check",
+   "def": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'CHECKED_IN'::text, 'COMPLETED'::text, 'CANCELLED'::text])))"
+  },
+  {
+   "table": "ContractorInvitation",
+   "name": "ContractorInvitation_visitorType_check",
+   "kind": "check",
+   "def": "CHECK ((\"visitorType\" = ANY (ARRAY['CONTRACTOR'::text, 'VISITOR'::text, 'VENDOR'::text, 'DRIVER'::text])))"
+  },
+  {
+   "table": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_closed_check",
+   "kind": "check",
+   "def": "CHECK (((status <> 'CLOSED'::text) OR ((\"closedAt\" IS NOT NULL) AND (\"verificationResult\" = 'EFFECTIVE'::text))))"
+  },
+  {
+   "table": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_rootCauseCategory_check",
+   "kind": "check",
+   "def": "CHECK (((\"rootCauseCategory\" IS NULL) OR (\"rootCauseCategory\" = ANY (ARRAY['MILL'::text, 'PROCESSING'::text, 'HANDLING'::text, 'SHIPPING'::text, 'ORDER_ENTRY'::text, 'OTHER'::text]))))"
+  },
+  {
+   "table": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_source_check",
+   "kind": "check",
+   "def": "CHECK ((source = ANY (ARRAY['CUSTOMER_CLAIM'::text, 'INTERNAL'::text, 'AUDIT'::text, 'SUPPLIER'::text])))"
+  },
+  {
+   "table": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_status_check",
+   "kind": "check",
+   "def": "CHECK ((status = ANY (ARRAY['OPEN'::text, 'IN_PROGRESS'::text, 'VERIFICATION'::text, 'CLOSED'::text, 'CANCELLED'::text])))"
+  },
+  {
+   "table": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_verificationResult_check",
+   "kind": "check",
+   "def": "CHECK (((\"verificationResult\" IS NULL) OR (\"verificationResult\" = ANY (ARRAY['EFFECTIVE'::text, 'NOT_EFFECTIVE'::text]))))"
+  },
+  {
+   "table": "CustomerClaim",
+   "name": "CustomerClaim_amount_check",
+   "kind": "check",
+   "def": "CHECK (((\"qtyAffected\" > (0)::numeric) AND (\"claimedAmount\" >= (0)::numeric) AND ((\"approvedAmount\" IS NULL) OR (\"approvedAmount\" >= (0)::numeric))))"
+  },
+  {
+   "table": "CustomerClaim",
+   "name": "CustomerClaim_decided_check",
+   "kind": "check",
+   "def": "CHECK (((status <> ALL (ARRAY['ACCEPTED'::text, 'REJECTED'::text])) OR (decision = status)))"
+  },
+  {
+   "table": "CustomerClaim",
+   "name": "CustomerClaim_decision_check",
+   "kind": "check",
+   "def": "CHECK (((decision IS NULL) OR (decision = ANY (ARRAY['ACCEPTED'::text, 'REJECTED'::text]))))"
+  },
+  {
+   "table": "CustomerClaim",
+   "name": "CustomerClaim_defectType_check",
+   "kind": "check",
+   "def": "CHECK ((\"defectType\" = ANY (ARRAY['DIMENSIONAL'::text, 'SURFACE'::text, 'CHEMISTRY'::text, 'MECHANICAL'::text, 'WRONG_MATERIAL'::text, 'SHORT_SHIP'::text, 'DAMAGE'::text, 'DOCUMENTATION'::text, 'LATE_"
+  },
+  {
+   "table": "CustomerClaim",
+   "name": "CustomerClaim_priority_check",
+   "kind": "check",
+   "def": "CHECK ((priority = ANY (ARRAY['LOW'::text, 'NORMAL'::text, 'HIGH'::text])))"
+  },
+  {
+   "table": "CustomerClaim",
+   "name": "CustomerClaim_status_check",
+   "kind": "check",
+   "def": "CHECK ((status = ANY (ARRAY['TRIAGE'::text, 'INVESTIGATING'::text, 'ACCEPTED'::text, 'REJECTED'::text, 'CLOSED'::text])))"
+  },
+  {
    "table": "DocumentCounter",
    "name": "DocumentCounter_lastNumber_check",
    "kind": "check",
    "def": "CHECK ((\"lastNumber\" >= 0))"
+  },
+  {
+   "table": "EightDStep",
+   "name": "EightDStep_parent_check",
+   "kind": "check",
+   "def": "CHECK (((\"scarId\" IS NULL) <> (\"carId\" IS NULL)))"
+  },
+  {
+   "table": "EightDStep",
+   "name": "EightDStep_step_check",
+   "kind": "check",
+   "def": "CHECK (((step >= 1) AND (step <= 8)))"
+  },
+  {
+   "table": "FreightCarrier",
+   "name": "FreightCarrier_figures_check",
+   "kind": "check",
+   "def": "CHECK (((\"milesPerDay\" > 0) AND (\"handlingDays\" >= 0) AND ((\"maxWeightLb\" IS NULL) OR (\"maxWeightLb\" > (0)::numeric))))"
+  },
+  {
+   "table": "FreightCarrier",
+   "name": "FreightCarrier_type_check",
+   "kind": "check",
+   "def": "CHECK ((\"carrierType\" = ANY (ARRAY['OWN_FLEET'::text, 'LTL'::text, 'FLATBED_TL'::text, 'PARTNER'::text])))"
+  },
+  {
+   "table": "FreightCarrierRate",
+   "name": "FreightCarrierRate_amounts_check",
+   "kind": "check",
+   "def": "CHECK (((COALESCE(\"ratePerMile\", (0)::numeric) >= (0)::numeric) AND (COALESCE(\"ratePerCwt\", (0)::numeric) >= (0)::numeric) AND (COALESCE(\"flatCharge\", (0)::numeric) >= (0)::numeric) AND (\"minimumCharg"
+  },
+  {
+   "table": "FreightCarrierRate",
+   "name": "FreightCarrierRate_basis_check",
+   "kind": "check",
+   "def": "CHECK ((\"rateBasis\" = ANY (ARRAY['PER_MILE'::text, 'PER_CWT'::text, 'FLAT'::text])))"
+  },
+  {
+   "table": "IncomingInspection",
+   "name": "IncomingInspection_done_check",
+   "kind": "check",
+   "def": "CHECK (((status = ANY (ARRAY['PENDING'::text, 'IN_PROGRESS'::text])) = (\"inspectedAt\" IS NULL)))"
+  },
+  {
+   "table": "IncomingInspection",
+   "name": "IncomingInspection_measurements_check",
+   "kind": "check",
+   "def": "CHECK ((jsonb_typeof(measurements) = 'array'::text))"
+  },
+  {
+   "table": "IncomingInspection",
+   "name": "IncomingInspection_qty_check",
+   "kind": "check",
+   "def": "CHECK (((\"lotQty\" > (0)::numeric) AND (\"lotPieces\" >= 1) AND (\"sampleSize\" >= 0) AND (\"sampleSize\" <= \"lotPieces\")))"
+  },
+  {
+   "table": "IncomingInspection",
+   "name": "IncomingInspection_samplingPlan_check",
+   "kind": "check",
+   "def": "CHECK ((\"samplingPlan\" = ANY (ARRAY['FULL'::text, 'AQL_1_0'::text, 'AQL_2_5'::text, 'FIRST_ARTICLE'::text, 'SKIP_LOT'::text])))"
+  },
+  {
+   "table": "IncomingInspection",
+   "name": "IncomingInspection_status_check",
+   "kind": "check",
+   "def": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'IN_PROGRESS'::text, 'PASSED'::text, 'FAILED'::text, 'CONDITIONAL'::text])))"
   },
   {
    "table": "Inventory",
@@ -1195,6 +1467,36 @@
    "def": "CHECK ((jsonb_typeof(grants) = 'array'::text))"
   },
   {
+   "table": "SafetyVisitorSignIn",
+   "name": "SafetyVisitorSignIn_visitorType_check",
+   "kind": "check",
+   "def": "CHECK ((\"visitorType\" = ANY (ARRAY['CONTRACTOR'::text, 'VISITOR'::text, 'VENDOR'::text, 'DRIVER'::text])))"
+  },
+  {
+   "table": "Scar",
+   "name": "Scar_closed_check",
+   "kind": "check",
+   "def": "CHECK (((status <> 'CLOSED'::text) OR ((\"closedAt\" IS NOT NULL) AND (\"effectivenessResult\" = 'EFFECTIVE'::text))))"
+  },
+  {
+   "table": "Scar",
+   "name": "Scar_effectivenessResult_check",
+   "kind": "check",
+   "def": "CHECK (((\"effectivenessResult\" IS NULL) OR (\"effectivenessResult\" = ANY (ARRAY['EFFECTIVE'::text, 'NOT_EFFECTIVE'::text]))))"
+  },
+  {
+   "table": "Scar",
+   "name": "Scar_severity_check",
+   "kind": "check",
+   "def": "CHECK ((severity = ANY (ARRAY['MINOR'::text, 'MAJOR'::text, 'CRITICAL'::text])))"
+  },
+  {
+   "table": "Scar",
+   "name": "Scar_status_check",
+   "kind": "check",
+   "def": "CHECK ((status = ANY (ARRAY['DRAFT'::text, 'ISSUED'::text, 'RESPONDED'::text, 'VERIFYING'::text, 'CLOSED'::text, 'CANCELLED'::text])))"
+  },
+  {
    "table": "ShipmentItem",
    "name": "ShipmentItem_qtyShipped_positive",
    "kind": "check",
@@ -1205,6 +1507,12 @@
    "name": "ShipmentItem_weightLb_not_negative",
    "kind": "check",
    "def": "CHECK (((\"weightLb\" IS NULL) OR (\"weightLb\" >= (0)::numeric)))"
+  },
+  {
+   "table": "SparePart",
+   "name": "SparePart_maxQuantity_check",
+   "kind": "check",
+   "def": "CHECK (((\"maxQuantity\" IS NULL) OR (\"maxQuantity\" >= 0)))"
   },
   {
    "table": "StockTransfer",
@@ -1223,6 +1531,84 @@
    "name": "StockTransferLine_quantities",
    "kind": "check",
    "def": "CHECK (((\"qtyShipped\" > (0)::numeric) AND ((\"qtyReceived\" IS NULL) OR (\"qtyReceived\" >= (0)::numeric))))"
+  },
+  {
+   "table": "SupplierCertification",
+   "name": "SupplierCertification_certType_check",
+   "kind": "check",
+   "def": "CHECK ((length(btrim(\"certType\")) > 0))"
+  },
+  {
+   "table": "SupplierContact",
+   "name": "SupplierContact_department_check",
+   "kind": "check",
+   "def": "CHECK ((department = ANY (ARRAY['QUALITY'::text, 'SALES'::text, 'LOGISTICS'::text, 'ACCOUNTING'::text, 'MANAGEMENT'::text, 'OTHER'::text])))"
+  },
+  {
+   "table": "SupplierContact",
+   "name": "SupplierContact_name_check",
+   "kind": "check",
+   "def": "CHECK ((length(btrim(name)) > 0))"
+  },
+  {
+   "table": "SupplierNonconformance",
+   "name": "SupplierNonconformance_defectType_check",
+   "kind": "check",
+   "def": "CHECK ((\"defectType\" = ANY (ARRAY['DIMENSIONAL'::text, 'CHEMISTRY'::text, 'MECHANICAL'::text, 'SURFACE'::text, 'DOCUMENTATION'::text, 'DAMAGE'::text, 'WRONG_MATERIAL'::text, 'OTHER'::text])))"
+  },
+  {
+   "table": "SupplierNonconformance",
+   "name": "SupplierNonconformance_disposition_check",
+   "kind": "check",
+   "def": "CHECK ((disposition = ANY (ARRAY['PENDING'::text, 'USE_AS_IS'::text, 'RETURN_TO_VENDOR'::text, 'SCRAP'::text, 'REWORK'::text])))"
+  },
+  {
+   "table": "SupplierNonconformance",
+   "name": "SupplierNonconformance_qty_check",
+   "kind": "check",
+   "def": "CHECK (((\"qtyAffected\" > (0)::numeric) AND ((\"costImpact\" IS NULL) OR (\"costImpact\" >= (0)::numeric))))"
+  },
+  {
+   "table": "SupplierNonconformance",
+   "name": "SupplierNonconformance_severity_check",
+   "kind": "check",
+   "def": "CHECK ((severity = ANY (ARRAY['MINOR'::text, 'MAJOR'::text, 'CRITICAL'::text])))"
+  },
+  {
+   "table": "SupplierNonconformance",
+   "name": "SupplierNonconformance_status_check",
+   "kind": "check",
+   "def": "CHECK (((status = ANY (ARRAY['OPEN'::text, 'DISPOSITIONED'::text, 'CLOSED'::text])) AND ((status = 'OPEN'::text) = (disposition = 'PENDING'::text))))"
+  },
+  {
+   "table": "SupplierProfile",
+   "name": "SupplierProfile_approvalStatus_check",
+   "kind": "check",
+   "def": "CHECK ((\"approvalStatus\" = ANY (ARRAY['PENDING'::text, 'APPROVED'::text, 'CONDITIONAL'::text, 'DISQUALIFIED'::text])))"
+  },
+  {
+   "table": "SupplierProfile",
+   "name": "SupplierProfile_riskLevel_check",
+   "kind": "check",
+   "def": "CHECK ((\"riskLevel\" = ANY (ARRAY['LOW'::text, 'MEDIUM'::text, 'HIGH'::text])))"
+  },
+  {
+   "table": "SupplierScorecard",
+   "name": "SupplierScorecard_grade_check",
+   "kind": "check",
+   "def": "CHECK ((grade = ANY (ARRAY['A'::text, 'B'::text, 'C'::text, 'D'::text, 'F'::text])))"
+  },
+  {
+   "table": "SupplierScorecard",
+   "name": "SupplierScorecard_period_check",
+   "kind": "check",
+   "def": "CHECK ((\"periodStart\" = (date_trunc('month'::text, (\"periodStart\")::timestamp with time zone))::date))"
+  },
+  {
+   "table": "SupplierScorecard",
+   "name": "SupplierScorecard_score_check",
+   "kind": "check",
+   "def": "CHECK (((\"weightedScore\" >= (0)::numeric) AND (\"weightedScore\" <= (100)::numeric)))"
   },
   {
    "table": "UserPermissionOverride",
@@ -1311,12 +1697,12 @@
   "invoices paid more than their total": 0,
   "invoice total differs from subtotal + tax + freight": 0,
   "invoice paid amount differs from its payments": 1,
-  "orders with no lines (not draft or cancelled), outside seed and fixture orders": 0,
-  "jobs with no order and no order line": 66,
-  "stock items (coils) with no heat": 10,
+  "orders with no lines (not draft or cancelled), outside seed and fixture orders": 4,
+  "jobs with no order and no order line": 195,
+  "stock items (coils) with no heat": 11,
   "stock items with no location": 0,
   "shipments delivered with no proof of delivery name": 52,
-  "users with no home branch": 17,
+  "users with no home branch": 19,
   "invoices and credit memos with no record of who raised them, outside the demo seed": 0,
   "shipments delivered with neither a name nor a reason for none (allowed only for deliveries recorded before Phase 8)": 48,
   "dispatched shipments whose stock movements add up to more than the shipment carries": 0,

@@ -54,6 +54,7 @@ step handoffs node qa/tools/handoff-checks.mjs --strict --out "$OUT/handoff-chec
 step db-checks bash -c "node qa/tools/db-facts.mjs | sed -n '/\"checks\"/,\$p'"
 step unit bash -c "cd src/backend && npm test 2>&1 | grep -E '^not ok|^# (tests|pass|fail)'; exit \${PIPESTATUS[0]}"
 step lint bash -c "cd src/frontend && npx eslint src && echo LINT-OK"
+step api-contract bash -c "node qa/tools/api-contract.mjs --strict | tail -1"
 step build bash -c "cd src/frontend && npx vite build --outDir /tmp/steelwise-daily-build 2>&1 | tail -3"
 step controls-selftest node qa/sim/ui-controls-sweep.cjs --self-test
 step screens node qa/sim/ui-demo-sweep.cjs --app $APP --api $API --out "$OUT/ui-demo-sweep.json"
@@ -70,7 +71,7 @@ if [ -z "$QUICK" ]; then
   step build-fixtures bash -c 'qa/tools/rebuild-qa-db.sh && for f in safety people-assets exec-cq supplier-quality production-quality; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f src/backend/prisma/data-pack/$f.sql >/dev/null || exit 1; done && echo "fixtures and module packs loaded"'
   (PORT=3001 nohup qa/tools/start-qa-server.sh > "$OUT/server-3001-fixtures.log" 2>&1 &)
   wait_for $API/api/health || { echo "fixture server did not start"; tail -20 "$OUT/server-3001-fixtures.log"; }
-  for t in ui-order-flow ui-view-controls ui-floor-to-ship ui-safety ui-people-assets ui-supplier-quality ui-production-quality ui-freight-sim ui-exec-cq; do
+  for t in ui-order-flow ui-view-controls ui-readiness-tickets ui-floor-to-ship ui-safety ui-people-assets ui-supplier-quality ui-production-quality ui-freight-sim ui-exec-cq; do
     step "flow-$t" node qa/sim/$t.cjs --app $APP --api $API
   done
 fi

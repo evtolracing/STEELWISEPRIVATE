@@ -50,7 +50,7 @@ const writes = discovery.backend.endpoints.filter((e) => e.method !== 'GET' && !
 const urlOf = (e) => e.full.replace(/:[A-Za-z_]+\??/g, FAKE);
 const PARTNER = ['/api/v1/partner'];
 // Asking the assistant, pricing a basket or checking a form changes no record. These stay open to read-only roles.
-const ASK_ONLY = ['/api/auth', '/api/ai', '/api/v1/ai', '/api/pricing', '/api/pos/validation', '/api/ops-cockpit/recommendations/explain', '/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest', '/api/pos/quick-sale/lookup', '/api/pos/quick-sale/price'];
+const ASK_ONLY = ['/api/auth', '/api/ai', '/api/v1/ai', '/api/pricing', '/api/ops-cockpit/recommendations/explain', '/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest', '/api/pos/quick-sale/lookup', '/api/pos/quick-sale/price'];
 
 // 1 ─ Read-only roles change nothing
 {

@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-01T00:30:40.812Z",
-  "app": "http://localhost:5277",
-  "api": "http://localhost:3477",
-  "passed": 128,
+  "ranAt": "2026-12-07T03:20:04.484Z",
+  "app": "http://localhost:5199",
+  "api": "http://localhost:3001",
+  "passed": 127,
   "failed": 0,
   "checks": [
     {
@@ -397,11 +397,6 @@
     },
     {
       "what": "scorecards: the supplier of the failed lot shows a rejected lot this month",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "what": "scorecards: choosing another month loads that month",
       "ok": true,
       "detail": ""
     },

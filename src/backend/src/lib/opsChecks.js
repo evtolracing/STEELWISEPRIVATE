@@ -11,7 +11,11 @@ import prisma from './db.js';
 import { getSetting } from './settings.js';
 
 const tablesMissing = (e) => e?.code === 'P2021' || /does not exist/i.test(String(e?.message));
-const SCHEDULE_LATE_MINUTES = Number(process.env.SCHEDULE_LATE_MINUTES) || 30;
+// The host's own schedule (vercel.json) calls the run once a day, which every hosting plan allows, so by default
+// a run is late after 26 hours. Where the schedule is tightened (every 5 minutes on a paid plan), set
+// SCHEDULE_LATE_MINUTES to match, such as 30.
+export const SCHEDULE_LATE_DEFAULT_MINUTES = 26 * 60;
+const SCHEDULE_LATE_MINUTES = Number(process.env.SCHEDULE_LATE_MINUTES) || SCHEDULE_LATE_DEFAULT_MINUTES;
 // A shipment's invoice is raised a moment after it leaves; this long without one means it was not (Y-021).
 const UNBILLED_MINUTES = Number(process.env.SHIPPED_NOT_INVOICED_MINUTES ?? 15);
 

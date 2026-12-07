@@ -31,9 +31,13 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
   const machines = ((await api('/api/v1/dispatch/work-centers')).body?.data || []).filter((m) => m.isOnline !== false && (!m.division || m.division === 'METALS'));
   // The QA fixture branches carry the operators and stock these steps need; the demo branches (JKS and the rest,
   // which sort first) do not, so a run on them stopped at set-up.
-  const branch = branches.filter((b) => /^QA-/.test(b.code)).find((b) => machines.some((m) => m.locationId === b.id && types.some((t) => t.id === m.workCenterType)));
-  if (!branch) throw new Error('No order branch with a machine of a known type in the QA data.');
-  const type = types.find((t) => machines.some((m) => m.locationId === branch.id && m.workCenterType === t.id));
+  // A step is run by someone of the job's branch who is certified for the machine, so the branch and the kind of
+  // machine are chosen where such a person is on file (on a new fixture database QA-L01 has machines and no operators).
+  const people = (await api('/api/v1/dispatch/operators')).body?.data || [];
+  const canRun = (b, t) => machines.some((m) => m.locationId === b.id && m.workCenterType === t.id) && people.some((o) => o.homeLocationId === b.id && (o.qualifiedWorkCenterTypes || []).includes(t.id));
+  const branch = branches.filter((b) => /^QA-/.test(b.code)).find((b) => types.some((t) => canRun(b, t)));
+  if (!branch) throw new Error('No QA branch with a machine of a known type and an operator certified for it.');
+  const type = types.find((t) => canRun(branch, t));
   const customers = (await api('/api/customers?search=QA%20Customer&limit=5')).body;
   const customer = (customers?.data || customers || [])[0];
   if (!customer) throw new Error('No test customer in the QA data.');
@@ -52,6 +56,10 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
   check('set-up: the job is planned and placed on a machine', planned.status < 300 && ran.status === 200 && Boolean(step?.assignedWorkCenterId), `plan ${planned.status} run ${ran.status} ${JSON.stringify(step || planned.body).slice(0, 200)}`);
   if (!step?.assignedWorkCenterId) throw new Error(`The job was not placed: ${failed.join(' | ')}`);
   const machine = machines.find((m) => m.id === step.assignedWorkCenterId);
+  // D-009: the Operator list of a machine offered people of other branches, and the first of them was chosen;
+  // the server then refused START ("works at another branch") and the step could not be run from the screen.
+  const offered = (await api(`/api/v1/dispatch/operators?workCenterId=${machine.id}`)).body?.data || [];
+  check('the machine offers only operators who may work at its branch', offered.length > 0 && offered.every((o) => !o.homeLocationId || o.homeLocationId === branch.id), `${offered.length} offered, ${offered.filter((o) => o.homeLocationId && o.homeLocationId !== branch.id).length} from other branches`);
 
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 800, height: 720 }, deviceScaleFactor: Number(arg('scale', '1')) });

@@ -231,12 +231,12 @@ module.exports = async (s) => {
     t.check('one save was run; the other copy was turned away or given the first answer again', good(page).filter((x) => x.method === 'POST').length === 1, JSON.stringify(page.writes));
   });
 
-  await sc('MAKE', 'the bills of material screen says plainly that it is a sample and saves nothing', async (t) => {
-    const c = await ctx(P.planner); const page = await open(c, '/boms'); await settle(page, 800); const body = await text(page, 'main');
-    t.check('it says it is a sample screen', /Sample screen/.test(body) && /not connected yet/.test(body));
-    t.check('it points to the real screen', /Processing Recipes/.test(body));
-    await page.locator('main [role="button"]').first().click().catch(() => {}); await page.waitForTimeout(500);
-    t.check('nothing is sent', page.writes.length === 0);
+  // Until 2026-12-01 /boms was a sample screen. The old address now opens the real recipes screen.
+  await sc('MAKE', 'the old bills of material address opens the real recipes screen', async (t) => {
+    const c = await ctx(P.planner); const page = await open(c, '/boms'); await settle(page, 1200); const body = await text(page, 'main');
+    t.check('it lands on the real screen', pathOf(page).startsWith('/bom') && !pathOf(page).startsWith('/boms'), pathOf(page));
+    t.check('nothing on it says sample', !/Sample screen|not connected yet|example figures/i.test(body), body.slice(0, 160));
+    t.check('the page did not crash', page.errors.length === 0, page.errors[0]);
   });
 
   await sc('MAKE', 'the manufacturing lists can be read on a tablet without the page scrolling sideways', async (t) => {

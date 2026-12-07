@@ -31,7 +31,7 @@ const SHIP = { PENDING: ['On the dock', 'default'], LOADING: ['Loading', 'info']
 function WorkCenterCard({ wc, onOpenJob }) {
   const s = STATE[wc.state] || STATE.IDLE
   return (
-    <Paper variant="outlined" sx={{ p: 1.5, height: '100%', borderLeft: `5px solid ${s.border}`, opacity: wc.state === 'OFFLINE' ? 0.6 : 1 }} data-testid="twin-work-center" data-code={wc.code} data-state={wc.state}>
+    <Paper variant="outlined" sx={{ p: 1.5, height: '100%', borderLeft: `5px solid ${s.border}`, bgcolor: wc.state === 'OFFLINE' ? 'grey.100' : undefined }} data-testid="twin-work-center" data-code={wc.code} data-state={wc.state}>
       <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1}>
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="subtitle2" fontWeight={700} noWrap title={wc.name}>{wc.name}</Typography>

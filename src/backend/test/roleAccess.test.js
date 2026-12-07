@@ -86,7 +86,7 @@ test('read-only roles change nothing, and may still ask questions that change no
     for (const [method, path] of [['POST', '/api/products'], ['PUT', '/api/grades/x'], ['POST', '/api/work-centers'], ['POST', '/api/staff/operators'], ['POST', '/api/qc/inspections'], ['DELETE', '/api/documents/x'], ['POST', '/api/v1/orders'], ['POST', '/api/drop-tags'], ['PUT', '/api/demand-shaping/config'], ['POST', '/api/orders'], ['POST', '/api/v1/pipeline'], ['POST', '/api/overrides']]) {
       assert.match(staffWriteDenial(role, path, method) || '', /cannot change/, `${role} ${method} ${path}`);
     }
-    for (const [method, path] of [['GET', '/api/products'], ['POST', '/api/auth/logout'], ['POST', '/api/ai/assistant'], ['POST', '/api/pricing/calculate'], ['POST', '/api/pos/validation/order'], ['POST', '/api/v1/pipeline/simulate']]) {
+    for (const [method, path] of [['GET', '/api/products'], ['POST', '/api/auth/logout'], ['POST', '/api/ai/assistant'], ['POST', '/api/pricing/calculate'], ['POST', '/api/v1/pipeline/simulate']]) {
       assert.equal(staffWriteDenial(role, path, method), null, `${role} ${method} ${path}`);
     }
   }

@@ -45,6 +45,14 @@ const NAV_ITEMS = [
 export default function MobileRepLayout() {
   const navigate = useNavigate()
   const location = useLocation()
+
+  // Each screen names its browser tab, as the screens under the main menu do, so a rep with several tabs open
+  // (and a screen reader) can tell them apart.
+  useEffect(() => {
+    const TITLES = { '/mobile-rep': 'Sales Rep Mobile', '/mobile-rep/intake': 'Quick intake', '/mobile-rep/inventory': 'Inventory lookup', '/mobile-rep/promise': 'Delivery promise', '/mobile-rep/place-order': 'Place order' }
+    const name = TITLES[location.pathname.replace(/\/$/, '')] || 'Sales Rep Mobile'
+    document.title = `${name} · SteelWise`
+  }, [location.pathname])
   const theme = useTheme()
   const isTiny = useMediaQuery(theme.breakpoints.down('sm'))
 

@@ -578,29 +578,32 @@ router.get('/operators', async (req, res) => {
     }))
 
     // Apply filters
-    let filtered = allOperators
-
-    // Resolve the work center type for filtering
+    // Resolve the work center's type and branch for filtering
     let resolvedType = workCenterType || null
-    if (!resolvedType && workCenterId) {
+    let atBranch = allOperators
+    if (workCenterId) {
       const wc = await prisma.workCenter.findUnique({
         where: { id: workCenterId },
-        select: { type: true },
+        select: { type: true, locationId: true },
       })
-      resolvedType = wc?.type || null
+      if (!resolvedType) resolvedType = wc?.type || null
+      // A step is worked by people of the job's branch (lib/productionRules.js refuses anyone else at start), so a
+      // machine's list offers only them. Someone with no home branch on file may work anywhere, as at start.
+      if (wc?.locationId) atBranch = allOperators.filter((op) => !op.homeLocationId || op.homeLocationId === wc.locationId)
     }
 
+    let filtered = atBranch
     if (resolvedType) {
-      filtered = allOperators.filter((op) =>
+      filtered = atBranch.filter((op) =>
         op.qualifiedWorkCenterTypes.includes(resolvedType)
       )
     }
 
-    // If nothing matched, every operator is listed so the screen can still be used, each marked as not certified
-    // for this type so nobody is mistaken for a certified operator.
+    // If nothing matched, every operator of the branch is listed so the screen can still be used, each marked as
+    // not certified for this type so nobody is mistaken for a certified operator.
     const certified = (op) => !resolvedType || op.qualifiedWorkCenterTypes.includes(resolvedType)
     if (filtered.length === 0) {
-      filtered = allOperators
+      filtered = atBranch
     }
     filtered = filtered.map((op) => ({ ...op, certified: certified(op) }))
 

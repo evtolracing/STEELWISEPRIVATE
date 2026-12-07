@@ -25,12 +25,15 @@ function InviteDialog({ open, invite, onClose, onSaved, locations: loaded }) {
   useEffect(() => {
     if (!open) return
     setError(null)
+    // The form is filled at once, so what is typed while the lists load is kept (D-013). The lists then only add the
+    // worker and the host, and only where the person has not already picked one.
+    setForm(invite ? {
+      ...BLANK, ...invite, worker: null, host: null,
+      expectedArrival: local(invite.expectedArrival), expectedDeparture: local(invite.expectedDeparture), email: invite.email || '', phone: invite.phone || '', purpose: invite.purpose || '', notes: invite.notes || '', visitorCompany: invite.visitorCompany || '',
+    } : { ...BLANK, locationId: locations[0]?.id || '' })
     Promise.all([contractors.workers(), contractors.hosts()]).then(([w, h]) => {
       setWorkers(w); setHosts(h)
-      setForm(invite ? {
-        ...BLANK, ...invite, worker: w.find((x) => x.id === invite.workerId) || null, host: h.find((x) => x.id === invite.hostUserId) || null,
-        expectedArrival: local(invite.expectedArrival), expectedDeparture: local(invite.expectedDeparture), email: invite.email || '', phone: invite.phone || '', purpose: invite.purpose || '', notes: invite.notes || '', visitorCompany: invite.visitorCompany || '',
-      } : { ...BLANK, locationId: locations[0]?.id || '' })
+      if (invite) setForm((f) => ({ ...f, worker: f.worker || w.find((x) => x.id === invite.workerId) || null, host: f.host || h.find((x) => x.id === invite.hostUserId) || null }))
     }).catch((e) => setError(errorText(e, 'Could not load workers and hosts')))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, invite, loaded])

@@ -10,6 +10,7 @@ import {
 } from '@mui/material'
 import { Save, Refresh } from '@mui/icons-material'
 import client from '../../api/client'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const errorText = (e, fallback) => e?.response?.data?.error || fallback
 const fmt = (n, unit) => (unit === 'lb' ? `${Math.round(Number(n) || 0).toLocaleString()} lb` : `$${Math.round(Number(n) || 0).toLocaleString()}`)
@@ -240,7 +241,7 @@ export default function ForecastExplorer() {
                   </TableHead>
                   <TableBody>
                     {data.series.map((s) => (
-                      <TableRow key={s.key} hover selected={s.key === selected} sx={{ cursor: 'pointer' }} onClick={() => setSelected(s.key)}>
+                      <TableRow tabIndex={0} onKeyDown={activateOnKey} key={s.key} hover selected={s.key === selected} sx={{ cursor: 'pointer' }} onClick={() => setSelected(s.key)}>
                         <TableCell>{s.label}</TableCell>
                         <TableCell><Chip size="small" color={METHOD_COLOR[s.method]} label={s.methodLabel} /></TableCell>
                         <TableCell align="right">{fmt(s.last13Weeks, data.unit)}</TableCell>
@@ -265,7 +266,7 @@ export default function ForecastExplorer() {
             <TableHead><TableRow><TableCell>Saved</TableCell><TableCell>By</TableCell><TableCell>Forecast by</TableCell><TableCell>Measure</TableCell><TableCell>Horizon</TableCell><TableCell align="right">Forecast total</TableCell><TableCell>Note</TableCell></TableRow></TableHead>
             <TableBody>
               {snapshots.map((s) => (
-                <TableRow key={s.id} hover sx={{ cursor: 'pointer' }} onClick={() => setOpenSnap(s.id)}>
+                <TableRow tabIndex={0} onKeyDown={activateOnKey} key={s.id} hover sx={{ cursor: 'pointer' }} onClick={() => setOpenSnap(s.id)}>
                   <TableCell>{new Date(s.createdAt).toLocaleString()}</TableCell><TableCell>{s.createdBy || ''}</TableCell>
                   <TableCell>{s.groupBy}</TableCell><TableCell>{s.measure === 'weight' ? 'Pounds' : 'Dollars'}</TableCell><TableCell>{s.horizon}</TableCell>
                   <TableCell align="right">{fmt(s.forecastTotal, s.unit)}</TableCell><TableCell>{s.note || ''}</TableCell>

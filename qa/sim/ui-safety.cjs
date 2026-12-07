@@ -166,8 +166,14 @@ let current = null;
   await page.getByText(`EW-9 shear bay ${stamp}`).first().click();
   await page.waitForURL(/\/safety\/inspections\/[0-9a-f-]{36}$/);
   const inspectionId = page.url().split('/').pop();
+  // D-020: answers marked before Start must survive the reload that Start causes.
+  await page.getByRole('button', { name: 'Mark the rest pass' }).first().click();
   await press(page, 'Start');
   await settle();
+  await page.getByText('Inspection started.').first().waitFor().catch(() => {});
+  await page.waitForTimeout(800);
+  const kept = await page.getByText(/\d+ of \d+ answered/).first().innerText().catch(() => '');
+  check('answers marked before Start are still there after it (D-020)', /^(\d+) of \1 answered$/.test(kept.trim()), kept);
   await page.getByRole('button', { name: 'Mark the rest pass' }).first().click();
   await page.getByRole('group', { name: 'Answer for 1.3' }).getByRole('button', { name: 'Fail' }).click();
   await field(page, 'Defect found at 1.3').fill(`Left nozzle flow weak ${stamp}`);

@@ -6,7 +6,8 @@
 // if a screen shows sample, demo or mock wording, if the browser logs an error, or if a call to
 // these two APIs fails.
 //   node qa/sim/ui-supplier-quality.cjs --app http://localhost:5277 --api http://localhost:3477
-// The QA database needs receipts from suppliers and the data pack (prisma/data-pack/supplier-quality.sql).
+// The QA database needs the data pack (prisma/data-pack/supplier-quality.sql); the run receives its own stock
+// when fewer than three receipts are waiting.
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
@@ -122,6 +123,22 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await clean('suppliers');
 
     // ── Inbound receiving ──────────────────────────────────────────────────────────────────────
+    // The run brings its own receipts when the database has too few (D-009: the nightly fixture data has one), by
+    // receiving stock the way the dock does: against a heat whose mill is on file, at a QA branch.
+    {
+      const free = (r) => r.itemStatus === 'AVAILABLE' && r.thicknessIn > 0 && r.unit === 'LB';
+      const have = (await api(`${SQ}/receipts?days=90&state=AWAITING&limit=60`)).data.filter(free).length;
+      if (have < 3) {
+        const at = ((await api('/coils?search=QA-&limit=50')) || []).find((c) => c.coilNumber?.startsWith('QA-') && c.locationId);
+        const suppliers = new Set(((await api(`${SQ}/suppliers?limit=200`)).data || []).map((x) => x.id));
+        const heats = await api('/heats?limit=200');
+        const heat = (heats.data || heats || []).find((h) => suppliers.has(h.millId) && h.grade?.code);
+        if (!at || !heat) throw new Error('No QA branch or no heat from a mill on file to receive against');
+        for (let i = have; i < 3; i += 1) {
+          await api('/inventory/receipts', 'POST', { coilNumber: `QA-SQ-${Date.now().toString(36).toUpperCase()}${i}`, form: 'PLATE', heatNumber: heat.heatNumber, gradeCode: heat.grade.code, thicknessIn: 0.5, widthIn: 48, lengthIn: 96, weightLb: 2000, locationId: at.locationId, notes: 'QA: receipt for the supplier quality walk-through' });
+        }
+      }
+    }
     await open('/sqm/receiving', 'Inbound Receiving');
     await noBanner('receiving');
     let receipts = await api(`${SQ}/receipts?days=30&state=AWAITING&limit=25`);

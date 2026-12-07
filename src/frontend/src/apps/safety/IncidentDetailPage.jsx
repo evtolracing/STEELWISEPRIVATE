@@ -15,6 +15,7 @@ import {
   FormDialog,
 } from './safetyCommon'
 import { IncidentForm } from './IncidentsPage'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const NEXT = {
   DRAFT: [['SUBMITTED', 'Submit']],
@@ -247,7 +248,7 @@ export default function IncidentDetailPage() {
                   <TableHead><TableRow><TableCell>Number</TableCell><TableCell>Action</TableCell><TableCell>Owner</TableCell><TableCell>Due</TableCell><TableCell>Status</TableCell></TableRow></TableHead>
                   <TableBody>
                     {i.capas.map((c) => (
-                      <TableRow key={c.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/safety/capa?open=${c.id}`)}>
+                      <TableRow tabIndex={0} onKeyDown={activateOnKey} key={c.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/safety/capa?open=${c.id}`)}>
                         <TableCell>{c.capaNumber}</TableCell><TableCell>{c.title}</TableCell><TableCell>{c.assignedToName}</TableCell><TableCell>{day(c.dueDate)}</TableCell><TableCell><StatusChip value={c.status} /></TableCell>
                       </TableRow>
                     ))}

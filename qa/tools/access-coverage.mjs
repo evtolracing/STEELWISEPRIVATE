@@ -19,6 +19,7 @@ const OPEN_ON_PURPOSE = [
   ['/api/grades', 'checked inside the handler: managers, inventory manager, buyer, quality manager'],
   ['/api/products', 'checked inside the handler: managers, inventory manager, buyer; list price needs a manager'],
   ['/api/overrides', 'checked inside the handler: a price override is requested by sales and approved by a manager'],
+  ['/api/contractors', 'checked inside the handler: the registry needs the Contractors pages; any staff member may announce a visit and run the kiosk at their own branches (security sweep section 21)'],
   ['/api/documents/upload', 'any staff member may attach a document; deleting one has a rule'],
   ['/api/documents/upload-multiple', 'any staff member may attach a document; deleting one has a rule'],
 ];

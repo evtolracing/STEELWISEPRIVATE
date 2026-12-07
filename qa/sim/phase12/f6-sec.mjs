@@ -139,7 +139,16 @@ export default async function run(c) {
     const { execSync } = await import('node:child_process');
     const tracked = execSync('git ls-files', { cwd: c.root }).toString().split('\n');
     ok('no .env file with values is tracked', tracked.filter((f) => /(^|\/)\.env(\.|$)/.test(f) && !/example|sample|template/.test(f)).length === 0, tracked.filter((f) => /(^|\/)\.env/.test(f)).join(','));
-    const hits = execSync('git grep -nIE "(postgres(ql)?://[a-zA-Z0-9_]+:[^@$ {<]{8,}@(?!localhost|127\\.0\\.0\\.1)|sk-[A-Za-z0-9]{32,}|eyJhbGciOi[A-Za-z0-9_-]{40,}\\.[A-Za-z0-9_-]{40,})" -P -- . ":!qa/results" ":!*.lock" ":!package-lock.json" || true', { cwd: c.root, maxBuffer: 1e7 }).toString().trim().split('\n').filter(Boolean);
+    // 2026-12-06: this search never ran. It was given -E and -P together with -P after the pattern, git stopped with
+    // "unable to resolve revision", and "|| true" turned that into no hits. It now runs as one Perl pattern, and a
+    // search that does not run is a failure. A placeholder in square brackets ([YOUR-PASSWORD]) is not a password.
+    const { spawnSync } = await import('node:child_process');
+    const SECRET = '(postgres(ql)?://[a-zA-Z0-9_]+:[^@$ {<\\[]{8,}@(?!localhost|127\\.0\\.0\\.1)|sk-[A-Za-z0-9]{32,}|eyJhbGciOi[A-Za-z0-9_-]{40,}\\.[A-Za-z0-9_-]{40,})';
+    const scan = spawnSync('git', ['grep', '-nIP', '-e', SECRET, '--', '.', ':!qa/results', ':!*.lock', ':!package-lock.json'], { cwd: c.root, maxBuffer: 1e7 });
+    ok('the search of the repository for secrets ran', scan.status === 0 || scan.status === 1, `git grep ended with ${scan.status}: ${String(scan.stderr || '').slice(0, 200)}`);
+    const probe = spawnSync('git', ['grep', '-cIP', '-e', '(?!x)QA-NOT-A-REAL', '--', 'qa/sim/phase12/f6-sec.mjs'], { cwd: c.root });
+    ok('and it can find what it looks for (the pattern form is understood by this git)', probe.status === 0, `git grep ended with ${probe.status}: ${String(probe.stderr || '').slice(0, 200)}`);
+    const hits = String(scan.stdout || '').trim().split('\n').filter(Boolean);
     ok('no connection string with a password to a remote host, API key or long-lived token is in the repository', hits.length === 0, hits.slice(0, 3).map((h) => h.slice(0, 80)).join(' | '));
   });
 

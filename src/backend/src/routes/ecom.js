@@ -11,6 +11,8 @@
  *   POST /api/ecom/cart/validate
  *   POST /api/ecom/checkout/submit          → online order inbox
  *   POST /api/ecom/checkout/quote           → online order inbox, flagged as a quote request
+ *   POST /api/ecom/promise/evaluate         can this ship on the day asked for (server clock, saved cut-off rule)
+ *   POST /api/ecom/fulfillment-overrides    staff: record that the suggested branch was not taken
  *
  * Store catalog admin (visibility and listing details), mounted at /api/admin/catalog:
  *   GET   /                                  ?division=&visibleOnly=
@@ -25,6 +27,7 @@ import { compareBranches } from '../lib/branchComparison.js';
 import { branchCutoffRules } from './onlineSettings.js';
 import { isCustomerLogin, requireLinkedCustomer } from '../lib/customerScope.js';
 import { customerPriceLevel } from '../lib/customerPricing.js';
+import { evaluatePromise, overrideInput } from '../lib/promise.js';
 
 // A customer login always orders for its own account, under its own name.
 const checkoutPayload = (req) => {
@@ -94,6 +97,27 @@ router.post('/branch-comparison', wrap('compare branches', async (req) => {
 }));
 router.get('/cutoff-rules', wrap('load cut-off rules', async () => ({ data: await branchCutoffRules() })));
 router.get('/cutoff-rules/:locationId', wrap('load cut-off rules', async (req) => ({ data: (await branchCutoffRules(req.params.locationId))[0] || null })));
+// The ship-date promise: worked out here, on the server's clock, from the branch's saved cut-off rule.
+router.post('/promise/evaluate', wrap('check the ship date', async (req) => {
+  const { locationId, division, requestedShipDate, itemsSummary } = req.body || {};
+  if (!locationId) return { status: 400, error: 'Pick a branch first' };
+  if (requestedShipDate && !/^\d{4}-\d{2}-\d{2}$/.test(String(requestedShipDate))) return { status: 400, error: 'The ship date must be a day such as 2026-12-31' };
+  const [rule] = await branchCutoffRules(locationId);
+  return { data: evaluatePromise(rule || null, { division, requestedShipDate, itemsSummary }) };
+}));
+// A clerk chose a branch other than the suggested one: kept in the audit log with who and why.
+router.post('/fulfillment-overrides', wrap('record the branch choice', async (req) => {
+  if (isCustomerLogin(req.user)) return { status: 403, error: 'Only staff record a branch choice' };
+  const input = overrideInput(req.body);
+  if (input.error) return { status: 400, error: input.error };
+  const row = await prisma.auditLog.create({
+    data: {
+      category: 'WORKFLOW', eventType: 'FULFILLMENT_BRANCH_OVERRIDE', severity: 'INFO', action: 'CREATE', userId: req.user?.id || null,
+      resourceType: 'Order', resourceId: input.data.orderId, details: { ...input.data, by: req.user?.email || null },
+    },
+  });
+  return { data: { id: row.id, recordedAt: row.timestamp }, success: true };
+}));
 router.get('/catalog', wrap('search catalog', (req) => store.searchCatalog(req.query)));
 router.get('/catalog/divisions', wrap('load divisions', async () => {
   const { facets } = await store.searchCatalog({ limit: 1 });

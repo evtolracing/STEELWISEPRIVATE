@@ -1,9 +1,9 @@
 {
- "at": "2026-11-20T11:16:33.869Z",
+ "at": "2026-12-07T02:19:46.951Z",
  "base": "http://localhost:3011",
  "scenarios": 106,
  "passed": 106,
- "checks": 494,
+ "checks": 502,
  "groups": {
   "Purchasing and replenishment": {
    "scenarios": 16,
@@ -38,7 +38,7 @@
   "Concurrency, security and recovery": {
    "scenarios": 17,
    "passed": 17,
-   "checks": 140
+   "checks": 148
   }
  },
  "results": [
@@ -64,7 +64,7 @@
     }
    ],
    "pass": true,
-   "ms": 51
+   "ms": 40
   },
   {
    "group": "Purchasing and replenishment",
@@ -80,7 +80,7 @@
     }
    ],
    "pass": true,
-   "ms": 9
+   "ms": 6
   },
   {
    "group": "Purchasing and replenishment",
@@ -100,7 +100,7 @@
     }
    ],
    "pass": true,
-   "ms": 88
+   "ms": 57
   },
   {
    "group": "Purchasing and replenishment",
@@ -120,7 +120,7 @@
     }
    ],
    "pass": true,
-   "ms": 67
+   "ms": 35
   },
   {
    "group": "Purchasing and replenishment",
@@ -136,7 +136,7 @@
     }
    ],
    "pass": true,
-   "ms": 40
+   "ms": 25
   },
   {
    "group": "Purchasing and replenishment",
@@ -172,7 +172,7 @@
     }
    ],
    "pass": true,
-   "ms": 85
+   "ms": 47
   },
   {
    "group": "Purchasing and replenishment",
@@ -188,7 +188,7 @@
     }
    ],
    "pass": true,
-   "ms": 107
+   "ms": 57
   },
   {
    "group": "Purchasing and replenishment",
@@ -224,7 +224,7 @@
     }
    ],
    "pass": true,
-   "ms": 98
+   "ms": 54
   },
   {
    "group": "Purchasing and replenishment",
@@ -244,7 +244,7 @@
     }
    ],
    "pass": true,
-   "ms": 99
+   "ms": 49
   },
   {
    "group": "Purchasing and replenishment",
@@ -264,7 +264,7 @@
     }
    ],
    "pass": true,
-   "ms": 103
+   "ms": 64
   },
   {
    "group": "Purchasing and replenishment",
@@ -280,7 +280,7 @@
     }
    ],
    "pass": true,
-   "ms": 62
+   "ms": 45
   },
   {
    "group": "Purchasing and replenishment",
@@ -304,7 +304,7 @@
     }
    ],
    "pass": true,
-   "ms": 113
+   "ms": 69
   },
   {
    "group": "Purchasing and replenishment",
@@ -320,7 +320,7 @@
     }
    ],
    "pass": true,
-   "ms": 82
+   "ms": 50
   },
   {
    "group": "Purchasing and replenishment",
@@ -336,7 +336,7 @@
     }
    ],
    "pass": true,
-   "ms": 66
+   "ms": 34
   },
   {
    "group": "Purchasing and replenishment",
@@ -356,7 +356,7 @@
     }
    ],
    "pass": true,
-   "ms": 119
+   "ms": 64
   },
   {
    "group": "Purchasing and replenishment",
@@ -376,7 +376,7 @@
     }
    ],
    "pass": true,
-   "ms": 17
+   "ms": 11
   },
   {
    "group": "Receiving and putaway",
@@ -412,7 +412,7 @@
     }
    ],
    "pass": true,
-   "ms": 32
+   "ms": 34
   },
   {
    "group": "Receiving and putaway",
@@ -428,7 +428,7 @@
     }
    ],
    "pass": true,
-   "ms": 38
+   "ms": 21
   },
   {
    "group": "Receiving and putaway",
@@ -452,7 +452,7 @@
     }
    ],
    "pass": true,
-   "ms": 38
+   "ms": 20
   },
   {
    "group": "Receiving and putaway",
@@ -468,7 +468,7 @@
     }
    ],
    "pass": true,
-   "ms": 17
+   "ms": 11
   },
   {
    "group": "Receiving and putaway",
@@ -484,7 +484,7 @@
     }
    ],
    "pass": true,
-   "ms": 39
+   "ms": 23
   },
   {
    "group": "Receiving and putaway",
@@ -512,7 +512,7 @@
     }
    ],
    "pass": true,
-   "ms": 31
+   "ms": 23
   },
   {
    "group": "Receiving and putaway",
@@ -536,7 +536,7 @@
     }
    ],
    "pass": true,
-   "ms": 42
+   "ms": 19
   },
   {
    "group": "Receiving and putaway",
@@ -556,7 +556,7 @@
     }
    ],
    "pass": true,
-   "ms": 102
+   "ms": 43
   },
   {
    "group": "Receiving and putaway",
@@ -572,7 +572,7 @@
     }
    ],
    "pass": true,
-   "ms": 91
+   "ms": 50
   },
   {
    "group": "Receiving and putaway",
@@ -592,7 +592,7 @@
     }
    ],
    "pass": true,
-   "ms": 32
+   "ms": 15
   },
   {
    "group": "Receiving and putaway",
@@ -616,7 +616,7 @@
     }
    ],
    "pass": true,
-   "ms": 185
+   "ms": 94
   },
   {
    "group": "Receiving and putaway",
@@ -636,7 +636,7 @@
     }
    ],
    "pass": true,
-   "ms": 65
+   "ms": 41
   },
   {
    "group": "Receiving and putaway",
@@ -680,7 +680,7 @@
     }
    ],
    "pass": true,
-   "ms": 60
+   "ms": 41
   },
   {
    "group": "Receiving and putaway",
@@ -708,7 +708,7 @@
     }
    ],
    "pass": true,
-   "ms": 31
+   "ms": 19
   },
   {
    "group": "Receiving and putaway",
@@ -724,7 +724,7 @@
     }
    ],
    "pass": true,
-   "ms": 27
+   "ms": 16
   },
   {
    "group": "Receiving and putaway",
@@ -764,7 +764,7 @@
     }
    ],
    "pass": true,
-   "ms": 289
+   "ms": 151
   },
   {
    "group": "Reservations, allocation and picking",
@@ -792,7 +792,7 @@
     }
    ],
    "pass": true,
-   "ms": 107
+   "ms": 57
   },
   {
    "group": "Reservations, allocation and picking",
@@ -808,7 +808,7 @@
     }
    ],
    "pass": true,
-   "ms": 94
+   "ms": 53
   },
   {
    "group": "Reservations, allocation and picking",
@@ -824,7 +824,7 @@
     }
    ],
    "pass": true,
-   "ms": 87
+   "ms": 47
   },
   {
    "group": "Reservations, allocation and picking",
@@ -840,7 +840,7 @@
     }
    ],
    "pass": true,
-   "ms": 82
+   "ms": 55
   },
   {
    "group": "Reservations, allocation and picking",
@@ -856,7 +856,7 @@
     }
    ],
    "pass": true,
-   "ms": 157
+   "ms": 84
   },
   {
    "group": "Reservations, allocation and picking",
@@ -872,7 +872,7 @@
     }
    ],
    "pass": true,
-   "ms": 154
+   "ms": 88
   },
   {
    "group": "Reservations, allocation and picking",
@@ -900,7 +900,7 @@
     }
    ],
    "pass": true,
-   "ms": 173
+   "ms": 95
   },
   {
    "group": "Reservations, allocation and picking",
@@ -924,7 +924,7 @@
     }
    ],
    "pass": true,
-   "ms": 145
+   "ms": 80
   },
   {
    "group": "Reservations, allocation and picking",
@@ -952,7 +952,7 @@
     }
    ],
    "pass": true,
-   "ms": 162
+   "ms": 84
   },
   {
    "group": "Reservations, allocation and picking",
@@ -980,7 +980,7 @@
     }
    ],
    "pass": true,
-   "ms": 177
+   "ms": 97
   },
   {
    "group": "Reservations, allocation and picking",
@@ -996,7 +996,7 @@
     }
    ],
    "pass": true,
-   "ms": 88
+   "ms": 55
   },
   {
    "group": "Reservations, allocation and picking",
@@ -1012,7 +1012,7 @@
     }
    ],
    "pass": true,
-   "ms": 124
+   "ms": 71
   },
   {
    "group": "Reservations, allocation and picking",
@@ -1040,7 +1040,7 @@
     }
    ],
    "pass": true,
-   "ms": 249
+   "ms": 146
   },
   {
    "group": "Reservations, allocation and picking",
@@ -1056,7 +1056,7 @@
     }
    ],
    "pass": true,
-   "ms": 132
+   "ms": 83
   },
   {
    "group": "Reservations, allocation and picking",
@@ -1088,7 +1088,7 @@
     }
    ],
    "pass": true,
-   "ms": 334
+   "ms": 196
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1120,7 +1120,7 @@
     }
    ],
    "pass": true,
-   "ms": 123
+   "ms": 96
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1160,7 +1160,7 @@
     }
    ],
    "pass": true,
-   "ms": 126
+   "ms": 95
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1200,7 +1200,7 @@
     }
    ],
    "pass": true,
-   "ms": 81
+   "ms": 45
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1216,7 +1216,7 @@
     }
    ],
    "pass": true,
-   "ms": 43
+   "ms": 28
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1232,7 +1232,7 @@
     }
    ],
    "pass": true,
-   "ms": 112
+   "ms": 52
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1260,7 +1260,7 @@
     }
    ],
    "pass": true,
-   "ms": 156
+   "ms": 110
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1288,7 +1288,7 @@
     }
    ],
    "pass": true,
-   "ms": 255
+   "ms": 187
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1312,7 +1312,7 @@
     }
    ],
    "pass": true,
-   "ms": 164
+   "ms": 78
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1344,7 +1344,7 @@
     }
    ],
    "pass": true,
-   "ms": 81
+   "ms": 54
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1360,7 +1360,7 @@
     }
    ],
    "pass": true,
-   "ms": 84
+   "ms": 68
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1392,7 +1392,7 @@
     }
    ],
    "pass": true,
-   "ms": 140
+   "ms": 99
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1408,7 +1408,7 @@
     }
    ],
    "pass": true,
-   "ms": 39
+   "ms": 23
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1424,7 +1424,7 @@
     }
    ],
    "pass": true,
-   "ms": 78
+   "ms": 51
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1440,7 +1440,7 @@
     }
    ],
    "pass": true,
-   "ms": 93
+   "ms": 46
   },
   {
    "group": "Consumption, remnants and scrap",
@@ -1480,7 +1480,7 @@
     }
    ],
    "pass": true,
-   "ms": 227
+   "ms": 159
   },
   {
    "group": "Interbranch transfers",
@@ -1491,7 +1491,7 @@
      "ok": true
     },
     {
-     "what": "item a83d6b: at L1, all of it in transit, none on sale",
+     "what": "item c63fdb: at L1, all of it in transit, none on sale",
      "ok": true
     },
     {
@@ -1499,7 +1499,7 @@
      "ok": true
     },
     {
-     "what": "item fec3b3: at L1, all of it in transit, none on sale",
+     "what": "item 0c93f4: at L1, all of it in transit, none on sale",
      "ok": true
     },
     {
@@ -1507,7 +1507,7 @@
      "ok": true
     },
     {
-     "what": "item 7f10d2: at L1, all of it in transit, none on sale",
+     "what": "item 68142a: at L1, all of it in transit, none on sale",
      "ok": true
     },
     {
@@ -1524,7 +1524,7 @@
     }
    ],
    "pass": true,
-   "ms": 140
+   "ms": 86
   },
   {
    "group": "Interbranch transfers",
@@ -1552,7 +1552,7 @@
     }
    ],
    "pass": true,
-   "ms": 112
+   "ms": 67
   },
   {
    "group": "Interbranch transfers",
@@ -1584,7 +1584,7 @@
     }
    ],
    "pass": true,
-   "ms": 119
+   "ms": 82
   },
   {
    "group": "Interbranch transfers",
@@ -1620,7 +1620,7 @@
     }
    ],
    "pass": true,
-   "ms": 132
+   "ms": 85
   },
   {
    "group": "Interbranch transfers",
@@ -1636,7 +1636,7 @@
     }
    ],
    "pass": true,
-   "ms": 130
+   "ms": 69
   },
   {
    "group": "Interbranch transfers",
@@ -1676,7 +1676,7 @@
     }
    ],
    "pass": true,
-   "ms": 170
+   "ms": 93
   },
   {
    "group": "Interbranch transfers",
@@ -1696,7 +1696,7 @@
     }
    ],
    "pass": true,
-   "ms": 89
+   "ms": 52
   },
   {
    "group": "Interbranch transfers",
@@ -1712,7 +1712,7 @@
     }
    ],
    "pass": true,
-   "ms": 91
+   "ms": 50
   },
   {
    "group": "Interbranch transfers",
@@ -1728,7 +1728,7 @@
     }
    ],
    "pass": true,
-   "ms": 89
+   "ms": 50
   },
   {
    "group": "Interbranch transfers",
@@ -1756,7 +1756,7 @@
     }
    ],
    "pass": true,
-   "ms": 99
+   "ms": 60
   },
   {
    "group": "Interbranch transfers",
@@ -1772,7 +1772,7 @@
     }
    ],
    "pass": true,
-   "ms": 88
+   "ms": 59
   },
   {
    "group": "Interbranch transfers",
@@ -1804,7 +1804,7 @@
     }
    ],
    "pass": true,
-   "ms": 298
+   "ms": 220
   },
   {
    "group": "Interbranch transfers",
@@ -1832,7 +1832,7 @@
     }
    ],
    "pass": true,
-   "ms": 118
+   "ms": 62
   },
   {
    "group": "Interbranch transfers",
@@ -1852,7 +1852,7 @@
     }
    ],
    "pass": true,
-   "ms": 255
+   "ms": 146
   },
   {
    "group": "Interbranch transfers",
@@ -1880,7 +1880,7 @@
     }
    ],
    "pass": true,
-   "ms": 94
+   "ms": 52
   },
   {
    "group": "Interbranch transfers",
@@ -1904,7 +1904,7 @@
     }
    ],
    "pass": true,
-   "ms": 130
+   "ms": 70
   },
   {
    "group": "Interbranch transfers",
@@ -1924,7 +1924,7 @@
     }
    ],
    "pass": true,
-   "ms": 103
+   "ms": 63
   },
   {
    "group": "Returns, counts and adjustments",
@@ -1956,7 +1956,7 @@
     }
    ],
    "pass": true,
-   "ms": 292
+   "ms": 222
   },
   {
    "group": "Returns, counts and adjustments",
@@ -1984,7 +1984,7 @@
     }
    ],
    "pass": true,
-   "ms": 332
+   "ms": 258
   },
   {
    "group": "Returns, counts and adjustments",
@@ -2016,7 +2016,7 @@
     }
    ],
    "pass": true,
-   "ms": 314
+   "ms": 236
   },
   {
    "group": "Returns, counts and adjustments",
@@ -2032,7 +2032,7 @@
     }
    ],
    "pass": true,
-   "ms": 250
+   "ms": 176
   },
   {
    "group": "Returns, counts and adjustments",
@@ -2064,7 +2064,7 @@
     }
    ],
    "pass": true,
-   "ms": 57
+   "ms": 40
   },
   {
    "group": "Returns, counts and adjustments",
@@ -2080,7 +2080,7 @@
     }
    ],
    "pass": true,
-   "ms": 41
+   "ms": 28
   },
   {
    "group": "Returns, counts and adjustments",
@@ -2108,7 +2108,7 @@
     }
    ],
    "pass": true,
-   "ms": 51
+   "ms": 41
   },
   {
    "group": "Returns, counts and adjustments",
@@ -2136,7 +2136,7 @@
     }
    ],
    "pass": true,
-   "ms": 45
+   "ms": 32
   },
   {
    "group": "Returns, counts and adjustments",
@@ -2152,7 +2152,7 @@
     }
    ],
    "pass": true,
-   "ms": 101
+   "ms": 93
   },
   {
    "group": "Returns, counts and adjustments",
@@ -2168,7 +2168,7 @@
     }
    ],
    "pass": true,
-   "ms": 30
+   "ms": 21
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2196,7 +2196,7 @@
     }
    ],
    "pass": true,
-   "ms": 105
+   "ms": 57
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2228,7 +2228,7 @@
     }
    ],
    "pass": true,
-   "ms": 82
+   "ms": 52
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2256,7 +2256,7 @@
     }
    ],
    "pass": true,
-   "ms": 81
+   "ms": 48
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2272,7 +2272,7 @@
     }
    ],
    "pass": true,
-   "ms": 95
+   "ms": 60
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2300,7 +2300,7 @@
     }
    ],
    "pass": true,
-   "ms": 123
+   "ms": 81
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2328,7 +2328,7 @@
     }
    ],
    "pass": true,
-   "ms": 94
+   "ms": 60
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2356,7 +2356,7 @@
     }
    ],
    "pass": true,
-   "ms": 88
+   "ms": 64
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2368,18 +2368,18 @@
     }
    ],
    "pass": true,
-   "ms": 65
+   "ms": 45
   },
   {
    "group": "Concurrency, security and recovery",
    "name": "bad input to the stock routes is answered with a 4xx, never a server error",
    "asserts": [
     {
-     "what": "POST /api/inventory/transfers {\"toLocationId\":\"069084e6-cce2-4fee-a7c4: 400",
+     "what": "POST /api/inventory/transfers {\"toLocationId\":\"c4bb1dc6-6cca-43fd-a6ec: 400",
      "ok": true
     },
     {
-     "what": "POST /api/inventory/transfers {\"toLocationId\":42,\"coilIds\":[\"5edf3d90-: 400",
+     "what": "POST /api/inventory/transfers {\"toLocationId\":42,\"coilIds\":[\"cef31b2d-: 400",
      "ok": true
     },
     {
@@ -2387,7 +2387,7 @@
      "ok": true
     },
     {
-     "what": "POST /api/inventory/transfers/nope/settle {\"coilId\":\"5edf3d90-f161-4a9e-8237-7491b: 404",
+     "what": "POST /api/inventory/transfers/nope/settle {\"coilId\":\"cef31b2d-f5eb-4341-a023-6d490: 404",
      "ok": true
     },
     {
@@ -2403,19 +2403,19 @@
      "ok": true
     },
     {
-     "what": "POST /api/inventory/receipts {\"coilNumber\":\"RC-MWOVVNZ4-192\",\"form\":\": 400",
+     "what": "POST /api/inventory/receipts {\"coilNumber\":\"RC-MXCN6Y7O-192\",\"form\":\": 400",
      "ok": true
     },
     {
-     "what": "POST /api/inventory/adjust {\"coilId\":\"5edf3d90-f161-4a9e-8237-7491b: 400",
+     "what": "POST /api/inventory/adjust {\"coilId\":\"cef31b2d-f5eb-4341-a023-6d490: 400",
      "ok": true
     },
     {
-     "what": "POST /api/inventory/adjust {\"coilId\":\"5edf3d90-f161-4a9e-8237-7491b: 400",
+     "what": "POST /api/inventory/adjust {\"coilId\":\"cef31b2d-f5eb-4341-a023-6d490: 400",
      "ok": true
     },
     {
-     "what": "POST /api/coils/5edf3d90-f161-4a9e-8237-7491b5395c4d/hold {\"holdType\":\"NOPE\",\"holdReason\":\"x\"}: 400",
+     "what": "POST /api/coils/cef31b2d-f5eb-4341-a023-6d4905b5e4e6/hold {\"holdType\":\"NOPE\",\"holdReason\":\"x\"}: 400",
      "ok": true
     },
     {
@@ -2427,7 +2427,7 @@
      "ok": true
     },
     {
-     "what": "POST /api/inventory/transfer {\"coilId\":\"5edf3d90-f161-4a9e-8237-7491b: 400",
+     "what": "POST /api/inventory/transfer {\"coilId\":\"cef31b2d-f5eb-4341-a023-6d490: 400",
      "ok": true
     },
     {
@@ -2436,7 +2436,7 @@
     }
    ],
    "pass": true,
-   "ms": 125
+   "ms": 84
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2456,7 +2456,7 @@
     }
    ],
    "pass": true,
-   "ms": 219
+   "ms": 128
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2488,7 +2488,7 @@
     }
    ],
    "pass": true,
-   "ms": 215
+   "ms": 159
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2504,7 +2504,7 @@
     }
    ],
    "pass": true,
-   "ms": 187
+   "ms": 160
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2525,10 +2525,42 @@
     {
      "what": "no balance moved",
      "ok": true
+    },
+    {
+     "what": "/api/v1/inventory: 410 retired, and it says where the real records are",
+     "ok": true
+    },
+    {
+     "what": "/api/v1/inventory/summary: 410 retired, and it says where the real records are",
+     "ok": true
+    },
+    {
+     "what": "/api/v1/inventory/transfers: 410 retired, and it says where the real records are",
+     "ok": true
+    },
+    {
+     "what": "/api/v1/inventory/locations: 410 retired, and it says where the real records are",
+     "ok": true
+    },
+    {
+     "what": "/api/v1/inventory/catalog: 410 retired, and it says where the real records are",
+     "ok": true
+    },
+    {
+     "what": "/api/v1/inventory/INV-001: 410 retired, and it says where the real records are",
+     "ok": true
+    },
+    {
+     "what": "/api/v1/inventory/rfid/TAG-1: 410 retired, and it says where the real records are",
+     "ok": true
+    },
+    {
+     "what": "the real transfers list still answers",
+     "ok": true
     }
    ],
    "pass": true,
-   "ms": 22
+   "ms": 49
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2539,104 +2571,104 @@
      "ok": true
     },
     {
-     "what": "burst item a7b4a3: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "burst item ea5545: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "burst item a7b4a3: reserved equals the reservations on file",
+     "what": "burst item ea5545: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "burst item a7b4a3: its history adds up to its balance",
+     "what": "burst item ea5545: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "burst item c6c5e6: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "burst item 3e8479: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "burst item c6c5e6: reserved equals the reservations on file",
+     "what": "burst item 3e8479: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "burst item c6c5e6: its history adds up to its balance",
+     "what": "burst item 3e8479: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "burst item 58b2eb: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "burst item 292e53: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "burst item 58b2eb: reserved equals the reservations on file",
+     "what": "burst item 292e53: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "burst item 58b2eb: its history adds up to its balance",
+     "what": "burst item 292e53: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "burst item 9562e9: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "burst item 24ea9c: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "burst item 9562e9: reserved equals the reservations on file",
+     "what": "burst item 24ea9c: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "burst item 9562e9: its history adds up to its balance",
+     "what": "burst item 24ea9c: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "burst item 3fa7a3: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "burst item 13771b: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "burst item 3fa7a3: reserved equals the reservations on file",
+     "what": "burst item 13771b: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "burst item 3fa7a3: its history adds up to its balance",
+     "what": "burst item 13771b: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "burst item f95fc4: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "burst item 015fe8: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "burst item f95fc4: reserved equals the reservations on file",
+     "what": "burst item 015fe8: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "burst item f95fc4: its history adds up to its balance",
+     "what": "burst item 015fe8: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "burst item 384655: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "burst item 64ffb7: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "burst item 384655: reserved equals the reservations on file",
+     "what": "burst item 64ffb7: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "burst item 384655: its history adds up to its balance",
+     "what": "burst item 64ffb7: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "burst item a38e23: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "burst item 99c890: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "burst item a38e23: reserved equals the reservations on file",
+     "what": "burst item 99c890: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "burst item a38e23: its history adds up to its balance",
+     "what": "burst item 99c890: its history adds up to its balance",
      "ok": true
     }
    ],
    "pass": true,
-   "ms": 454
+   "ms": 358
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2647,152 +2679,152 @@
      "ok": true
     },
     {
-     "what": "raced item f55ef8: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "raced item 5ac64c: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "raced item f55ef8: reserved equals the reservations on file",
+     "what": "raced item 5ac64c: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "raced item f55ef8: its history adds up to its balance",
+     "what": "raced item 5ac64c: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "raced item 809815: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "raced item 1b563f: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "raced item 809815: reserved equals the reservations on file",
+     "what": "raced item 1b563f: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "raced item 809815: its history adds up to its balance",
+     "what": "raced item 1b563f: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "raced item 6fa541: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "raced item 2cceb5: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "raced item 6fa541: reserved equals the reservations on file",
+     "what": "raced item 2cceb5: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "raced item 6fa541: its history adds up to its balance",
+     "what": "raced item 2cceb5: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "raced item f1c343: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "raced item 1ee975: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "raced item f1c343: reserved equals the reservations on file",
+     "what": "raced item 1ee975: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "raced item f1c343: its history adds up to its balance",
+     "what": "raced item 1ee975: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "raced item 077779: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "raced item 22977c: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "raced item 077779: reserved equals the reservations on file",
+     "what": "raced item 22977c: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "raced item 077779: its history adds up to its balance",
+     "what": "raced item 22977c: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "raced item 7cb7f8: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "raced item 4c7376: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "raced item 7cb7f8: reserved equals the reservations on file",
+     "what": "raced item 4c7376: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "raced item 7cb7f8: its history adds up to its balance",
+     "what": "raced item 4c7376: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "raced item 665aee: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "raced item a8c871: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "raced item 665aee: reserved equals the reservations on file",
+     "what": "raced item a8c871: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "raced item 665aee: its history adds up to its balance",
+     "what": "raced item a8c871: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "raced item e4d38f: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "raced item 4a9f71: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "raced item e4d38f: reserved equals the reservations on file",
+     "what": "raced item 4a9f71: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "raced item e4d38f: its history adds up to its balance",
+     "what": "raced item 4a9f71: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "raced item d9e35c: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "raced item 260cb1: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "raced item d9e35c: reserved equals the reservations on file",
+     "what": "raced item 260cb1: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "raced item d9e35c: its history adds up to its balance",
+     "what": "raced item 260cb1: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "raced item 0936a6: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "raced item 7f7933: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "raced item 0936a6: reserved equals the reservations on file",
+     "what": "raced item 7f7933: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "raced item 0936a6: its history adds up to its balance",
+     "what": "raced item 7f7933: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "raced item aca4ba: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "raced item 376ef0: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "raced item aca4ba: reserved equals the reservations on file",
+     "what": "raced item 376ef0: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "raced item aca4ba: its history adds up to its balance",
+     "what": "raced item 376ef0: its history adds up to its balance",
      "ok": true
     },
     {
-     "what": "raced item 38d202: on hand = available + reserved + on hold + in transit, none below zero",
+     "what": "raced item d15cd2: on hand = available + reserved + on hold + in transit, none below zero",
      "ok": true
     },
     {
-     "what": "raced item 38d202: reserved equals the reservations on file",
+     "what": "raced item d15cd2: reserved equals the reservations on file",
      "ok": true
     },
     {
-     "what": "raced item 38d202: its history adds up to its balance",
+     "what": "raced item d15cd2: its history adds up to its balance",
      "ok": true
     }
    ],
    "pass": true,
-   "ms": 831
+   "ms": 612
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2824,7 +2856,7 @@
     }
    ],
    "pass": true,
-   "ms": 558
+   "ms": 536
   },
   {
    "group": "Concurrency, security and recovery",
@@ -2864,7 +2896,7 @@
     }
    ],
    "pass": true,
-   "ms": 16
+   "ms": 14
   }
  ]
 }

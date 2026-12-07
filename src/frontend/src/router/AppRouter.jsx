@@ -5,7 +5,6 @@ import { Box, CircularProgress } from '@mui/material'
 import { AppLayout } from '../components/layout'
 import { RouteErrorPage } from '../components/common'
 import NotFoundPage from '../components/common/NotFoundPage'
-import SampleScreen from '../components/common/SampleScreen'
 import { useAuth } from '../hooks/useAuth'
 
 // Lazy load pages for code splitting
@@ -1516,13 +1515,8 @@ const router = createBrowserRouter([
       },
     ],
   },
-], {
-  future: {
-    v7_startTransition: true,
-    v7_relativeSplatPath: true,
-  },
-})
+])
 
 export default function AppRouter() {
-  return <RouterProvider router={router} future={{ v7_startTransition: true }} />
+  return <RouterProvider router={router} />
 }

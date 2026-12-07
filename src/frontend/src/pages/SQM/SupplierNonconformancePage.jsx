@@ -12,6 +12,7 @@ import {
 } from '@mui/material'
 import { ReportProblem as SNCIcon, Refresh as RefreshIcon, Add as AddIcon, Close as CloseIcon } from '@mui/icons-material'
 import { SQ, call, query, fmtDate, fmtDateTime, fmtQty, money, words, StatusChip, useLoad, useDebounced, useToast, PageHeader, StatusTabs, EmptyRow, Pager, Field } from './qualityKit'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const LIMIT = 25
 const STATUSES = ['OPEN', 'DISPOSITIONED', 'CLOSED']
@@ -253,7 +254,7 @@ export default function SupplierNonconformancePage() {
               </EmptyRow>
             )}
             {rows.map((r) => (
-              <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(r.id)} data-row={r.sncNumber}>
+              <TableRow tabIndex={0} onKeyDown={activateOnKey} key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(r.id)} data-row={r.sncNumber}>
                 <TableCell><Typography variant="body2" fontWeight={600}>{r.sncNumber}</Typography>{r.scars?.[0] && <Typography variant="caption" color="text.secondary">{r.scars[0].scarNumber}</Typography>}</TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>{fmtDate(r.createdAt)}</TableCell>
                 <TableCell>{r.supplier?.name}</TableCell>

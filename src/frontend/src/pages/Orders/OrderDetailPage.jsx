@@ -359,7 +359,8 @@ export default function OrderDetailPage() {
             contractName={order.contractName}
           />
 
-          {!['DRAFT', 'SUBMITTED', 'PENDING'].includes(order.status) && <OrderCloseoutPanel orderId={order.id} refreshKey={order.status} />}
+          {/* Closeout exists for sales orders only: a return or a purchase order has none (D-012). */}
+          {order.orderType === 'SO' && !['DRAFT', 'SUBMITTED', 'PENDING'].includes(order.status) && <OrderCloseoutPanel orderId={order.id} refreshKey={order.status} />}
 
           {!editing && <OrderStockPanel orderId={order.id} refreshKey={order.status} onChanged={(msg) => setSnack({ open: true, msg, severity: 'success' })} />}
 

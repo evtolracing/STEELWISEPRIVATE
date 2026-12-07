@@ -44,6 +44,7 @@ import {
 import useMobileMode from '../../hooks/useMobileMode'
 import { searchInventory } from '../../services/intakeInventoryApi'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 // Stock comes from the live inventory search (/api/inventory/search).
 const num = (v) => (v == null ? null : Number(v))
@@ -171,10 +172,10 @@ export default function MobileInventoryLookup() {
             <Grid item xs={6}>
               <FormControl fullWidth size="small">
                 <InputLabel>Location</InputLabel>
-                <Select value={locationFilter} onChange={e => setLocationFilter(e.target.value)} label="Location" sx={{ minHeight: 44 }}>
+                <SearchableSelect value={locationFilter} onChange={e => setLocationFilter(e.target.value)} label="Location" sx={{ minHeight: 44 }}>
                   <MenuItem value="ALL">All Locations</MenuItem>
                   {branches.map(b => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
-                </Select>
+                </SearchableSelect>
               </FormControl>
             </Grid>
             <Grid item xs={6}>

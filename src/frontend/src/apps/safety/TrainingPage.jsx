@@ -15,6 +15,7 @@ import {
   FormDialog,
 } from './safetyCommon'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const CATEGORIES = ['ONBOARDING', 'LOTO', 'FORKLIFT', 'CRANE_RIGGING', 'HOT_WORK', 'ELECTRICAL', 'CONFINED_SPACE', 'CHEMICAL_HAZMAT', 'PPE', 'ERGONOMICS', 'FALL_PROTECTION', 'MACHINE_GUARDING', 'EMERGENCY_RESPONSE', 'FIRST_AID', 'SUPERVISOR', 'ANNUAL_REFRESHER', 'OTHER']
 const DELIVERY = ['IN_PERSON', 'VIRTUAL_LIVE', 'E_LEARNING', 'ON_THE_JOB', 'BLENDED', 'SELF_STUDY', 'EXTERNAL']
@@ -40,11 +41,11 @@ function AssignDialog({ open, lookups, courses, onClose, onSaved }) {
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         <Stack spacing={2}>
           <EnumField label="Course" options={courses.filter((c) => c.isActive).map((c) => [c.id, `${c.title} (${c.code})`])} value={f.courseId} onChange={(v) => setF({ ...f, courseId: v })} />
-          <TextField select size="small" label="People" SelectProps={{ multiple: true, renderValue: (ids) => ids.map((id) => people.find((p) => p.id === id)?.name).join(', ') }} value={f.userIds || []} onChange={(e) => setF({ ...f, userIds: e.target.value })}>
+          <SearchableTextField size="small" label="People" SelectProps={{ multiple: true, renderValue: (ids) => ids.map((id) => people.find((p) => p.id === id)?.name).join(', ') }} value={f.userIds || []} onChange={(e) => setF({ ...f, userIds: e.target.value })}>
             {people.map((p) => (
               <MenuItem key={p.id} value={p.id}><Checkbox size="small" checked={(f.userIds || []).includes(p.id)} /><ListItemText primary={p.name} secondary={p.title || label(p.role)} /></MenuItem>
             ))}
-          </TextField>
+          </SearchableTextField>
           <TextField size="small" type="date" label="Due" InputLabelProps={{ shrink: true }} value={f.dueDate || ''} onChange={(e) => setF({ ...f, dueDate: e.target.value })} />
           <TextField size="small" label="Notes" value={f.notes || ''} onChange={(e) => setF({ ...f, notes: e.target.value })} />
         </Stack>

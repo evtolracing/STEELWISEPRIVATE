@@ -12,6 +12,7 @@ import {
 } from '@mui/icons-material'
 import { useCustomerSession } from '../../contexts/CustomerSessionContext'
 import ShipDatePickerWithPromise from './ShipDatePickerWithPromise'
+import { SearchableTextField } from '../common/SearchableSelect'
 
 const DELIVERY_OPTIONS = [
   { value: 'DELIVERY', label: 'Delivery to Address' },
@@ -96,9 +97,9 @@ export default function CheckoutForm({ onSubmit, submitting = false, hasReviewRe
                 error={!!errors.shipToCity} helperText={errors.shipToCity} />
             </Grid>
             <Grid item xs={3}>
-              <TextField size="small" fullWidth label="State" select value={form.shipToState} onChange={set('shipToState')}>
+              <SearchableTextField size="small" fullWidth label="State" value={form.shipToState} onChange={set('shipToState')}>
                 {US_STATES.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
-              </TextField>
+              </SearchableTextField>
             </Grid>
             <Grid item xs={4}>
               <TextField size="small" fullWidth label="ZIP" required value={form.shipToZip} onChange={set('shipToZip')}
@@ -108,10 +109,10 @@ export default function CheckoutForm({ onSubmit, submitting = false, hasReviewRe
         )}
 
         {form.deliveryMethod === 'WILL_CALL' && (
-          <TextField size="small" fullWidth select label="Pickup Location" required sx={{ mt: 1 }}
+          <SearchableTextField size="small" fullWidth label="Pickup Location" required sx={{ mt: 1 }}
             value={form.locationId} onChange={set('locationId')} error={!!errors.locationId} helperText={errors.locationId}>
             {locations.map(l => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
-          </TextField>
+          </SearchableTextField>
         )}
       </Box>
 

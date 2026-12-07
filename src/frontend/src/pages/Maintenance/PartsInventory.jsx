@@ -10,6 +10,7 @@ import {
 import { Add, Edit, History, MoveToInbox, Outbox, Rule } from '@mui/icons-material'
 import { maintenance } from '../../api/peopleAssets'
 import { dateTime, EmptyRow, ErrorLine, errorText, Loading, PageHeader, Status, usd, useLoad, useNotice, words } from '../../components/peopleAssets/kit'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const OPEN = ['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'SCHEDULED', 'WAITING_PARTS', 'IN_PROGRESS']
 const PART_BLANK = { partNumber: '', name: '', category: '', manufacturer: '', unitOfMeasure: 'EACH', reorderPoint: '', maxQuantity: '', unitCost: '', storageLocation: 'Maintenance storeroom', binNumber: '', quantityOnHand: '' }
@@ -184,9 +185,9 @@ export default function PartsInventory() {
           <>
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ p: 2 }} alignItems={{ md: 'center' }}>
               <TextField size="small" label="Search part number, name or maker" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ minWidth: 280 }} />
-              <TextField select size="small" label="Category" value={category} onChange={(e) => setCategory(e.target.value)} sx={{ minWidth: 220 }}>
+              <SearchableTextField size="small" label="Category" value={category} onChange={(e) => setCategory(e.target.value)} sx={{ minWidth: 220 }}>
                 <MenuItem value="">All categories</MenuItem>{(parts.data?.categories || []).map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
-              </TextField>
+              </SearchableTextField>
               <TextField select size="small" label="Stock" value={stock} onChange={(e) => setStock(e.target.value)} sx={{ minWidth: 180 }}>
                 <MenuItem value="">All</MenuItem><MenuItem value="low">At or under minimum</MenuItem><MenuItem value="out">Out of stock</MenuItem>
               </TextField>

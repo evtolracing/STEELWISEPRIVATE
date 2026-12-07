@@ -9,6 +9,7 @@ import {
 } from '@mui/material'
 import { Add as AddIcon, ArrowDownward as DownIcon, ArrowUpward as UpIcon, DeleteOutline as RemoveIcon, Lock as LockIcon } from '@mui/icons-material'
 import client from '../../api/client'
+import { SearchableTextField } from '../common/SearchableSelect'
 
 const STEP_WORDS = { PENDING: 'Not started', SCHEDULED: 'Scheduled', IN_PROCESS: 'Running', PAUSED: 'Paused', COMPLETE: 'Finished' }
 export const stepStatusLabel = (status) => STEP_WORDS[status] || String(status || '').replace(/_/g, ' ').toLowerCase()
@@ -81,18 +82,18 @@ export default function PlanChangeDialog({ jobId, open, onClose, onSaved, onOpen
                 <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems={{ md: 'center' }}>
                   <Typography variant="body2" fontWeight={700} sx={{ minWidth: 24 }}>{finished.length + i + 1}.</Typography>
                   <TextField size="small" label="Step" value={r.name} onChange={(e) => set(r.key, { name: e.target.value })} placeholder={kindLabel(r.kind)} sx={{ flex: 1.5 }} disabled={!data.mayChange} />
-                  <TextField size="small" select label="Kind of work" value={r.kind} onChange={(e) => set(r.key, { kind: e.target.value, machine: '' })} sx={{ flex: 1.5 }} disabled={!data.mayChange || r.worked}
+                  <SearchableTextField size="small" label="Kind of work" value={r.kind} onChange={(e) => set(r.key, { kind: e.target.value, machine: '' })} sx={{ flex: 1.5 }} disabled={!data.mayChange || r.worked}
                     helperText={r.worked ? 'Work is recorded, so the kind stays' : undefined}>
                     {(data.kinds || []).concat((data.kinds || []).some((k) => k.id === r.kind) ? [] : [{ id: r.kind, label: r.kind }]).map((k) => <MenuItem key={k.id} value={k.id}>{k.label}</MenuItem>)}
-                  </TextField>
-                  <TextField size="small" select label="Machine" value={r.machine} onChange={(e) => set(r.key, { machine: e.target.value })} sx={{ flex: 3 }} disabled={!data.mayChange} inputProps={{ 'data-testid': 'plan-step-machine' }}>
+                  </SearchableTextField>
+                  <SearchableTextField size="small" label="Machine" value={r.machine} onChange={(e) => set(r.key, { machine: e.target.value })} sx={{ flex: 3 }} disabled={!data.mayChange} inputProps={{ 'data-testid': 'plan-step-machine' }}>
                     <MenuItem value="">No machine yet</MenuItem>
                     {machinesOf(r.kind).map((m) => (
                       <MenuItem key={m.id} value={m.id} disabled={m.isActive === false && m.id !== r.machine}>
                         {m.name}{m.isActive === false ? ' (offline)' : ` · ${m.stepsWaiting} ${m.stepsWaiting === 1 ? 'step' : 'steps'} waiting`}
                       </MenuItem>
                     ))}
-                  </TextField>
+                  </SearchableTextField>
                   <Chip size="small" label={stepStatusLabel(r.status)} color={r.status === 'IN_PROCESS' ? 'primary' : 'default'} variant={r.id ? 'filled' : 'outlined'} />
                   <Stack direction="row">
                     <IconButton size="small" aria-label={`Move step ${finished.length + i + 1} up`} onClick={() => move(i, -1)} disabled={!data.mayChange || i === 0}><UpIcon fontSize="small" /></IconButton>

@@ -10,6 +10,7 @@ import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography, Link,
 } from '@mui/material'
 import client from '../../api/client'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const errorText = (e, fallback) => e.response?.data?.error || fallback
 const TYPES = [['BUNDLE', 'Bundle'], ['SKID', 'Skid'], ['BOX', 'Box'], ['CRATE', 'Crate'], ['DRUM', 'Drum']]
@@ -51,9 +52,9 @@ function NewPackageDialog({ onClose, onSaved }) {
         {order && (
           <Stack spacing={2}>
             <Typography variant="body2">{order.orderNumber}, {order.buyer?.name || ''}</Typography>
-            <TextField select size="small" label="Order line" value={lineId} onChange={(e) => setLineId(e.target.value)}>
+            <SearchableTextField size="small" label="Order line" value={lineId} onChange={(e) => setLineId(e.target.value)}>
               {(order.lines || []).map((l) => <MenuItem key={l.id} value={l.id}>{l.lineNumber}. {l.description} ({Number(l.qtyOrdered)} {l.unit})</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
             <TextField select size="small" label="Kind of package" value={type} onChange={(e) => setType(e.target.value)}>
               {TYPES.map(([v, label]) => <MenuItem key={v} value={v}>{label}</MenuItem>)}
             </TextField>
@@ -95,9 +96,9 @@ function AddItemDialog({ pkg, onClose, onSaved }) {
         {stock && !stock.length && <Alert severity="info">No stock is reserved for this order line. Reserve the stock on the order first.</Alert>}
         {stock?.length > 0 && (
           <Stack spacing={2} sx={{ mt: 1 }}>
-            <TextField select size="small" label="Stock item" value={coilId} onChange={(e) => setCoilId(e.target.value)} helperText="The heat and grade are taken from the stock item">
+            <SearchableTextField size="small" label="Stock item" value={coilId} onChange={(e) => setCoilId(e.target.value)} helperText="The heat and grade are taken from the stock item">
               {stock.map((c) => <MenuItem key={c.id} value={c.id}>{c.coilNumber}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
             <TextField size="small" type="number" label="Pieces" value={pieces} onChange={(e) => setPieces(e.target.value)} inputProps={{ min: 1, step: 1 }} />
             <TextField size="small" type="number" label="Weight, lb" value={weight} onChange={(e) => setWeight(e.target.value)} inputProps={{ min: 0, step: 'any' }} />
           </Stack>

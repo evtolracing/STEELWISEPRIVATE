@@ -22,6 +22,7 @@ import { InventoryUpload } from '../components/inventory'
 import { bulkUploadInventory } from '../api/inventory'
 import { StatusChip } from '../components/common'
 import { unitSize } from './Units/UnitListPage'
+import { SearchableTextField } from '../components/common/SearchableSelect'
 
 // A list answer is the rows themselves, or { data } when a page of them was asked for.
 const listOf = (b) => (Array.isArray(b) ? b : b?.data || [])
@@ -112,17 +113,17 @@ function ReceiveDialog({ open, onClose, onReceived, poLine }) {
               helperText={byPiece ? 'Kept with the item' : heat === false ? 'This heat is not on file. Add it under Heats first, so the item can be traced to its mill certificate.' : heat ? `On file: ${heat.mill?.name || 'mill not recorded'}, grade ${heat.grade?.code}${heat.mtrDocumentId ? '' : '. No mill certificate on file.'}` : 'As printed on the mill certificate'} />
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField select label="Grade" value={form.gradeCode} onChange={set('gradeCode')} fullWidth required={!byPiece} disabled={Boolean(heat) || byPiece} helperText={heat ? 'Set by the heat' : byPiece ? 'Shelf goods have no grade' : ''}>
+            <SearchableTextField label="Grade" value={form.gradeCode} onChange={set('gradeCode')} fullWidth required={!byPiece} disabled={Boolean(heat) || byPiece} helperText={heat ? 'Set by the heat' : byPiece ? 'Shelf goods have no grade' : ''}>
               {grades.map((g) => <MenuItem key={g.id} value={g.code}>{g.code}: {g.name}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           </Grid>
           <Grid item xs={4}><TextField label="Thickness (in)" type="number" value={form.thicknessIn} onChange={set('thicknessIn')} fullWidth inputProps={{ min: 0, step: 'any' }} /></Grid>
           <Grid item xs={4}><TextField label="Width (in)" type="number" value={form.widthIn} onChange={set('widthIn')} fullWidth inputProps={{ min: 0, step: 'any' }} /></Grid>
           <Grid item xs={4}><TextField label="Length (in)" type="number" value={form.lengthIn} onChange={set('lengthIn')} fullWidth inputProps={{ min: 0, step: 'any' }} /></Grid>
           <Grid item xs={12} sm={6}>
-            <TextField select label="Location" value={form.locationId} onChange={set('locationId')} fullWidth required>
+            <SearchableTextField label="Location" value={form.locationId} onChange={set('locationId')} fullWidth required>
               {locations.map((l) => <MenuItem key={l.id} value={l.id}>{l.code}{l.name && l.name !== l.code ? `: ${l.name}` : ''}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           </Grid>
           <Grid item xs={12} sm={6}><TextField label="Bay or bin" value={form.binLocation} onChange={set('binLocation')} fullWidth inputProps={{ maxLength: 60 }} /></Grid>
           <Grid item xs={12} sm={6}>

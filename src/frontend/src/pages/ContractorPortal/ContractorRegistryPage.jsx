@@ -11,6 +11,7 @@ import {
 import { Add, Edit, School } from '@mui/icons-material'
 import { contractors } from '../../api/peopleAssets'
 import { day, EmptyRow, ErrorLine, errorText, dayStamp, isoDay, localDay, Loading, PageHeader, Status, useLoad, useNotice } from '../../components/peopleAssets/kit'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const COMPANY_BLANK = { companyName: '', contactName: '', contactEmail: '', contactPhone: '', insuranceExpiresAt: '', insuranceVerified: false, safetyProgramVerified: false, notes: '' }
 function CompanyDialog({ open, company, onClose, onSaved }) {
@@ -66,9 +67,9 @@ function WorkerDialog({ open, worker, companies, onClose, onSaved }) {
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         <Grid container spacing={2}>
           <Grid item xs={12}>
-            <TextField select fullWidth label="Company" value={form.companyId} onChange={set('companyId')} disabled={Boolean(worker)} required>
+            <SearchableTextField fullWidth label="Company" value={form.companyId} onChange={set('companyId')} disabled={Boolean(worker)} required>
               {companies.map((c) => <MenuItem key={c.id} value={c.id}>{c.companyName}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           </Grid>
           <Grid item xs={6}><TextField fullWidth label="First name" value={form.firstName} onChange={set('firstName')} required /></Grid>
           <Grid item xs={6}><TextField fullWidth label="Last name" value={form.lastName} onChange={set('lastName')} required /></Grid>
@@ -149,9 +150,9 @@ export default function ContractorRegistryPage() {
             </TextField>
           )}
           {tab === 'workers' && (
-            <TextField select size="small" label="Company" value={companyId} onChange={(e) => setCompanyId(e.target.value)} sx={{ minWidth: 260 }}>
+            <SearchableTextField size="small" label="Company" value={companyId} onChange={(e) => setCompanyId(e.target.value)} sx={{ minWidth: 260 }}>
               <MenuItem value="">All companies</MenuItem>{(allCompanies.data || []).map((c) => <MenuItem key={c.id} value={c.id}>{c.companyName}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           )}
         </Stack>
         <Box sx={{ px: 2 }}><ErrorLine error={actionError || (tab === 'companies' ? companies.error : workers.error)} /><Loading on={tab === 'companies' ? companies.loading : workers.loading} /></Box>

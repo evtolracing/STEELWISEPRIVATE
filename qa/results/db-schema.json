@@ -1,5 +1,5 @@
 {
- "at": "2026-11-20T11:18:23.352Z",
+ "at": "2026-12-06T22:57:50.369Z",
  "identity": {
   "db": "steelwise_qa",
   "usr": "postgres",
@@ -9,13 +9,13 @@
   "max_connections": "100"
  },
  "counts": {
-  "tables": 175,
-  "columns": 2640,
-  "primaryKeys": 175,
-  "foreignKeys": 204,
-  "uniqueIndexes": 96,
-  "checks": 47,
-  "indexes": 639,
+  "tables": 198,
+  "columns": 3066,
+  "primaryKeys": 198,
+  "foreignKeys": 225,
+  "uniqueIndexes": 112,
+  "checks": 92,
+  "indexes": 742,
   "schemas": 1,
   "views": 0,
   "materializedViews": 0,
@@ -25,7 +25,7 @@
   "partitionedTables": 0,
   "policies": 0,
   "enums": 96,
-  "migrationsApplied": 38,
+  "migrationsApplied": 65,
   "migrationsFailed": 0
  },
  "other": {
@@ -52,7 +52,7 @@
   "partitionedTables": [],
   "policies": [],
   "enums": 96,
-  "migrationsApplied": 38,
+  "migrationsApplied": 65,
   "migrationsFailed": 0
  },
  "tables": [
@@ -101,8 +101,8 @@
   {
    "name": "AuditLog",
    "rls": false,
-   "bytes": 3072000,
-   "rows": 4643
+   "bytes": 3096576,
+   "rows": 4762
   },
   {
    "name": "BomOperation",
@@ -117,15 +117,45 @@
    "rows": 14
   },
   {
+   "name": "CarAction",
+   "rls": false,
+   "bytes": 24576,
+   "rows": 0
+  },
+  {
+   "name": "CarClaimLink",
+   "rls": false,
+   "bytes": 24576,
+   "rows": 0
+  },
+  {
    "name": "Coil",
    "rls": false,
-   "bytes": 786432,
-   "rows": 942
+   "bytes": 729088,
+   "rows": 952
   },
   {
    "name": "CommodityPrice",
    "rls": false,
    "bytes": 24576,
+   "rows": 0
+  },
+  {
+   "name": "ContractorInvitation",
+   "rls": false,
+   "bytes": 57344,
+   "rows": 0
+  },
+  {
+   "name": "CorrectiveActionRequest",
+   "rls": false,
+   "bytes": 49152,
+   "rows": 0
+  },
+  {
+   "name": "CustomerClaim",
+   "rls": false,
+   "bytes": 73728,
    "rows": 0
   },
   {
@@ -161,19 +191,19 @@
   {
    "name": "DispatchJob",
    "rls": false,
-   "bytes": 253952,
-   "rows": 181
+   "bytes": 262144,
+   "rows": 184
   },
   {
    "name": "DispatchOperation",
    "rls": false,
-   "bytes": 303104,
-   "rows": 221
+   "bytes": 294912,
+   "rows": 224
   },
   {
    "name": "DispatchTimeLog",
    "rls": false,
-   "bytes": 204800,
+   "bytes": 180224,
    "rows": 151
   },
   {
@@ -225,6 +255,12 @@
    "rows": 1
   },
   {
+   "name": "EightDStep",
+   "rls": false,
+   "bytes": 32768,
+   "rows": 0
+  },
+  {
    "name": "ExceptionEvent",
    "rls": false,
    "bytes": 65536,
@@ -243,16 +279,58 @@
    "rows": 0
   },
   {
+   "name": "FreightCarrier",
+   "rls": false,
+   "bytes": 24576,
+   "rows": 0
+  },
+  {
+   "name": "FreightCarrierRate",
+   "rls": false,
+   "bytes": 24576,
+   "rows": 0
+  },
+  {
    "name": "Grade",
    "rls": false,
-   "bytes": 49152,
-   "rows": 9
+   "bytes": 90112,
+   "rows": 69
   },
   {
    "name": "Heat",
    "rls": false,
    "bytes": 114688,
    "rows": 18
+  },
+  {
+   "name": "IncomingInspection",
+   "rls": false,
+   "bytes": 90112,
+   "rows": 0
+  },
+  {
+   "name": "InspectionCharacteristic",
+   "rls": false,
+   "bytes": 24576,
+   "rows": 0
+  },
+  {
+   "name": "InspectionMeasurement",
+   "rls": false,
+   "bytes": 32768,
+   "rows": 0
+  },
+  {
+   "name": "InspectionPlan",
+   "rls": false,
+   "bytes": 32768,
+   "rows": 0
+  },
+  {
+   "name": "InspectionRecord",
+   "rls": false,
+   "bytes": 81920,
+   "rows": 0
   },
   {
    "name": "IntakeContact",
@@ -287,8 +365,8 @@
   {
    "name": "Inventory",
    "rls": false,
-   "bytes": 614400,
-   "rows": 942
+   "bytes": 557056,
+   "rows": 952
   },
   {
    "name": "InventoryAdjustment",
@@ -323,26 +401,32 @@
   {
    "name": "Invoice",
    "rls": false,
-   "bytes": 458752,
-   "rows": 410
+   "bytes": 442368,
+   "rows": 408
   },
   {
    "name": "InvoiceLine",
    "rls": false,
-   "bytes": 409600,
-   "rows": 422
+   "bytes": 376832,
+   "rows": 420
   },
   {
    "name": "Job",
    "rls": false,
    "bytes": 516096,
-   "rows": 468
+   "rows": 558
+  },
+  {
+   "name": "JobBoardPosition",
+   "rls": false,
+   "bytes": 16384,
+   "rows": 0
   },
   {
    "name": "JobInspection",
    "rls": false,
    "bytes": 335872,
-   "rows": 214
+   "rows": 216
   },
   {
    "name": "JournalEntry",
@@ -413,7 +497,7 @@
   {
    "name": "Location",
    "rls": false,
-   "bytes": 114688,
+   "bytes": 139264,
    "rows": 85
   },
   {
@@ -455,8 +539,8 @@
   {
    "name": "MaterialMovement",
    "rls": false,
-   "bytes": 1048576,
-   "rows": 1223
+   "bytes": 1064960,
+   "rows": 1236
   },
   {
    "name": "MeterReading",
@@ -465,46 +549,52 @@
    "rows": 0
   },
   {
+   "name": "Nonconformance",
+   "rls": false,
+   "bytes": 98304,
+   "rows": 0
+  },
+  {
    "name": "OnlineOrder",
    "rls": false,
-   "bytes": 106496,
-   "rows": 49
+   "bytes": 114688,
+   "rows": 52
   },
   {
    "name": "Operator",
    "rls": false,
-   "bytes": 163840,
+   "bytes": 147456,
    "rows": 55
   },
   {
    "name": "OperatorSkill",
    "rls": false,
-   "bytes": 114688,
+   "bytes": 106496,
    "rows": 58
   },
   {
    "name": "Order",
    "rls": false,
-   "bytes": 679936,
-   "rows": 1037
+   "bytes": 671744,
+   "rows": 1040
   },
   {
    "name": "OrderLine",
    "rls": false,
-   "bytes": 745472,
-   "rows": 1061
+   "bytes": 606208,
+   "rows": 1066
   },
   {
    "name": "OrderLineAllocation",
    "rls": false,
-   "bytes": 163840,
-   "rows": 111
+   "bytes": 253952,
+   "rows": 115
   },
   {
    "name": "Organization",
    "rls": false,
-   "bytes": 98304,
-   "rows": 102
+   "bytes": 106496,
+   "rows": 134
   },
   {
    "name": "PMSchedule",
@@ -545,7 +635,7 @@
   {
    "name": "PartnerApiLog",
    "rls": false,
-   "bytes": 196608,
+   "bytes": 188416,
    "rows": 153
   },
   {
@@ -557,7 +647,7 @@
   {
    "name": "Payment",
    "rls": false,
-   "bytes": 221184,
+   "bytes": 237568,
    "rows": 216
   },
   {
@@ -599,8 +689,8 @@
   {
    "name": "PrintQueueJob",
    "rls": false,
-   "bytes": 147456,
-   "rows": 14
+   "bytes": 131072,
+   "rows": 16
   },
   {
    "name": "ProcessingOperation",
@@ -623,8 +713,8 @@
   {
    "name": "Product",
    "rls": false,
-   "bytes": 65536,
-   "rows": 17
+   "bytes": 761856,
+   "rows": 1415
   },
   {
    "name": "QCHold",
@@ -635,7 +725,7 @@
   {
    "name": "Quote",
    "rls": false,
-   "bytes": 172032,
+   "bytes": 155648,
    "rows": 57
   },
   {
@@ -647,19 +737,19 @@
   {
    "name": "QuoteLine",
    "rls": false,
-   "bytes": 131072,
+   "bytes": 122880,
    "rows": 41
   },
   {
    "name": "RFQ",
    "rls": false,
-   "bytes": 131072,
+   "bytes": 122880,
    "rows": 61
   },
   {
    "name": "RFQLine",
    "rls": false,
-   "bytes": 106496,
+   "bytes": 98304,
    "rows": 46
   },
   {
@@ -672,7 +762,7 @@
    "name": "RateWindow",
    "rls": false,
    "bytes": 81920,
-   "rows": 104
+   "rows": 89
   },
   {
    "name": "RecipeRoutingTemplate",
@@ -689,7 +779,7 @@
   {
    "name": "RequestKey",
    "rls": false,
-   "bytes": 163840,
+   "bytes": 172032,
    "rows": 24
   },
   {
@@ -743,7 +833,7 @@
   {
    "name": "SafetyCorrectiveAction",
    "rls": false,
-   "bytes": 90112,
+   "bytes": 98304,
    "rows": 0
   },
   {
@@ -923,6 +1013,12 @@
   {
    "name": "SafetyVisitorSignIn",
    "rls": false,
+   "bytes": 49152,
+   "rows": 0
+  },
+  {
+   "name": "SafetyWorkHours",
+   "rls": false,
    "bytes": 32768,
    "rows": 0
   },
@@ -933,6 +1029,12 @@
    "rows": 4
   },
   {
+   "name": "Scar",
+   "rls": false,
+   "bytes": 57344,
+   "rows": 0
+  },
+  {
    "name": "Shift",
    "rls": false,
    "bytes": 32768,
@@ -941,14 +1043,14 @@
   {
    "name": "Shipment",
    "rls": false,
-   "bytes": 409600,
-   "rows": 454
+   "bytes": 434176,
+   "rows": 451
   },
   {
    "name": "ShipmentItem",
    "rls": false,
-   "bytes": 458752,
-   "rows": 423
+   "bytes": 376832,
+   "rows": 420
   },
   {
    "name": "ShipmentStop",
@@ -977,13 +1079,13 @@
   {
    "name": "StockTransfer",
    "rls": false,
-   "bytes": 163840,
+   "bytes": 172032,
    "rows": 63
   },
   {
    "name": "StockTransferLine",
    "rls": false,
-   "bytes": 114688,
+   "bytes": 106496,
    "rows": 67
   },
   {
@@ -1013,8 +1115,44 @@
   {
    "name": "StoreListing",
    "rls": false,
+   "bytes": 499712,
+   "rows": 1408
+  },
+  {
+   "name": "SupplierApprovalEvent",
+   "rls": false,
+   "bytes": 24576,
+   "rows": 0
+  },
+  {
+   "name": "SupplierCertification",
+   "rls": false,
    "bytes": 32768,
-   "rows": 10
+   "rows": 0
+  },
+  {
+   "name": "SupplierContact",
+   "rls": false,
+   "bytes": 24576,
+   "rows": 0
+  },
+  {
+   "name": "SupplierNonconformance",
+   "rls": false,
+   "bytes": 65536,
+   "rows": 0
+  },
+  {
+   "name": "SupplierProfile",
+   "rls": false,
+   "bytes": 65536,
+   "rows": 32
+  },
+  {
+   "name": "SupplierScorecard",
+   "rls": false,
+   "bytes": 32768,
+   "rows": 0
   },
   {
    "name": "TagIdentifier",
@@ -1038,7 +1176,7 @@
    "name": "User",
    "rls": false,
    "bytes": 131072,
-   "rows": 43
+   "rows": 44
   },
   {
    "name": "UserDivision",
@@ -1049,7 +1187,7 @@
   {
    "name": "UserLocation",
    "rls": false,
-   "bytes": 212992,
+   "bytes": 204800,
    "rows": 246
   },
   {
@@ -1073,38 +1211,38 @@
   {
    "name": "WebhookDelivery",
    "rls": false,
-   "bytes": 1933312,
-   "rows": 1206
+   "bytes": 2301952,
+   "rows": 1190
   },
   {
    "name": "WorkCenter",
    "rls": false,
-   "bytes": 212992,
+   "bytes": 221184,
    "rows": 339
   },
   {
    "name": "WorkCenterType",
    "rls": false,
    "bytes": 32768,
-   "rows": 44
+   "rows": 53
   },
   {
    "name": "WorkOrder",
    "rls": false,
    "bytes": 155648,
-   "rows": 70
+   "rows": 76
   },
   {
    "name": "WorkOrderOutput",
    "rls": false,
    "bytes": 106496,
-   "rows": 57
+   "rows": 62
   },
   {
    "name": "_prisma_migrations",
    "rls": false,
-   "bytes": 32768,
-   "rows": 38
+   "bytes": 65536,
+   "rows": 65
   }
  ],
  "columns": [
@@ -2569,6 +2707,136 @@
    "s": null
   },
   {
+   "t": "CarAction",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CarAction",
+   "c": "carId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CarAction",
+   "c": "actionType",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'CORRECTIVE'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CarAction",
+   "c": "description",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CarAction",
+   "c": "ownerId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CarAction",
+   "c": "dueDate",
+   "type": "date",
+   "udt": "date",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CarAction",
+   "c": "completedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CarAction",
+   "c": "completedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CarAction",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CarAction",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CarClaimLink",
+   "c": "carId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CarClaimLink",
+   "c": "claimId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CarClaimLink",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
    "t": "Coil",
    "c": "id",
    "type": "text",
@@ -2961,6 +3229,786 @@
   {
    "t": "CommodityPrice",
    "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "tenantId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "inviteNumber",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "locationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "companyId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "workerId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "visitorType",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'CONTRACTOR'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "visitorName",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "visitorCompany",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "email",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "phone",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "hostUserId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "hostName",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "purpose",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "expectedArrival",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "expectedDeparture",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "status",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'PENDING'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "signInId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "notes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "createdById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "ContractorInvitation",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "carNumber",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "title",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "source",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'CUSTOMER_CLAIM'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "problemStatement",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "rootCauseCategory",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "rootCause",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "containment",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "status",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'OPEN'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "ownerId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "locationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "dueDate",
+   "type": "date",
+   "udt": "date",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "verificationNotes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "verificationResult",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "verifiedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "verifiedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "scarId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "closedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "closedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "cancelReason",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "createdById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "claimNumber",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "customerId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "orderId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "invoiceId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "shipmentId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "coilId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "heatId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "locationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "defectType",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "description",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "qtyAffected",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": null,
+   "p": 18,
+   "s": 4
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "unit",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'LB'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "claimedAmount",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": "0",
+   "p": 18,
+   "s": 2
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "approvedAmount",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 18,
+   "s": 2
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "priority",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'NORMAL'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "status",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'TRIAGE'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "contactName",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "contactEmail",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "contactPhone",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "receivedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "assignedToId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "investigationNotes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "decision",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "decisionNotes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "decisionById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "decisionAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "returnOrderId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "closedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "closedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "createdById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "CustomerClaim",
+   "c": "updatedAt",
    "type": "timestamp without time zone",
    "udt": "timestamp",
    "nullable": false,
@@ -4323,6 +5371,16 @@
    "c": "reworkOfInspectionId",
    "type": "text",
    "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "DispatchOperation",
+   "c": "details",
+   "type": "jsonb",
+   "udt": "jsonb",
    "nullable": true,
    "def": null,
    "p": null,
@@ -5799,6 +6857,106 @@
    "s": null
   },
   {
+   "t": "EightDStep",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "EightDStep",
+   "c": "scarId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "EightDStep",
+   "c": "carId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "EightDStep",
+   "c": "step",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": null,
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "EightDStep",
+   "c": "summary",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "EightDStep",
+   "c": "dueDate",
+   "type": "date",
+   "udt": "date",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "EightDStep",
+   "c": "completedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "EightDStep",
+   "c": "completedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "EightDStep",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "EightDStep",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
    "t": "ExceptionEvent",
    "c": "id",
    "type": "text",
@@ -6159,6 +7317,426 @@
    "s": null
   },
   {
+   "t": "FreightCarrier",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "code",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "name",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "carrierType",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'PARTNER'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "scac",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "contactName",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "phone",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "email",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "maxWeightLb",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 12,
+   "s": 2
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "serviceStates",
+   "type": "ARRAY",
+   "udt": "_text",
+   "nullable": false,
+   "def": "ARRAY[]::text[]",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "milesPerDay",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": "500",
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "handlingDays",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": "0",
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "isActive",
+   "type": "boolean",
+   "udt": "bool",
+   "nullable": false,
+   "def": "true",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "notes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrier",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "carrierId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "name",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "rateBasis",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'PER_MILE'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "originStates",
+   "type": "ARRAY",
+   "udt": "_text",
+   "nullable": false,
+   "def": "ARRAY[]::text[]",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "destStates",
+   "type": "ARRAY",
+   "udt": "_text",
+   "nullable": false,
+   "def": "ARRAY[]::text[]",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "minMiles",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 10,
+   "s": 1
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "maxMiles",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 10,
+   "s": 1
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "minWeightLb",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 12,
+   "s": 2
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "maxWeightLb",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 12,
+   "s": 2
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "ratePerMile",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 10,
+   "s": 4
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "ratePerCwt",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 10,
+   "s": 4
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "flatCharge",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 12,
+   "s": 2
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "minimumCharge",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": "0",
+   "p": 12,
+   "s": 2
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "fuelSurchargePct",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": "0",
+   "p": 6,
+   "s": 2
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "stopFee",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": "0",
+   "p": 12,
+   "s": 2
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "liftgateFee",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 12,
+   "s": 2
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "tarpFee",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 12,
+   "s": 2
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "oversizeFee",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 12,
+   "s": 2
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "residentialFee",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 12,
+   "s": 2
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "transitDays",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": true,
+   "def": null,
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "effectiveFrom",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "effectiveTo",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "isActive",
+   "type": "boolean",
+   "udt": "bool",
+   "nullable": false,
+   "def": "true",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "FreightCarrierRate",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
    "t": "Grade",
    "c": "id",
    "type": "text",
@@ -6475,6 +8053,786 @@
    "udt": "timestamp",
    "nullable": false,
    "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "inspectionNumber",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "supplierId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "receiptMovementId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "coilId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "heatId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "gradeId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "orderId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "orderLineId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "locationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "samplingPlan",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'AQL_1_0'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "lotQty",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": null,
+   "p": 18,
+   "s": 4
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "unit",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'LB'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "lotPieces",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": "1",
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "sampleSize",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": "1",
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "measurements",
+   "type": "jsonb",
+   "udt": "jsonb",
+   "nullable": false,
+   "def": "'[]'::jsonb",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "mtrChecked",
+   "type": "boolean",
+   "udt": "bool",
+   "nullable": false,
+   "def": "false",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "mtrMatches",
+   "type": "boolean",
+   "udt": "bool",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "mtrNotes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "status",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'PENDING'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "notes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "inspectedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "inspectedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "createdById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "IncomingInspection",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "planId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "sequence",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": null,
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "name",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "unit",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'in'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "basis",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'VALUE'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "nominal",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "lsl",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "usl",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "sampleSize",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": "1",
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "frequency",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'FIRST_PIECE'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "frequencyN",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": true,
+   "def": null,
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "gauge",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "isActive",
+   "type": "boolean",
+   "udt": "bool",
+   "nullable": false,
+   "def": "true",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionMeasurement",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionMeasurement",
+   "c": "recordId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionMeasurement",
+   "c": "characteristicId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionMeasurement",
+   "c": "sampleNo",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": null,
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "InspectionMeasurement",
+   "c": "reading",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "InspectionMeasurement",
+   "c": "target",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "InspectionMeasurement",
+   "c": "value",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "InspectionMeasurement",
+   "c": "inSpec",
+   "type": "boolean",
+   "udt": "bool",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionPlan",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionPlan",
+   "c": "planNumber",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionPlan",
+   "c": "name",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionPlan",
+   "c": "operationType",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionPlan",
+   "c": "description",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionPlan",
+   "c": "productId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionPlan",
+   "c": "gradeId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionPlan",
+   "c": "status",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'ACTIVE'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionPlan",
+   "c": "revision",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": "1",
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "InspectionPlan",
+   "c": "createdById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionPlan",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionPlan",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "recordNumber",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "planId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "planRevision",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": "1",
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "stage",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'IN_PROCESS'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "jobId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "workCenterId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "locationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "coilId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "heatId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "pieceNumber",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": true,
+   "def": null,
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "result",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "inspectedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "inspectedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "notes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "ncrId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "InspectionRecord",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
    "p": null,
    "s": null
   },
@@ -8149,6 +10507,56 @@
    "s": null
   },
   {
+   "t": "JobBoardPosition",
+   "c": "jobId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "JobBoardPosition",
+   "c": "stage",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "JobBoardPosition",
+   "c": "position",
+   "type": "double precision",
+   "udt": "float8",
+   "nullable": false,
+   "def": null,
+   "p": 53,
+   "s": null
+  },
+  {
+   "t": "JobBoardPosition",
+   "c": "updatedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "JobBoardPosition",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
    "t": "JobInspection",
    "c": "id",
    "type": "text",
@@ -9819,6 +12227,156 @@
    "s": null
   },
   {
+   "t": "Location",
+   "c": "addressLine2",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Location",
+   "c": "deactivatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Location",
+   "c": "divisions",
+   "type": "ARRAY",
+   "udt": "_text",
+   "nullable": true,
+   "def": "ARRAY[]::text[]",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Location",
+   "c": "email",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Location",
+   "c": "fax",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Location",
+   "c": "hours",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Location",
+   "c": "isBranch",
+   "type": "boolean",
+   "udt": "bool",
+   "nullable": false,
+   "def": "false",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Location",
+   "c": "managerId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Location",
+   "c": "notes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Location",
+   "c": "phone",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Location",
+   "c": "processes",
+   "type": "ARRAY",
+   "udt": "_text",
+   "nullable": true,
+   "def": "ARRAY[]::text[]",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Location",
+   "c": "sellsFrom",
+   "type": "boolean",
+   "udt": "bool",
+   "nullable": false,
+   "def": "true",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Location",
+   "c": "shipsFrom",
+   "type": "boolean",
+   "udt": "bool",
+   "nullable": false,
+   "def": "true",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Location",
+   "c": "squareFeet",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": true,
+   "def": null,
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "Location",
+   "c": "timezone",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'America/Detroit'::text",
+   "p": null,
+   "s": null
+  },
+  {
    "t": "MaintenanceAttachment",
    "c": "id",
    "type": "text",
@@ -11115,6 +13673,416 @@
    "udt": "timestamp",
    "nullable": false,
    "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "ncrNumber",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "source",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "status",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'OPEN'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "severity",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'MINOR'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "defectCode",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "title",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "description",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "jobId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "coilId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "heatId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "orderId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "customerId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "workCenterId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "locationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "inspectionRecordId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "qtyAffected",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 18,
+   "s": 3
+  },
+  {
+   "t": "Nonconformance",
+   "c": "unit",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'EA'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "disposition",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "dispositionNotes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "proposedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "proposedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "mrbById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "mrbAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "mrbNotes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "costScrap",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": "0",
+   "p": 14,
+   "s": 2
+  },
+  {
+   "t": "Nonconformance",
+   "c": "costRework",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": "0",
+   "p": 14,
+   "s": 2
+  },
+  {
+   "t": "Nonconformance",
+   "c": "costSorting",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": "0",
+   "p": 14,
+   "s": 2
+  },
+  {
+   "t": "Nonconformance",
+   "c": "costOther",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": "0",
+   "p": 14,
+   "s": 2
+  },
+  {
+   "t": "Nonconformance",
+   "c": "costTotal",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": "0",
+   "p": 14,
+   "s": 2
+  },
+  {
+   "t": "Nonconformance",
+   "c": "rootCause",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "correctiveAction",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "carReference",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "qcHoldId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "raisedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "raisedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "closedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "closedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "closeNotes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Nonconformance",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": null,
    "p": null,
    "s": null
   },
@@ -15529,6 +18497,16 @@
    "s": null
   },
   {
+   "t": "Product",
+   "c": "weightPerFtLb",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 12,
+   "s": 4
+  },
+  {
    "t": "QCHold",
    "c": "id",
    "type": "text",
@@ -18624,6 +21602,16 @@
    "type": "timestamp without time zone",
    "udt": "timestamp",
    "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyCorrectiveAction",
+   "c": "locationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
    "def": null,
    "p": null,
    "s": null
@@ -24189,6 +27177,186 @@
    "s": null
   },
   {
+   "t": "SafetyVisitorSignIn",
+   "c": "visitorType",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'VISITOR'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyVisitorSignIn",
+   "c": "companyId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyVisitorSignIn",
+   "c": "workerId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyVisitorSignIn",
+   "c": "invitationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyVisitorSignIn",
+   "c": "email",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyVisitorSignIn",
+   "c": "phone",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyVisitorSignIn",
+   "c": "signedInById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyVisitorSignIn",
+   "c": "signedOutById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyWorkHours",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyWorkHours",
+   "c": "tenantId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyWorkHours",
+   "c": "locationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyWorkHours",
+   "c": "periodStart",
+   "type": "date",
+   "udt": "date",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyWorkHours",
+   "c": "hoursWorked",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": null,
+   "p": 12,
+   "s": 1
+  },
+  {
+   "t": "SafetyWorkHours",
+   "c": "headcount",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": true,
+   "def": null,
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "SafetyWorkHours",
+   "c": "source",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyWorkHours",
+   "c": "enteredById",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyWorkHours",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SafetyWorkHours",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
    "t": "SalesTaxRate",
    "c": "state",
    "type": "text",
@@ -24215,6 +27383,246 @@
    "udt": "timestamp",
    "nullable": false,
    "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "scarNumber",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "supplierId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "nonconformanceId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "title",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "problemStatement",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "severity",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'MAJOR'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "status",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'DRAFT'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "ownerId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "issuedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "responseDueDate",
+   "type": "date",
+   "udt": "date",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "supplierRespondedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "supplierResponse",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "supplierContactName",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "effectivenessDueDate",
+   "type": "date",
+   "udt": "date",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "effectivenessAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "effectivenessResult",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "effectivenessNotes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "closedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "closedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "cancelReason",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "createdById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Scar",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
    "p": null,
    "s": null
   },
@@ -24569,6 +27977,96 @@
    "s": null
   },
   {
+   "t": "Shipment",
+   "c": "freightCarrierId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Shipment",
+   "c": "freightCost",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 12,
+   "s": 2
+  },
+  {
+   "t": "Shipment",
+   "c": "freightTransitDays",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": true,
+   "def": null,
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "Shipment",
+   "c": "freightDistanceMiles",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 10,
+   "s": 1
+  },
+  {
+   "t": "Shipment",
+   "c": "freightDistanceSource",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Shipment",
+   "c": "freightAccessorials",
+   "type": "ARRAY",
+   "udt": "_text",
+   "nullable": false,
+   "def": "ARRAY[]::text[]",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Shipment",
+   "c": "freightQuote",
+   "type": "jsonb",
+   "udt": "jsonb",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Shipment",
+   "c": "freightQuotedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "Shipment",
+   "c": "freightQuotedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
    "t": "ShipmentItem",
    "c": "id",
    "type": "text",
@@ -24849,6 +28347,26 @@
    "s": null
   },
   {
+   "t": "SimulationScenario",
+   "c": "locationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SimulationScenario",
+   "c": "horizonDays",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": "30",
+   "p": 32,
+   "s": 0
+  },
+  {
    "t": "SparePart",
    "c": "id",
    "type": "text",
@@ -25067,6 +28585,16 @@
    "def": null,
    "p": null,
    "s": null
+  },
+  {
+   "t": "SparePart",
+   "c": "maxQuantity",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": true,
+   "def": null,
+   "p": 32,
+   "s": 0
   },
   {
    "t": "SparePartTransaction",
@@ -25835,6 +29363,876 @@
    "udt": "timestamp",
    "nullable": false,
    "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierApprovalEvent",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierApprovalEvent",
+   "c": "organizationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierApprovalEvent",
+   "c": "fromStatus",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierApprovalEvent",
+   "c": "toStatus",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierApprovalEvent",
+   "c": "reason",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierApprovalEvent",
+   "c": "changedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierApprovalEvent",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierCertification",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierCertification",
+   "c": "organizationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierCertification",
+   "c": "certType",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierCertification",
+   "c": "certNumber",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierCertification",
+   "c": "issuedBy",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierCertification",
+   "c": "issueDate",
+   "type": "date",
+   "udt": "date",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierCertification",
+   "c": "expiryDate",
+   "type": "date",
+   "udt": "date",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierCertification",
+   "c": "documentId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierCertification",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierCertification",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierContact",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierContact",
+   "c": "organizationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierContact",
+   "c": "name",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierContact",
+   "c": "title",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierContact",
+   "c": "department",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'QUALITY'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierContact",
+   "c": "email",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierContact",
+   "c": "phone",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierContact",
+   "c": "isPrimary",
+   "type": "boolean",
+   "udt": "bool",
+   "nullable": false,
+   "def": "false",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierContact",
+   "c": "isActive",
+   "type": "boolean",
+   "udt": "bool",
+   "nullable": false,
+   "def": "true",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierContact",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierContact",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "sncNumber",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "supplierId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "inspectionId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "coilId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "heatId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "orderId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "locationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "defectType",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "severity",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'MAJOR'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "description",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "qtyAffected",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": null,
+   "p": 18,
+   "s": 4
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "unit",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'LB'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "costImpact",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 18,
+   "s": 2
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "disposition",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'PENDING'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "dispositionNotes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "dispositionById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "dispositionAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "status",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'OPEN'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "qcHoldId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "closedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "closedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "createdById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierNonconformance",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierProfile",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierProfile",
+   "c": "organizationId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierProfile",
+   "c": "approvalStatus",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'PENDING'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierProfile",
+   "c": "approvalDate",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierProfile",
+   "c": "approvedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierProfile",
+   "c": "approvalNotes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierProfile",
+   "c": "commodities",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierProfile",
+   "c": "riskLevel",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'MEDIUM'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierProfile",
+   "c": "lastAuditDate",
+   "type": "date",
+   "udt": "date",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierProfile",
+   "c": "nextAuditDate",
+   "type": "date",
+   "udt": "date",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierProfile",
+   "c": "notes",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierProfile",
+   "c": "createdAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierProfile",
+   "c": "updatedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "supplierId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "periodStart",
+   "type": "date",
+   "udt": "date",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "lotsInspected",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": "0",
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "lotsRejected",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": "0",
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "qtyReceivedLb",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": "0",
+   "p": 18,
+   "s": 4
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "qtyRejectedLb",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": "0",
+   "p": 18,
+   "s": 4
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "ppm",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 12,
+   "s": 2
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "rejectionRatePct",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 7,
+   "s": 2
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "deliveries",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": "0",
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "onTimeDeliveries",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": "0",
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "onTimePct",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 7,
+   "s": 2
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "scarsDue",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": "0",
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "scarsOnTime",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": "0",
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "scarResponsePct",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 7,
+   "s": 2
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "qualityScore",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 7,
+   "s": 2
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "deliveryScore",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 7,
+   "s": 2
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "responsivenessScore",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 7,
+   "s": 2
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "weightedScore",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": null,
+   "p": 7,
+   "s": 2
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "grade",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SupplierScorecard",
+   "c": "computedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
    "p": null,
    "s": null
   },
@@ -27763,6 +32161,79 @@
    ]
   },
   {
+   "t": "CarAction",
+   "name": "CarAction_actionType_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((\"actionType\" = ANY (ARRAY['CONTAINMENT'::text, 'CORRECTIVE'::text, 'PREVENTIVE'::text])))",
+   "cols": [
+    "actionType"
+   ]
+  },
+  {
+   "t": "CarAction",
+   "name": "CarAction_carId_fkey",
+   "kind": "f",
+   "ref": "CorrectiveActionRequest",
+   "ondelete": "c",
+   "valid": true,
+   "def": "FOREIGN KEY (\"carId\") REFERENCES \"CorrectiveActionRequest\"(id) ON UPDATE CASCADE ON DELETE CASCADE",
+   "cols": [
+    "carId"
+   ]
+  },
+  {
+   "t": "CarAction",
+   "name": "CarAction_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "CarClaimLink",
+   "name": "CarClaimLink_carId_fkey",
+   "kind": "f",
+   "ref": "CorrectiveActionRequest",
+   "ondelete": "c",
+   "valid": true,
+   "def": "FOREIGN KEY (\"carId\") REFERENCES \"CorrectiveActionRequest\"(id) ON UPDATE CASCADE ON DELETE CASCADE",
+   "cols": [
+    "carId"
+   ]
+  },
+  {
+   "t": "CarClaimLink",
+   "name": "CarClaimLink_claimId_fkey",
+   "kind": "f",
+   "ref": "CustomerClaim",
+   "ondelete": "c",
+   "valid": true,
+   "def": "FOREIGN KEY (\"claimId\") REFERENCES \"CustomerClaim\"(id) ON UPDATE CASCADE ON DELETE CASCADE",
+   "cols": [
+    "claimId"
+   ]
+  },
+  {
+   "t": "CarClaimLink",
+   "name": "CarClaimLink_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (\"carId\", \"claimId\")",
+   "cols": [
+    "carId",
+    "claimId"
+   ]
+  },
+  {
    "t": "Coil",
    "name": "Coil_createdById_fkey",
    "kind": "f",
@@ -27907,6 +32378,263 @@
    "def": "PRIMARY KEY (id)",
    "cols": [
     "id"
+   ]
+  },
+  {
+   "t": "ContractorInvitation",
+   "name": "ContractorInvitation_companyId_fkey",
+   "kind": "f",
+   "ref": "SafetyContractorCompany",
+   "ondelete": "n",
+   "valid": true,
+   "def": "FOREIGN KEY (\"companyId\") REFERENCES \"SafetyContractorCompany\"(id) ON UPDATE CASCADE ON DELETE SET NULL",
+   "cols": [
+    "companyId"
+   ]
+  },
+  {
+   "t": "ContractorInvitation",
+   "name": "ContractorInvitation_locationId_fkey",
+   "kind": "f",
+   "ref": "Location",
+   "ondelete": "r",
+   "valid": true,
+   "def": "FOREIGN KEY (\"locationId\") REFERENCES \"Location\"(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+   "cols": [
+    "locationId"
+   ]
+  },
+  {
+   "t": "ContractorInvitation",
+   "name": "ContractorInvitation_name_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((length(btrim(\"visitorName\")) > 0))",
+   "cols": [
+    "visitorName"
+   ]
+  },
+  {
+   "t": "ContractorInvitation",
+   "name": "ContractorInvitation_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "ContractorInvitation",
+   "name": "ContractorInvitation_status_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'CHECKED_IN'::text, 'COMPLETED'::text, 'CANCELLED'::text])))",
+   "cols": [
+    "status"
+   ]
+  },
+  {
+   "t": "ContractorInvitation",
+   "name": "ContractorInvitation_visitorType_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((\"visitorType\" = ANY (ARRAY['CONTRACTOR'::text, 'VISITOR'::text, 'VENDOR'::text, 'DRIVER'::text])))",
+   "cols": [
+    "visitorType"
+   ]
+  },
+  {
+   "t": "ContractorInvitation",
+   "name": "ContractorInvitation_workerId_fkey",
+   "kind": "f",
+   "ref": "SafetyContractorWorker",
+   "ondelete": "n",
+   "valid": true,
+   "def": "FOREIGN KEY (\"workerId\") REFERENCES \"SafetyContractorWorker\"(id) ON UPDATE CASCADE ON DELETE SET NULL",
+   "cols": [
+    "workerId"
+   ]
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_closed_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((status <> 'CLOSED'::text) OR ((\"closedAt\" IS NOT NULL) AND (\"verificationResult\" = 'EFFECTIVE'::text))))",
+   "cols": [
+    "status",
+    "closedAt",
+    "verificationResult"
+   ]
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_rootCauseCategory_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((\"rootCauseCategory\" IS NULL) OR (\"rootCauseCategory\" = ANY (ARRAY['MILL'::text, 'PROCESSING'::text, 'HANDLING'::text, 'SHIPPING'::text, 'ORDER_ENTRY'::text, 'OTHER'::text]))))",
+   "cols": [
+    "rootCauseCategory"
+   ]
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_scarId_fkey",
+   "kind": "f",
+   "ref": "Scar",
+   "ondelete": "n",
+   "valid": true,
+   "def": "FOREIGN KEY (\"scarId\") REFERENCES \"Scar\"(id) ON UPDATE CASCADE ON DELETE SET NULL",
+   "cols": [
+    "scarId"
+   ]
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_source_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((source = ANY (ARRAY['CUSTOMER_CLAIM'::text, 'INTERNAL'::text, 'AUDIT'::text, 'SUPPLIER'::text])))",
+   "cols": [
+    "source"
+   ]
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_status_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((status = ANY (ARRAY['OPEN'::text, 'IN_PROGRESS'::text, 'VERIFICATION'::text, 'CLOSED'::text, 'CANCELLED'::text])))",
+   "cols": [
+    "status"
+   ]
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_verificationResult_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((\"verificationResult\" IS NULL) OR (\"verificationResult\" = ANY (ARRAY['EFFECTIVE'::text, 'NOT_EFFECTIVE'::text]))))",
+   "cols": [
+    "verificationResult"
+   ]
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_amount_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((\"qtyAffected\" > (0)::numeric) AND (\"claimedAmount\" >= (0)::numeric) AND ((\"approvedAmount\" IS NULL) OR (\"approvedAmount\" >= (0)::numeric))))",
+   "cols": [
+    "qtyAffected",
+    "claimedAmount",
+    "approvedAmount"
+   ]
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_decided_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((status <> ALL (ARRAY['ACCEPTED'::text, 'REJECTED'::text])) OR (decision = status)))",
+   "cols": [
+    "status",
+    "decision"
+   ]
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_decision_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((decision IS NULL) OR (decision = ANY (ARRAY['ACCEPTED'::text, 'REJECTED'::text]))))",
+   "cols": [
+    "decision"
+   ]
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_defectType_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((\"defectType\" = ANY (ARRAY['DIMENSIONAL'::text, 'SURFACE'::text, 'CHEMISTRY'::text, 'MECHANICAL'::text, 'WRONG_MATERIAL'::text, 'SHORT_SHIP'::text, 'DAMAGE'::text, 'DOCUMENTATION'::text, 'LATE_DELIVERY'::text, 'OTHER'::text])))",
+   "cols": [
+    "defectType"
+   ]
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_priority_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((priority = ANY (ARRAY['LOW'::text, 'NORMAL'::text, 'HIGH'::text])))",
+   "cols": [
+    "priority"
+   ]
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_status_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((status = ANY (ARRAY['TRIAGE'::text, 'INVESTIGATING'::text, 'ACCEPTED'::text, 'REJECTED'::text, 'CLOSED'::text])))",
+   "cols": [
+    "status"
    ]
   },
   {
@@ -28390,6 +33118,67 @@
    ]
   },
   {
+   "t": "EightDStep",
+   "name": "EightDStep_carId_fkey",
+   "kind": "f",
+   "ref": "CorrectiveActionRequest",
+   "ondelete": "c",
+   "valid": true,
+   "def": "FOREIGN KEY (\"carId\") REFERENCES \"CorrectiveActionRequest\"(id) ON UPDATE CASCADE ON DELETE CASCADE",
+   "cols": [
+    "carId"
+   ]
+  },
+  {
+   "t": "EightDStep",
+   "name": "EightDStep_parent_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((\"scarId\" IS NULL) <> (\"carId\" IS NULL)))",
+   "cols": [
+    "scarId",
+    "carId"
+   ]
+  },
+  {
+   "t": "EightDStep",
+   "name": "EightDStep_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "EightDStep",
+   "name": "EightDStep_scarId_fkey",
+   "kind": "f",
+   "ref": "Scar",
+   "ondelete": "c",
+   "valid": true,
+   "def": "FOREIGN KEY (\"scarId\") REFERENCES \"Scar\"(id) ON UPDATE CASCADE ON DELETE CASCADE",
+   "cols": [
+    "scarId"
+   ]
+  },
+  {
+   "t": "EightDStep",
+   "name": "EightDStep_step_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((step >= 1) AND (step <= 8)))",
+   "cols": [
+    "step"
+   ]
+  },
+  {
    "t": "ExceptionEvent",
    "name": "ExceptionEvent_pkey",
    "kind": "p",
@@ -28416,6 +33205,102 @@
   {
    "t": "ForecastSnapshot",
    "name": "ForecastSnapshot_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "FreightCarrier",
+   "name": "FreightCarrier_figures_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((\"milesPerDay\" > 0) AND (\"handlingDays\" >= 0) AND ((\"maxWeightLb\" IS NULL) OR (\"maxWeightLb\" > (0)::numeric))))",
+   "cols": [
+    "milesPerDay",
+    "handlingDays",
+    "maxWeightLb"
+   ]
+  },
+  {
+   "t": "FreightCarrier",
+   "name": "FreightCarrier_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "FreightCarrier",
+   "name": "FreightCarrier_type_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((\"carrierType\" = ANY (ARRAY['OWN_FLEET'::text, 'LTL'::text, 'FLATBED_TL'::text, 'PARTNER'::text])))",
+   "cols": [
+    "carrierType"
+   ]
+  },
+  {
+   "t": "FreightCarrierRate",
+   "name": "FreightCarrierRate_amounts_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((COALESCE(\"ratePerMile\", (0)::numeric) >= (0)::numeric) AND (COALESCE(\"ratePerCwt\", (0)::numeric) >= (0)::numeric) AND (COALESCE(\"flatCharge\", (0)::numeric) >= (0)::numeric) AND (\"minimumCharge\" >= (0)::numeric) AND (\"fuelSurchargePct\" >= (0)::numeric) AND (\"fuelSurchargePct\" <= (100)::numeric) AND (\"stopFee\" >= (0)::numeric) AND (COALESCE(\"liftgateFee\", (0)::numeric) >= (0)::numeric) AND (COALESCE(\"tarpFee\", (0)::numeric) >= (0)::numeric) AND (COALESCE(\"oversizeFee\", (0)::numeric) >= (0)::numeric) AND (COALESCE(\"residentialFee\", (0)::numeric) >= (0)::numeric) AND ((\"transitDays\" IS NULL) OR (\"transitDays\" > 0))))",
+   "cols": [
+    "ratePerMile",
+    "ratePerCwt",
+    "flatCharge",
+    "minimumCharge",
+    "fuelSurchargePct",
+    "stopFee",
+    "liftgateFee",
+    "tarpFee",
+    "oversizeFee",
+    "residentialFee",
+    "transitDays"
+   ]
+  },
+  {
+   "t": "FreightCarrierRate",
+   "name": "FreightCarrierRate_basis_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((\"rateBasis\" = ANY (ARRAY['PER_MILE'::text, 'PER_CWT'::text, 'FLAT'::text])))",
+   "cols": [
+    "rateBasis"
+   ]
+  },
+  {
+   "t": "FreightCarrierRate",
+   "name": "FreightCarrierRate_carrierId_fkey",
+   "kind": "f",
+   "ref": "FreightCarrier",
+   "ondelete": "c",
+   "valid": true,
+   "def": "FOREIGN KEY (\"carrierId\") REFERENCES \"FreightCarrier\"(id) ON UPDATE CASCADE ON DELETE CASCADE",
+   "cols": [
+    "carrierId"
+   ]
+  },
+  {
+   "t": "FreightCarrierRate",
+   "name": "FreightCarrierRate_pkey",
    "kind": "p",
    "ref": null,
    "ondelete": " ",
@@ -28495,6 +33380,177 @@
    "def": "PRIMARY KEY (id)",
    "cols": [
     "id"
+   ]
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_done_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((status = ANY (ARRAY['PENDING'::text, 'IN_PROGRESS'::text])) = (\"inspectedAt\" IS NULL)))",
+   "cols": [
+    "status",
+    "inspectedAt"
+   ]
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_measurements_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((jsonb_typeof(measurements) = 'array'::text))",
+   "cols": [
+    "measurements"
+   ]
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_qty_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((\"lotQty\" > (0)::numeric) AND (\"lotPieces\" >= 1) AND (\"sampleSize\" >= 0) AND (\"sampleSize\" <= \"lotPieces\")))",
+   "cols": [
+    "lotQty",
+    "lotPieces",
+    "sampleSize"
+   ]
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_samplingPlan_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((\"samplingPlan\" = ANY (ARRAY['FULL'::text, 'AQL_1_0'::text, 'AQL_2_5'::text, 'FIRST_ARTICLE'::text, 'SKIP_LOT'::text])))",
+   "cols": [
+    "samplingPlan"
+   ]
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_status_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((status = ANY (ARRAY['PENDING'::text, 'IN_PROGRESS'::text, 'PASSED'::text, 'FAILED'::text, 'CONDITIONAL'::text])))",
+   "cols": [
+    "status"
+   ]
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "name": "InspectionCharacteristic_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "name": "InspectionCharacteristic_planId_fkey",
+   "kind": "f",
+   "ref": "InspectionPlan",
+   "ondelete": "c",
+   "valid": true,
+   "def": "FOREIGN KEY (\"planId\") REFERENCES \"InspectionPlan\"(id) ON UPDATE CASCADE ON DELETE CASCADE",
+   "cols": [
+    "planId"
+   ]
+  },
+  {
+   "t": "InspectionMeasurement",
+   "name": "InspectionMeasurement_characteristicId_fkey",
+   "kind": "f",
+   "ref": "InspectionCharacteristic",
+   "ondelete": "r",
+   "valid": true,
+   "def": "FOREIGN KEY (\"characteristicId\") REFERENCES \"InspectionCharacteristic\"(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+   "cols": [
+    "characteristicId"
+   ]
+  },
+  {
+   "t": "InspectionMeasurement",
+   "name": "InspectionMeasurement_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "InspectionMeasurement",
+   "name": "InspectionMeasurement_recordId_fkey",
+   "kind": "f",
+   "ref": "InspectionRecord",
+   "ondelete": "c",
+   "valid": true,
+   "def": "FOREIGN KEY (\"recordId\") REFERENCES \"InspectionRecord\"(id) ON UPDATE CASCADE ON DELETE CASCADE",
+   "cols": [
+    "recordId"
+   ]
+  },
+  {
+   "t": "InspectionPlan",
+   "name": "InspectionPlan_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "InspectionRecord",
+   "name": "InspectionRecord_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "InspectionRecord",
+   "name": "InspectionRecord_planId_fkey",
+   "kind": "f",
+   "ref": "InspectionPlan",
+   "ondelete": "r",
+   "valid": true,
+   "def": "FOREIGN KEY (\"planId\") REFERENCES \"InspectionPlan\"(id) ON UPDATE CASCADE ON DELETE RESTRICT",
+   "cols": [
+    "planId"
    ]
   },
   {
@@ -29024,6 +34080,30 @@
    ]
   },
   {
+   "t": "JobBoardPosition",
+   "name": "JobBoardPosition_jobId_fkey",
+   "kind": "f",
+   "ref": "Job",
+   "ondelete": "c",
+   "valid": true,
+   "def": "FOREIGN KEY (\"jobId\") REFERENCES \"Job\"(id) ON UPDATE CASCADE ON DELETE CASCADE",
+   "cols": [
+    "jobId"
+   ]
+  },
+  {
+   "t": "JobBoardPosition",
+   "name": "JobBoardPosition_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (\"jobId\")",
+   "cols": [
+    "jobId"
+   ]
+  },
+  {
    "t": "JobInspection",
    "name": "JobInspection_inspectorId_fkey",
    "kind": "f",
@@ -29373,6 +34453,18 @@
    "def": "PRIMARY KEY (id)",
    "cols": [
     "id"
+   ]
+  },
+  {
+   "t": "Location",
+   "name": "Location_managerId_fkey",
+   "kind": "f",
+   "ref": "User",
+   "ondelete": "n",
+   "valid": true,
+   "def": "FOREIGN KEY (\"managerId\") REFERENCES \"User\"(id) ON UPDATE CASCADE ON DELETE SET NULL",
+   "cols": [
+    "managerId"
    ]
   },
   {
@@ -29738,6 +34830,18 @@
   {
    "t": "MeterReading",
    "name": "MeterReading_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "Nonconformance",
+   "name": "Nonconformance_pkey",
    "kind": "p",
    "ref": null,
    "ondelete": " ",
@@ -31676,7 +36780,55 @@
   },
   {
    "t": "SafetyVisitorSignIn",
+   "name": "SafetyVisitorSignIn_companyId_fkey",
+   "kind": "f",
+   "ref": "SafetyContractorCompany",
+   "ondelete": "n",
+   "valid": true,
+   "def": "FOREIGN KEY (\"companyId\") REFERENCES \"SafetyContractorCompany\"(id) ON UPDATE CASCADE ON DELETE SET NULL",
+   "cols": [
+    "companyId"
+   ]
+  },
+  {
+   "t": "SafetyVisitorSignIn",
    "name": "SafetyVisitorSignIn_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "SafetyVisitorSignIn",
+   "name": "SafetyVisitorSignIn_visitorType_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((\"visitorType\" = ANY (ARRAY['CONTRACTOR'::text, 'VISITOR'::text, 'VENDOR'::text, 'DRIVER'::text])))",
+   "cols": [
+    "visitorType"
+   ]
+  },
+  {
+   "t": "SafetyVisitorSignIn",
+   "name": "SafetyVisitorSignIn_workerId_fkey",
+   "kind": "f",
+   "ref": "SafetyContractorWorker",
+   "ondelete": "n",
+   "valid": true,
+   "def": "FOREIGN KEY (\"workerId\") REFERENCES \"SafetyContractorWorker\"(id) ON UPDATE CASCADE ON DELETE SET NULL",
+   "cols": [
+    "workerId"
+   ]
+  },
+  {
+   "t": "SafetyWorkHours",
+   "name": "SafetyWorkHours_pkey",
    "kind": "p",
    "ref": null,
    "ondelete": " ",
@@ -31696,6 +36848,80 @@
    "def": "PRIMARY KEY (state)",
    "cols": [
     "state"
+   ]
+  },
+  {
+   "t": "Scar",
+   "name": "Scar_closed_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((status <> 'CLOSED'::text) OR ((\"closedAt\" IS NOT NULL) AND (\"effectivenessResult\" = 'EFFECTIVE'::text))))",
+   "cols": [
+    "status",
+    "closedAt",
+    "effectivenessResult"
+   ]
+  },
+  {
+   "t": "Scar",
+   "name": "Scar_effectivenessResult_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((\"effectivenessResult\" IS NULL) OR (\"effectivenessResult\" = ANY (ARRAY['EFFECTIVE'::text, 'NOT_EFFECTIVE'::text]))))",
+   "cols": [
+    "effectivenessResult"
+   ]
+  },
+  {
+   "t": "Scar",
+   "name": "Scar_nonconformanceId_fkey",
+   "kind": "f",
+   "ref": "SupplierNonconformance",
+   "ondelete": "n",
+   "valid": true,
+   "def": "FOREIGN KEY (\"nonconformanceId\") REFERENCES \"SupplierNonconformance\"(id) ON UPDATE CASCADE ON DELETE SET NULL",
+   "cols": [
+    "nonconformanceId"
+   ]
+  },
+  {
+   "t": "Scar",
+   "name": "Scar_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "Scar",
+   "name": "Scar_severity_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((severity = ANY (ARRAY['MINOR'::text, 'MAJOR'::text, 'CRITICAL'::text])))",
+   "cols": [
+    "severity"
+   ]
+  },
+  {
+   "t": "Scar",
+   "name": "Scar_status_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((status = ANY (ARRAY['DRAFT'::text, 'ISSUED'::text, 'RESPONDED'::text, 'VERIFYING'::text, 'CLOSED'::text, 'CANCELLED'::text])))",
+   "cols": [
+    "status"
    ]
   },
   {
@@ -31732,6 +36958,18 @@
    "def": "FOREIGN KEY (\"carrierId\") REFERENCES \"Organization\"(id) ON UPDATE CASCADE ON DELETE SET NULL",
    "cols": [
     "carrierId"
+   ]
+  },
+  {
+   "t": "Shipment",
+   "name": "Shipment_freightCarrierId_fkey",
+   "kind": "f",
+   "ref": "FreightCarrier",
+   "ondelete": "n",
+   "valid": true,
+   "def": "FOREIGN KEY (\"freightCarrierId\") REFERENCES \"FreightCarrier\"(id) ON UPDATE CASCADE ON DELETE SET NULL",
+   "cols": [
+    "freightCarrierId"
    ]
   },
   {
@@ -31876,6 +37114,18 @@
    "def": "FOREIGN KEY (\"assetId\") REFERENCES \"Asset\"(id) ON UPDATE CASCADE ON DELETE SET NULL",
    "cols": [
     "assetId"
+   ]
+  },
+  {
+   "t": "SparePart",
+   "name": "SparePart_maxQuantity_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((\"maxQuantity\" IS NULL) OR (\"maxQuantity\" >= 0)))",
+   "cols": [
+    "maxQuantity"
    ]
   },
   {
@@ -32106,6 +37356,248 @@
    "def": "FOREIGN KEY (\"productId\") REFERENCES \"Product\"(id) ON UPDATE CASCADE ON DELETE CASCADE",
    "cols": [
     "productId"
+   ]
+  },
+  {
+   "t": "SupplierApprovalEvent",
+   "name": "SupplierApprovalEvent_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "SupplierCertification",
+   "name": "SupplierCertification_certType_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((length(btrim(\"certType\")) > 0))",
+   "cols": [
+    "certType"
+   ]
+  },
+  {
+   "t": "SupplierCertification",
+   "name": "SupplierCertification_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "SupplierContact",
+   "name": "SupplierContact_department_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((department = ANY (ARRAY['QUALITY'::text, 'SALES'::text, 'LOGISTICS'::text, 'ACCOUNTING'::text, 'MANAGEMENT'::text, 'OTHER'::text])))",
+   "cols": [
+    "department"
+   ]
+  },
+  {
+   "t": "SupplierContact",
+   "name": "SupplierContact_name_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((length(btrim(name)) > 0))",
+   "cols": [
+    "name"
+   ]
+  },
+  {
+   "t": "SupplierContact",
+   "name": "SupplierContact_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "SupplierNonconformance",
+   "name": "SupplierNonconformance_defectType_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((\"defectType\" = ANY (ARRAY['DIMENSIONAL'::text, 'CHEMISTRY'::text, 'MECHANICAL'::text, 'SURFACE'::text, 'DOCUMENTATION'::text, 'DAMAGE'::text, 'WRONG_MATERIAL'::text, 'OTHER'::text])))",
+   "cols": [
+    "defectType"
+   ]
+  },
+  {
+   "t": "SupplierNonconformance",
+   "name": "SupplierNonconformance_disposition_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((disposition = ANY (ARRAY['PENDING'::text, 'USE_AS_IS'::text, 'RETURN_TO_VENDOR'::text, 'SCRAP'::text, 'REWORK'::text])))",
+   "cols": [
+    "disposition"
+   ]
+  },
+  {
+   "t": "SupplierNonconformance",
+   "name": "SupplierNonconformance_inspectionId_fkey",
+   "kind": "f",
+   "ref": "IncomingInspection",
+   "ondelete": "n",
+   "valid": true,
+   "def": "FOREIGN KEY (\"inspectionId\") REFERENCES \"IncomingInspection\"(id) ON UPDATE CASCADE ON DELETE SET NULL",
+   "cols": [
+    "inspectionId"
+   ]
+  },
+  {
+   "t": "SupplierNonconformance",
+   "name": "SupplierNonconformance_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "SupplierNonconformance",
+   "name": "SupplierNonconformance_qty_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((\"qtyAffected\" > (0)::numeric) AND ((\"costImpact\" IS NULL) OR (\"costImpact\" >= (0)::numeric))))",
+   "cols": [
+    "qtyAffected",
+    "costImpact"
+   ]
+  },
+  {
+   "t": "SupplierNonconformance",
+   "name": "SupplierNonconformance_severity_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((severity = ANY (ARRAY['MINOR'::text, 'MAJOR'::text, 'CRITICAL'::text])))",
+   "cols": [
+    "severity"
+   ]
+  },
+  {
+   "t": "SupplierNonconformance",
+   "name": "SupplierNonconformance_status_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((status = ANY (ARRAY['OPEN'::text, 'DISPOSITIONED'::text, 'CLOSED'::text])) AND ((status = 'OPEN'::text) = (disposition = 'PENDING'::text))))",
+   "cols": [
+    "status",
+    "disposition"
+   ]
+  },
+  {
+   "t": "SupplierProfile",
+   "name": "SupplierProfile_approvalStatus_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((\"approvalStatus\" = ANY (ARRAY['PENDING'::text, 'APPROVED'::text, 'CONDITIONAL'::text, 'DISQUALIFIED'::text])))",
+   "cols": [
+    "approvalStatus"
+   ]
+  },
+  {
+   "t": "SupplierProfile",
+   "name": "SupplierProfile_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "SupplierProfile",
+   "name": "SupplierProfile_riskLevel_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((\"riskLevel\" = ANY (ARRAY['LOW'::text, 'MEDIUM'::text, 'HIGH'::text])))",
+   "cols": [
+    "riskLevel"
+   ]
+  },
+  {
+   "t": "SupplierScorecard",
+   "name": "SupplierScorecard_grade_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((grade = ANY (ARRAY['A'::text, 'B'::text, 'C'::text, 'D'::text, 'F'::text])))",
+   "cols": [
+    "grade"
+   ]
+  },
+  {
+   "t": "SupplierScorecard",
+   "name": "SupplierScorecard_period_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK ((\"periodStart\" = (date_trunc('month'::text, (\"periodStart\")::timestamp with time zone))::date))",
+   "cols": [
+    "periodStart"
+   ]
+  },
+  {
+   "t": "SupplierScorecard",
+   "name": "SupplierScorecard_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "SupplierScorecard",
+   "name": "SupplierScorecard_score_check",
+   "kind": "c",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "CHECK (((\"weightedScore\" >= (0)::numeric) AND (\"weightedScore\" <= (100)::numeric)))",
+   "cols": [
+    "weightedScore"
    ]
   },
   {
@@ -32924,7 +38416,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"AuditLog_category_eventType_idx\" ON public.\"AuditLog\" USING btree (category, \"eventType\")",
-   "bytes": 57344,
+   "bytes": 81920,
    "cols": [
     "category",
     "eventType"
@@ -32937,7 +38429,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"AuditLog_pkey\" ON public.\"AuditLog\" USING btree (id)",
-   "bytes": 360448,
+   "bytes": 344064,
    "cols": [
     "id"
    ],
@@ -32949,7 +38441,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"AuditLog_resourceType_resourceId_idx\" ON public.\"AuditLog\" USING btree (\"resourceType\", \"resourceId\")",
-   "bytes": 278528,
+   "bytes": 270336,
    "cols": [
     "resourceType",
     "resourceId"
@@ -32962,7 +38454,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"AuditLog_tenantId_timestamp_idx\" ON public.\"AuditLog\" USING btree (\"tenantId\", \"timestamp\")",
-   "bytes": 163840,
+   "bytes": 172032,
    "cols": [
     "tenantId",
     "timestamp"
@@ -32975,7 +38467,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"AuditLog_userId_timestamp_idx\" ON public.\"AuditLog\" USING btree (\"userId\", \"timestamp\")",
-   "bytes": 573440,
+   "bytes": 565248,
    "cols": [
     "userId",
     "timestamp"
@@ -33067,6 +38559,55 @@
    "bytes": 16384,
    "cols": [
     "status"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CarAction",
+   "name": "CarAction_carId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"CarAction_carId_idx\" ON public.\"CarAction\" USING btree (\"carId\")",
+   "bytes": 8192,
+   "cols": [
+    "carId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CarAction",
+   "name": "CarAction_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"CarAction_pkey\" ON public.\"CarAction\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CarClaimLink",
+   "name": "CarClaimLink_claimId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"CarClaimLink_claimId_idx\" ON public.\"CarClaimLink\" USING btree (\"claimId\")",
+   "bytes": 8192,
+   "cols": [
+    "claimId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CarClaimLink",
+   "name": "CarClaimLink_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"CarClaimLink_pkey\" ON public.\"CarClaimLink\" USING btree (\"carId\", \"claimId\")",
+   "bytes": 8192,
+   "cols": [
+    "carId",
+    "claimId"
    ],
    "partial": false
   },
@@ -33212,6 +38753,235 @@
    "bytes": 8192,
    "cols": [
     "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "ContractorInvitation",
+   "name": "ContractorInvitation_companyId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"ContractorInvitation_companyId_idx\" ON public.\"ContractorInvitation\" USING btree (\"companyId\")",
+   "bytes": 8192,
+   "cols": [
+    "companyId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "ContractorInvitation",
+   "name": "ContractorInvitation_inviteNumber_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"ContractorInvitation_inviteNumber_key\" ON public.\"ContractorInvitation\" USING btree (\"inviteNumber\")",
+   "bytes": 8192,
+   "cols": [
+    "inviteNumber"
+   ],
+   "partial": false
+  },
+  {
+   "t": "ContractorInvitation",
+   "name": "ContractorInvitation_locationId_expectedArrival_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"ContractorInvitation_locationId_expectedArrival_idx\" ON public.\"ContractorInvitation\" USING btree (\"locationId\", \"expectedArrival\")",
+   "bytes": 8192,
+   "cols": [
+    "locationId",
+    "expectedArrival"
+   ],
+   "partial": false
+  },
+  {
+   "t": "ContractorInvitation",
+   "name": "ContractorInvitation_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"ContractorInvitation_pkey\" ON public.\"ContractorInvitation\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "ContractorInvitation",
+   "name": "ContractorInvitation_status_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"ContractorInvitation_status_idx\" ON public.\"ContractorInvitation\" USING btree (status)",
+   "bytes": 8192,
+   "cols": [
+    "status"
+   ],
+   "partial": false
+  },
+  {
+   "t": "ContractorInvitation",
+   "name": "ContractorInvitation_workerId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"ContractorInvitation_workerId_idx\" ON public.\"ContractorInvitation\" USING btree (\"workerId\")",
+   "bytes": 8192,
+   "cols": [
+    "workerId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_carNumber_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"CorrectiveActionRequest_carNumber_key\" ON public.\"CorrectiveActionRequest\" USING btree (\"carNumber\")",
+   "bytes": 8192,
+   "cols": [
+    "carNumber"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_locationId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"CorrectiveActionRequest_locationId_idx\" ON public.\"CorrectiveActionRequest\" USING btree (\"locationId\")",
+   "bytes": 8192,
+   "cols": [
+    "locationId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"CorrectiveActionRequest_pkey\" ON public.\"CorrectiveActionRequest\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_scarId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"CorrectiveActionRequest_scarId_idx\" ON public.\"CorrectiveActionRequest\" USING btree (\"scarId\")",
+   "bytes": 8192,
+   "cols": [
+    "scarId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CorrectiveActionRequest",
+   "name": "CorrectiveActionRequest_status_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"CorrectiveActionRequest_status_idx\" ON public.\"CorrectiveActionRequest\" USING btree (status)",
+   "bytes": 8192,
+   "cols": [
+    "status"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_claimNumber_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"CustomerClaim_claimNumber_key\" ON public.\"CustomerClaim\" USING btree (\"claimNumber\")",
+   "bytes": 8192,
+   "cols": [
+    "claimNumber"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_coilId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"CustomerClaim_coilId_idx\" ON public.\"CustomerClaim\" USING btree (\"coilId\")",
+   "bytes": 8192,
+   "cols": [
+    "coilId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_customerId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"CustomerClaim_customerId_idx\" ON public.\"CustomerClaim\" USING btree (\"customerId\")",
+   "bytes": 8192,
+   "cols": [
+    "customerId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_heatId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"CustomerClaim_heatId_idx\" ON public.\"CustomerClaim\" USING btree (\"heatId\")",
+   "bytes": 8192,
+   "cols": [
+    "heatId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_locationId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"CustomerClaim_locationId_idx\" ON public.\"CustomerClaim\" USING btree (\"locationId\")",
+   "bytes": 8192,
+   "cols": [
+    "locationId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_orderId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"CustomerClaim_orderId_idx\" ON public.\"CustomerClaim\" USING btree (\"orderId\")",
+   "bytes": 8192,
+   "cols": [
+    "orderId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"CustomerClaim_pkey\" ON public.\"CustomerClaim\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "CustomerClaim",
+   "name": "CustomerClaim_status_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"CustomerClaim_status_idx\" ON public.\"CustomerClaim\" USING btree (status)",
+   "bytes": 8192,
+   "cols": [
+    "status"
    ],
    "partial": false
   },
@@ -33498,7 +39268,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"DispatchTimeLog_pkey\" ON public.\"DispatchTimeLog\" USING btree (id)",
-   "bytes": 40960,
+   "bytes": 32768,
    "cols": [
     "id"
    ],
@@ -33866,6 +39636,44 @@
    "partial": false
   },
   {
+   "t": "EightDStep",
+   "name": "EightDStep_carId_step_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"EightDStep_carId_step_key\" ON public.\"EightDStep\" USING btree (\"carId\", step)",
+   "bytes": 8192,
+   "cols": [
+    "carId",
+    "step"
+   ],
+   "partial": false
+  },
+  {
+   "t": "EightDStep",
+   "name": "EightDStep_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"EightDStep_pkey\" ON public.\"EightDStep\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "EightDStep",
+   "name": "EightDStep_scarId_step_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"EightDStep_scarId_step_key\" ON public.\"EightDStep\" USING btree (\"scarId\", step)",
+   "bytes": 8192,
+   "cols": [
+    "scarId",
+    "step"
+   ],
+   "partial": false
+  },
+  {
    "t": "ExceptionEvent",
    "name": "ExceptionEvent_acknowledged_occurredAt_idx",
    "uniq": false,
@@ -33978,6 +39786,54 @@
    "partial": false
   },
   {
+   "t": "FreightCarrier",
+   "name": "FreightCarrier_code_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"FreightCarrier_code_key\" ON public.\"FreightCarrier\" USING btree (code)",
+   "bytes": 8192,
+   "cols": [
+    "code"
+   ],
+   "partial": false
+  },
+  {
+   "t": "FreightCarrier",
+   "name": "FreightCarrier_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"FreightCarrier_pkey\" ON public.\"FreightCarrier\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "FreightCarrierRate",
+   "name": "FreightCarrierRate_carrierId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"FreightCarrierRate_carrierId_idx\" ON public.\"FreightCarrierRate\" USING btree (\"carrierId\")",
+   "bytes": 8192,
+   "cols": [
+    "carrierId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "FreightCarrierRate",
+   "name": "FreightCarrierRate_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"FreightCarrierRate_pkey\" ON public.\"FreightCarrierRate\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
    "t": "Grade",
    "name": "Grade_code_key",
    "uniq": true,
@@ -34070,6 +39926,332 @@
    "bytes": 16384,
    "cols": [
     "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_coilId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"IncomingInspection_coilId_idx\" ON public.\"IncomingInspection\" USING btree (\"coilId\")",
+   "bytes": 8192,
+   "cols": [
+    "coilId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_heatId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"IncomingInspection_heatId_idx\" ON public.\"IncomingInspection\" USING btree (\"heatId\")",
+   "bytes": 8192,
+   "cols": [
+    "heatId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_inspectedAt_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"IncomingInspection_inspectedAt_idx\" ON public.\"IncomingInspection\" USING btree (\"inspectedAt\")",
+   "bytes": 8192,
+   "cols": [
+    "inspectedAt"
+   ],
+   "partial": false
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_inspectionNumber_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"IncomingInspection_inspectionNumber_key\" ON public.\"IncomingInspection\" USING btree (\"inspectionNumber\")",
+   "bytes": 8192,
+   "cols": [
+    "inspectionNumber"
+   ],
+   "partial": false
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_locationId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"IncomingInspection_locationId_idx\" ON public.\"IncomingInspection\" USING btree (\"locationId\")",
+   "bytes": 8192,
+   "cols": [
+    "locationId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_orderId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"IncomingInspection_orderId_idx\" ON public.\"IncomingInspection\" USING btree (\"orderId\")",
+   "bytes": 8192,
+   "cols": [
+    "orderId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"IncomingInspection_pkey\" ON public.\"IncomingInspection\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_receiptMovementId_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"IncomingInspection_receiptMovementId_key\" ON public.\"IncomingInspection\" USING btree (\"receiptMovementId\")",
+   "bytes": 8192,
+   "cols": [
+    "receiptMovementId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_status_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"IncomingInspection_status_idx\" ON public.\"IncomingInspection\" USING btree (status)",
+   "bytes": 8192,
+   "cols": [
+    "status"
+   ],
+   "partial": false
+  },
+  {
+   "t": "IncomingInspection",
+   "name": "IncomingInspection_supplierId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"IncomingInspection_supplierId_idx\" ON public.\"IncomingInspection\" USING btree (\"supplierId\")",
+   "bytes": 8192,
+   "cols": [
+    "supplierId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "name": "InspectionCharacteristic_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"InspectionCharacteristic_pkey\" ON public.\"InspectionCharacteristic\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionCharacteristic",
+   "name": "InspectionCharacteristic_planId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"InspectionCharacteristic_planId_idx\" ON public.\"InspectionCharacteristic\" USING btree (\"planId\")",
+   "bytes": 8192,
+   "cols": [
+    "planId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionMeasurement",
+   "name": "InspectionMeasurement_characteristicId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"InspectionMeasurement_characteristicId_idx\" ON public.\"InspectionMeasurement\" USING btree (\"characteristicId\")",
+   "bytes": 8192,
+   "cols": [
+    "characteristicId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionMeasurement",
+   "name": "InspectionMeasurement_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"InspectionMeasurement_pkey\" ON public.\"InspectionMeasurement\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionMeasurement",
+   "name": "InspectionMeasurement_recordId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"InspectionMeasurement_recordId_idx\" ON public.\"InspectionMeasurement\" USING btree (\"recordId\")",
+   "bytes": 8192,
+   "cols": [
+    "recordId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionPlan",
+   "name": "InspectionPlan_operationType_status_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"InspectionPlan_operationType_status_idx\" ON public.\"InspectionPlan\" USING btree (\"operationType\", status)",
+   "bytes": 8192,
+   "cols": [
+    "operationType",
+    "status"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionPlan",
+   "name": "InspectionPlan_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"InspectionPlan_pkey\" ON public.\"InspectionPlan\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionPlan",
+   "name": "InspectionPlan_planNumber_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"InspectionPlan_planNumber_key\" ON public.\"InspectionPlan\" USING btree (\"planNumber\")",
+   "bytes": 8192,
+   "cols": [
+    "planNumber"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionRecord",
+   "name": "InspectionRecord_coilId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"InspectionRecord_coilId_idx\" ON public.\"InspectionRecord\" USING btree (\"coilId\")",
+   "bytes": 8192,
+   "cols": [
+    "coilId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionRecord",
+   "name": "InspectionRecord_heatId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"InspectionRecord_heatId_idx\" ON public.\"InspectionRecord\" USING btree (\"heatId\")",
+   "bytes": 8192,
+   "cols": [
+    "heatId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionRecord",
+   "name": "InspectionRecord_inspectedAt_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"InspectionRecord_inspectedAt_idx\" ON public.\"InspectionRecord\" USING btree (\"inspectedAt\")",
+   "bytes": 8192,
+   "cols": [
+    "inspectedAt"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionRecord",
+   "name": "InspectionRecord_jobId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"InspectionRecord_jobId_idx\" ON public.\"InspectionRecord\" USING btree (\"jobId\")",
+   "bytes": 8192,
+   "cols": [
+    "jobId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionRecord",
+   "name": "InspectionRecord_locationId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"InspectionRecord_locationId_idx\" ON public.\"InspectionRecord\" USING btree (\"locationId\")",
+   "bytes": 8192,
+   "cols": [
+    "locationId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionRecord",
+   "name": "InspectionRecord_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"InspectionRecord_pkey\" ON public.\"InspectionRecord\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionRecord",
+   "name": "InspectionRecord_planId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"InspectionRecord_planId_idx\" ON public.\"InspectionRecord\" USING btree (\"planId\")",
+   "bytes": 8192,
+   "cols": [
+    "planId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionRecord",
+   "name": "InspectionRecord_recordNumber_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"InspectionRecord_recordNumber_key\" ON public.\"InspectionRecord\" USING btree (\"recordNumber\")",
+   "bytes": 8192,
+   "cols": [
+    "recordNumber"
+   ],
+   "partial": false
+  },
+  {
+   "t": "InspectionRecord",
+   "name": "InspectionRecord_workCenterId_inspectedAt_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"InspectionRecord_workCenterId_inspectedAt_idx\" ON public.\"InspectionRecord\" USING btree (\"workCenterId\", \"inspectedAt\")",
+   "bytes": 8192,
+   "cols": [
+    "workCenterId",
+    "inspectedAt"
    ],
    "partial": false
   },
@@ -34466,7 +40648,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"Invoice_orderId_idx\" ON public.\"Invoice\" USING btree (\"orderId\")",
-   "bytes": 49152,
+   "bytes": 57344,
    "cols": [
     "orderId"
    ],
@@ -34490,7 +40672,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"Invoice_shipmentId_idx\" ON public.\"Invoice\" USING btree (\"shipmentId\")",
-   "bytes": 49152,
+   "bytes": 40960,
    "cols": [
     "shipmentId"
    ],
@@ -34514,7 +40696,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"InvoiceLine_orderLineId_idx\" ON public.\"InvoiceLine\" USING btree (\"orderLineId\")",
-   "bytes": 57344,
+   "bytes": 49152,
    "cols": [
     "orderLineId"
    ],
@@ -34562,7 +40744,7 @@
    "uniq": true,
    "pk": false,
    "def": "CREATE UNIQUE INDEX \"Job_jobNumber_key\" ON public.\"Job\" USING btree (\"jobNumber\")",
-   "bytes": 32768,
+   "bytes": 49152,
    "cols": [
     "jobNumber"
    ],
@@ -34586,7 +40768,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"Job_orderLineId_idx\" ON public.\"Job\" USING btree (\"orderLineId\")",
-   "bytes": 49152,
+   "bytes": 57344,
    "cols": [
     "orderLineId"
    ],
@@ -34637,6 +40819,18 @@
    "bytes": 16384,
    "cols": [
     "workOrderId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "JobBoardPosition",
+   "name": "JobBoardPosition_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"JobBoardPosition_pkey\" ON public.\"JobBoardPosition\" USING btree (\"jobId\")",
+   "bytes": 8192,
+   "cols": [
+    "jobId"
    ],
    "partial": false
   },
@@ -35210,6 +41404,18 @@
   },
   {
    "t": "Location",
+   "name": "Location_managerId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Location_managerId_idx\" ON public.\"Location\" USING btree (\"managerId\")",
+   "bytes": 16384,
+   "cols": [
+    "managerId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Location",
    "name": "Location_ownerId_idx",
    "uniq": false,
    "pk": false,
@@ -35528,7 +41734,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"MaterialMovement_coilId_idx\" ON public.\"MaterialMovement\" USING btree (\"coilId\")",
-   "bytes": 81920,
+   "bytes": 90112,
    "cols": [
     "coilId"
    ],
@@ -35588,7 +41794,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"MaterialMovement_pkey\" ON public.\"MaterialMovement\" USING btree (id)",
-   "bytes": 98304,
+   "bytes": 106496,
    "cols": [
     "id"
    ],
@@ -35664,6 +41870,138 @@
    "bytes": 8192,
    "cols": [
     "readingDate"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Nonconformance",
+   "name": "Nonconformance_coilId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Nonconformance_coilId_idx\" ON public.\"Nonconformance\" USING btree (\"coilId\")",
+   "bytes": 8192,
+   "cols": [
+    "coilId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Nonconformance",
+   "name": "Nonconformance_customerId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Nonconformance_customerId_idx\" ON public.\"Nonconformance\" USING btree (\"customerId\")",
+   "bytes": 8192,
+   "cols": [
+    "customerId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Nonconformance",
+   "name": "Nonconformance_heatId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Nonconformance_heatId_idx\" ON public.\"Nonconformance\" USING btree (\"heatId\")",
+   "bytes": 8192,
+   "cols": [
+    "heatId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Nonconformance",
+   "name": "Nonconformance_jobId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Nonconformance_jobId_idx\" ON public.\"Nonconformance\" USING btree (\"jobId\")",
+   "bytes": 8192,
+   "cols": [
+    "jobId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Nonconformance",
+   "name": "Nonconformance_locationId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Nonconformance_locationId_idx\" ON public.\"Nonconformance\" USING btree (\"locationId\")",
+   "bytes": 8192,
+   "cols": [
+    "locationId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Nonconformance",
+   "name": "Nonconformance_ncrNumber_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"Nonconformance_ncrNumber_key\" ON public.\"Nonconformance\" USING btree (\"ncrNumber\")",
+   "bytes": 8192,
+   "cols": [
+    "ncrNumber"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Nonconformance",
+   "name": "Nonconformance_orderId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Nonconformance_orderId_idx\" ON public.\"Nonconformance\" USING btree (\"orderId\")",
+   "bytes": 8192,
+   "cols": [
+    "orderId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Nonconformance",
+   "name": "Nonconformance_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"Nonconformance_pkey\" ON public.\"Nonconformance\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Nonconformance",
+   "name": "Nonconformance_raisedAt_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Nonconformance_raisedAt_idx\" ON public.\"Nonconformance\" USING btree (\"raisedAt\")",
+   "bytes": 8192,
+   "cols": [
+    "raisedAt"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Nonconformance",
+   "name": "Nonconformance_status_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Nonconformance_status_idx\" ON public.\"Nonconformance\" USING btree (status)",
+   "bytes": 8192,
+   "cols": [
+    "status"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Nonconformance",
+   "name": "Nonconformance_workCenterId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Nonconformance_workCenterId_idx\" ON public.\"Nonconformance\" USING btree (\"workCenterId\")",
+   "bytes": 8192,
+   "cols": [
+    "workCenterId"
    ],
    "partial": false
   },
@@ -35867,7 +42205,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"Order_pkey\" ON public.\"Order\" USING btree (id)",
-   "bytes": 90112,
+   "bytes": 81920,
    "cols": [
     "id"
    ],
@@ -35915,7 +42253,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"OrderLine_orderId_idx\" ON public.\"OrderLine\" USING btree (\"orderId\")",
-   "bytes": 90112,
+   "bytes": 81920,
    "cols": [
     "orderId"
    ],
@@ -35927,7 +42265,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"OrderLine_pkey\" ON public.\"OrderLine\" USING btree (id)",
-   "bytes": 106496,
+   "bytes": 90112,
    "cols": [
     "id"
    ],
@@ -35939,7 +42277,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"OrderLine_productId_idx\" ON public.\"OrderLine\" USING btree (\"productId\")",
-   "bytes": 16384,
+   "bytes": 40960,
    "cols": [
     "productId"
    ],
@@ -35963,7 +42301,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"OrderLineAllocation_coilId_idx\" ON public.\"OrderLineAllocation\" USING btree (\"coilId\")",
-   "bytes": 16384,
+   "bytes": 40960,
    "cols": [
     "coilId"
    ],
@@ -36779,7 +43117,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"Product_gradeId_idx\" ON public.\"Product\" USING btree (\"gradeId\")",
-   "bytes": 16384,
+   "bytes": 40960,
    "cols": [
     "gradeId"
    ],
@@ -36791,7 +43129,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"Product_pkey\" ON public.\"Product\" USING btree (id)",
-   "bytes": 16384,
+   "bytes": 139264,
    "cols": [
     "id"
    ],
@@ -36803,7 +43141,7 @@
    "uniq": true,
    "pk": false,
    "def": "CREATE UNIQUE INDEX \"Product_sku_key\" ON public.\"Product\" USING btree (sku)",
-   "bytes": 16384,
+   "bytes": 90112,
    "cols": [
     "sku"
    ],
@@ -37682,6 +44020,18 @@
    "bytes": 8192,
    "cols": [
     "inspectionId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SafetyCorrectiveAction",
+   "name": "SafetyCorrectiveAction_locationId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SafetyCorrectiveAction_locationId_idx\" ON public.\"SafetyCorrectiveAction\" USING btree (\"locationId\")",
+   "bytes": 8192,
+   "cols": [
+    "locationId"
    ],
    "partial": false
   },
@@ -39151,6 +45501,18 @@
   },
   {
    "t": "SafetyVisitorSignIn",
+   "name": "SafetyVisitorSignIn_companyId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SafetyVisitorSignIn_companyId_idx\" ON public.\"SafetyVisitorSignIn\" USING btree (\"companyId\")",
+   "bytes": 8192,
+   "cols": [
+    "companyId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SafetyVisitorSignIn",
    "name": "SafetyVisitorSignIn_pkey",
    "uniq": true,
    "pk": true,
@@ -39188,6 +45550,56 @@
    "partial": false
   },
   {
+   "t": "SafetyVisitorSignIn",
+   "name": "SafetyVisitorSignIn_workerId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SafetyVisitorSignIn_workerId_idx\" ON public.\"SafetyVisitorSignIn\" USING btree (\"workerId\")",
+   "bytes": 8192,
+   "cols": [
+    "workerId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SafetyWorkHours",
+   "name": "SafetyWorkHours_locationId_periodStart_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"SafetyWorkHours_locationId_periodStart_key\" ON public.\"SafetyWorkHours\" USING btree (\"locationId\", \"periodStart\")",
+   "bytes": 8192,
+   "cols": [
+    "locationId",
+    "periodStart"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SafetyWorkHours",
+   "name": "SafetyWorkHours_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"SafetyWorkHours_pkey\" ON public.\"SafetyWorkHours\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SafetyWorkHours",
+   "name": "SafetyWorkHours_tenantId_periodStart_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SafetyWorkHours_tenantId_periodStart_idx\" ON public.\"SafetyWorkHours\" USING btree (\"tenantId\", \"periodStart\")",
+   "bytes": 8192,
+   "cols": [
+    "tenantId",
+    "periodStart"
+   ],
+   "partial": false
+  },
+  {
    "t": "SalesTaxRate",
    "name": "SalesTaxRate_pkey",
    "uniq": true,
@@ -39196,6 +45608,78 @@
    "bytes": 16384,
    "cols": [
     "state"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Scar",
+   "name": "Scar_nonconformanceId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Scar_nonconformanceId_idx\" ON public.\"Scar\" USING btree (\"nonconformanceId\")",
+   "bytes": 8192,
+   "cols": [
+    "nonconformanceId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Scar",
+   "name": "Scar_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"Scar_pkey\" ON public.\"Scar\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Scar",
+   "name": "Scar_responseDueDate_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Scar_responseDueDate_idx\" ON public.\"Scar\" USING btree (\"responseDueDate\")",
+   "bytes": 8192,
+   "cols": [
+    "responseDueDate"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Scar",
+   "name": "Scar_scarNumber_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"Scar_scarNumber_key\" ON public.\"Scar\" USING btree (\"scarNumber\")",
+   "bytes": 8192,
+   "cols": [
+    "scarNumber"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Scar",
+   "name": "Scar_status_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Scar_status_idx\" ON public.\"Scar\" USING btree (status)",
+   "bytes": 8192,
+   "cols": [
+    "status"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Scar",
+   "name": "Scar_supplierId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Scar_supplierId_idx\" ON public.\"Scar\" USING btree (\"supplierId\")",
+   "bytes": 8192,
+   "cols": [
+    "supplierId"
    ],
    "partial": false
   },
@@ -39246,6 +45730,18 @@
    "bytes": 16384,
    "cols": [
     "carrierId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "Shipment",
+   "name": "Shipment_freightCarrierId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"Shipment_freightCarrierId_idx\" ON public.\"Shipment\" USING btree (\"freightCarrierId\")",
+   "bytes": 16384,
+   "cols": [
+    "freightCarrierId"
    ],
    "partial": false
   },
@@ -39691,9 +46187,250 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"StoreListing_pkey\" ON public.\"StoreListing\" USING btree (\"productId\")",
-   "bytes": 16384,
+   "bytes": 131072,
    "cols": [
     "productId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierApprovalEvent",
+   "name": "SupplierApprovalEvent_organizationId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SupplierApprovalEvent_organizationId_idx\" ON public.\"SupplierApprovalEvent\" USING btree (\"organizationId\")",
+   "bytes": 8192,
+   "cols": [
+    "organizationId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierApprovalEvent",
+   "name": "SupplierApprovalEvent_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"SupplierApprovalEvent_pkey\" ON public.\"SupplierApprovalEvent\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierCertification",
+   "name": "SupplierCertification_expiryDate_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SupplierCertification_expiryDate_idx\" ON public.\"SupplierCertification\" USING btree (\"expiryDate\")",
+   "bytes": 8192,
+   "cols": [
+    "expiryDate"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierCertification",
+   "name": "SupplierCertification_organizationId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SupplierCertification_organizationId_idx\" ON public.\"SupplierCertification\" USING btree (\"organizationId\")",
+   "bytes": 8192,
+   "cols": [
+    "organizationId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierCertification",
+   "name": "SupplierCertification_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"SupplierCertification_pkey\" ON public.\"SupplierCertification\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierContact",
+   "name": "SupplierContact_organizationId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SupplierContact_organizationId_idx\" ON public.\"SupplierContact\" USING btree (\"organizationId\")",
+   "bytes": 8192,
+   "cols": [
+    "organizationId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierContact",
+   "name": "SupplierContact_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"SupplierContact_pkey\" ON public.\"SupplierContact\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierNonconformance",
+   "name": "SupplierNonconformance_coilId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SupplierNonconformance_coilId_idx\" ON public.\"SupplierNonconformance\" USING btree (\"coilId\")",
+   "bytes": 8192,
+   "cols": [
+    "coilId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierNonconformance",
+   "name": "SupplierNonconformance_inspectionId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SupplierNonconformance_inspectionId_idx\" ON public.\"SupplierNonconformance\" USING btree (\"inspectionId\")",
+   "bytes": 8192,
+   "cols": [
+    "inspectionId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierNonconformance",
+   "name": "SupplierNonconformance_locationId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SupplierNonconformance_locationId_idx\" ON public.\"SupplierNonconformance\" USING btree (\"locationId\")",
+   "bytes": 8192,
+   "cols": [
+    "locationId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierNonconformance",
+   "name": "SupplierNonconformance_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"SupplierNonconformance_pkey\" ON public.\"SupplierNonconformance\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierNonconformance",
+   "name": "SupplierNonconformance_sncNumber_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"SupplierNonconformance_sncNumber_key\" ON public.\"SupplierNonconformance\" USING btree (\"sncNumber\")",
+   "bytes": 8192,
+   "cols": [
+    "sncNumber"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierNonconformance",
+   "name": "SupplierNonconformance_status_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SupplierNonconformance_status_idx\" ON public.\"SupplierNonconformance\" USING btree (status)",
+   "bytes": 8192,
+   "cols": [
+    "status"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierNonconformance",
+   "name": "SupplierNonconformance_supplierId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SupplierNonconformance_supplierId_idx\" ON public.\"SupplierNonconformance\" USING btree (\"supplierId\")",
+   "bytes": 8192,
+   "cols": [
+    "supplierId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierProfile",
+   "name": "SupplierProfile_approvalStatus_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SupplierProfile_approvalStatus_idx\" ON public.\"SupplierProfile\" USING btree (\"approvalStatus\")",
+   "bytes": 16384,
+   "cols": [
+    "approvalStatus"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierProfile",
+   "name": "SupplierProfile_organizationId_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"SupplierProfile_organizationId_key\" ON public.\"SupplierProfile\" USING btree (\"organizationId\")",
+   "bytes": 16384,
+   "cols": [
+    "organizationId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierProfile",
+   "name": "SupplierProfile_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"SupplierProfile_pkey\" ON public.\"SupplierProfile\" USING btree (id)",
+   "bytes": 16384,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierScorecard",
+   "name": "SupplierScorecard_periodStart_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SupplierScorecard_periodStart_idx\" ON public.\"SupplierScorecard\" USING btree (\"periodStart\")",
+   "bytes": 8192,
+   "cols": [
+    "periodStart"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierScorecard",
+   "name": "SupplierScorecard_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"SupplierScorecard_pkey\" ON public.\"SupplierScorecard\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SupplierScorecard",
+   "name": "SupplierScorecard_supplierId_periodStart_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"SupplierScorecard_supplierId_periodStart_key\" ON public.\"SupplierScorecard\" USING btree (\"supplierId\", \"periodStart\")",
+   "bytes": 8192,
+   "cols": [
+    "supplierId",
+    "periodStart"
    ],
    "partial": false
   },
@@ -40066,7 +46803,7 @@
    "uniq": true,
    "pk": false,
    "def": "CREATE UNIQUE INDEX \"UserLocation_userId_locationId_key\" ON public.\"UserLocation\" USING btree (\"userId\", \"locationId\")",
-   "bytes": 65536,
+   "bytes": 57344,
    "cols": [
     "userId",
     "locationId"
@@ -40189,7 +46926,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"WebhookDelivery_eventId_idx\" ON public.\"WebhookDelivery\" USING btree (\"eventId\")",
-   "bytes": 73728,
+   "bytes": 81920,
    "cols": [
     "eventId"
    ],
@@ -40201,7 +46938,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"WebhookDelivery_nextRetryAt_idx\" ON public.\"WebhookDelivery\" USING btree (\"nextRetryAt\")",
-   "bytes": 73728,
+   "bytes": 98304,
    "cols": [
     "nextRetryAt"
    ],
@@ -40213,7 +46950,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"WebhookDelivery_pkey\" ON public.\"WebhookDelivery\" USING btree (id)",
-   "bytes": 147456,
+   "bytes": 155648,
    "cols": [
     "id"
    ],
@@ -40225,7 +46962,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"WebhookDelivery_status_idx\" ON public.\"WebhookDelivery\" USING btree (status)",
-   "bytes": 16384,
+   "bytes": 40960,
    "cols": [
     "status"
    ],
@@ -40237,7 +46974,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"WebhookDelivery_status_nextRetryAt_idx\" ON public.\"WebhookDelivery\" USING btree (status, \"nextRetryAt\")",
-   "bytes": 98304,
+   "bytes": 106496,
    "cols": [
     "status",
     "nextRetryAt"
@@ -40250,7 +46987,7 @@
    "uniq": true,
    "pk": false,
    "def": "CREATE UNIQUE INDEX \"WebhookDelivery_webhookId_eventId_key\" ON public.\"WebhookDelivery\" USING btree (\"webhookId\", \"eventId\")",
-   "bytes": 278528,
+   "bytes": 319488,
    "cols": [
     "webhookId",
     "eventId"
@@ -40275,7 +47012,7 @@
    "uniq": true,
    "pk": false,
    "def": "CREATE UNIQUE INDEX \"WorkCenter_code_key\" ON public.\"WorkCenter\" USING btree (code)",
-   "bytes": 32768,
+   "bytes": 40960,
    "cols": [
     "code"
    ],
@@ -40299,7 +47036,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"WorkCenter_pkey\" ON public.\"WorkCenter\" USING btree (id)",
-   "bytes": 49152,
+   "bytes": 40960,
    "cols": [
     "id"
    ],
@@ -40471,7 +47208,7 @@
    "column": "tenantId",
    "nullable": true,
    "target": null,
-   "rows": 4643,
+   "rows": 4762,
    "set": 2,
    "orphans": null
   },
@@ -40480,7 +47217,7 @@
    "column": "targetUserId",
    "nullable": true,
    "target": "User",
-   "rows": 4643,
+   "rows": 4762,
    "set": 0,
    "orphans": null
   },
@@ -40489,8 +47226,8 @@
    "column": "resourceId",
    "nullable": true,
    "target": null,
-   "rows": 4643,
-   "set": 4643,
+   "rows": 4762,
+   "set": 4762,
    "orphans": null
   },
   {
@@ -40498,7 +47235,7 @@
    "column": "sessionId",
    "nullable": true,
    "target": null,
-   "rows": 4643,
+   "rows": 4762,
    "set": 0,
    "orphans": null
   },
@@ -40507,8 +47244,215 @@
    "column": "correlationId",
    "nullable": true,
    "target": null,
-   "rows": 4643,
+   "rows": 4762,
    "set": 0,
+   "orphans": null
+  },
+  {
+   "table": "CarAction",
+   "column": "ownerId",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CarAction",
+   "column": "completedById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "ContractorInvitation",
+   "column": "tenantId",
+   "nullable": false,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "ContractorInvitation",
+   "column": "hostUserId",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "ContractorInvitation",
+   "column": "signInId",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "ContractorInvitation",
+   "column": "createdById",
+   "nullable": true,
+   "target": "User",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CorrectiveActionRequest",
+   "column": "ownerId",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CorrectiveActionRequest",
+   "column": "locationId",
+   "nullable": true,
+   "target": "Location",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CorrectiveActionRequest",
+   "column": "verifiedById",
+   "nullable": true,
+   "target": "User",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CorrectiveActionRequest",
+   "column": "closedById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CorrectiveActionRequest",
+   "column": "createdById",
+   "nullable": true,
+   "target": "User",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CustomerClaim",
+   "column": "customerId",
+   "nullable": false,
+   "target": "Organization",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CustomerClaim",
+   "column": "orderId",
+   "nullable": true,
+   "target": "Order",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CustomerClaim",
+   "column": "invoiceId",
+   "nullable": true,
+   "target": "Invoice",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CustomerClaim",
+   "column": "shipmentId",
+   "nullable": true,
+   "target": "Shipment",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CustomerClaim",
+   "column": "coilId",
+   "nullable": true,
+   "target": "Coil",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CustomerClaim",
+   "column": "heatId",
+   "nullable": true,
+   "target": "Heat",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CustomerClaim",
+   "column": "locationId",
+   "nullable": true,
+   "target": "Location",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CustomerClaim",
+   "column": "assignedToId",
+   "nullable": true,
+   "target": "User",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CustomerClaim",
+   "column": "decisionById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CustomerClaim",
+   "column": "returnOrderId",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CustomerClaim",
+   "column": "closedById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "CustomerClaim",
+   "column": "createdById",
+   "nullable": true,
+   "target": "User",
+   "rows": 0,
+   "set": null,
    "orphans": null
   },
   {
@@ -40534,8 +47478,8 @@
    "column": "assignedOperatorId",
    "nullable": true,
    "target": null,
-   "rows": 221,
-   "set": 207,
+   "rows": 224,
+   "set": 211,
    "orphans": null
   },
   {
@@ -40728,6 +47672,15 @@
    "orphans": null
   },
   {
+   "table": "EightDStep",
+   "column": "completedById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
    "table": "ExceptionEvent",
    "column": "locationId",
    "nullable": true,
@@ -40759,6 +47712,186 @@
    "column": "createdById",
    "nullable": true,
    "target": "User",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "IncomingInspection",
+   "column": "supplierId",
+   "nullable": false,
+   "target": "Organization",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "IncomingInspection",
+   "column": "receiptMovementId",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "IncomingInspection",
+   "column": "coilId",
+   "nullable": true,
+   "target": "Coil",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "IncomingInspection",
+   "column": "heatId",
+   "nullable": true,
+   "target": "Heat",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "IncomingInspection",
+   "column": "gradeId",
+   "nullable": true,
+   "target": "Grade",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "IncomingInspection",
+   "column": "orderId",
+   "nullable": true,
+   "target": "Order",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "IncomingInspection",
+   "column": "orderLineId",
+   "nullable": true,
+   "target": "OrderLine",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "IncomingInspection",
+   "column": "locationId",
+   "nullable": true,
+   "target": "Location",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "IncomingInspection",
+   "column": "inspectedById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "IncomingInspection",
+   "column": "createdById",
+   "nullable": true,
+   "target": "User",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "InspectionPlan",
+   "column": "productId",
+   "nullable": true,
+   "target": "Product",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "InspectionPlan",
+   "column": "gradeId",
+   "nullable": true,
+   "target": "Grade",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "InspectionPlan",
+   "column": "createdById",
+   "nullable": true,
+   "target": "User",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "InspectionRecord",
+   "column": "jobId",
+   "nullable": true,
+   "target": "Job",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "InspectionRecord",
+   "column": "workCenterId",
+   "nullable": true,
+   "target": "WorkCenter",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "InspectionRecord",
+   "column": "locationId",
+   "nullable": true,
+   "target": "Location",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "InspectionRecord",
+   "column": "coilId",
+   "nullable": true,
+   "target": "Coil",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "InspectionRecord",
+   "column": "heatId",
+   "nullable": true,
+   "target": "Heat",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "InspectionRecord",
+   "column": "inspectedById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "InspectionRecord",
+   "column": "ncrId",
+   "nullable": true,
+   "target": null,
    "rows": 0,
    "set": null,
    "orphans": null
@@ -40840,8 +47973,17 @@
    "column": "operatorId",
    "nullable": true,
    "target": "User",
-   "rows": 468,
+   "rows": 558,
    "set": 0,
+   "orphans": null
+  },
+  {
+   "table": "JobBoardPosition",
+   "column": "updatedById",
+   "nullable": true,
+   "target": "User",
+   "rows": 0,
+   "set": null,
    "orphans": null
   },
   {
@@ -41106,12 +48248,129 @@
    "orphans": null
   },
   {
+   "table": "Nonconformance",
+   "column": "jobId",
+   "nullable": true,
+   "target": "Job",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Nonconformance",
+   "column": "coilId",
+   "nullable": true,
+   "target": "Coil",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Nonconformance",
+   "column": "heatId",
+   "nullable": true,
+   "target": "Heat",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Nonconformance",
+   "column": "orderId",
+   "nullable": true,
+   "target": "Order",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Nonconformance",
+   "column": "customerId",
+   "nullable": true,
+   "target": "Organization",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Nonconformance",
+   "column": "workCenterId",
+   "nullable": true,
+   "target": "WorkCenter",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Nonconformance",
+   "column": "locationId",
+   "nullable": true,
+   "target": "Location",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Nonconformance",
+   "column": "inspectionRecordId",
+   "nullable": true,
+   "target": "InspectionRecord",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Nonconformance",
+   "column": "proposedById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Nonconformance",
+   "column": "mrbById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Nonconformance",
+   "column": "qcHoldId",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Nonconformance",
+   "column": "raisedById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Nonconformance",
+   "column": "closedById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
    "table": "OnlineOrder",
    "column": "externalOrderId",
    "nullable": false,
    "target": null,
-   "rows": 49,
-   "set": 49,
+   "rows": 52,
+   "set": 52,
    "orphans": null
   },
   {
@@ -41119,8 +48378,8 @@
    "column": "customerId",
    "nullable": true,
    "target": "Organization",
-   "rows": 49,
-   "set": 24,
+   "rows": 52,
+   "set": 27,
    "orphans": 0
   },
   {
@@ -41128,8 +48387,8 @@
    "column": "internalOrderId",
    "nullable": true,
    "target": null,
-   "rows": 49,
-   "set": 31,
+   "rows": 52,
+   "set": 33,
    "orphans": null
   },
   {
@@ -41326,8 +48585,8 @@
    "column": "jobId",
    "nullable": true,
    "target": "Job",
-   "rows": 14,
-   "set": 3,
+   "rows": 16,
+   "set": 5,
    "orphans": 1
   },
   {
@@ -41335,8 +48594,8 @@
    "column": "locationId",
    "nullable": true,
    "target": "Location",
-   "rows": 14,
-   "set": 14,
+   "rows": 16,
+   "set": 16,
    "orphans": 0
   },
   {
@@ -41560,6 +48819,15 @@
    "column": "closedById",
    "nullable": true,
    "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SafetyCorrectiveAction",
+   "column": "locationId",
+   "nullable": true,
+   "target": "Location",
    "rows": 0,
    "set": null,
    "orphans": null
@@ -42420,6 +49688,96 @@
    "orphans": null
   },
   {
+   "table": "SafetyVisitorSignIn",
+   "column": "invitationId",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SafetyVisitorSignIn",
+   "column": "signedInById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SafetyVisitorSignIn",
+   "column": "signedOutById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SafetyWorkHours",
+   "column": "tenantId",
+   "nullable": false,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SafetyWorkHours",
+   "column": "locationId",
+   "nullable": false,
+   "target": "Location",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SafetyWorkHours",
+   "column": "enteredById",
+   "nullable": false,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Scar",
+   "column": "supplierId",
+   "nullable": false,
+   "target": "Organization",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Scar",
+   "column": "ownerId",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Scar",
+   "column": "closedById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "Scar",
+   "column": "createdById",
+   "nullable": true,
+   "target": "User",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
    "table": "Shift",
    "column": "locationId",
    "nullable": true,
@@ -42438,10 +49796,28 @@
    "orphans": null
   },
   {
+   "table": "Shipment",
+   "column": "freightQuotedById",
+   "nullable": true,
+   "target": null,
+   "rows": 451,
+   "set": 0,
+   "orphans": null
+  },
+  {
    "table": "SimulationScenario",
    "column": "createdById",
    "nullable": true,
    "target": "User",
+   "rows": 1,
+   "set": 0,
+   "orphans": null
+  },
+  {
+   "table": "SimulationScenario",
+   "column": "locationId",
+   "nullable": true,
+   "target": "Location",
    "rows": 1,
    "set": 0,
    "orphans": null
@@ -42514,6 +49890,159 @@
    "column": "eventId",
    "nullable": false,
    "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierApprovalEvent",
+   "column": "organizationId",
+   "nullable": false,
+   "target": "Organization",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierApprovalEvent",
+   "column": "changedById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierCertification",
+   "column": "organizationId",
+   "nullable": false,
+   "target": "Organization",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierCertification",
+   "column": "documentId",
+   "nullable": true,
+   "target": "Document",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierContact",
+   "column": "organizationId",
+   "nullable": false,
+   "target": "Organization",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierNonconformance",
+   "column": "supplierId",
+   "nullable": false,
+   "target": "Organization",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierNonconformance",
+   "column": "coilId",
+   "nullable": true,
+   "target": "Coil",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierNonconformance",
+   "column": "heatId",
+   "nullable": true,
+   "target": "Heat",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierNonconformance",
+   "column": "orderId",
+   "nullable": true,
+   "target": "Order",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierNonconformance",
+   "column": "locationId",
+   "nullable": true,
+   "target": "Location",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierNonconformance",
+   "column": "dispositionById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierNonconformance",
+   "column": "qcHoldId",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierNonconformance",
+   "column": "closedById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierNonconformance",
+   "column": "createdById",
+   "nullable": true,
+   "target": "User",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SupplierProfile",
+   "column": "organizationId",
+   "nullable": false,
+   "target": "Organization",
+   "rows": 32,
+   "set": 32,
+   "orphans": 0
+  },
+  {
+   "table": "SupplierProfile",
+   "column": "approvedById",
+   "nullable": true,
+   "target": "User",
+   "rows": 32,
+   "set": 0,
+   "orphans": null
+  },
+  {
+   "table": "SupplierScorecard",
+   "column": "supplierId",
+   "nullable": false,
+   "target": "Organization",
    "rows": 0,
    "set": null,
    "orphans": null
@@ -42631,14 +50160,14 @@
    "column": "eventId",
    "nullable": false,
    "target": null,
-   "rows": 1206,
-   "set": 1206,
+   "rows": 1190,
+   "set": 1190,
    "orphans": null
   }
  ],
  "audit": {
-  "referenceColumnsWithNoForeignKey": 244,
-  "ofWhichTargetKnown": 93,
+  "referenceColumnsWithNoForeignKey": 332,
+  "ofWhichTargetKnown": 149,
   "ofWhichHaveOrphans": [
    "DispatchTimeLog.jobId → Job: 151 of 151",
    "DispatchTimeLog.operatorId → User: 151 of 151",
@@ -42650,10 +50179,11 @@
    "IntakeOrder.locationId → Location: 2 of 2",
    "InventoryUnit.locationId → Location: 15 of 15",
    "Package.packageId → Package: 16 of 16",
-   "PrintQueueJob.jobId → Job: 1 of 3",
+   "PrintQueueJob.jobId → Job: 1 of 5",
    "RfidScanEvent.inventoryId → Inventory: 5 of 5"
   ],
   "floatingPointColumns": [
+   "JobBoardPosition.position",
    "ProcessingRecipe.setupMinutes",
    "ProcessingRecipe.runMinutesPerUnit",
    "ProcessingRecipe.minRunMinutes",
@@ -42694,6 +50224,11 @@
     "column": "Document.documentNumber",
     "unique": false,
     "duplicates": 0
+   },
+   {
+    "column": "FreightCarrier.code",
+    "unique": true,
+    "duplicates": null
    },
    {
     "column": "Grade.code",
@@ -42796,6 +50331,11 @@
     "duplicates": null
    },
    {
+    "column": "Scar.scarNumber",
+    "unique": true,
+    "duplicates": null
+   },
+   {
     "column": "Shipment.shipmentNumber",
     "unique": true,
     "duplicates": null
@@ -42823,9 +50363,9 @@
   ],
   "foreignKeysNotValidated": [],
   "foreignKeyDeleteRules": {
-   "cascade": 43,
-   "restrict": 87,
-   "set null": 74
+   "cascade": 52,
+   "restrict": 90,
+   "set null": 83
   },
   "cascadesIntoMoneyOrStock": [
    "InvoiceLine.invoiceId → Invoice",
@@ -42835,13 +50375,27 @@
    "ApprovalDecision",
    "ApprovalRequest",
    "AssetComponent",
+   "CarAction",
+   "CarClaimLink",
    "CommodityPrice",
+   "ContractorInvitation",
+   "CorrectiveActionRequest",
+   "CustomerClaim",
    "CustomerTagRequirement",
    "Division",
    "DocumentLink",
    "DowntimeRecord",
+   "EightDStep",
    "ForecastSnapshot",
+   "FreightCarrier",
+   "FreightCarrierRate",
+   "IncomingInspection",
+   "InspectionCharacteristic",
+   "InspectionMeasurement",
+   "InspectionPlan",
+   "InspectionRecord",
    "InventoryAdjustment",
+   "JobBoardPosition",
    "JournalEntry",
    "JournalLine",
    "LabelTemplate",
@@ -42859,6 +50413,7 @@
    "MaintenanceOrderPart",
    "MaintenanceTask",
    "MeterReading",
+   "Nonconformance",
    "PMSchedule",
    "PMTemplate",
    "PipelineRun",
@@ -42904,6 +50459,8 @@
    "SafetyTrainingCompletion",
    "SafetyTrainingCourse",
    "SafetyVisitorSignIn",
+   "SafetyWorkHours",
+   "Scar",
    "Shift",
    "ShipmentStop",
    "SparePart",
@@ -42912,6 +50469,11 @@
    "StopWorkEvent",
    "StopWorkEvidence",
    "StopWorkStep",
+   "SupplierApprovalEvent",
+   "SupplierCertification",
+   "SupplierContact",
+   "SupplierNonconformance",
+   "SupplierScorecard",
    "TagIdentifier",
    "TestResult",
    "UserDivision",
@@ -42920,16 +50482,22 @@
    "UserRoleAssignment"
   ],
   "tablesWithLocationColumnButNoForeignKey": [
+   "CorrectiveActionRequest.locationId",
+   "CustomerClaim.locationId",
    "ExceptionEvent.locationId",
+   "IncomingInspection.locationId",
+   "InspectionRecord.locationId",
    "IntakeJob.locationId",
    "IntakeOrder.locationId",
    "InventoryUnit.locationId",
    "JournalEntry.locationId",
    "JournalLine.locationId",
    "LedgerEvent.locationId",
+   "Nonconformance.locationId",
    "PricingAnalytics.locationId",
    "PricingRecommendation.locationId",
    "PrintQueueJob.locationId",
+   "SafetyCorrectiveAction.locationId",
    "SafetyEquipmentAsset.locationId",
    "SafetyIncident.locationId",
    "SafetyInspection.locationId",
@@ -42939,7 +50507,10 @@
    "SafetyPermit.locationId",
    "SafetyStopWorkEvent.locationId",
    "SafetyVisitorSignIn.locationId",
+   "SafetyWorkHours.locationId",
    "Shift.locationId",
+   "SimulationScenario.locationId",
+   "SupplierNonconformance.locationId",
    "TraceEvent.locationId"
   ]
  }

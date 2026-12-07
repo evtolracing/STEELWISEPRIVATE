@@ -1,74 +1,9 @@
 {
  "app": "http://localhost:5199",
- "at": "2026-11-20T11:19:09.073Z",
- "checks": 22,
+ "at": "2026-12-06T22:58:52.138Z",
+ "checks": 26,
  "failed": 0,
  "results": [
-  {
-   "name": "/safety: says it is a sample screen",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/safety/incidents: says it is a sample screen",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/safety/stop-work: says it is a sample screen",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/maintenance/dashboard: says it is a sample screen",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/maintenance/parts: says it is a sample screen",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/provenance: says it is a sample screen",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/executive/cockpit: says it is a sample screen",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/executive/forecast: says it is a sample screen",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/training/dashboard: says it is a sample screen",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/contractors/active: says it is a sample screen",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/customer-quality/claims: says it is a sample screen",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/customer-quality/rma: says it is a sample screen",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/qaqc: says it is a sample screen",
-   "ok": true,
-   "detail": ""
-  },
   {
    "name": "/shipping: a real screen carries no sample notice",
    "ok": true,
@@ -86,6 +21,91 @@
   },
   {
    "name": "/admin/users: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/provenance: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/account/dashboard: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/safety: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/safety/incidents: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/safety/stop-work: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/executive/cockpit: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/executive/forecast: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/executive/decisions: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/executive/simulation: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/executive/digital-twin: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/customer-quality/rma: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/customer-quality/credits: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/maintenance/dashboard: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/maintenance/parts: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/training/dashboard: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/contractors/active: a real screen carries no sample notice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "/customer-quality/claims: a real screen carries no sample notice",
    "ok": true,
    "detail": ""
   },

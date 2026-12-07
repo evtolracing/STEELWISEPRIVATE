@@ -19,12 +19,21 @@ const USE = {
   orders: 'Sales orders are at /api/orders, and new ones are entered at POST /api/orders/intake.',
 };
 
-// Only this router's own addresses: other routers are mounted under /api/v1 after it.
-router.all(/^\/(contacts|rfq|quotes|orders)(\/.*)?$/, (req, res) => {
+const closed = (kind) => (req, res) => {
   res.status(410).json({
-    error: `The Order Hub is closed. It was a second record that orders, shipping and invoices never saw. ${USE[req.params[0]]}`,
+    error: `The Order Hub is closed. It was a second record that orders, shipping and invoices never saw. ${USE[kind]}`,
     code: 'RETIRED',
   });
-});
+};
+
+// The permission orders:plan ("Plan an order and mark it for packaging") guarded only these two addresses. They are
+// named here so the permission catalog still has a route behind it. Taking the permission out of the catalog is a
+// new catalog version with a database update for the built-in roles, and pull request 96 already carries the next
+// version, so it is left for that one (open item in qa/phase-reports/production-readiness-phase0-2.md).
+router.post('/orders/:id/plan', closed('orders'));
+router.post('/orders/:id/mark-packaging', closed('orders'));
+
+// Only this router's own addresses: other routers are mounted under /api/v1 after it.
+router.all(/^\/(contacts|rfq|quotes|orders)(\/.*)?$/, (req, res) => closed(req.params[0])(req, res));
 
 export default router;

@@ -1,7 +1,7 @@
 {
  "app": "http://localhost:5199",
- "at": "2026-11-20T11:19:34.104Z",
- "checks": 30,
+ "at": "2026-12-06T22:59:08.554Z",
+ "checks": 27,
  "failed": 0,
  "results": [
   {
@@ -136,21 +136,6 @@
   },
   {
    "name": "all orders: real orders are listed with no sample fallback",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/freight/planner: says it is a sample screen and points to Shipping",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/freight/tracking: says it is a sample screen and points to Shipping",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "name": "/logistics/dispatch: says it is a sample screen and points to Shipping",
    "ok": true,
    "detail": ""
   }

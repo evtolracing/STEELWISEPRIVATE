@@ -1,5 +1,5 @@
 {
- "ranAt": "2026-11-20T12:11:04.592Z",
+ "ranAt": "2026-12-07T00:11:03.357Z",
  "checks": 23,
  "failed": 0,
  "results": [
@@ -7,13 +7,13 @@
    "finding": "M-013",
    "what": "/api/jobs with no database does not answer 200",
    "ok": true,
-   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"6f8cb9e5-1cc6-46d3-927f-7dad8e0ba253\"}"
+   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"212941cf-d635-4921-a443-87c372513139\"}"
   },
   {
    "finding": "M-013",
    "what": "/api/jobs with no database carries no invented record",
    "ok": true,
-   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"6f8cb9e5-1cc6-46d3-927f-7dad8e0ba253\"}"
+   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"212941cf-d635-4921-a443-87c372513139\"}"
   },
   {
    "finding": "M-013",
@@ -25,13 +25,13 @@
    "finding": "AA-001",
    "what": "/api/dashboard with no database does not answer 200",
    "ok": true,
-   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"84268826-b54e-4257-9c7c-5b537ecd7cee\"}"
+   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"cbdbd18a-9bf2-4c94-89dd-23a235063e5c\"}"
   },
   {
    "finding": "AA-001",
    "what": "/api/dashboard with no database carries no invented record",
    "ok": true,
-   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"84268826-b54e-4257-9c7c-5b537ecd7cee\"}"
+   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"cbdbd18a-9bf2-4c94-89dd-23a235063e5c\"}"
   },
   {
    "finding": "AA-001",
@@ -43,13 +43,13 @@
    "finding": "AA-001",
    "what": "/api/dashboard/kpis with no database does not answer 200",
    "ok": true,
-   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"c6569c98-eec7-4843-8083-6fc7c0192d60\"}"
+   "detail": "503 {\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"756175db-8ddc-4529-b212-6fcace548043\"}"
   },
   {
    "finding": "AA-001",
    "what": "/api/dashboard/kpis with no database carries no invented record",
    "ok": true,
-   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"c6569c98-eec7-4843-8083-6fc7c0192d60\"}"
+   "detail": "{\"error\":\"The database is not available. Try again shortly.\",\"requestId\":\"756175db-8ddc-4529-b212-6fcace548043\"}"
   },
   {
    "finding": "AA-001",
@@ -67,7 +67,7 @@
    "finding": "E-010",
    "what": "the server starts on the QA database",
    "ok": true,
-   "detail": "⚠️  No AI providers configured. Add DEEPSEEK_API_KEY to .env or Supabase secrets\n⚠️  No AI providers configured. Add DEEPSEEK_API_KEY to .env or Supabase secrets\n🚀 SteelWise API running on port 3392\n"
+   "detail": "gured\n⚠️  No AI providers configured. Add QWEN_API_KEY to the environment variables\n⚠️  No AI providers configured. Add QWEN_API_KEY to the environment variables\n🚀 SteelWise API running on port 3392\n"
   },
   {
    "finding": "E-010",
@@ -97,13 +97,13 @@
    "finding": "E-010",
    "what": "within 5 seconds",
    "ok": true,
-   "detail": "667 ms"
+   "detail": "601 ms"
   },
   {
    "finding": "E-010",
    "what": "it says so in its log",
    "ok": true,
-   "detail": "\":\"warn\",\"msg\":\"request\",\"id\":\"d38a27c5-4e60-4582-b693-d2d7ddbaae23\",\"method\":\"POST\",\"path\":\"/api/auth/login\",\"status\":401,\"ms\":1039,\"slow\":true}\nServer closed\n"
+   "detail": "nfigured. Add QWEN_API_KEY to the environment variables\n🚀 SteelWise API running on port 3392\nShutdown signal received, closing server gracefully\nServer closed\n"
   },
   {
    "finding": "E-010",
@@ -121,7 +121,7 @@
    "finding": "SC-07",
    "what": "a production server starts on the QA database",
    "ok": true,
-   "detail": "⚠️  No AI providers configured. Add DEEPSEEK_API_KEY to .env or Supabase secrets\n⚠️  No AI providers configured. Add DEEPSEEK_API_KEY to .env or Supabase secrets\n🚀 SteelWise API running on port 3393\n"
+   "detail": "gured\n⚠️  No AI providers configured. Add QWEN_API_KEY to the environment variables\n⚠️  No AI providers configured. Add QWEN_API_KEY to the environment variables\n🚀 SteelWise API running on port 3393\n"
   },
   {
    "finding": "SC-07",

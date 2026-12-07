@@ -1,15 +1,15 @@
 {
  "note": "Ceilings for qa/tools/ui-audit-gate.cjs. Lower them when a count falls; never raise one to pass.",
- "screensMeasured": 156,
+ "screensMeasured": 154,
  "ceilings": {
   "controlsWithNoName": 0,
   "fieldsWithNoLabel": 0,
-  "hardToReadTexts": 17,
+  "hardToReadTexts": 0,
   "screensWithNoMainHeading": 0,
   "screensWithSeveralMainHeadings": 0,
   "screensWiderThanTheWindow": 0,
-  "smallTargetsOnAPhone": 2,
+  "smallTargetsOnAPhone": 0,
   "screensWithAPageError": 0,
-  "screensSharingATitle": 20
+  "screensSharingATitle": 15
  }
 }

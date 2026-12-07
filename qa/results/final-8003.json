@@ -1,7 +1,7 @@
 {
  "seed": 8003,
  "base": "http://localhost:3011",
- "at": "2026-11-20T11:14:36.733Z",
+ "at": "2026-12-06T22:55:00.803Z",
  "scenarios": [
   {
    "id": "S8003-01",
@@ -32,25 +32,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00182 → IN_PROCESS",
+     "name": "job JOB-00176-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00182 → WAITING_QC",
+     "name": "job JOB-00176-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00182 cannot be released from inspection by hand",
+     "name": "job JOB-00176-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00182",
+     "name": "open an inspection for JOB-00176-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -62,7 +62,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00182 → READY_TO_SHIP",
+     "name": "job JOB-00176-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -74,13 +74,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00137",
+     "name": "dispatch SHP-00135",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00137",
+     "name": "deliver SHP-00135",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -212,7 +212,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 664
+   "ms": 445
   },
   {
    "id": "S8003-02",
@@ -243,25 +243,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00183 → IN_PROCESS",
+     "name": "job JOB-00177-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00183 → WAITING_QC",
+     "name": "job JOB-00177-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00183 cannot be released from inspection by hand",
+     "name": "job JOB-00177-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00183",
+     "name": "open an inspection for JOB-00177-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -273,7 +273,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00183 → READY_TO_SHIP",
+     "name": "job JOB-00177-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -285,13 +285,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00138",
+     "name": "dispatch SHP-00136",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00138",
+     "name": "deliver SHP-00136",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -407,7 +407,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 499
+   "ms": 400
   },
   {
    "id": "S8003-03",
@@ -438,25 +438,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00184 → IN_PROCESS",
+     "name": "job JOB-00178-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00184 → WAITING_QC",
+     "name": "job JOB-00178-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00184 cannot be released from inspection by hand",
+     "name": "job JOB-00178-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00184",
+     "name": "open an inspection for JOB-00178-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -468,7 +468,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00184 → READY_TO_SHIP",
+     "name": "job JOB-00178-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -480,13 +480,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00139",
+     "name": "dispatch SHP-00137",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00139",
+     "name": "deliver SHP-00137",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -592,7 +592,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 466
+   "ms": 390
   },
   {
    "id": "S8003-04",
@@ -623,25 +623,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00185 → IN_PROCESS",
+     "name": "job JOB-00179-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00185 → WAITING_QC",
+     "name": "job JOB-00179-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00185 cannot be released from inspection by hand",
+     "name": "job JOB-00179-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00185",
+     "name": "open an inspection for JOB-00179-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -653,7 +653,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00185 → READY_TO_SHIP",
+     "name": "job JOB-00179-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -665,13 +665,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00140",
+     "name": "dispatch SHP-00138",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00140",
+     "name": "deliver SHP-00138",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -787,7 +787,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 496
+   "ms": 361
   },
   {
    "id": "S8003-05",
@@ -818,25 +818,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00186 → IN_PROCESS",
+     "name": "job JOB-00180-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00186 → WAITING_QC",
+     "name": "job JOB-00180-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00186 cannot be released from inspection by hand",
+     "name": "job JOB-00180-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00186",
+     "name": "open an inspection for JOB-00180-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -848,7 +848,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00186 → READY_TO_SHIP",
+     "name": "job JOB-00180-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -860,13 +860,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00141",
+     "name": "dispatch SHP-00139",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00141",
+     "name": "deliver SHP-00139",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -982,7 +982,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 502
+   "ms": 431
   },
   {
    "id": "S8003-06",
@@ -1037,31 +1037,31 @@
      "ok": true
     },
     {
-     "name": "assign JOB-00187 to QA-L19-LASER",
+     "name": "assign JOB-00181-1 to QA-L19-LASER",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00187 → IN_PROCESS",
+     "name": "job JOB-00181-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00187 → WAITING_QC",
+     "name": "job JOB-00181-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00187 cannot be released from inspection by hand",
+     "name": "job JOB-00181-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00187",
+     "name": "open an inspection for JOB-00181-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -1073,7 +1073,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00187 → READY_TO_SHIP",
+     "name": "job JOB-00181-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -1085,13 +1085,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00142",
+     "name": "dispatch SHP-00140",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00142",
+     "name": "deliver SHP-00140",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -1211,7 +1211,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 562
+   "ms": 488
   },
   {
    "id": "S8003-07",
@@ -1266,31 +1266,31 @@
      "ok": true
     },
     {
-     "name": "assign JOB-00188 to QA-L72-SAW",
+     "name": "assign JOB-00182-1 to QA-L72-SAW",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00188 → IN_PROCESS",
+     "name": "job JOB-00182-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00188 → WAITING_QC",
+     "name": "job JOB-00182-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00188 cannot be released from inspection by hand",
+     "name": "job JOB-00182-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00188",
+     "name": "open an inspection for JOB-00182-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -1302,7 +1302,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00188 → READY_TO_SHIP",
+     "name": "job JOB-00182-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -1314,13 +1314,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00143",
+     "name": "dispatch SHP-00141",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00143",
+     "name": "deliver SHP-00141",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -1456,7 +1456,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 633
+   "ms": 626
   },
   {
    "id": "S8003-08",
@@ -1487,25 +1487,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00189 → IN_PROCESS",
+     "name": "job JOB-00183-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00189 → WAITING_QC",
+     "name": "job JOB-00183-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00189 cannot be released from inspection by hand",
+     "name": "job JOB-00183-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00189",
+     "name": "open an inspection for JOB-00183-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -1517,7 +1517,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00189 → READY_TO_SHIP",
+     "name": "job JOB-00183-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -1529,25 +1529,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00190 → IN_PROCESS",
+     "name": "job JOB-00183-1B → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00190 → WAITING_QC",
+     "name": "job JOB-00183-1B → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00190 cannot be released from inspection by hand",
+     "name": "job JOB-00183-1B cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00190",
+     "name": "open an inspection for JOB-00183-1B",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -1559,7 +1559,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00190 → READY_TO_SHIP",
+     "name": "job JOB-00183-1B → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -1571,25 +1571,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00191 → IN_PROCESS",
+     "name": "job JOB-00183-1C → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00191 → WAITING_QC",
+     "name": "job JOB-00183-1C → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00191 cannot be released from inspection by hand",
+     "name": "job JOB-00183-1C cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00191",
+     "name": "open an inspection for JOB-00183-1C",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -1601,7 +1601,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00191 → READY_TO_SHIP",
+     "name": "job JOB-00183-1C → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -1613,13 +1613,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00144",
+     "name": "dispatch SHP-00142",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00144",
+     "name": "deliver SHP-00142",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -1735,7 +1735,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 826
+   "ms": 745
   },
   {
    "id": "S8003-09",
@@ -1766,25 +1766,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00192 → IN_PROCESS",
+     "name": "job JOB-00184-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00192 → WAITING_QC",
+     "name": "job JOB-00184-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00192 cannot be released from inspection by hand",
+     "name": "job JOB-00184-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00192",
+     "name": "open an inspection for JOB-00184-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -1796,7 +1796,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00192 → READY_TO_SHIP",
+     "name": "job JOB-00184-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -1808,25 +1808,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00193 → IN_PROCESS",
+     "name": "job JOB-00184-1B → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00193 → WAITING_QC",
+     "name": "job JOB-00184-1B → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00193 cannot be released from inspection by hand",
+     "name": "job JOB-00184-1B cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00193",
+     "name": "open an inspection for JOB-00184-1B",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -1838,7 +1838,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00193 → READY_TO_SHIP",
+     "name": "job JOB-00184-1B → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -1850,25 +1850,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00194 → IN_PROCESS",
+     "name": "job JOB-00184-1C → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00194 → WAITING_QC",
+     "name": "job JOB-00184-1C → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00194 cannot be released from inspection by hand",
+     "name": "job JOB-00184-1C cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00194",
+     "name": "open an inspection for JOB-00184-1C",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -1880,7 +1880,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00194 → READY_TO_SHIP",
+     "name": "job JOB-00184-1C → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -1892,13 +1892,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00145",
+     "name": "dispatch SHP-00143",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00145",
+     "name": "deliver SHP-00143",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -2030,7 +2030,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 892
+   "ms": 742
   },
   {
    "id": "S8003-10",
@@ -2061,25 +2061,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00195 → IN_PROCESS",
+     "name": "job JOB-00185-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00195 → WAITING_QC",
+     "name": "job JOB-00185-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00195 cannot be released from inspection by hand",
+     "name": "job JOB-00185-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00195",
+     "name": "open an inspection for JOB-00185-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -2091,7 +2091,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00195 → READY_TO_SHIP",
+     "name": "job JOB-00185-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -2103,25 +2103,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00196 → IN_PROCESS",
+     "name": "job JOB-00185-1B → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00196 → WAITING_QC",
+     "name": "job JOB-00185-1B → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00196 cannot be released from inspection by hand",
+     "name": "job JOB-00185-1B cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00196",
+     "name": "open an inspection for JOB-00185-1B",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -2133,7 +2133,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00196 → READY_TO_SHIP",
+     "name": "job JOB-00185-1B → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -2145,25 +2145,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00197 → IN_PROCESS",
+     "name": "job JOB-00185-1C → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00197 → WAITING_QC",
+     "name": "job JOB-00185-1C → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00197 cannot be released from inspection by hand",
+     "name": "job JOB-00185-1C cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00197",
+     "name": "open an inspection for JOB-00185-1C",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -2175,7 +2175,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00197 → READY_TO_SHIP",
+     "name": "job JOB-00185-1C → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -2187,13 +2187,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00146",
+     "name": "dispatch SHP-00144",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00146",
+     "name": "deliver SHP-00144",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -2325,7 +2325,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 865
+   "ms": 739
   },
   {
    "id": "S8003-11",
@@ -2356,25 +2356,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00198 → IN_PROCESS",
+     "name": "job JOB-00186-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00198 → WAITING_QC",
+     "name": "job JOB-00186-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00198 cannot be released from inspection by hand",
+     "name": "job JOB-00186-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00198",
+     "name": "open an inspection for JOB-00186-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -2386,7 +2386,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00198 → READY_TO_SHIP",
+     "name": "job JOB-00186-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -2398,25 +2398,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00199 → IN_PROCESS",
+     "name": "job JOB-00186-1B → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00199 → WAITING_QC",
+     "name": "job JOB-00186-1B → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00199 cannot be released from inspection by hand",
+     "name": "job JOB-00186-1B cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00199",
+     "name": "open an inspection for JOB-00186-1B",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -2428,7 +2428,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00199 → READY_TO_SHIP",
+     "name": "job JOB-00186-1B → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -2440,13 +2440,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00147",
+     "name": "dispatch SHP-00145",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00147",
+     "name": "deliver SHP-00145",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -2578,7 +2578,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 679
+   "ms": 658
   },
   {
    "id": "S8003-12",
@@ -2609,25 +2609,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00200 → IN_PROCESS",
+     "name": "job JOB-00187-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00200 → WAITING_QC",
+     "name": "job JOB-00187-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00200 cannot be released from inspection by hand",
+     "name": "job JOB-00187-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00200",
+     "name": "open an inspection for JOB-00187-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -2639,7 +2639,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00200 → READY_TO_SHIP",
+     "name": "job JOB-00187-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -2651,25 +2651,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00201 → IN_PROCESS",
+     "name": "job JOB-00187-1B → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00201 → WAITING_QC",
+     "name": "job JOB-00187-1B → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00201 cannot be released from inspection by hand",
+     "name": "job JOB-00187-1B cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00201",
+     "name": "open an inspection for JOB-00187-1B",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -2681,7 +2681,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00201 → READY_TO_SHIP",
+     "name": "job JOB-00187-1B → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -2693,25 +2693,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00202 → IN_PROCESS",
+     "name": "job JOB-00187-1C → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00202 → WAITING_QC",
+     "name": "job JOB-00187-1C → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00202 cannot be released from inspection by hand",
+     "name": "job JOB-00187-1C cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00202",
+     "name": "open an inspection for JOB-00187-1C",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -2723,7 +2723,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00202 → READY_TO_SHIP",
+     "name": "job JOB-00187-1C → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -2735,13 +2735,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00148",
+     "name": "dispatch SHP-00146",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00148",
+     "name": "deliver SHP-00146",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -2857,7 +2857,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 846
+   "ms": 784
   },
   {
    "id": "S8003-13",
@@ -2888,25 +2888,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00203 → IN_PROCESS",
+     "name": "job JOB-00188-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00203 → WAITING_QC",
+     "name": "job JOB-00188-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00203 cannot be released from inspection by hand",
+     "name": "job JOB-00188-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00203",
+     "name": "open an inspection for JOB-00188-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -2918,7 +2918,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00203 → READY_TO_SHIP",
+     "name": "job JOB-00188-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -2930,13 +2930,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00149",
+     "name": "dispatch SHP-00147",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00149",
+     "name": "deliver SHP-00147",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -3042,7 +3042,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 427
+   "ms": 516
   },
   {
    "id": "S8003-14",
@@ -3073,25 +3073,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00204 → IN_PROCESS",
+     "name": "job JOB-00189-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00204 → WAITING_QC",
+     "name": "job JOB-00189-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00204 cannot be released from inspection by hand",
+     "name": "job JOB-00189-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00204",
+     "name": "open an inspection for JOB-00189-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -3103,7 +3103,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00204 → READY_TO_SHIP",
+     "name": "job JOB-00189-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -3115,25 +3115,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00205 → IN_PROCESS",
+     "name": "job JOB-00189-1B → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00205 → WAITING_QC",
+     "name": "job JOB-00189-1B → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00205 cannot be released from inspection by hand",
+     "name": "job JOB-00189-1B cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00205",
+     "name": "open an inspection for JOB-00189-1B",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -3145,7 +3145,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00205 → READY_TO_SHIP",
+     "name": "job JOB-00189-1B → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -3157,25 +3157,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00206 → IN_PROCESS",
+     "name": "job JOB-00189-1C → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00206 → WAITING_QC",
+     "name": "job JOB-00189-1C → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00206 cannot be released from inspection by hand",
+     "name": "job JOB-00189-1C cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00206",
+     "name": "open an inspection for JOB-00189-1C",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -3187,7 +3187,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00206 → READY_TO_SHIP",
+     "name": "job JOB-00189-1C → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -3199,13 +3199,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00150",
+     "name": "dispatch SHP-00148",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00150",
+     "name": "deliver SHP-00148",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -3337,7 +3337,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 844
+   "ms": 995
   },
   {
    "id": "S8003-15",
@@ -3368,25 +3368,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00207 → IN_PROCESS",
+     "name": "job JOB-00190-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00207 → WAITING_QC",
+     "name": "job JOB-00190-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00207 cannot be released from inspection by hand",
+     "name": "job JOB-00190-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00207",
+     "name": "open an inspection for JOB-00190-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -3398,7 +3398,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00207 → READY_TO_SHIP",
+     "name": "job JOB-00190-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -3410,13 +3410,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00151",
+     "name": "dispatch SHP-00149",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00151",
+     "name": "deliver SHP-00149",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -3532,7 +3532,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 509
+   "ms": 337
   },
   {
    "id": "S8003-16",
@@ -3563,25 +3563,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00208 → IN_PROCESS",
+     "name": "job JOB-00191-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00208 → WAITING_QC",
+     "name": "job JOB-00191-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00208 cannot be released from inspection by hand",
+     "name": "job JOB-00191-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00208",
+     "name": "open an inspection for JOB-00191-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -3593,7 +3593,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00208 → READY_TO_SHIP",
+     "name": "job JOB-00191-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -3605,25 +3605,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00209 → IN_PROCESS",
+     "name": "job JOB-00191-1B → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00209 → WAITING_QC",
+     "name": "job JOB-00191-1B → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00209 cannot be released from inspection by hand",
+     "name": "job JOB-00191-1B cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00209",
+     "name": "open an inspection for JOB-00191-1B",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -3635,7 +3635,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00209 → READY_TO_SHIP",
+     "name": "job JOB-00191-1B → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -3647,13 +3647,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00152",
+     "name": "dispatch SHP-00150",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00152",
+     "name": "deliver SHP-00150",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -3759,7 +3759,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 644
+   "ms": 464
   },
   {
    "id": "S8003-17",
@@ -3790,25 +3790,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00210 → IN_PROCESS",
+     "name": "job JOB-00192-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00210 → WAITING_QC",
+     "name": "job JOB-00192-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00210 cannot be released from inspection by hand",
+     "name": "job JOB-00192-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00210",
+     "name": "open an inspection for JOB-00192-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -3820,7 +3820,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00210 → READY_TO_SHIP",
+     "name": "job JOB-00192-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -3832,13 +3832,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00153",
+     "name": "dispatch SHP-00151",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00153",
+     "name": "deliver SHP-00151",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -3954,7 +3954,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 527
+   "ms": 373
   },
   {
    "id": "S8003-18",
@@ -3985,25 +3985,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00211 → IN_PROCESS",
+     "name": "job JOB-00193-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00211 → WAITING_QC",
+     "name": "job JOB-00193-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00211 cannot be released from inspection by hand",
+     "name": "job JOB-00193-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00211",
+     "name": "open an inspection for JOB-00193-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -4015,7 +4015,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00211 → READY_TO_SHIP",
+     "name": "job JOB-00193-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -4027,25 +4027,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00212 → IN_PROCESS",
+     "name": "job JOB-00193-1B → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00212 → WAITING_QC",
+     "name": "job JOB-00193-1B → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00212 cannot be released from inspection by hand",
+     "name": "job JOB-00193-1B cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00212",
+     "name": "open an inspection for JOB-00193-1B",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -4057,7 +4057,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00212 → READY_TO_SHIP",
+     "name": "job JOB-00193-1B → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -4069,13 +4069,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00154",
+     "name": "dispatch SHP-00152",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00154",
+     "name": "deliver SHP-00152",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -4207,7 +4207,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 743
+   "ms": 564
   },
   {
    "id": "S8003-19",
@@ -4264,7 +4264,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 106
+   "ms": 206
   },
   {
    "id": "S8003-20",
@@ -4321,7 +4321,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 86
+   "ms": 209
   },
   {
    "id": "S8003-21",
@@ -4378,7 +4378,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 100
+   "ms": 205
   },
   {
    "id": "S8003-22",
@@ -4427,7 +4427,7 @@
      "ok": true
     },
     {
-     "name": "POS: add 800 lb of UHMW-ROD-WH",
+     "name": "POS: add 800 lb of NYLON66-SH-BLK-1000-2448",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -4501,7 +4501,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 196
+   "ms": 136
   },
   {
    "id": "S8003-23",
@@ -4550,7 +4550,7 @@
      "ok": true
     },
     {
-     "name": "POS: add 150 lb of AL-6061-PL",
+     "name": "POS: add 150 lb of SS304-SH-2B-18GA-48120",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -4624,7 +4624,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 191
+   "ms": 114
   },
   {
    "id": "S8003-24",
@@ -4655,25 +4655,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00213 → IN_PROCESS",
+     "name": "job JOB-00199-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00213 → WAITING_QC",
+     "name": "job JOB-00199-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00213 cannot be released from inspection by hand",
+     "name": "job JOB-00199-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00213",
+     "name": "open an inspection for JOB-00199-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -4685,7 +4685,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00213 → READY_TO_SHIP",
+     "name": "job JOB-00199-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -4697,13 +4697,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00155",
+     "name": "dispatch SHP-00153",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00155",
+     "name": "deliver SHP-00153",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -4753,7 +4753,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 390
+   "ms": 288
   },
   {
    "id": "S8003-25",
@@ -4784,25 +4784,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00214 → IN_PROCESS",
+     "name": "job JOB-00200-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00214 → WAITING_QC",
+     "name": "job JOB-00200-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00214 cannot be released from inspection by hand",
+     "name": "job JOB-00200-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00214",
+     "name": "open an inspection for JOB-00200-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -4814,7 +4814,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00214 → READY_TO_SHIP",
+     "name": "job JOB-00200-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -4826,13 +4826,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00156",
+     "name": "dispatch SHP-00154",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00156",
+     "name": "deliver SHP-00154",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -4882,7 +4882,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 416
+   "ms": 305
   },
   {
    "id": "S8003-26",
@@ -4925,25 +4925,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00215 → IN_PROCESS",
+     "name": "job JOB-00201-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00215 → WAITING_QC",
+     "name": "job JOB-00201-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00215 cannot be released from inspection by hand",
+     "name": "job JOB-00201-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00215",
+     "name": "open an inspection for JOB-00201-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -4955,7 +4955,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00215 → READY_TO_SHIP",
+     "name": "job JOB-00201-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -4967,13 +4967,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00157",
+     "name": "dispatch SHP-00155",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00157",
+     "name": "deliver SHP-00155",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -5031,7 +5031,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 440
+   "ms": 354
   },
   {
    "id": "S8003-27",
@@ -5062,25 +5062,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00216 → IN_PROCESS",
+     "name": "job JOB-00202-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00216 → WAITING_QC",
+     "name": "job JOB-00202-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00216 cannot be released from inspection by hand",
+     "name": "job JOB-00202-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00216",
+     "name": "open an inspection for JOB-00202-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -5092,7 +5092,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00216 → READY_TO_SHIP",
+     "name": "job JOB-00202-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -5104,13 +5104,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00158",
+     "name": "dispatch SHP-00156",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00158",
+     "name": "deliver SHP-00156",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -5160,7 +5160,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 345
+   "ms": 291
   },
   {
    "id": "S8003-28",
@@ -5203,25 +5203,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00217 → IN_PROCESS",
+     "name": "job JOB-00203-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00217 → WAITING_QC",
+     "name": "job JOB-00203-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00217 cannot be released from inspection by hand",
+     "name": "job JOB-00203-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00217",
+     "name": "open an inspection for JOB-00203-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -5233,7 +5233,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00217 → READY_TO_SHIP",
+     "name": "job JOB-00203-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -5245,13 +5245,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00159",
+     "name": "dispatch SHP-00157",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00159",
+     "name": "deliver SHP-00157",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -5309,7 +5309,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 470
+   "ms": 354
   },
   {
    "id": "S8003-29",
@@ -5340,25 +5340,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00218 → IN_PROCESS",
+     "name": "job JOB-00204-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00218 → WAITING_QC",
+     "name": "job JOB-00204-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00218 cannot be released from inspection by hand",
+     "name": "job JOB-00204-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00218",
+     "name": "open an inspection for JOB-00204-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -5370,7 +5370,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00218 → READY_TO_SHIP",
+     "name": "job JOB-00204-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -5382,13 +5382,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00160",
+     "name": "dispatch SHP-00158",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00160",
+     "name": "deliver SHP-00158",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -5438,7 +5438,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 416
+   "ms": 364
   },
   {
    "id": "S8003-30",
@@ -5479,7 +5479,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 25
+   "ms": 32
   },
   {
    "id": "S8003-31",
@@ -5512,7 +5512,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 11
+   "ms": 14
   },
   {
    "id": "S8003-32",
@@ -5559,7 +5559,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 59
+   "ms": 51
   },
   {
    "id": "S8003-33",
@@ -5592,7 +5592,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 13
+   "ms": 14
   },
   {
    "id": "S8003-34",
@@ -5625,7 +5625,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 12
+   "ms": 14
   },
   {
    "id": "S8003-35",
@@ -5656,25 +5656,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00219 → IN_PROCESS",
+     "name": "job JOB-00205-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00219 → WAITING_QC",
+     "name": "job JOB-00205-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00219 cannot be released from inspection by hand",
+     "name": "job JOB-00205-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00219",
+     "name": "open an inspection for JOB-00205-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -5686,7 +5686,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00219 → READY_TO_SHIP",
+     "name": "job JOB-00205-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -5698,13 +5698,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00161",
+     "name": "dispatch SHP-00159",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00161",
+     "name": "deliver SHP-00159",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -5836,7 +5836,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 467
+   "ms": 413
   },
   {
    "id": "S8003-36",
@@ -5901,7 +5901,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 72
+   "ms": 57
   },
   {
    "id": "S8003-37",
@@ -5982,7 +5982,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 104
+   "ms": 80
   },
   {
    "id": "S8003-38",
@@ -6025,25 +6025,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00220 → IN_PROCESS",
+     "name": "job JOB-00208-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00220 → WAITING_QC",
+     "name": "job JOB-00208-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00220 cannot be released from inspection by hand",
+     "name": "job JOB-00208-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00220",
+     "name": "open an inspection for JOB-00208-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -6055,7 +6055,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00220 → READY_TO_SHIP",
+     "name": "job JOB-00208-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -6113,7 +6113,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 269
+   "ms": 228
   },
   {
    "id": "S8003-39",
@@ -6190,7 +6190,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 121
+   "ms": 110
   },
   {
    "id": "S8003-40",
@@ -6221,25 +6221,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00221 → IN_PROCESS",
+     "name": "job JOB-00210-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00221 → WAITING_QC",
+     "name": "job JOB-00210-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00221 cannot be released from inspection by hand",
+     "name": "job JOB-00210-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00221",
+     "name": "open an inspection for JOB-00210-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -6251,7 +6251,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00221 → READY_TO_SHIP",
+     "name": "job JOB-00210-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -6263,13 +6263,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00164",
+     "name": "dispatch SHP-00162",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00164",
+     "name": "deliver SHP-00162",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -6281,13 +6281,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00165",
+     "name": "dispatch SHP-00163",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00165",
+     "name": "deliver SHP-00163",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -6449,7 +6449,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 585
+   "ms": 549
   },
   {
    "id": "S8003-41",
@@ -6480,25 +6480,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00222 → IN_PROCESS",
+     "name": "job JOB-00211-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00222 → WAITING_QC",
+     "name": "job JOB-00211-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00222 cannot be released from inspection by hand",
+     "name": "job JOB-00211-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00222",
+     "name": "open an inspection for JOB-00211-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -6510,7 +6510,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00222 → READY_TO_SHIP",
+     "name": "job JOB-00211-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -6522,13 +6522,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00166",
+     "name": "dispatch SHP-00164",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00166",
+     "name": "deliver SHP-00164",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -6540,13 +6540,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00167",
+     "name": "dispatch SHP-00165",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00167",
+     "name": "deliver SHP-00165",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -6698,7 +6698,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 513
+   "ms": 468
   },
   {
    "id": "S8003-42",
@@ -6729,19 +6729,19 @@
      "ok": true
     },
     {
-     "name": "job JOB-00223 → IN_PROCESS",
+     "name": "job JOB-00212-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00223 → WAITING_QC",
+     "name": "job JOB-00212-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00223 → ON_HOLD",
+     "name": "job JOB-00212-1 → ON_HOLD",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -6765,25 +6765,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00223 → IN_PROCESS",
+     "name": "job JOB-00212-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00223 → WAITING_QC",
+     "name": "job JOB-00212-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00223 cannot be released from inspection by hand",
+     "name": "job JOB-00212-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00223",
+     "name": "open an inspection for JOB-00212-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -6795,19 +6795,19 @@
      "ok": true
     },
     {
-     "name": "job JOB-00223 → READY_TO_SHIP",
+     "name": "job JOB-00212-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "dispatch SHP-00168",
+     "name": "dispatch SHP-00166",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00168",
+     "name": "deliver SHP-00166",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -6893,7 +6893,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 547
+   "ms": 400
   },
   {
    "id": "S8003-43",
@@ -6924,19 +6924,19 @@
      "ok": true
     },
     {
-     "name": "job JOB-00224 → IN_PROCESS",
+     "name": "job JOB-00213-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00224 → WAITING_QC",
+     "name": "job JOB-00213-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00224 → ON_HOLD",
+     "name": "job JOB-00213-1 → ON_HOLD",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -6960,25 +6960,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00224 → IN_PROCESS",
+     "name": "job JOB-00213-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00224 → WAITING_QC",
+     "name": "job JOB-00213-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00224 cannot be released from inspection by hand",
+     "name": "job JOB-00213-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00224",
+     "name": "open an inspection for JOB-00213-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -6990,41 +6990,31 @@
      "ok": true
     },
     {
-     "name": "job JOB-00224 → READY_TO_SHIP",
+     "name": "job JOB-00213-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "shop-floor ship is refused while the line sits on an open shipment",
+     "name": "shop-floor ship is refused: the job leaves when its planned shipment is dispatched",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "cancel the open shipment",
+     "name": "dispatch SHP-00167",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "ship JOB-00224 from the shop floor",
+     "name": "deliver SHP-00167",
      "expect": "2xx",
      "status": 200,
-     "ok": true
-    },
-    {
-     "name": "shipping the same job twice is refused",
-     "expect": "4xx",
-     "status": 400,
      "ok": true
     }
    ],
    "invariants": [
-    {
-     "name": "shop-floor ship created a shipment and an invoice",
-     "ok": true
-    },
     {
      "name": "the job is SHIPPED once its line has shipped",
      "ok": true
@@ -7104,7 +7094,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 601
+   "ms": 375
   },
   {
    "id": "S8003-44",
@@ -7141,13 +7131,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00171",
+     "name": "dispatch SHP-00168",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00171",
+     "name": "deliver SHP-00168",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -7335,7 +7325,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 428
+   "ms": 262
   },
   {
    "id": "S8003-45",
@@ -7372,25 +7362,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00225 → IN_PROCESS",
+     "name": "job JOB-00215-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00225 → WAITING_QC",
+     "name": "job JOB-00215-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00225 cannot be released from inspection by hand",
+     "name": "job JOB-00215-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00225",
+     "name": "open an inspection for JOB-00215-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -7402,7 +7392,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00225 → READY_TO_SHIP",
+     "name": "job JOB-00215-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -7414,25 +7404,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00226 → IN_PROCESS",
+     "name": "job JOB-00215-2 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00226 → WAITING_QC",
+     "name": "job JOB-00215-2 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00226 cannot be released from inspection by hand",
+     "name": "job JOB-00215-2 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00226",
+     "name": "open an inspection for JOB-00215-2",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -7444,7 +7434,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00226 → READY_TO_SHIP",
+     "name": "job JOB-00215-2 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -7456,13 +7446,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00172",
+     "name": "dispatch SHP-00169",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00172",
+     "name": "deliver SHP-00169",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -7600,7 +7590,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 765
+   "ms": 447
   },
   {
    "id": "S8003-46",
@@ -7637,25 +7627,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00227 → IN_PROCESS",
+     "name": "job JOB-00216-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00227 → WAITING_QC",
+     "name": "job JOB-00216-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00227 cannot be released from inspection by hand",
+     "name": "job JOB-00216-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00227",
+     "name": "open an inspection for JOB-00216-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -7667,7 +7657,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00227 → READY_TO_SHIP",
+     "name": "job JOB-00216-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -7679,25 +7669,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00228 → IN_PROCESS",
+     "name": "job JOB-00216-2 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00228 → WAITING_QC",
+     "name": "job JOB-00216-2 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00228 cannot be released from inspection by hand",
+     "name": "job JOB-00216-2 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00228",
+     "name": "open an inspection for JOB-00216-2",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -7709,7 +7699,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00228 → READY_TO_SHIP",
+     "name": "job JOB-00216-2 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -7721,13 +7711,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00173",
+     "name": "dispatch SHP-00170",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00173",
+     "name": "deliver SHP-00170",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -7865,7 +7855,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 688
+   "ms": 523
   },
   {
    "id": "S8003-47",
@@ -7902,25 +7892,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00229 → IN_PROCESS",
+     "name": "job JOB-00217-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00229 → WAITING_QC",
+     "name": "job JOB-00217-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00229 cannot be released from inspection by hand",
+     "name": "job JOB-00217-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00229",
+     "name": "open an inspection for JOB-00217-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -7932,7 +7922,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00229 → READY_TO_SHIP",
+     "name": "job JOB-00217-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -7944,25 +7934,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00230 → IN_PROCESS",
+     "name": "job JOB-00217-2 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00230 → WAITING_QC",
+     "name": "job JOB-00217-2 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00230 cannot be released from inspection by hand",
+     "name": "job JOB-00217-2 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00230",
+     "name": "open an inspection for JOB-00217-2",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -7974,7 +7964,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00230 → READY_TO_SHIP",
+     "name": "job JOB-00217-2 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -7986,13 +7976,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00174",
+     "name": "dispatch SHP-00171",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00174",
+     "name": "deliver SHP-00171",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -8130,7 +8120,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 711
+   "ms": 544
   },
   {
    "id": "S8003-48",
@@ -8167,25 +8157,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00231 → IN_PROCESS",
+     "name": "job JOB-00218-1 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00231 → WAITING_QC",
+     "name": "job JOB-00218-1 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00231 cannot be released from inspection by hand",
+     "name": "job JOB-00218-1 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00231",
+     "name": "open an inspection for JOB-00218-1",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -8197,7 +8187,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00231 → READY_TO_SHIP",
+     "name": "job JOB-00218-1 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -8209,25 +8199,25 @@
      "ok": true
     },
     {
-     "name": "job JOB-00232 → IN_PROCESS",
+     "name": "job JOB-00218-2 → IN_PROCESS",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00232 → WAITING_QC",
+     "name": "job JOB-00218-2 → WAITING_QC",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "job JOB-00232 cannot be released from inspection by hand",
+     "name": "job JOB-00218-2 cannot be released from inspection by hand",
      "expect": 409,
      "status": 409,
      "ok": true
     },
     {
-     "name": "open an inspection for JOB-00232",
+     "name": "open an inspection for JOB-00218-2",
      "expect": "2xx",
      "status": 201,
      "ok": true
@@ -8239,7 +8229,7 @@
      "ok": true
     },
     {
-     "name": "job JOB-00232 → READY_TO_SHIP",
+     "name": "job JOB-00218-2 → READY_TO_SHIP",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -8251,13 +8241,13 @@
      "ok": true
     },
     {
-     "name": "dispatch SHP-00175",
+     "name": "dispatch SHP-00172",
      "expect": "2xx",
      "status": 200,
      "ok": true
     },
     {
-     "name": "deliver SHP-00175",
+     "name": "deliver SHP-00172",
      "expect": "2xx",
      "status": 200,
      "ok": true
@@ -8405,7 +8395,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 745
+   "ms": 561
   },
   {
    "id": "S8003-49",
@@ -8524,7 +8514,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 211
+   "ms": 131
   },
   {
    "id": "S8003-50",
@@ -8627,7 +8617,7 @@
    ],
    "result": "PASS",
    "notes": [],
-   "ms": 184
+   "ms": 109
   }
  ],
  "concurrency": {
@@ -8646,7 +8636,7 @@
    {
     "name": "two shipments racing for the same order line: exactly one is created",
     "pass": true,
-    "detail": "statuses 409,201"
+    "detail": "statuses 201,409"
    },
    {
     "name": "one shipment dispatched three times at once: counted once",
@@ -8671,7 +8661,7 @@
    {
     "name": "one return received three times at once: counted once, one credit",
     "pass": true,
-    "detail": "statuses 200,409,409; 1 credit memo(s); source coil on hand 2640 → 3630"
+    "detail": "statuses 409,200,409; 1 credit memo(s); source coil on hand 2640 → 3630"
    }
   ]
  },
@@ -8685,8 +8675,8 @@
   "ordersFromThisQaRun": 177,
   "totals": {
    "orders": 236,
-   "jobs": 242,
-   "shipments": 169
+   "jobs": 251,
+   "shipments": 166
   },
   "problems": [],
   "problemCount": 0,
@@ -8707,8 +8697,8 @@
   "tally": {
    "PASS": 50
   },
-  "steps": 818,
-  "checks": 792,
+  "steps": 817,
+  "checks": 791,
   "failedSteps": {},
   "failedChecks": {}
  }

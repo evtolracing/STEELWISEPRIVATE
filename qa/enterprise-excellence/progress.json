@@ -3,10 +3,10 @@
   "program": "Enterprise Excellence Program",
   "currentPhase": 12,
   "phaseStatus": "IMPLEMENTED — VERIFICATION INCOMPLETE",
-  "updated": "2026-11-23T01:46:04.587Z",
+  "updated": "2026-12-07T00:09:48.960Z",
   "repository": {
-    "branch": "claude/project-thread-1fcpg9",
-    "commit": "eda572e35b60f9bcdbe6b90cc0af242c25c04aa5",
+    "branch": "claude/project-thread-l39d30",
+    "commit": "fbe602abc0d27715562c54748df840b52a4e9879",
     "baselineCommit": "2d801ff05d561a65ea029c5d4d5d1a32f3a36d55",
     "pullRequest": 36,
     "merged": false,
@@ -29,14 +29,14 @@
     "DISCONNECTED": 3
   },
   "discovered": {
-    "apiRoutes": 709,
-    "apiRoutesThatChangeData": 372,
-    "routeFiles": 79,
-    "databaseTables": 174,
+    "apiRoutes": 928,
+    "apiRoutesThatChangeData": 514,
+    "routeFiles": 87,
+    "databaseTables": 197,
     "enumerations": 96,
-    "migrations": 43,
-    "screens": 146,
-    "frontendFiles": 429,
+    "migrations": 65,
+    "screens": 139,
+    "frontendFiles": 358,
     "roles": 48
   },
   "workflowsMapped": 17,
@@ -54,20 +54,19 @@
     "P4": 1
   },
   "findingsByStatus": {
-    "VERIFIED FIXED": 348,
-    "IN PROGRESS": 6,
-    "REQUIRES BUSINESS DECISION": 92,
+    "VERIFIED FIXED": 368,
+    "REQUIRES BUSINESS DECISION": 73,
+    "IN PROGRESS": 4,
     "BLOCKED": 5,
     "NOT APPLICABLE": 2,
     "FIXED — NOT VERIFIED": 7,
-    "ACCEPTED RISK WITH APPROVAL": 4
+    "ACCEPTED RISK WITH APPROVAL": 5
   },
   "openFindingsBySeverity": {
-    "P1": 17,
-    "P2": 53,
-    "P3": 41,
-    "P4": 1,
-    "P0": 2
+    "P2": 47,
+    "P3": 35,
+    "P1": 11,
+    "P4": 1
   },
   "findingsTotal": 464,
   "findingsAddedThisPhase": 12,
@@ -288,10 +287,10 @@
     }
   ],
   "testReach": {
-    "routesWithSuccess": 489,
-    "routes": 709,
-    "changingRoutesWithSuccess": 217,
-    "changingRoutes": 372
+    "routesWithSuccess": 706,
+    "routes": 928,
+    "changingRoutesWithSuccess": 353,
+    "changingRoutes": 514
   },
   "correctionsCompleted": [
     "B-001",
@@ -302,6 +301,7 @@
     "B-006",
     "B-007",
     "B-008",
+    "B-009",
     "B-010",
     "B-011",
     "B-015",
@@ -404,31 +404,31 @@
       "group": "Sales and customer operations",
       "weighted": 80,
       "evidenceShare": 100,
-      "openP0P1": 4
+      "openP0P1": 2
     },
     {
       "group": "Inventory and purchasing",
       "weighted": 77,
       "evidenceShare": 100,
-      "openP0P1": 3
+      "openP0P1": 1
     },
     {
       "group": "Manufacturing and processing",
       "weighted": 82,
       "evidenceShare": 100,
-      "openP0P1": 1
+      "openP0P1": 0
     },
     {
       "group": "Logistics and financial operations",
       "weighted": 86,
       "evidenceShare": 100,
-      "openP0P1": 2
+      "openP0P1": 1
     },
     {
       "group": "Enterprise experience",
       "weighted": 60,
       "evidenceShare": 92,
-      "openP0P1": 5
+      "openP0P1": 1
     }
   ],
   "unverifiedAreas": [

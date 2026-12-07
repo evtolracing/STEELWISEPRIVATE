@@ -1,0 +1,115 @@
+{
+ "note": "Readiness re-baseline of 2026-12-06. Applied to findings.json by qa/tools/readiness-findings.mjs. A status is changed only where one is given. No finding is removed.",
+ "dispositions": {
+  "X-001": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one. Safety: incidents, inspections, permits, training, observations, corrective actions and stop work are entered, saved and read back.",
+   "verification": "qa/sim/ui-safety.cjs (57 checks, on the fixture database with the module data packs); qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data)."
+  },
+  "X-002": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one. Maintenance, training, contractors and visitors, customer quality, the executive screens and the quality dashboard are operated by the walk-throughs. Test entry and the provenance lookup are covered by the screen audit and by the check that opens every screen, not by a walk-through of their own.",
+   "verification": "qa/sim/ui-people-assets.cjs (11 checks, on the fixture database with the module data packs); qa/sim/ui-exec-cq.cjs (7 checks, on the fixture database with the module data packs); qa/sim/ui-production-quality.cjs (73 checks, on the fixture database with the module data packs); qa/sim/ui-supplier-quality.cjs (127 checks, on the fixture database with the module data packs) (claims inbox and CAR); qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data)."
+  },
+  "I-011": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one. Suppliers, inbound receiving, IQC inspections, nonconformances, SCARs and scorecards read and write the server. The walk-through now receives its own stock when fewer than three receipts are waiting, so it runs on the nightly data (daily ticket D-009).",
+   "verification": "qa/sim/ui-supplier-quality.cjs (127 checks, on the fixture database with the module data packs)."
+  },
+  "M-011": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one. The production quality screens and the bills of material read real records; the old BOM sample file is deleted.",
+   "verification": "qa/sim/ui-production-quality.cjs (73 checks, on the fixture database with the module data packs); qa/sim/phase9-ui.cjs \"the old bills of material address opens the real recipes screen\"; qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data)."
+  },
+  "X-009": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one. The sample-screen component and 44 screen files that nothing reached are deleted on this branch.",
+   "verification": "qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data)."
+  },
+  "X-008": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: removed. No will-call screen remains in the router, and the unused will-call service on the server is deleted on this branch. Counter sales are the one Counter screen on /api/pos/quick-sale.",
+   "verification": "qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data); qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run)."
+  },
+  "U-019": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one.",
+   "verification": "qa/sim/ui-supplier-quality.cjs (127 checks, on the fixture database with the module data packs)."
+  },
+  "U-029": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one.",
+   "verification": "qa/sim/ui-production-quality.cjs (73 checks, on the fixture database with the module data packs)."
+  },
+  "U-035": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one. Freight comparison, route, simulation and the digital twin work from real shipments. Live carrier rates and tracking are still not connected (N-026) and the screens say so.",
+   "verification": "qa/sim/ui-freight-sim.cjs (95 checks, on the fixture database with the module data packs)."
+  },
+  "U-037": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one.",
+   "verification": "qa/sim/ui-safety.cjs (57 checks, on the fixture database with the module data packs); qa/sim/ui-people-assets.cjs (11 checks, on the fixture database with the module data packs); qa/sim/ui-exec-cq.cjs (7 checks, on the fixture database with the module data packs); qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data)."
+  },
+  "U-040": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: built on real records in the pull requests merged between 2026-11-22 and 2026-12-01. No screen is a sample any longer, and the manual no longer flags any chapter as one. The menu lists no sample screen.",
+   "verification": "qa/tools/screen-audit.mjs (134 screens read real records, 5 hold no data, 0 show sample or made-up data)."
+  },
+  "D-020": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: no call written in a screen is without a server route. The API clients that called routes which never existed (QA/QC, fabrication, logistics, heats, pricing) and the screens that used them were unreachable and are deleted.",
+   "verification": "qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run)."
+  },
+  "U-004": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: see D-020: no screen calls a route that does not exist.",
+   "verification": "qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run)."
+  },
+  "D-036": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: the Order Hub pages are deleted; old links open RFQs and Quotes. The Sales Dashboard counts from the database (S-012).",
+   "verification": "qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run); lint and the production build of the frontend."
+  },
+  "E-011": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: the major upgrades were made on this branch (uuid 14, react-router-dom 7, vite 8) and nine packages that nothing imports were removed. npm audit reports 0 known vulnerabilities in the backend and in the frontend, development packages included. The full gate found one fault caused by the upgrade (icons imported one file at a time arrived as objects and the Shop Floor stayed blank); it is fixed and a lint rule refuses that form of import.",
+   "verification": "npm audit in src/backend and src/frontend (0 and 0); the full gate (qa/tools/run-gates.sh); src/frontend/eslint.config.js no-restricted-imports."
+  },
+  "B-009": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: one stock list and one order record are in use. The second stock list can no longer be read or written (every /api/v1/inventory route answers 410 and names the real route), no screen reads it, and the Order Hub screens are deleted. The Order Hub API (contacts, RFQ, quotes and orders kept in server memory under /api/v1) is closed too: each route answers 410 RETIRED and names the real route (qa/sim/phase2-integrity.mjs, six checks). The unused tables stay in the database until the owner approves removing them (B-017); nothing reads or writes them.",
+   "verification": "qa/sim/phase6-inventory.mjs \"410 retired, and it says where the real records are\" and \"the retired v1 stock writes change nothing\" (106 of 106 scenarios in the gate); qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run)."
+  },
+  "I-012 (D-024)": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: see B-009: the Inventory menu, the stock screens and every stock route work on the one stock list. Dropping the unused RFID unit tables is a destructive database change and waits for the owner (B-017).",
+   "verification": "qa/sim/phase6-inventory.mjs; qa/sim/ui-inventory.cjs (36 checks)."
+  },
+  "M-018": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: the Time Tracking chapter says it is a report and nothing else; the Order Board chapter was read against the screen; the Shop Floor chapter, which still described Clock In, Report Issue, Edit Time and Complete Job, is rewritten from the screens. A check now refuses those words anywhere in the manual.",
+   "verification": "qa/tools/phase12-manual.mjs (48 chapters, 166 checks); qa/sim/phase12-ui.cjs \"No chapter of the manual calls a live screen a sample\"."
+  },
+  "S-024": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: the chapters for supplier quality, contractors, training, production quality, safety, customer quality, maintenance and freight comparison are rewritten from the live screens; no chapter mentions contracts tabs, signatures or offline use.",
+   "verification": "qa/tools/phase12-manual.mjs (48 chapters, 166 checks); qa/sim/phase12-ui.cjs \"No chapter of the manual calls a live screen a sample\"."
+  },
+  "AA-008": {
+   "status": "VERIFIED FIXED",
+   "statusNote": "Readiness re-baseline, 2026-12-06: built since Phase 12: Admin, Locations adds, changes and switches off a branch, with the server refusing a branch that still has stock or open work.",
+   "verification": "qa/sim/ui-locations.cjs (40 checks, in the gate)."
+  },
+  "K-007": {
+   "status": "IN PROGRESS",
+   "statusNote": "Readiness re-baseline, 2026-12-06: the method is in place (actual cost per item; a receipt against a purchase order takes the cost of its line; every movement carries it; a movement of an item with no cost is held, never valued at zero). New on this branch: the stock list has a filter \"On hand with no cost on file\" with the count, and the item screen has Set cost, both only for the roles that may see cost. What is left is not code: someone enters the cost of the live stock that has none, which the filter now lists.",
+   "verification": "qa/sim/ui-inventory.cjs (13 checks named \"cost:\"); qa/sim/security.mjs \"a sales login may not list stock by cost\", \"a manager gets stock on hand with no cost, and the true total\", \"an unknown cost filter is refused\" (the first fails when the server check is taken out)."
+  },
+  "B-016": {
+   "status": "IN PROGRESS",
+   "statusNote": "Readiness re-baseline, 2026-12-06: measured again from the server logs of the full gate: 353 of 514 routes that change data answered with success at least once (706 of 928 routes in all). On 2026-11-23 it was 217 of 372. The module walk-throughs (safety, people and assets, supplier, production and customer quality, executive, freight) run every night and are not yet steps of the gate, so the routes only they reach are not in this count.",
+   "verification": "qa/tools/exercised.mjs on the gate server logs; qa/enterprise-excellence/progress.json testReach."
+  }
+ }
+}

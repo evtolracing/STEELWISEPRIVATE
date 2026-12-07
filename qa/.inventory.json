@@ -1905,62 +1905,6 @@
    "file": "src/backend/src/routes/operationsRoutes.js"
   },
   {
-   "ep": "POST /api/v1/contacts",
-   "file": "src/backend/src/routes/orderHubRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/contacts",
-   "file": "src/backend/src/routes/orderHubRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/contacts/:id",
-   "file": "src/backend/src/routes/orderHubRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/rfq",
-   "file": "src/backend/src/routes/orderHubRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/rfq",
-   "file": "src/backend/src/routes/orderHubRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/rfq/:id",
-   "file": "src/backend/src/routes/orderHubRoutes.js"
-  },
-  {
-   "ep": "PATCH /api/v1/rfq/:id/status",
-   "file": "src/backend/src/routes/orderHubRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/quotes",
-   "file": "src/backend/src/routes/orderHubRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/quotes",
-   "file": "src/backend/src/routes/orderHubRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/quotes/:id",
-   "file": "src/backend/src/routes/orderHubRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/quotes/:id/accept",
-   "file": "src/backend/src/routes/orderHubRoutes.js"
-  },
-  {
-   "ep": "POST /api/v1/orders",
-   "file": "src/backend/src/routes/orderHubRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/orders",
-   "file": "src/backend/src/routes/orderHubRoutes.js"
-  },
-  {
-   "ep": "GET /api/v1/orders/:id",
-   "file": "src/backend/src/routes/orderHubRoutes.js"
-  },
-  {
    "ep": "POST /api/v1/orders/:id/plan",
    "file": "src/backend/src/routes/orderHubRoutes.js"
   },
@@ -3786,7 +3730,7 @@
   },
   {
    "name": "Location",
-   "fields": 56,
+   "fields": 57,
    "fks": 3,
    "status": null
   },
@@ -4386,20 +4330,20 @@
   },
   {
    "name": "SafetyContractorCompany",
-   "fields": 17,
+   "fields": 19,
    "fks": 0,
    "status": null
   },
   {
    "name": "SafetyContractorWorker",
-   "fields": 15,
+   "fields": 17,
    "fks": 1,
    "status": null
   },
   {
    "name": "SafetyVisitorSignIn",
-   "fields": 23,
-   "fks": 0,
+   "fields": 25,
+   "fks": 2,
    "status": null
   },
   {
@@ -4782,8 +4726,8 @@
   },
   {
    "name": "ContractorInvitation",
-   "fields": 22,
-   "fks": 0,
+   "fields": 25,
+   "fks": 3,
    "status": "String"
   },
   {

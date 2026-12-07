@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-12-06T22:12:28.269Z",
-  "app": "http://localhost:5198",
-  "api": "http://localhost:3002",
+  "ranAt": "2026-12-07T00:02:19.102Z",
+  "app": "http://localhost:5199",
+  "api": "http://localhost:3001",
   "pass": 11,
   "fail": 0,
   "results": [
@@ -42,7 +42,7 @@
         }
       ],
       "crashed": "",
-      "ms": 16609
+      "ms": 16197
     },
     {
       "id": 2,
@@ -86,7 +86,7 @@
         }
       ],
       "crashed": "",
-      "ms": 17166
+      "ms": 16601
     },
     {
       "id": 3,
@@ -115,7 +115,7 @@
         }
       ],
       "crashed": "",
-      "ms": 1949
+      "ms": 1627
     },
     {
       "id": 4,
@@ -149,7 +149,7 @@
         }
       ],
       "crashed": "",
-      "ms": 17442
+      "ms": 17154
     },
     {
       "id": 5,
@@ -203,7 +203,7 @@
         }
       ],
       "crashed": "",
-      "ms": 41850
+      "ms": 41380
     },
     {
       "id": 6,
@@ -211,12 +211,12 @@
       "status": "PASS",
       "checks": [
         {
-          "what": "the visit for Dana Whitfield E8NMB is announced",
+          "what": "the visit for Dana Whitfield I603A is announced",
           "ok": true,
           "detail": ""
         },
         {
-          "what": "the visit for Felix Brandt E8NMB is announced",
+          "what": "the visit for Felix Brandt I603A is announced",
           "ok": true,
           "detail": ""
         },
@@ -247,7 +247,7 @@
         }
       ],
       "crashed": "",
-      "ms": 32134
+      "ms": 31917
     },
     {
       "id": 7,
@@ -291,7 +291,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2896
+      "ms": 2302
     },
     {
       "id": 8,
@@ -330,7 +330,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2971
+      "ms": 2608
     },
     {
       "id": 9,
@@ -364,7 +364,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2317
+      "ms": 2172
     },
     {
       "id": 10,
@@ -403,7 +403,7 @@
         }
       ],
       "crashed": "",
-      "ms": 16011
+      "ms": 15636
     },
     {
       "id": 11,
@@ -462,7 +462,7 @@
         }
       ],
       "crashed": "",
-      "ms": 56932
+      "ms": 56890
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Permissions matrix
 
-Generated 2026-11-23 by `qa/tools/excellence-docs.mjs` at commit eda572e. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit fbe602a. Do not edit by hand: change the source and rerun.
 
 How access is decided today, read from `src/backend/src/middleware/apiGate.js`, `lib/roleAccess.js`, `lib/customerScope.js` and the route guards, and checked by the sweep and the baseline probe.
 
@@ -19,7 +19,7 @@ How access is decided today, read from `src/backend/src/middleware/apiGate.js`, 
 - **No tenant boundary between companies on staff routes.** Only the user list is filtered by organization. The system runs as one company. If a second company is ever hosted in the same database, every staff route would show it both (E-019).
 - **No approval authority.** ApprovalRequest and ApprovalDecision tables exist with no code. The only approvals are: a manager releases a credit hold; a manager issues credits and refunds.
 - **No permission inheritance.** `Role`, `UserRoleAssignment` tables are saved by the user screen and read by no access check; access comes from the single `User.role` value.
-- **The screens have their own list** (`src/frontend/src/config/roleAccess.js`, 197 lines; `constants/permissions.js` is imported by nothing). The server list is the one that counts.
+- **The screens have their own list** (`src/frontend/src/config/roleAccess.js`, 197 lines). The server list is the one that counts.
 
 ## Roles and their department
 
@@ -74,8 +74,8 @@ Any staff login that is not read-only can change these. Measured with a saw-oper
 | Drop tags and packages | 25 | /api/drop-tags |
 | Print queue | 5 | /api/print-queue |
 | Stop work | 7 | /api/safety/stop-work |
-| Second stock list | 9 | /api/v1/inventory |
-| Order hub | 9 | /api/v1 |
+| Second stock list | 0 | /api/v1/inventory |
+| Order hub | 2 | /api/v1 |
 | Demand shaping | 4 | /api/demand-shaping |
 | Exception events | 2 | /api/v1/events |
 | Material tracking | 3 | /api/material-tracking |
@@ -104,10 +104,10 @@ Found in Phase 9 and not fixed: `GET /api/v1/dispatch/work-centers?locationId=` 
 
 | Check | Result |
 |---|---|
-| Read-only roles cannot change anything | 642 write calls as auditor and data analyst, 0 not refused |
+| Read-only roles cannot change anything | 920 write calls as auditor and data analyst, 0 not refused |
 | A second address follows the same department rules | 4 checks, 0 problems |
-| Write routes sent an empty body do not crash | 326 write routes, 0 answered with a server error (allowed: 0), 4 saved a record from nothing |
-| Branch to branch access (reported, not judged) | a login whose home branch is DEMO-KZO read 0 stock rows of another branch → 200; the same login listed orders of every branch → 200; it opened one order by id → 404; it placed a hold on a stock item at the other branch → 400; rows that assign users to branches (UserLocation): 246; to divisions (UserDivision): 0 |
+| Write routes sent an empty body do not crash | 465 write routes, 0 answered with a server error (allowed: 0), 6 saved a record from nothing |
+| Branch to branch access (reported, not judged) | a login whose home branch is DTW read 0 stock rows of another branch → 200; the same login listed orders of every branch → 200; it opened one order by id → 404; it placed a hold on a stock item at the other branch → 400; rows that assign users to branches (UserLocation): 246; to divisions (UserDivision): 0 |
 
 ## Decisions needed from the owner
 

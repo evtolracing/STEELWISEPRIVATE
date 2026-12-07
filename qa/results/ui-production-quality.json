@@ -1,7 +1,7 @@
 {
-  "ranAt": "2026-12-06T22:13:37.605Z",
-  "app": "http://localhost:5198",
-  "api": "http://localhost:3002",
+  "ranAt": "2026-12-07T00:04:35.336Z",
+  "app": "http://localhost:5199",
+  "api": "http://localhost:3001",
   "passed": 73,
   "failed": 0,
   "checks": [

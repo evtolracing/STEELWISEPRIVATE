@@ -54,6 +54,7 @@ import { getAssets, getAssetStats, getAssetTypes, createAsset, seedAssetsFromWor
 import { getLocations } from '../../api/inventory';
 import { getWorkCenters } from '../../api/workCenters';
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 const AssetRegistry = () => {
   const [tab, setTab] = useState(0);
@@ -345,10 +346,10 @@ const AssetRegistry = () => {
           <Grid item xs={12} md={2}>
             <FormControl fullWidth size="small">
               <InputLabel>Type</InputLabel>
-              <Select value={typeFilter} label="Type" onChange={(e) => setTypeFilter(e.target.value)}>
+              <SearchableSelect value={typeFilter} label="Type" onChange={(e) => setTypeFilter(e.target.value)}>
                 <MenuItem value="">All</MenuItem>
                 {typeCategories.map(cat => <MenuItem key={cat} value={cat}>{cat}</MenuItem>)}
-              </Select>
+              </SearchableSelect>
             </FormControl>
           </Grid>
           <Grid item xs={12} md={2}>
@@ -574,12 +575,12 @@ const AssetRegistry = () => {
             <Grid item xs={12} md={6}>
               <FormControl fullWidth required>
                 <InputLabel>Asset Type</InputLabel>
-                <Select label="Asset Type" value={formData.assetTypeId}
+                <SearchableSelect label="Asset Type" value={formData.assetTypeId}
                   onChange={(e) => setFormData(f => ({ ...f, assetTypeId: e.target.value }))}>
                   {assetTypes.map(t => (
                     <MenuItem key={t.id} value={t.id}>{t.name}{t.category ? ` (${t.category})` : ''}</MenuItem>
                   ))}
-                </Select>
+                </SearchableSelect>
               </FormControl>
               {assetTypes.length === 0 && (
                 <Typography variant="caption" color="text.secondary">
@@ -590,24 +591,24 @@ const AssetRegistry = () => {
             <Grid item xs={12} md={6}>
               <FormControl fullWidth required>
                 <InputLabel>Site / Location</InputLabel>
-                <Select label="Site / Location" value={formData.siteId}
+                <SearchableSelect label="Site / Location" value={formData.siteId}
                   onChange={(e) => setFormData(f => ({ ...f, siteId: e.target.value }))}>
                   {locations.map(loc => (
                     <MenuItem key={loc.id} value={loc.id}>{loc.code ? `${loc.code} \u2014 ` : ''}{loc.name}</MenuItem>
                   ))}
-                </Select>
+                </SearchableSelect>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={6}>
               <FormControl fullWidth>
                 <InputLabel>Work Center (optional)</InputLabel>
-                <Select label="Work Center (optional)" value={formData.workCenterId}
+                <SearchableSelect label="Work Center (optional)" value={formData.workCenterId}
                   onChange={(e) => setFormData(f => ({ ...f, workCenterId: e.target.value }))}>
                   <MenuItem value="">None</MenuItem>
                   {workCenters.map(wc => (
                     <MenuItem key={wc.id} value={wc.id}>{wc.code} \u2014 {wc.name}</MenuItem>
                   ))}
-                </Select>
+                </SearchableSelect>
               </FormControl>
             </Grid>
             <Grid item xs={12} md={6}>

@@ -49,6 +49,7 @@ import {
 import { Link as RouterLink } from 'react-router-dom'
 import { getTimeEntries, getLongRunningEntries } from '../services/operationsApi'
 import { formatDuration, entrySeconds, dayRange, localDay, filterEntries, summarize, choices, csvText } from './timeTrackingRules'
+import { SearchableSelect } from '../components/common/SearchableSelect'
 
 const clockTime = (iso) => (iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '')
 
@@ -330,7 +331,7 @@ function TimeTrackingPage() {
               <Grid item xs={12} sm={6} md={2}>
                 <FormControl fullWidth size="small">
                   <InputLabel id="tt-location">Location</InputLabel>
-                  <Select
+                  <SearchableSelect
                     labelId="tt-location"
                     value={locationFilter}
                     label="Location"
@@ -340,13 +341,13 @@ function TimeTrackingPage() {
                     {locations.map(loc => (
                       <MenuItem key={loc.id} value={loc.id}>{loc.name}</MenuItem>
                     ))}
-                  </Select>
+                  </SearchableSelect>
                 </FormControl>
               </Grid>
               <Grid item xs={12} sm={6} md={2}>
                 <FormControl fullWidth size="small">
                   <InputLabel id="tt-work-center">Work Center</InputLabel>
-                  <Select
+                  <SearchableSelect
                     labelId="tt-work-center"
                     value={workCenterFilter}
                     label="Work Center"
@@ -356,13 +357,13 @@ function TimeTrackingPage() {
                     {workCenters.map(wc => (
                       <MenuItem key={wc.id} value={wc.id}>{wc.name}</MenuItem>
                     ))}
-                  </Select>
+                  </SearchableSelect>
                 </FormControl>
               </Grid>
               <Grid item xs={12} sm={6} md={2}>
                 <FormControl fullWidth size="small">
                   <InputLabel id="tt-operator">Operator</InputLabel>
-                  <Select
+                  <SearchableSelect
                     labelId="tt-operator"
                     value={operatorFilter}
                     label="Operator"
@@ -372,7 +373,7 @@ function TimeTrackingPage() {
                     {operators.map(op => (
                       <MenuItem key={op.id} value={op.id}>{op.name}</MenuItem>
                     ))}
-                  </Select>
+                  </SearchableSelect>
                 </FormControl>
               </Grid>
               <Grid item xs={12} sm={6} md={2}>

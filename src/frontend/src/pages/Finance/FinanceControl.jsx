@@ -8,6 +8,7 @@ import {
 } from '@mui/material'
 import client from '../../api/client'
 import { AskDialog, Notices, money, today, useAction, useLoad, when } from './financeShared'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const EVENT_STATE = { FAILED: ['Failed', 'error'], RECONCILIATION_REQUIRED: ['Held for a person', 'warning'], PENDING: ['Waiting', 'default'], NOT_POSTED: ['Nothing to post', 'default'], POSTED: ['Posted', 'success'], REVERSED: ['Reversed', 'default'] }
 const EVENT_NAME = (k) => String(k || '').replace(/_/g, ' ').toLowerCase()
@@ -140,10 +141,10 @@ export function ChartTab({ can, onChange }) {
                   <TableRow key={m.key}>
                     <TableCell>{m.description}<Typography variant="caption" display="block" color="text.secondary">{m.key} · proposed {m.proposedAccount}</Typography></TableCell>
                     <TableCell>
-                      <TextField select size="small" sx={{ minWidth: 280 }} disabled={!can.change || action.busy} value={m.accountCode || ''} inputProps={{ 'aria-label': `Account for ${m.description}` }}
+                      <SearchableTextField size="small" sx={{ minWidth: 280 }} disabled={!can.change || action.busy} value={m.accountCode || ''} inputProps={{ 'aria-label': `Account for ${m.description}` }}
                         onChange={(e) => action.run(() => client.put(`/ledger/mappings/${m.key}`, { accountCode: e.target.value }), 'Changed. The rule will not post until the accountant approves the change.')}>
                         {c.accounts.filter((a) => a.isActive).map((a) => <MenuItem key={a.code} value={a.code}>{a.code} {a.name}</MenuItem>)}
-                      </TextField>
+                      </SearchableTextField>
                     </TableCell>
                     <TableCell>{m.approvedAt ? `${m.approvedBy}, ${String(m.approvedAt).slice(0, 10)}` : <Chip size="small" color="warning" label="Not approved" />}</TableCell>
                   </TableRow>

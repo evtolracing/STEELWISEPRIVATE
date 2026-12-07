@@ -64,6 +64,7 @@ import {
   getMaintenanceAssets,
 } from '../../api/maintenanceOrders';
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 const WorkOrderCenter = () => {
   const [tab, setTab] = useState(0);
@@ -662,7 +663,7 @@ const WorkOrderCenter = () => {
               <Grid item xs={12}>
                 <FormControl fullWidth>
                   <InputLabel>Select Asset</InputLabel>
-                  <Select
+                  <SearchableSelect
                     label="Select Asset"
                     value={formData.assetId}
                     onChange={(e) => setFormData(f => ({ ...f, assetId: e.target.value }))}
@@ -672,7 +673,7 @@ const WorkOrderCenter = () => {
                         {a.assetNumber} — {a.name}{a.workCenter ? ` (${a.workCenter.code})` : ''}
                       </MenuItem>
                     ))}
-                  </Select>
+                  </SearchableSelect>
                 </FormControl>
               </Grid>
               {assets.length === 0 && (

@@ -102,7 +102,7 @@ export function LookupField({ type, label, value, onChange, size = 'small', help
       size={size} sx={sx} disabled={disabled} open={open} onOpen={() => setOpen(true)} onClose={() => setOpen(false)}
       options={value && !rows.some((r) => r.id === value.id) ? [value, ...rows] : rows} value={value || null} loading={loading}
       filterOptions={(x) => x} isOptionEqualToValue={(a, b) => a.id === b.id} getOptionLabel={(o) => o.label || ''}
-      onChange={(_, v) => onChange(v)} onInputChange={(_, v) => setInput(v)} noOptionsText={input ? 'Nothing found' : 'Type to search'}
+      onChange={(_, v) => onChange(v)} onInputChange={(_, v) => setInput(v)} noOptionsText={input ? 'Nothing found' : 'Nothing to choose from yet'}
       renderOption={(props, o) => (
         <li {...props} key={o.id}>
           <Box><Typography variant="body2">{o.label}</Typography>{o.detail && <Typography variant="caption" color="text.secondary">{o.detail}</Typography>}</Box>

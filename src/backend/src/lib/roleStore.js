@@ -19,7 +19,7 @@
 import prisma from './db.js';
 import { BUILTIN_DEFAULTS } from './builtinRoleDefaults.js';
 import { LOCKED_ROLES } from './roleEditRules.js';
-import { addedSince, CATALOG_VERSION, PERMISSIONS } from './permissionCatalog.js';
+import { addedSince, CATALOG_VERSION, PERMISSIONS, RETIRED } from './permissionCatalog.js';
 import { ALL, has } from './permissions.js';
 
 const KEEP_MS = 60_000;
@@ -66,7 +66,7 @@ export function storedRole(row) {
   if (!row || !Array.isArray(row.grants)) return row;
   const mark = row.grants.map((p) => MARK.exec(String(p))).find(Boolean);
   const version = mark ? Number(mark[1]) : 1;
-  const grants = row.grants.filter((p) => !MARK.test(String(p)));
+  const grants = row.grants.filter((p) => !MARK.test(String(p)) && !Object.hasOwn(RETIRED, p));
   if (version < CATALOG_VERSION && !grants.includes(ALL)) {
     const standsOn = BUILTIN_DEFAULTS[row.isSystem ? row.name : row.baseRole || 'VIEWER'];
     const theirs = new Set(standsOn?.grants || []);

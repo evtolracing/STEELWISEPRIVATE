@@ -13,6 +13,7 @@ import {
 import { Build as CARIcon, Refresh as RefreshIcon, Add as AddIcon, Close as CloseIcon, Delete as DeleteIcon, LinkOff as UnlinkIcon } from '@mui/icons-material'
 import { CQ, call, query, fmtDate, dayValue, words, StatusChip, useLoad, useDebounced, useToast, PageHeader, StatusTabs, EmptyRow, Pager, Field, ReasonDialog, EightDSteps } from '../SQM/qualityKit'
 import { EffectivenessDialog } from '../SQM/SCARManagementPage'
+import { activateOnKey } from '../../utils/activateOnKey'
 import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const LIMIT = 25
@@ -335,7 +336,7 @@ export default function CARManagementPage() {
               </EmptyRow>
             )}
             {rows.map((r) => (
-              <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(r.id)} data-row={r.carNumber}>
+              <TableRow tabIndex={0} onKeyDown={activateOnKey} key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(r.id)} data-row={r.carNumber}>
                 <TableCell><Typography variant="body2" fontWeight={600}>{r.carNumber}</Typography>{r.scar && <Typography variant="caption" color="text.secondary">{r.scar.scarNumber}</Typography>}</TableCell>
                 <TableCell>{r.title}</TableCell>
                 <TableCell>{SOURCE[r.source] || words(r.source)}</TableCell>

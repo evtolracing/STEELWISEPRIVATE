@@ -525,59 +525,60 @@ model Coil {
 }
 
 model Location {
-  id              String             @id @default(uuid())
-  code            String             @unique
-  name            String
-  type            LocationType
-  parentId        String?
-  ownerId         String
-  addressLine1    String?
-  city            String?
-  state           String?
-  postalCode      String?
-  country         String?
-  lat             Decimal?
-  lng             Decimal?
-  maxWeightLb     Decimal?
-  isOutdoor       Boolean            @default(false)
-  hasCrane        Boolean            @default(false)
-  isActive        Boolean            @default(true)
+  contractorInvitations ContractorInvitation[]
+  id                    String                 @id @default(uuid())
+  code                  String                 @unique
+  name                  String
+  type                  LocationType
+  parentId              String?
+  ownerId               String
+  addressLine1          String?
+  city                  String?
+  state                 String?
+  postalCode            String?
+  country               String?
+  lat                   Decimal?
+  lng                   Decimal?
+  maxWeightLb           Decimal?
+  isOutdoor             Boolean                @default(false)
+  hasCrane              Boolean                @default(false)
+  isActive              Boolean                @default(true)
   // A real branch (a place that sells, makes or ships), as opposed to a storage area inside one.
   // Only branches are offered where a person picks "which branch".
-  isBranch        Boolean            @default(false)
-  addressLine2    String?
-  phone           String?
-  fax             String?
-  email           String?
-  timezone        String             @default("America/Detroit")
-  hours           String?
-  managerId       String?
-  divisions       String[]           @default([])
-  processes       String[]           @default([])
-  squareFeet      Int?
-  sellsFrom       Boolean            @default(true)
-  shipsFrom       Boolean            @default(true)
-  notes           String?
-  deactivatedAt   DateTime?
-  manager         User?              @relation("LocationManager", fields: [managerId], references: [id], onDelete: SetNull)
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
-  coils           Coil[]
-  inventories     Inventory[]
-  owner           Organization       @relation(fields: [ownerId], references: [id])
-  parent          Location?          @relation("LocationHierarchy", fields: [parentId], references: [id])
-  children        Location[]         @relation("LocationHierarchy")
-  movementsFrom   MaterialMovement[] @relation("MovementFrom")
-  movementsTo     MaterialMovement[] @relation("MovementTo")
-  shipments       Shipment[]
-  workCenters     WorkCenter[]
-  usersHome       User[]             @relation("UserHomeLocation")
-  ordersOwned     Order[]            @relation("OrderBranch")
-  userLocations   UserLocation[]
-  assets          Asset[]            @relation("AssetSite")
-  packages        Package[]          @relation("PackageLocation")
-  dropTagListings DropTagListing[]   @relation("ListingOrigin")
-  operatorsHome   Operator[]         @relation("OperatorHomeLocation")
+  isBranch              Boolean                @default(false)
+  addressLine2          String?
+  phone                 String?
+  fax                   String?
+  email                 String?
+  timezone              String                 @default("America/Detroit")
+  hours                 String?
+  managerId             String?
+  divisions             String[]               @default([])
+  processes             String[]               @default([])
+  squareFeet            Int?
+  sellsFrom             Boolean                @default(true)
+  shipsFrom             Boolean                @default(true)
+  notes                 String?
+  deactivatedAt         DateTime?
+  manager               User?                  @relation("LocationManager", fields: [managerId], references: [id], onDelete: SetNull)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  coils                 Coil[]
+  inventories           Inventory[]
+  owner                 Organization           @relation(fields: [ownerId], references: [id])
+  parent                Location?              @relation("LocationHierarchy", fields: [parentId], references: [id])
+  children              Location[]             @relation("LocationHierarchy")
+  movementsFrom         MaterialMovement[]     @relation("MovementFrom")
+  movementsTo           MaterialMovement[]     @relation("MovementTo")
+  shipments             Shipment[]
+  workCenters           WorkCenter[]
+  usersHome             User[]                 @relation("UserHomeLocation")
+  ordersOwned           Order[]                @relation("OrderBranch")
+  userLocations         UserLocation[]
+  assets                Asset[]                @relation("AssetSite")
+  packages              Package[]              @relation("PackageLocation")
+  dropTagListings       DropTagListing[]       @relation("ListingOrigin")
+  operatorsHome         Operator[]             @relation("OperatorHomeLocation")
 
   dispatchJobs DispatchJob[] @relation("DispatchJobLocation")
 
@@ -4634,6 +4635,8 @@ model SafetyContractorCompany {
   createdAt             DateTime                 @default(now())
   updatedAt             DateTime                 @updatedAt
   workers               SafetyContractorWorker[]
+  invitations           ContractorInvitation[]
+  signIns               SafetyVisitorSignIn[]
 
   @@unique([tenantId, companyName])
   @@index([tenantId, approvalStatus])
@@ -4656,6 +4659,8 @@ model SafetyContractorWorker {
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @updatedAt
   company                SafetyContractorCompany @relation(fields: [companyId], references: [id])
+  invitations            ContractorInvitation[]
+  signIns                SafetyVisitorSignIn[]
 
   @@index([companyId])
   @@index([siteTrainingExpires])
@@ -4687,8 +4692,13 @@ model SafetyVisitorSignIn {
   signedInById         String?
   signedOutById        String?
 
+  contractorCompany SafetyContractorCompany? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  contractorWorker  SafetyContractorWorker?  @relation(fields: [workerId], references: [id], onDelete: SetNull)
+
   @@index([tenantId, locationId, signedInAt])
   @@index([signedOutAt])
+  @@index([workerId])
+  @@index([companyId])
 }
 
 // ============================================================================
@@ -5112,25 +5122,6 @@ model DispatchDivision {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-}
-
-// ============================================================================
-// ORDER PIPELINE RUNS
-// One run of the lead-to-cash pipeline (/api/v1/pipeline). The full
-// context (stage history, linked contact/RFQ/quote/order/jobs, AI
-// recommendations) is kept in data.
-// ============================================================================
-
-model PipelineRun {
-  id           String   @id
-  currentStage String
-  channel      String
-  data         Json
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  @@index([currentStage])
-  @@index([updatedAt])
 }
 
 /// Shop-floor and operations exception feed (scrap, QC holds, downtime, …).
@@ -5986,8 +5977,15 @@ model ContractorInvitation {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @default(now()) @updatedAt
 
+  // The database has had these three links since 20261201030000; the schema now says so too.
+  location          Location                 @relation(fields: [locationId], references: [id])
+  contractorCompany SafetyContractorCompany? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  contractorWorker  SafetyContractorWorker?  @relation(fields: [workerId], references: [id], onDelete: SetNull)
+
   @@index([locationId, expectedArrival])
   @@index([status])
+  @@index([companyId])
+  @@index([workerId])
 }
 
 // ============================================================================
@@ -6223,7 +6221,7 @@ model SupplierScorecard {
   periodStart         DateTime @db.Date
   lotsInspected       Int      @default(0)
   lotsRejected        Int      @default(0)
-  qtyReceivedLb      Decimal  @default(0) @db.Decimal(18, 4)
+  qtyReceivedLb       Decimal  @default(0) @db.Decimal(18, 4)
   qtyRejectedLb       Decimal  @default(0) @db.Decimal(18, 4)
   ppm                 Decimal? @db.Decimal(12, 2)
   rejectionRatePct    Decimal? @db.Decimal(7, 2)

@@ -12,6 +12,7 @@ import {
 import { Add as AddIcon, DeleteOutline as RemoveIcon } from '@mui/icons-material'
 import { NewNcrDialog } from './NCRManagement'
 import { LookupField, ResultChip, dateTime, day, errorText, fmt, labelOf, limitsText, newKey, pct, pq, useAddressParams, useOptions } from './shared'
+import { activateOnKey } from '../../utils/activateOnKey'
 import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const frequencyText = (c, options) => (c.frequency === 'EVERY_N' ? `Every ${c.frequencyN} pieces` : labelOf(options.frequencies, c.frequency))
@@ -301,7 +302,7 @@ function RecordsTab({ options, params, update }) {
             <TableHead><TableRow><TableCell>Inspection</TableCell><TableCell>When</TableCell><TableCell>Plan</TableCell><TableCell>Stage</TableCell><TableCell>Job</TableCell><TableCell>Work center</TableCell><TableCell>Inspector</TableCell><TableCell align="right">Readings</TableCell><TableCell>Result</TableCell></TableRow></TableHead>
             <TableBody>
               {rows.map((r) => (
-                <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => update({ record: r.id })}>
+                <TableRow tabIndex={0} onKeyDown={activateOnKey} key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => update({ record: r.id })}>
                   <TableCell sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{r.recordNumber}</TableCell>
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>{dateTime(r.inspectedAt)}</TableCell>
                   <TableCell>{r.plan.name}</TableCell>

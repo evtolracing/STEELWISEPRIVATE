@@ -8,12 +8,13 @@ import {
   Alert, Box, Button, DialogActions, DialogContent, DialogTitle, IconButton, Paper, Stack, Tab, Table, TableBody, TableCell,
   TableHead, TableRow, Tabs, TextField, Typography,
 } from '@mui/material'
-import DeleteIcon from '@mui/icons-material/DeleteOutline'
+import { DeleteOutline as DeleteIcon } from '@mui/icons-material'
 import {
   safetyApi, useLookups, forgetLookups, useRequestKey, errorText, label, day, dateInput, lines, SafetyPage, Empty, StatusChip, BranchField,
   PersonField, EnumField, WorkCenterField,
   FormDialog,
 } from './safetyCommon'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 export const INSPECTION_TYPES = ['FORKLIFT_DAILY', 'FORKLIFT_MONTHLY', 'CRANE_DAILY', 'CRANE_MONTHLY', 'CRANE_ANNUAL', 'FIRE_EXTINGUISHER', 'EYEWASH_SHOWER', 'GUARD_CHECK', 'HOUSEKEEPING', 'PPE_STATION', 'FIRST_AID', 'AED', 'GENERAL_AREA', 'ELECTRICAL_EQUIPMENT', 'LADDER', 'DOCK_LEVELER', 'OTHER']
 const STATUSES = [['OPEN', 'All open'], ['OVERDUE', 'Overdue'], ['SCHEDULED', 'Scheduled'], ['IN_PROGRESS', 'Under way'], ['COMPLETED', 'Completed'], ['CANCELLED', 'Cancelled']]
@@ -163,7 +164,7 @@ export default function InspectionsPage() {
               <TableHead><TableRow><TableCell>Number</TableCell><TableCell>Checklist</TableCell><TableCell>Equipment or area</TableCell><TableCell>Branch</TableCell><TableCell>Date</TableCell><TableCell>Inspector</TableCell><TableCell>Result</TableCell><TableCell>Status</TableCell></TableRow></TableHead>
               <TableBody>
                 {(rows || []).map((i) => (
-                  <TableRow key={i.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/safety/inspections/${i.id}`)}>
+                  <TableRow tabIndex={0} onKeyDown={activateOnKey} key={i.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/safety/inspections/${i.id}`)}>
                     <TableCell><b>{i.inspectionNumber}</b></TableCell>
                     <TableCell>{i.template?.name}</TableCell>
                     <TableCell>{i.assetNumber}</TableCell>

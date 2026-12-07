@@ -38,7 +38,7 @@ import {
   Info as InfoIcon,
   TipsAndUpdates as TipIcon,
 } from '@mui/icons-material'
-import { evaluatePromise } from '../../services/promiseApi'
+import { evaluatePromise, promiseReasonText } from '../../services/promiseApi'
 import { getStoreBranches } from '../../services/cutoffRulesApi'
 import useMobileMode from '../../hooks/useMobileMode'
 import { SearchableSelect } from '../../components/common/SearchableSelect'
@@ -241,13 +241,13 @@ export default function MobilePromisePreview() {
                 Details
               </Typography>
               <List dense disablePadding>
-                {result.reasons.map((r, i) => (
+                {result.reasons.filter((r) => promiseReasonText(r)).map((r, i) => (
                   <ListItem key={i} disableGutters sx={{ py: 0.5 }}>
                     <ListItemIcon sx={{ minWidth: 28 }}>
                       <TipIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
                     </ListItemIcon>
                     <ListItemText
-                      primary={r.replace(/_/g, ' ')}
+                      primary={promiseReasonText(r)}
                       primaryTypographyProps={{ variant: 'body2' }}
                     />
                   </ListItem>

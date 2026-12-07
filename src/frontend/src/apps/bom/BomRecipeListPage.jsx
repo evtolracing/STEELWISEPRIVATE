@@ -19,7 +19,7 @@ import {
   CircularProgress,
   Alert,
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
+import { Add as AddIcon } from '@mui/icons-material';
 import { bomApi } from '../../services/bomApi';
 import { activateOnKey } from '../../utils/activateOnKey'
 

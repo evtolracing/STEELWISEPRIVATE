@@ -57,6 +57,13 @@ export default function OrderCloseoutPanel({ orderId, refreshKey }) {
               <Box component="ul" sx={{ m: 0, pl: 2.5 }}>{(cost.missing || []).map((m) => <li key={m}>{m}</li>)}</Box>
             </Alert>
           )}
+          {cost.estimates?.length > 0 && (
+            <Alert severity="info" sx={{ mt: 1 }}>
+              Labor is an estimate, so the margin is too:
+              <Box component="ul" sx={{ m: 0, pl: 2.5 }}>{cost.estimates.slice(0, 5).map((m) => <li key={m}>{m}</li>)}</Box>
+              Enter your own rate on the Shop Floor under Manage Types.
+            </Alert>
+          )}
           <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>{cost.basis}</Typography>
         </>
       )}

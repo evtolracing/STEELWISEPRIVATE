@@ -14,6 +14,7 @@ import {
   PersonField, Figure, NoteDialog,
   FormDialog,
 } from './safetyCommon'
+import { activateOnKey } from '../../utils/activateOnKey'
 import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const CATEGORIES = ['ONBOARDING', 'LOTO', 'FORKLIFT', 'CRANE_RIGGING', 'HOT_WORK', 'ELECTRICAL', 'CONFINED_SPACE', 'CHEMICAL_HAZMAT', 'PPE', 'ERGONOMICS', 'FALL_PROTECTION', 'MACHINE_GUARDING', 'EMERGENCY_RESPONSE', 'FIRST_AID', 'SUPERVISOR', 'ANNUAL_REFRESHER', 'OTHER']
@@ -219,7 +220,7 @@ export default function TrainingPage() {
             <TableHead><TableRow><TableCell>Code</TableCell><TableCell>Course</TableCell><TableCell>Category</TableCell><TableCell>Delivery</TableCell><TableCell>Length</TableCell><TableCell>Valid for</TableCell><TableCell>Pass mark</TableCell><TableCell>Assigned / completed</TableCell></TableRow></TableHead>
             <TableBody>
               {courses.map((c) => (
-                <TableRow key={c.id} hover sx={{ cursor: 'pointer' }} onClick={() => { const p = new URLSearchParams(); p.set('courseId', c.id); setParams(p) }}>
+                <TableRow tabIndex={0} onKeyDown={activateOnKey} key={c.id} hover sx={{ cursor: 'pointer' }} onClick={() => { const p = new URLSearchParams(); p.set('courseId', c.id); setParams(p) }}>
                   <TableCell>{c.code}</TableCell><TableCell>{c.title}</TableCell><TableCell>{label(c.category)}</TableCell><TableCell>{label(c.deliveryMethod)}</TableCell>
                   <TableCell>{c.durationMinutes} min</TableCell><TableCell>{c.validityMonths ? `${c.validityMonths} months` : 'Does not expire'}</TableCell><TableCell>{c.passingScore ?? 'No test'}</TableCell>
                   <TableCell>{c._count?.assignments || 0} / {c._count?.completions || 0}</TableCell>

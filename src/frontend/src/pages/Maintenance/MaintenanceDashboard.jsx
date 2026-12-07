@@ -9,6 +9,7 @@ import { Box, Button, Card, CardHeader, Chip, Grid, MenuItem, Stack, Table, Tabl
 import { Build, EventRepeat, Inventory2, Refresh } from '@mui/icons-material'
 import { maintenance } from '../../api/peopleAssets'
 import { day, EmptyRow, ErrorLine, errorText, Loading, PageHeader, Stat, Status, useLoad, useNotice, words } from '../../components/peopleAssets/kit'
+import { activateOnKey } from '../../utils/activateOnKey'
 
 const PRIORITY_COLOR = { EMERGENCY: 'error', HIGH: 'warning', NORMAL: 'info', LOW: 'default', SCHEDULED: 'default' }
 
@@ -65,7 +66,7 @@ export default function MaintenanceDashboard() {
                 <TableBody>
                   {data.openOrders.length === 0 && <EmptyRow cols={5}>No open work orders.</EmptyRow>}
                   {data.openOrders.map((o) => (
-                    <TableRow key={o.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate('/maintenance/work-orders')}>
+                    <TableRow tabIndex={0} onKeyDown={activateOnKey} key={o.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate('/maintenance/work-orders')}>
                       <TableCell>{o.woNumber}</TableCell><TableCell>{o.asset?.name}</TableCell>
                       <TableCell sx={{ maxWidth: 260 }}><Typography variant="body2" noWrap title={o.title}>{o.title}</Typography></TableCell>
                       <TableCell><Chip size="small" color={PRIORITY_COLOR[o.priority]} label={words(o.priority)} /></TableCell>

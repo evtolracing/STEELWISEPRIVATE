@@ -118,14 +118,25 @@ async function bookingsAndSales(db, now) {
   };
 }
 
+/**
+ * Every stock item with something on hand, read once. The margin tile (cost per product) and the inventory tile
+ * (value, holds, slow stock) both work from these rows; they used to read the table once each.
+ */
+function stockRows(db) {
+  return db.inventory.findMany({
+    where: { qtyOnHand: { gt: 0 } },
+    select: {
+      qtyOnHand: true, qtyOnHold: true, unit: true, unitCost: true, avgCost: true, lastMovement: true, createdAt: true,
+      location: { select: { code: true, name: true } }, coil: { select: { productId: true, unitCost: true } },
+    },
+  });
+}
+
 // ── Margin ──────────────────────────────────────────────────────────────────────────────────────
 
 /** Average stock cost per unit of each product today, weighted by quantity on hand. */
-async function productCosts(db) {
-  const rows = await db.inventory.findMany({
-    where: { qtyOnHand: { gt: 0 } },
-    select: { qtyOnHand: true, unit: true, unitCost: true, avgCost: true, coil: { select: { productId: true, unitCost: true } } },
-  });
+async function productCosts(db, given) {
+  const rows = given || await stockRows(db);
   const acc = new Map();
   for (const r of rows) {
     const cost = r.avgCost ?? r.unitCost ?? r.coil?.unitCost;
@@ -150,11 +161,12 @@ export function marginFrom({ revenue, costedRevenue, cost }) {
   };
 }
 
-async function marginBetween(db, from, to, costs) {
+/** The live invoices of a span of days with the cost of what each one shipped, read once. */
+async function invoicedBetween(db, from, to) {
   const invoices = await db.invoice.findMany({
     where: { status: LIVE_INVOICE, invoiceDate: { gte: from, lte: to } },
     select: {
-      id: true, kind: true, subtotal: true, shipmentId: true, orderId: true,
+      id: true, kind: true, subtotal: true, shipmentId: true, orderId: true, invoiceDate: true,
       lines: { select: { quantity: true, unit: true, extendedPrice: true, orderLine: { select: { productId: true } } } },
     },
   });
@@ -169,8 +181,16 @@ async function marginBetween(db, from, to, costs) {
     if (m.unitCost == null) { shipUncosted.add(m.shipmentId); continue; }
     shipCost.set(m.shipmentId, (shipCost.get(m.shipmentId) || 0) + num(m.qtyMoved) * num(m.unitCost));
   }
+  return { from, to, invoices, shipCost, shipUncosted };
+}
+
+/** Margin of the invoices dated from..to. `loaded` is a span already read that covers those days; without it the days are read. */
+async function marginBetween(db, from, to, costs, loaded) {
+  const covers = loaded && loaded.from <= from && loaded.to >= to;
+  const { invoices, shipCost, shipUncosted } = covers ? loaded : await invoicedBetween(db, from, to);
   let revenue = 0; let costedRevenue = 0; let cost = 0;
   for (const inv of invoices) {
+    if (covers && (inv.invoiceDate < from || inv.invoiceDate > to)) continue;
     const sign = inv.kind === 'CREDIT' ? -1 : 1;
     const sub = num(inv.subtotal); // credit memos are already negative
     revenue += sub;
@@ -189,13 +209,22 @@ async function marginBetween(db, from, to, costs) {
   return marginFrom({ revenue, costedRevenue, cost });
 }
 
-async function margin(db, now, costs, last90Given) {
+/** The days the margin and inventory tiles need invoices for: this month, last month and the last 90 days. */
+function marginSpan(now) {
+  const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const ninety = new Date(now.getTime() - 90 * DAY);
+  return { from: prevStart < ninety ? prevStart : ninety, to: now };
+}
+
+async function margin(db, now, costs, last90Given, loadedGiven) {
   const mStart = monthStart(now);
   const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const span = marginSpan(now);
+  const loaded = loadedGiven || await invoicedBetween(db, span.from, span.to);
   const [mtd, prior, last90] = await Promise.all([
-    marginBetween(db, mStart, now, costs),
-    marginBetween(db, prevStart, new Date(mStart.getTime() - 1), costs),
-    last90Given || marginBetween(db, new Date(now.getTime() - 90 * DAY), now, costs),
+    marginBetween(db, mStart, now, costs, loaded),
+    marginBetween(db, prevStart, new Date(mStart.getTime() - 1), costs, loaded),
+    last90Given || marginBetween(db, new Date(now.getTime() - 90 * DAY), now, costs, loaded),
   ]);
   return {
     ...mtd,
@@ -303,17 +332,9 @@ async function backlog(db, now) {
 
 // ── Inventory value and turns ───────────────────────────────────────────────────────────────────
 
-async function inventory(db, now, last90) {
+async function inventory(db, now, last90, given) {
   const slowBefore = new Date(now.getTime() - 90 * DAY);
-  const [rows] = await Promise.all([
-    db.inventory.findMany({
-      where: { qtyOnHand: { gt: 0 } },
-      select: {
-        qtyOnHand: true, qtyOnHold: true, unitCost: true, avgCost: true, lastMovement: true, createdAt: true,
-        location: { select: { code: true, name: true } }, coil: { select: { unitCost: true } },
-      },
-    }),
-  ]);
+  const rows = given || await stockRows(db);
   let value = 0; let held = 0; let slow = 0; let uncosted = 0;
   const byBranch = new Map();
   for (const r of rows) {
@@ -500,7 +521,10 @@ export async function getSection(name, now = new Date()) {
   switch (name) {
     case 'bookings': return bookingsAndSales(db, now);
     case 'margin': return margin(db, now, await productCosts(db));
-    case 'inventory': return inventory(db, now, await marginBetween(db, new Date(now.getTime() - 90 * DAY), now, await productCosts(db)));
+    case 'inventory': {
+      const rows = await stockRows(db);
+      return inventory(db, now, await marginBetween(db, new Date(now.getTime() - 90 * DAY), now, await productCosts(db, rows)), rows);
+    }
     case 'service': return service(db, now);
     case 'backlog': return backlog(db, now);
     case 'receivables': return receivables(db, now);
@@ -514,10 +538,16 @@ export const SECTIONS = ['bookings', 'margin', 'service', 'backlog', 'inventory'
 
 export async function getCockpitData(now = new Date()) {
   const db = requireDb();
-  const costs = await productCosts(db);
-  const last90 = await marginBetween(db, new Date(now.getTime() - 90 * DAY), now, costs);
-  const [bookings, marginT, serviceT, backlogT, inventoryT, receivablesT, throughputT, safetyT, approvalsT] = await Promise.all([
-    bookingsAndSales(db, now), margin(db, now, costs, last90), service(db, now), backlog(db, now), inventory(db, now, last90),
+  // Stock and invoices are each read once and shared by the margin and inventory tiles, and nothing waits on
+  // them that does not need them: every other tile starts at the same moment.
+  const span = marginSpan(now);
+  const shared = Promise.all([stockRows(db), invoicedBetween(db, span.from, span.to)]).then(async ([rows, loaded]) => {
+    const costs = await productCosts(db, rows);
+    const last90 = await marginBetween(db, new Date(now.getTime() - 90 * DAY), now, costs, loaded);
+    return Promise.all([margin(db, now, costs, last90, loaded), inventory(db, now, last90, rows)]);
+  });
+  const [bookings, [marginT, inventoryT], serviceT, backlogT, receivablesT, throughputT, safetyT, approvalsT] = await Promise.all([
+    bookingsAndSales(db, now), shared, service(db, now), backlog(db, now),
     receivables(db, now), throughput(db, now), safety(db, now), approvals(db, now),
   ]);
   const tiles = { bookings, margin: marginT, service: serviceT, backlog: backlogT, inventory: inventoryT, receivables: receivablesT, throughput: throughputT, safety: safetyT, approvals: approvalsT };

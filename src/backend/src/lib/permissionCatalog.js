@@ -37,7 +37,6 @@ const area = (id, label, group, page, actions, special = []) => ({ id, label, gr
 
 export const AREAS = [
   area('sales', 'Sales and pricing', 'Sales', 'sales', ['view', ...CRUD], [
-    ['ask', 'Run a what-if on the order pipeline (changes nothing)'],
     ['configure', 'Change the demand shaping settings'],
     ['editProducts', 'Add or change a product'],
     ['editGrades', 'Add or change a grade'],
@@ -155,8 +154,10 @@ export const PERMISSION_SET = new Set(PERMISSIONS);
  * Version 2 (phase 5): the rights the routes used to decide by fixed lists of role names.
  * Version 3 (2026-11-22): managing locations. Adding and removing is for the two top roles; the admin may change details.
  * Version 4 (2026-12-01): supplier quality and customer quality records (routes/supplierQuality.js, routes/customerQuality.js).
+ * Version 5 (2026-12-05): sales:ask retired. It let a role run a what-if on the old pipeline orchestrator, which was
+ * removed with its routes (D-049). Nothing stands behind it any more.
  */
-export const CATALOG_VERSION = 4;
+export const CATALOG_VERSION = 5;
 export const ADDED_IN = {
   'sales:editProducts': 2, 'sales:editGrades': 2, 'sales:setListPrice': 2, 'sales:approveOverride': 2,
   'customers:setCredit': 2, 'orders:releaseCreditHold': 2, 'inventory:adjust': 2, 'jobs:releaseQualityHold': 2,
@@ -165,6 +166,11 @@ export const ADDED_IN = {
   'supplierQuality:create': 4, 'supplierQuality:edit': 4, 'supplierQuality:delete': 4, 'supplierQuality:approve': 4,
   'customerQuality:create': 4, 'customerQuality:edit': 4, 'customerQuality:delete': 4, 'customerQuality:decide': 4,
 };
+/**
+ * Permissions taken out of the catalog, with the version that took them out. A saved role may still list one
+ * until database update 20261207150000 runs; lib/roleStore.js drops it when the role is read.
+ */
+export const RETIRED = { 'sales:ask': 5 };
 /** The permissions a role saved under `version` has not been asked about. */
 export const addedSince = (version) => Object.keys(ADDED_IN).filter((p) => ADDED_IN[p] > version);
 /** The menu area (frontend section) each view permission opens. */
@@ -184,9 +190,8 @@ const LEDGER_COMPANY_READS = /^\/api\/ledger\/(chart|periods|reconciliations|ext
 // Changing requests. First match wins. [test(path, method), area, action]; no action = by the request's method.
 const CHANGES = [
   [(p) => any(p, ASK_FREELY) || p === '/api/ops-cockpit/recommendations/explain', null],
-  [(p) => any(p, ['/api/pos/validation', '/api/pos/quick-sale/lookup', '/api/pos/quick-sale/price']), 'counterSales', 'ask'],
+  [(p) => any(p, ['/api/pos/quick-sale/lookup', '/api/pos/quick-sale/price']), 'counterSales', 'ask'],
   [(p) => any(p, ['/api/v1/bom/recipes/match', '/api/v1/bom/ai-suggest']), 'recipes', 'ask'],
-  [(p) => under(p, '/api/v1/pipeline/simulate'), 'sales', 'ask'],
 
   [(p) => /^\/api\/invoices\/[^/]+\/(credit|refund|cancel)$/.test(p) || /^\/api\/returns\/[^/]+\/credit$/.test(p) || /^\/api\/returns\/credit-requests\/[^/]+\/(approve|reject)$/.test(p), 'billing', 'credit'],
   [(p) => /^\/api\/shipments\/[^/]+\/lost$/.test(p), 'logistics', 'markLost'],
@@ -233,7 +238,7 @@ const CHANGES = [
   [(p) => any(p, ['/api/v1/rfq', '/api/v1/quotes']), 'quotes'],
   [(p) => under(p, '/api/v1/orders'), 'orders'],
   [(p) => p === '/api/demand-shaping/config', 'sales', 'configure'],
-  [(p) => any(p, ['/api/demand-shaping', '/api/v1/pipeline', '/api/v1/ingest']), 'sales'],
+  [(p) => any(p, ['/api/demand-shaping', '/api/v1/ingest']), 'sales'],
   [(p) => under(p, '/api/v1/events'), 'events'],
   [(p) => under(p, '/api/material-tracking'), 'materialTracking'],
   [(p) => under(p, '/api/v1/operations'), 'shopFloor'],

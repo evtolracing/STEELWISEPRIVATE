@@ -30,9 +30,13 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
   const machines = ((await api('/api/v1/dispatch/work-centers')).body?.data || []).filter((m) => m.isOnline !== false && (!m.division || m.division === 'METALS'));
   // The QA fixture branches carry the operators and stock these steps need; the demo branches (JKS and the rest,
   // which sort first) do not, so a run on them stopped at set-up.
-  const branch = branches.filter((b) => /^QA-/.test(b.code)).find((b) => machines.some((m) => m.locationId === b.id && types.some((t) => t.id === m.workCenterType)));
-  if (!branch) throw new Error('No order branch with a machine of a known type in the QA data.');
-  const type = types.find((t) => machines.some((m) => m.locationId === branch.id && m.workCenterType === t.id));
+  // A step is run by someone of the job's branch who is certified for the machine, so the branch and the kind of
+  // machine are chosen where such a person is on file (on a new fixture database QA-L01 has machines and no operators).
+  const people = (await api('/api/v1/dispatch/operators')).body?.data || [];
+  const canRun = (b, t) => machines.some((m) => m.locationId === b.id && m.workCenterType === t.id) && people.some((o) => o.homeLocationId === b.id && (o.qualifiedWorkCenterTypes || []).includes(t.id));
+  const branch = branches.filter((b) => /^QA-/.test(b.code)).find((b) => types.some((t) => canRun(b, t)));
+  if (!branch) throw new Error('No QA branch with a machine of a known type and an operator certified for it.');
+  const type = types.find((t) => canRun(branch, t));
   const customers = (await api('/api/customers?search=QA%20Customer&limit=5')).body;
   const customer = (customers?.data || customers || [])[0];
   const due = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
@@ -108,7 +112,7 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
   // ── Run and finish the step: Running, then a step done today ──
   const operatorId = ((await api(`/api/jobs/${job.id}/plan`)).body?.operations || [])[0]?.assignedOperatorId
-    || ((await api('/api/v1/dispatch/operators')).body?.data || []).find((o) => o.homeLocationId === branch.id)?.id;
+    || people.find((o) => o.homeLocationId === branch.id && (o.qualifiedWorkCenterTypes || []).includes(type.id))?.id;
   const started = await api(`/api/v1/operations/${step.id}/start`, 'POST', { operatorId, workCenterId: machine.id });
   ov = await overview(`&locationId=${branch.id}`);
   check('a started step makes the job Running', started.status === 200 && ov.jobs.find((j) => j.id === job.id)?.stage === 'RUNNING', `${started.status} ${JSON.stringify(started.body).slice(0, 160)}`);

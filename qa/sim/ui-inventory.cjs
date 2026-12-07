@@ -49,6 +49,45 @@ const OUT = arg('out', 'qa/results/ui-inventory.json');
     check('units: a clerk is not shown what the stock cost', !/unit cost|landed cost/i.test(detail), 'cost is on the screen');
     check('units: no script errors', page.errors.length === 0, page.errors.join(' | '));
     await page.close();
+    // K-007: stock on hand with no cost can be found and given one, by those who may see cost and nobody else.
+    {
+      // A QA item at a QA branch gives the heat, grade and branch, so the new item is where the QA logins work.
+      const withHeat = (await api('/api/coils?search=QA-&limit=50', clerk)).find((c) => c.coilNumber?.startsWith('QA-') && c.heat?.heatNumber && c.grade?.code && c.locationId);
+      const number = `QA-NOCOST-${Date.now().toString(36).toUpperCase()}`;
+      const made = await fetch(`${API}/api/inventory/receipts`, { method: 'POST', headers: { authorization: `Bearer ${boss.token}`, 'content-type': 'application/json' }, body: JSON.stringify({ coilNumber: number, form: 'PLATE', heatNumber: withHeat.heat.heatNumber, gradeCode: withHeat.grade.code, thicknessIn: 0.5, widthIn: 48, lengthIn: 96, weightLb: 1000, locationId: withHeat.locationId, notes: 'QA: received with no purchase order, so no cost' }) }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => ({})) }));
+      check('cost: a receipt with no purchase order leaves the item with no cost', made.status === 201 && made.body.item && made.body.item.unitCost == null, `${made.status} ${JSON.stringify(made.body).slice(0, 200)}`);
+      const itemId = made.body.item?.id;
+      const refused = await fetch(`${API}/api/coils?cost=missing&limit=1`, { headers: { authorization: `Bearer ${clerk.token}` } });
+      check('cost: a clerk may not list stock by cost', refused.status === 403, refused.status);
+      const clerkList = await open(clerkContext, '/units'); await clerkList.waitForTimeout(1500);
+      check('cost: a clerk is not offered the cost filter', (await clerkList.getByTestId('cost-filter').count()) === 0);
+      await clerkList.close();
+      const before = await fetch(`${API}/api/coils?cost=missing&limit=1`, { headers: { authorization: `Bearer ${boss.token}` } });
+      const countBefore = Number(before.headers.get('X-Total-Count'));
+      const list = await open(bossContext, '/units');
+      const filter = list.getByTestId('cost-filter');
+      check('cost: a manager is offered the filter, with the number of items the server counts', await filter.waitFor({ timeout: 10000 }).then(() => true).catch(() => false));
+      await filter.getByRole('combobox').click(); const option = list.getByRole('option', { name: /On hand with no cost on file/ });
+      check('cost: the filter says how many items have no cost', (await option.innerText().catch(() => '')).includes(`(${countBefore.toLocaleString()})`), await option.innerText().catch(() => ''));
+      await option.click(); await list.getByLabel('Search stock items').fill(number); await list.waitForTimeout(1200);
+      check('cost: the item with no cost is on the filtered list', await seen(list, number), (await body(list)).slice(0, 300));
+      await list.getByText(number, { exact: true }).first().click(); await list.waitForURL(/\/units\/[^/]+$/, { timeout: 8000 }).catch(() => {});
+      check('cost: the item says it has no cost on file', await list.getByText('No cost on file').first().waitFor({ timeout: 8000 }).then(() => true).catch(() => false));
+      await list.getByRole('button', { name: 'Set cost' }).click();
+      const dialog = list.getByRole('dialog'); await dialog.getByLabel(/Unit cost/).fill('0.4250');
+      check('cost: the dialog works out what the stock on hand is worth', /worth \$425\.00/.test(await dialog.innerText()), await dialog.innerText());
+      await dialog.getByRole('button', { name: 'Save cost' }).click(); await dialog.waitFor({ state: 'hidden', timeout: 8000 }).catch(() => {});
+      await list.reload({ waitUntil: 'domcontentloaded' });
+      check('cost: after a reload the item shows its cost', await list.getByText('$0.4250 / lb').first().waitFor({ timeout: 8000 }).then(() => true).catch(() => false), (await body(list)).slice(0, 400));
+      const saved = await api(`/api/coils/${itemId}`, boss);
+      check('cost: the server holds the cost', Number(saved.unitCost) === 0.425, saved.unitCost);
+      const after = await fetch(`${API}/api/coils?cost=missing&limit=1`, { headers: { authorization: `Bearer ${boss.token}` } });
+      check('cost: the item has left the no-cost list', Number(after.headers.get('X-Total-Count')) === countBefore - 1, `${after.headers.get('X-Total-Count')} after, ${countBefore} before`);
+      const bad = await fetch(`${API}/api/coils?cost=other`, { headers: { authorization: `Bearer ${boss.token}` } });
+      check('cost: an unknown cost filter is refused', bad.status === 400, bad.status);
+      check('cost: no script errors', list.errors.length === 0, list.errors.join(' | '));
+      await list.close();
+    }
     const gone = await open(clerkContext, '/units/no-such-item');
     await gone.waitForTimeout(1500);
     check('units: an item that does not exist says so instead of showing a sample', /not found|does not exist|could not be/i.test(await body(gone)), await body(gone));

@@ -9,6 +9,36 @@ const path = require('node:path');
 const parser = require(path.resolve('node_modules/@babel/parser'));
 const traverse = require(path.resolve('node_modules/@babel/traverse')).default;
 
+// A page whose title is drawn by a shared header (PageHeader, SafetyPage and the like) has its main heading there:
+// the page renders a component, imported from a local file, whose own body holds the h1.
+const kitCache = new Map();
+function headingComponents(file) {
+  if (kitCache.has(file)) return kitCache.get(file);
+  const names = new Set();
+  if (fs.existsSync(file)) {
+    const src = fs.readFileSync(file, 'utf8');
+    for (const chunk of src.split(/\n(?=(?:export )?(?:default )?function |(?:export )?const [A-Z])/)) {
+      const m = chunk.match(/^(?:export )?(?:default )?(?:function|const) ([A-Z]\w*)/);
+      if (m && /component=["']h1["']|<h1\b/.test(chunk)) names.add(m[1]);
+    }
+  }
+  kitCache.set(file, names); return names;
+}
+function headingFromKit(file, text) {
+  for (const m of text.matchAll(/import\s+(?:(\w+)\s*,?\s*)?(?:\{([^}]*)\})?\s*from\s+['"](\.[^'"]+)['"]/g)) {
+    const base = path.resolve(path.dirname(file), m[3]);
+    const target = [base, `${base}.jsx`, `${base}.js`, path.join(base, 'index.jsx'), path.join(base, 'index.js')].find((f) => fs.existsSync(f) && fs.statSync(f).isFile());
+    if (!target) continue;
+    const kit = headingComponents(target);
+    if (!kit.size) continue;
+    const imported = [m[1], ...(m[2] || '').split(',').map((x) => x.trim().split(/\s+as\s+/).pop())].filter(Boolean);
+    const named = (m[2] || '').split(',').map((x) => x.trim().split(/\s+as\s+/)).filter((x) => x[0]);
+    for (const [orig, local = orig] of named) if (kit.has(orig) && new RegExp(`<${local}\\b`).test(text)) return true;
+    if (m[1] && kit.size && new RegExp(`<${m[1]}\\b`).test(text) && /export default/.test(fs.readFileSync(target, 'utf8')) && [...kit].some((k) => new RegExp(`export default (function )?${k}\\b`).test(fs.readFileSync(target, 'utf8')))) return true;
+    void imported;
+  }
+  return false;
+}
 const WRITE = process.argv.includes('--write');
 const only = (() => { const i = process.argv.indexOf('--only'); return i > -1 ? process.argv[i + 1].split(',') : ['buttons', 'fields', 'headings']; })();
 const SRC = path.resolve('src');
@@ -128,7 +158,7 @@ for (const file of walk(SRC)) {
     },
   });
   if (only.includes('headings') && pageFiles.has(file)) {
-    if (/component=["']h1["']|<h1\b/.test(text)) { /* already has one */ }
+    if (/component=["']h1["']|<h1\b/.test(text) || headingFromKit(file, text)) { /* already has one */ }
     else if (heading && !heading.has) { edits.push({ at: heading.at, text: ' component="h1"' }); report.headings += 1; }
     else report.noHeading.push(path.relative(SRC, file));
   }

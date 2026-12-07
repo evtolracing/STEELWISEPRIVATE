@@ -34,15 +34,22 @@ export function slaRiskRows(answer) {
   }))
 }
 
-/** Transfer rows from GET /api/v1/inventory/transfers: branch codes and the amount moved. */
+/**
+ * Transfer rows from GET /api/inventory/transfers (the real transfers between branches): the transfer number,
+ * the two branch codes, how many stock items travel, and when it was received if it has been.
+ */
 export function transferRows(answer, limit = 8) {
-  const raw = Array.isArray(answer) ? answer : (answer?.transfers || [])
-  return raw.slice(0, limit).map((t) => ({
-    ...t,
-    from: t.fromLocation?.code || t.fromLocation?.name || t.fromLocationId,
-    to: t.toLocation?.code || t.toLocation?.name || t.toLocationId,
-    amount: t.items != null ? `${t.items} items` : [t.quantity != null ? Number(t.quantity).toLocaleString('en-US') : null, t.catalogItem?.unit, t.materialCode].filter(Boolean).join(' '),
-  }))
+  const raw = Array.isArray(answer) ? answer : (answer?.data || answer?.transfers || [])
+  return raw.slice(0, limit).map((t) => {
+    const items = Array.isArray(t.lines) ? t.lines.length : null
+    return {
+      ...t,
+      from: t.fromLocation?.code || t.fromLocation?.name || t.fromLocationId,
+      to: t.toLocation?.code || t.toLocation?.name || t.toLocationId,
+      amount: [t.transferNumber, items != null ? `${items} ${items === 1 ? 'item' : 'items'}` : null].filter(Boolean).join(' • '),
+      statusLabel: { SHIPPED: 'On its way', RECEIVED: 'Received', CANCELLED: 'Cancelled' }[t.status] || t.status,
+    }
+  })
 }
 
 /** The shipping panel: today's counts with the shipment list folded in. */

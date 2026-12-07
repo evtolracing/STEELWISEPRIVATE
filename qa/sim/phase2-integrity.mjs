@@ -81,7 +81,9 @@ const done1 = await complete(op1);
 check('completing one of two operations leaves the job in process', done1.status === 200 && (await jobOf(j1.id)).status === 'IN_PROCESS', `${done1.status}`);
 // Phase 7: a step is finished only after it was started (so its time is on record); it used to be accepted unstarted.
 const unstarted = await complete(op2);
-check('a step that was never started cannot be finished', unstarted.status === 409 && (await opsOf(j1.id))[1].status === 'PENDING', `${unstarted.status}`);
+// Since 2026-12-04 a job that goes In Process has its waiting steps placed on machines, so step 2 is SCHEDULED (placed), not PENDING.
+const step2 = (await opsOf(j1.id))[1];
+check('a step that was never started cannot be finished', unstarted.status === 409 && ['PENDING', 'SCHEDULED'].includes(step2.status) && !step2.actualStart && !step2.actualEnd, `${unstarted.status} ${step2.status}`);
 await start(op2, 1);
 const done2 = await complete(op2);
 const toQc = async (id) => (await moves(id)).filter((m) => m.to === 'WAITING_QC').length;
@@ -182,11 +184,17 @@ check('a sales login cannot create a login', csrTry.r.status === 403 && !csrTry.
 // ── Empty saves (B-008) ──
 const counts = async () => ({ jobs: await prisma.job.count(), orders: await prisma.order.count() });
 const before = await counts();
-const empties = [['/api/jobs', {}], ['/api/v1/contacts', {}], ['/api/v1/contacts', { name: '  ' }], ['/api/v1/orders', {}], ['/api/orders/intake', {}]];
+const empties = [['/api/jobs', {}], ['/api/orders/intake', {}]];
 for (const [url, body] of empties) {
   const r = await A.post(url, body, 'admin');
   check(`${url}: a save with nothing in it is refused`, r.status === 400, `${r.status} ${JSON.stringify(body)}`);
 }
+// B-009, 2026-12-06: the Order Hub (a second request-to-order record) takes nothing any more, empty or filled.
+for (const [method, url, body] of [['post', '/api/v1/contacts', { name: 'QA Hub contact', email: 'hub@qa.test' }], ['post', '/api/v1/rfq', { contactId: 'x', lines: [{ description: 'QA', quantity: 1 }] }], ['post', '/api/v1/quotes', { rfqId: 'x' }], ['post', '/api/v1/orders', { contactId: 'x' }], ['get', '/api/v1/orders', undefined], ['get', '/api/v1/rfq/x', undefined]]) {
+  const r = method === 'get' ? await A.get(url, 'admin') : await A.post(url, body, 'admin');
+  check(`${method.toUpperCase()} ${url}: the Order Hub is closed and says where the real record is`, r.status === 410 && r.body?.code === 'RETIRED' && /\/api\//.test(r.body?.error || ''), `${r.status} ${JSON.stringify(r.body).slice(0, 120)}`);
+}
+check('the routes mounted beside it still answer', (await A.get('/api/v1/jobs/sla-risk', 'admin')).status === 200 && (await A.get('/api/v1/dispatch/work-centers', 'admin')).status === 200);
 const afterEmpty = await counts();
 check('and no record was created by them', afterEmpty.jobs === before.jobs && afterEmpty.orders === before.orders, JSON.stringify(afterEmpty));
 
@@ -208,9 +216,9 @@ if (wcRow) {
   const wcName = await A.patch(`/api/work-centers/${wcRow.id}`, { name: 'QA phase 2 saw B' }, 'admin');
   check('changing a work center\'s name works', wcName.status === 200 && (await prisma.workCenter.findUnique({ where: { id: wcRow.id } })).name === 'QA phase 2 saw B', `${wcName.status}`);
 }
-const session = await A.post('/api/pos/sessions', { userId: boss.id, entryPoint: 'COUNTER' }, 'csr');
 const csrUser = await prisma.user.findUnique({ where: { email: 'qa-csr@qa.test' } });
-check('a counter session belongs to the person signed in, whatever user id the browser sends', session.status === 201 && JSON.stringify(session.body).includes(csrUser.id) && !JSON.stringify(session.body).includes(boss.id), `${session.status} ${JSON.stringify(session.body).slice(0, 160)}`);
+const session = await A.post('/api/pos/sessions', { userId: boss.id, entryPoint: 'COUNTER' }, 'csr');
+check('the retired counter engine opens no session and says where counter sales are', session.status === 410 && session.body?.code === 'RETIRED', `${session.status}`);
 
 // ── Counter sale and stock (B-025, owner's decision 6) ──
 const csrHome = csrUser.homeLocationId;

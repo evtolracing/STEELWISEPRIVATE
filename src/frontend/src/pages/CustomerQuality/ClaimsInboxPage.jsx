@@ -14,6 +14,7 @@ import {
 import { Inbox as ClaimsIcon, Refresh as RefreshIcon, Add as AddIcon, Close as CloseIcon, Search as SearchIcon, UploadFile as UploadIcon, Delete as DeleteIcon } from '@mui/icons-material'
 import { uploadDocument, getEntityDocuments, deleteDocument } from '../../api/documents'
 import { CQ, call, query, fmtDate, fmtDateTime, fmtQty, money, words, StatusChip, useLoad, useDebounced, useToast, PageHeader, Tiles, StatusTabs, EmptyRow, Pager, Field, ReasonDialog } from '../SQM/qualityKit'
+import { activateOnKey } from '../../utils/activateOnKey'
 import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const LIMIT = 25
@@ -461,7 +462,7 @@ export default function ClaimsInboxPage() {
               </EmptyRow>
             )}
             {rows.map((r) => (
-              <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(r.id)} data-row={r.claimNumber}>
+              <TableRow tabIndex={0} onKeyDown={activateOnKey} key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(r.id)} data-row={r.claimNumber}>
                 <TableCell><Typography variant="body2" fontWeight={600}>{r.claimNumber}</Typography>{r.cars?.[0] && <Typography variant="caption" color="text.secondary">{r.cars[0].carNumber}</Typography>}</TableCell>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>{fmtDate(r.receivedAt)}</TableCell>
                 <TableCell>{r.customer?.name}</TableCell>

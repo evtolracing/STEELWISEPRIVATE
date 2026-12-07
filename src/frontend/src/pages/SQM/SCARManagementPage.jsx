@@ -11,6 +11,7 @@ import {
 } from '@mui/material'
 import { AssignmentLate as SCARIcon, Refresh as RefreshIcon, Add as AddIcon, Close as CloseIcon } from '@mui/icons-material'
 import { SQ, call, query, fmtDate, dayValue, words, StatusChip, useLoad, useDebounced, useToast, PageHeader, StatusTabs, EmptyRow, Pager, Field, ReasonDialog, EightDSteps } from './qualityKit'
+import { activateOnKey } from '../../utils/activateOnKey'
 import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const LIMIT = 25
@@ -294,7 +295,7 @@ export default function SCARManagementPage() {
               </EmptyRow>
             )}
             {rows.map((r) => (
-              <TableRow key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(r.id)} data-row={r.scarNumber}>
+              <TableRow tabIndex={0} onKeyDown={activateOnKey} key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => open(r.id)} data-row={r.scarNumber}>
                 <TableCell><Typography variant="body2" fontWeight={600}>{r.scarNumber}</Typography>{r.nonconformance && <Typography variant="caption" color="text.secondary">{r.nonconformance.sncNumber}</Typography>}</TableCell>
                 <TableCell>{r.supplier?.name}</TableCell>
                 <TableCell>{r.title}</TableCell>

@@ -236,7 +236,8 @@ export default function QCInspectionPage() {
   if (!inspection) {
     return (
       <Box sx={{ p: 3 }}>
-        <Alert severity="error">Inspection not found</Alert>
+        <Typography component="h1" variant="h5" fontWeight={700} sx={{ mb: 2 }}>Inspection</Typography>
+        <Alert severity="error">This inspection is not on file.</Alert>
         <Button startIcon={<BackIcon />} onClick={() => navigate('/qc')} sx={{ mt: 2 }}>
           Back to QC Dashboard
         </Button>

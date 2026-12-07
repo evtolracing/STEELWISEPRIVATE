@@ -119,7 +119,7 @@ async function checkCustomerLookup(page) {
 }
 
 // Filters that offer only the values found in the rows the screen shows. On a database with none of those rows they
-// open empty, and that is right: there is nothing to filter. Reviewed 2026-12-05 (D-049).
+// open empty, and that is right: there is nothing to filter. Reviewed 2026-12-05 (D-050).
 const EMPTY_WHEN_NO_ROWS = {
   '/training/matrix Branch': 'branches where operators are based',
   '/maintenance/assets Type': 'kinds of the machines listed',

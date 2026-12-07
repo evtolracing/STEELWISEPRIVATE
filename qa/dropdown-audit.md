@@ -1,4 +1,4 @@
-# Dropdown audit (D-049, D-050)
+# Dropdown audit (D-050, D-051)
 
 Owner, 2026-12-05: "Any drop downs such as customers, materials etc anywhere in the system should populate the materials in a drop down to scroll and include search at top. Do a full audit on all modules to ensure this behaviour throughout."
 
@@ -19,7 +19,7 @@ The frontend has 385 dropdowns; 369 are on screens the app can reach (the other 
 | Long fixed lists (US states, time zones, training categories, the recipe editor's machine list) | 4 | Moved to the searchable dropdown. |
 | Autocompletes (type in the box itself) | 21 | All 13 reachable ones load their list before you type, open on a click, scroll and filter as you type. Left as they are. Customers on New Quote now load 100 at a time (was 25); the quality lookup (job, stock item, heat, order, customer) opens with 50 (was 12). |
 | Search dialogs that showed nothing until 2 letters were typed | 3 | Fixed: Customer Look Up (order entry and mobile intake) lists accounts A to Z when it opens (100, then the server searches all); Material Picker's Catalog and Stock Search tabs list on open. Live Inventory now searches the server instead of filtering only the first 300 items it loaded. |
-| Dropdowns that came up empty because their list was read wrongly | 1 screen | Staff Management (D-050): Location, Home Location and the shift Location pieced branches together from the work centers' answer and read it as `{ data }` when it is a plain list, so all three were always empty. They now load every active branch, and a failed load says so on the screen. |
+| Dropdowns that came up empty because their list was read wrongly | 1 screen | Staff Management (D-051): Location, Home Location and the shift Location pieced branches together from the work centers' answer and read it as `{ data }` when it is a plain list, so all three were always empty. They now load every active branch, and a failed load says so on the screen. |
 
 ## Left alone, and why
 

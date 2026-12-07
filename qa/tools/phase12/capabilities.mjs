@@ -18,7 +18,7 @@ export const CAPS = {
     ['Product configuration', P, 'Grade, size, tolerances, finish, certificates and processing travel from request to work order. No configurator with rules between fields', ['p5'], ''],
     ['Sales orders', V, 'Entry, change with a stale-copy check, hold, cancel, close', ['p5', 'p12:flows', 'p11s'], 'G-020'],
     ['POS', V, 'Counter sale paid on the spot, void, branch of the cashier; three presses make one sale', ['p5', 'p12:flows'], 'J-012, W-012, D-033'],
-    ['Ecommerce', V, 'Shop, cart, checkout with a request key, order inbox. The promise date at checkout is a demonstration and labelled', ['p5', 'shop', 'p12:flows'], 'F-008, S-010, X-007'],
+    ['Ecommerce', V, 'Shop, cart, checkout with a request key, order inbox. The ship date at checkout is worked out on the server from the branch cut-off rule', ['p5', 'shop', 'p12:flows'], 'F-008, S-010'],
     ['Customer portal', V, 'A customer login sees its own account\'s orders, shipments, invoices and documents only', ['p5', 'sweep', 'p12:sec'], ''],
     ['Purchasing', P, 'Purchase orders, placing, receipts in parts, close, supply position. No requisitions, no approvals, no supplier invoices, no replenishment', ['p6', 'p12:flows'], 'K-010, K-011, K-012, W-009'],
     ['Receiving', V, 'Against a purchase order line with heat, certificate hold and over-receipt hold', ['p6', 'p12:flows'], 'I-017, W-006, W-007'],

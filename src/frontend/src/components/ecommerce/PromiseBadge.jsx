@@ -11,6 +11,7 @@ import { Chip, Tooltip, Box, Typography } from '@mui/material'
 import {
   CheckCircle, Warning, Error as ErrorIcon, Schedule, LocalShipping,
 } from '@mui/icons-material'
+import { promiseReasonText } from '../../services/promiseApi'
 
 const STATUS_CONFIG = {
   GREEN: {
@@ -32,8 +33,13 @@ const STATUS_CONFIG = {
     icon: <ErrorIcon fontSize="small" />,
     bgcolor: '#ffebee',
     borderColor: '#C62828',
-    label: 'Cutoff passed',
+    label: 'Date unavailable',
   },
+}
+
+const shortLabel = (evaluation, cfg) => {
+  const first = (evaluation.reasons || []).map(promiseReasonText).find(Boolean)
+  return evaluation.status === 'GREEN' ? (evaluation.message || cfg.label) : first || cfg.label
 }
 
 function formatTime12(hhmm) {
@@ -74,7 +80,7 @@ function TooltipContent({ evaluation }) {
       )}
       {reasons?.length > 0 && (
         <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 0.3 }}>
-          {reasons.filter(r => !r.startsWith('BLACKOUT:')).join(' • ')}
+          {reasons.map(promiseReasonText).filter(Boolean).join(' • ')}
         </Typography>
       )}
     </Box>
@@ -90,7 +96,7 @@ export default function PromiseBadge({ evaluation, size = 'small', showMessage =
     <Tooltip title={<TooltipContent evaluation={evaluation} />} arrow placement="top">
       <Chip
         icon={cfg.icon}
-        label={showMessage ? evaluation.message : cfg.label}
+        label={showMessage ? evaluation.message : shortLabel(evaluation, cfg)}
         size={size}
         color={cfg.color}
         variant="outlined"

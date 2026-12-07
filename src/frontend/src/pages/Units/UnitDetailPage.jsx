@@ -11,7 +11,7 @@ import {
   Dialog, DialogTitle, DialogContent, DialogActions, TextField, MenuItem, Snackbar,
   Table, TableBody, TableCell, TableHead, TableRow,
 } from '@mui/material'
-import { ArrowBack as BackIcon, Inventory as InventoryIcon, Edit as EditIcon, Block as HoldIcon, LockOpen as ReleaseIcon, SwapHoriz as MoveIcon, FactCheck as CountIcon } from '@mui/icons-material'
+import { ArrowBack as BackIcon, Inventory as InventoryIcon, Edit as EditIcon, AttachMoney as CostIcon, Block as HoldIcon, LockOpen as ReleaseIcon, SwapHoriz as MoveIcon, FactCheck as CountIcon } from '@mui/icons-material'
 import { StatusChip } from '../../components/common'
 import { unitSize } from './UnitListPage'
 import { SearchableTextField } from '../../components/common/SearchableSelect'
@@ -83,6 +83,7 @@ export default function UnitDetailPage() {
       call('/api/inventory/locations?all=true').then((l) => setLocations(Array.isArray(l) ? l : [])).catch(() => setDialogError('The locations could not be loaded.'))
     }
     if (name === 'count') setForm({ countedQty: '', reason: 'COUNT', notes: '' })
+    if (name === 'cost') setForm({ unitCost: unit.unitCost ?? '' })
     if (name === 'edit') setForm(Object.fromEntries([...EDIT_FIELDS.map(([k]) => [k, unit[k] ?? '']), ['edgeCondition', unit.edgeCondition || '']]))
     setDialog(name)
   }
@@ -93,8 +94,9 @@ export default function UnitDetailPage() {
       if (dialog === 'release') await call(`/api/coils/${id}/release`, 'POST', form)
       if (dialog === 'edit') await call(`/api/coils/${id}`, 'PUT', form)
       if (dialog === 'move') await call('/api/inventory/transfers', 'POST', { coilIds: [id], toLocationId: form.toLocationId, carrier: form.carrier, reference: form.reference })
+      if (dialog === 'cost') await call(`/api/coils/${id}`, 'PUT', { unitCost: form.unitCost })
       if (dialog === 'count') await call('/api/inventory/adjust', 'POST', { coilId: id, countedQty: Number(form.countedQty), reason: form.reason, notes: form.notes })
-      setNotice(dialog === 'count' ? 'Quantity corrected' : dialog === 'hold' ? 'Item put on hold' : dialog === 'release' ? 'Hold released' : dialog === 'move' ? 'Sent. The item is in transit until the receiving branch receives it on the Transfers screen.' : 'Changes saved')
+      setNotice(dialog === 'cost' ? 'Cost saved' : dialog === 'count' ? 'Quantity corrected' : dialog === 'hold' ? 'Item put on hold' : dialog === 'release' ? 'Hold released' : dialog === 'move' ? 'Sent. The item is in transit until the receiving branch receives it on the Transfers screen.' : 'Changes saved')
       setDialog(null)
       load()
     } catch (e) {
@@ -131,6 +133,8 @@ export default function UnitDetailPage() {
               <Button startIcon={<EditIcon />} variant="outlined" onClick={() => open('edit')} sx={{ borderColor: 'rgba(255,255,255,0.5)', color: 'white' }}>Edit</Button>
               <Button startIcon={<MoveIcon />} variant="outlined" disabled={closed || !unit.inventory || unit.inventory?.status === 'IN_TRANSIT'} onClick={() => open('move')} sx={{ borderColor: 'rgba(255,255,255,0.5)', color: 'white' }}>Move</Button>
               <Button startIcon={<CountIcon />} variant="outlined" disabled={!unit.inventory} onClick={() => open('count')} sx={{ borderColor: 'rgba(255,255,255,0.5)', color: 'white' }}>Correct quantity</Button>
+              {/* The server sends the cost only to those who may see and change it (K-007). */}
+              {unit.unitCost !== undefined && <Button startIcon={<CostIcon />} variant="outlined" onClick={() => open('cost')} data-action="set-cost" sx={{ borderColor: 'rgba(255,255,255,0.5)', color: 'white' }}>{unit.unitCost == null ? 'Set cost' : 'Change cost'}</Button>}
               {onHold
                 ? <Button startIcon={<ReleaseIcon />} variant="contained" color="success" onClick={() => open('release')}>Release hold</Button>
                 : <Button startIcon={<HoldIcon />} variant="contained" color="warning" disabled={closed} onClick={() => open('hold')}>Put on hold</Button>}
@@ -179,7 +183,7 @@ export default function UnitDetailPage() {
                 <Fact label="Quality status" value={String(unit.qcStatus || '').toLowerCase()} />
                 <Fact label="Mill" value={unit.heat?.mill?.name} />
                 <Fact label="List price" value={unit.listPrice == null ? '' : `$${Number(unit.listPrice).toFixed(2)} / ${String(unit.listPriceUnit).toLowerCase()}`} />
-                {unit.unitCost !== undefined && <Fact label="Unit cost" value={unit.unitCost == null ? '' : `$${Number(unit.unitCost).toFixed(4)}`} />}
+                {unit.unitCost !== undefined && <Fact label="Unit cost" value={unit.unitCost == null ? 'No cost on file' : `$${Number(unit.unitCost).toFixed(4)} / ${String(inv?.unit || 'LB').toLowerCase()}`} />}
                 {unit.parentCoil && <Fact label="Cut from" value={unit.parentCoil.coilNumber} />}
               </Grid>
             </Paper>
@@ -241,7 +245,7 @@ export default function UnitDetailPage() {
       </Box>
 
       <Dialog open={Boolean(dialog)} onClose={() => !saving && setDialog(null)} maxWidth={dialog === 'edit' ? 'sm' : 'xs'} fullWidth>
-        <DialogTitle>{dialog === 'hold' ? 'Put on hold' : dialog === 'release' ? 'Release hold' : dialog === 'move' ? 'Send to another branch' : dialog === 'count' ? 'Correct the quantity on hand' : 'Edit item details'}</DialogTitle>
+        <DialogTitle>{dialog === 'hold' ? 'Put on hold' : dialog === 'release' ? 'Release hold' : dialog === 'move' ? 'Send to another branch' : dialog === 'count' ? 'Correct the quantity on hand' : dialog === 'cost' ? 'Cost of this item' : 'Edit item details'}</DialogTitle>
         <DialogContent>
           {dialog === 'hold' && (
             <Stack spacing={2} sx={{ mt: 1 }}>
@@ -280,6 +284,13 @@ export default function UnitDetailPage() {
               <TextField fullWidth multiline minRows={2} label="What was found" required helperText="At least 5 characters" {...field('notes')} />
             </Stack>
           )}
+          {dialog === 'cost' && (
+            <Stack spacing={2} sx={{ mt: 1 }}>
+              <Typography variant="body2">What the item cost to buy, for each {String(inv?.unit || 'LB').toLowerCase()}. Stock received against a purchase order takes its cost from the order line. Enter it here for stock that was on hand before, or received without one. The change is kept in the item's history with your name.</Typography>
+              <TextField fullWidth autoFocus type="number" label={`Unit cost (USD per ${String(inv?.unit || 'LB').toLowerCase()})`} inputProps={{ min: 0, step: 'any' }} {...field('unitCost')} />
+              {inv && form.unitCost !== '' && Number(form.unitCost) >= 0 && <Typography variant="body2" color="text.secondary">On hand {amount(inv.qtyOnHand, inv.unit)}: worth ${(Number(inv.qtyOnHand) * Number(form.unitCost)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} at this cost.</Typography>}
+            </Stack>
+          )}
           {dialog === 'edit' && (
             <Grid container spacing={2} sx={{ mt: 0 }}>
               {EDIT_FIELDS.map(([key, label, numeric]) => (
@@ -301,8 +312,8 @@ export default function UnitDetailPage() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDialog(null)} disabled={saving}>Cancel</Button>
-          <Button variant="contained" onClick={submit} disabled={saving || (dialog === 'hold' && !String(form.holdReason || '').trim()) || (dialog === 'move' && !form.toLocationId) || (dialog === 'count' && (form.countedQty === '' || Number(form.countedQty) < 0 || String(form.notes || '').trim().length < 5))}>
-            {dialog === 'hold' ? 'Put on hold' : dialog === 'release' ? 'Release' : dialog === 'move' ? 'Send item' : dialog === 'count' ? 'Record correction' : 'Save'}
+          <Button variant="contained" onClick={submit} disabled={saving || (dialog === 'hold' && !String(form.holdReason || '').trim()) || (dialog === 'move' && !form.toLocationId) || (dialog === 'cost' && (form.unitCost === '' || !(Number(form.unitCost) >= 0))) || (dialog === 'count' && (form.countedQty === '' || Number(form.countedQty) < 0 || String(form.notes || '').trim().length < 5))}>
+            {dialog === 'hold' ? 'Put on hold' : dialog === 'release' ? 'Release' : dialog === 'move' ? 'Send item' : dialog === 'count' ? 'Record correction' : dialog === 'cost' ? 'Save cost' : 'Save'}
           </Button>
         </DialogActions>
       </Dialog>

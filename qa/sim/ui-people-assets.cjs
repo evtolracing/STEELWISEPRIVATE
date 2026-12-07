@@ -207,11 +207,16 @@ const run = Date.now().toString(36).slice(-5).toUpperCase();
     await page.getByLabel('Search name, company or visit number').fill(run);
     await page.waitForLoadState('networkidle').catch(() => {});
     const row = page.locator('tr', { hasText: visitor });
+    // D-013: the list of hosts is held back, so the purpose is typed while the dialog is still loading. What is typed must be kept.
+    const slow = async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); };
+    await page.route('**/contractors/hosts*', slow);
     await row.getByRole('button', { name: 'Change' }).click();
     const d = dialog(page);
+    t.check('the visit\'s details are shown at once, before the lists have loaded (D-013)', /Quarterly supplier review/.test(await d.getByLabel('Purpose').inputValue().catch(() => '')));
     await d.getByLabel('Purpose').fill('Quarterly supplier review and plant walk');
     await d.getByRole('button', { name: 'Save' }).click();
     t.check('the change saves', await closed(page));
+    await page.unroute('**/contractors/hosts*', slow);
     const other = page.locator('tr', { hasText: `Felix Brandt ${run}` });
     await other.getByRole('button', { name: 'Cancel visit' }).click();
     await page.waitForTimeout(800);

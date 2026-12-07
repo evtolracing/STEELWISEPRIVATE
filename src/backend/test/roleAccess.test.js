@@ -83,10 +83,10 @@ test('the role gate applies the staff rules after the customer rules', () => {
 test('read-only roles change nothing, and may still ask questions that change nothing', async () => {
   const { staffWriteDenial, STAFF_GROUPS } = await import('../src/lib/roleAccess.js');
   for (const role of STAFF_GROUPS.readOnly) {
-    for (const [method, path] of [['POST', '/api/products'], ['PUT', '/api/grades/x'], ['POST', '/api/work-centers'], ['POST', '/api/staff/operators'], ['POST', '/api/qc/inspections'], ['DELETE', '/api/documents/x'], ['POST', '/api/v1/orders'], ['POST', '/api/drop-tags'], ['PUT', '/api/demand-shaping/config'], ['POST', '/api/orders'], ['POST', '/api/v1/pipeline'], ['POST', '/api/overrides']]) {
+    for (const [method, path] of [['POST', '/api/products'], ['PUT', '/api/grades/x'], ['POST', '/api/work-centers'], ['POST', '/api/staff/operators'], ['POST', '/api/qc/inspections'], ['DELETE', '/api/documents/x'], ['POST', '/api/v1/orders'], ['POST', '/api/drop-tags'], ['PUT', '/api/demand-shaping/config'], ['POST', '/api/orders'], ['POST', '/api/overrides']]) {
       assert.match(staffWriteDenial(role, path, method) || '', /cannot change/, `${role} ${method} ${path}`);
     }
-    for (const [method, path] of [['GET', '/api/products'], ['POST', '/api/auth/logout'], ['POST', '/api/ai/assistant'], ['POST', '/api/pricing/calculate'], ['POST', '/api/pos/validation/order'], ['POST', '/api/v1/pipeline/simulate']]) {
+    for (const [method, path] of [['GET', '/api/products'], ['POST', '/api/auth/logout'], ['POST', '/api/ai/assistant'], ['POST', '/api/pricing/calculate']]) {
       assert.equal(staffWriteDenial(role, path, method), null, `${role} ${method} ${path}`);
     }
   }
@@ -129,8 +129,8 @@ test('the areas that had no department now have one (B-004)', async () => {
   // The second stock list, material tracking, tags.
   for (const path of ['/api/v1/inventory/adjust', '/api/material-tracking/custody-log', '/api/drop-tags']) { no('CSR', 'POST', path); ok('RECEIVING_CLERK', 'POST', path); ok('OPERATOR_SAW', 'POST', path); }
   ok('CSR', 'POST', '/api/print-queue/trigger'); no('MAINTENANCE_MANAGER', 'POST', '/api/print-queue/trigger');
-  // The order hub and pipeline are sales records; planning an order is also production's.
-  for (const path of ['/api/v1/contacts', '/api/v1/rfq', '/api/v1/quotes', '/api/v1/orders', '/api/v1/pipeline', '/api/v1/ingest/email-rfq', '/api/demand-shaping/accept']) { ok('CSR', 'POST', path); no('OPERATOR_SAW', 'POST', path); no('RECEIVING_CLERK', 'POST', path); }
+  // The order hub and order intake are sales records; planning an order is also production's.
+  for (const path of ['/api/v1/contacts', '/api/v1/rfq', '/api/v1/quotes', '/api/v1/orders', '/api/v1/ingest/email-rfq', '/api/demand-shaping/accept']) { ok('CSR', 'POST', path); no('OPERATOR_SAW', 'POST', path); no('RECEIVING_CLERK', 'POST', path); }
   ok('SCHEDULER', 'POST', '/api/v1/orders/1/plan'); ok('PACKAGING_LEAD', 'POST', '/api/v1/orders/1/mark-packaging'); no('QC_INSPECTOR', 'POST', '/api/v1/orders/1/plan');
   no('CSR', 'PUT', '/api/demand-shaping/config'); ok('SALES_DIRECTOR', 'PUT', '/api/demand-shaping/config');
   // Shop-floor operations and inspections.

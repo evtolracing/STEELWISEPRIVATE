@@ -1083,6 +1083,13 @@ if (want(7)) {
       ok(`${url}: 410 retired`, r.status === 410, r.status);
     }
     ok('no balance moved', near((await prisma.inventory.aggregate({ _sum: { qtyOnHand: true } }))._sum.qtyOnHand, before._sum.qtyOnHand));
+    // 2026-12-06 (B-009): the second list can no longer be read either, so no screen can show it as stock.
+    for (const url of ['/api/v1/inventory', '/api/v1/inventory/summary', '/api/v1/inventory/transfers', '/api/v1/inventory/locations', '/api/v1/inventory/catalog', '/api/v1/inventory/INV-001', '/api/v1/inventory/rfid/TAG-1']) {
+      const r = await A.call('GET', url);
+      ok(`${url}: 410 retired, and it says where the real records are`, r.status === 410 && r.body?.code === 'RETIRED' && /\/api\//.test(r.body?.error || ''), r.status);
+    }
+    const real = await A.call('GET', '/api/inventory/transfers');
+    ok('the real transfers list still answers', real.status === 200, real.status);
   });
   await scenario(G7, 'forty stock changes at once leave every balance in step', async (ok) => {
     const ids = await Promise.all(Array.from({ length: 8 }, () => received({ weightLb: 2000 })));

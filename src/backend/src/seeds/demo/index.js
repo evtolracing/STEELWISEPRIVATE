@@ -17,7 +17,7 @@ import { exceptionEvents } from './exceptionEvents.js';
 import { buildInventoryV1DemoData } from './inventoryV1Data.js';
 import {
   saveCatalogItem, saveSite, saveUnit, saveTransfer, saveRfidEvent,
-} from '../../routes/inventoryV1Store.js';
+} from './inventoryV1Store.js';
 import { demoPriceLevels, demoTaxRates, demoProcesses, demoTemplates } from './intakeSetup.js';
 import { demoGrades, demoProducts, demoStock } from './catalog.js';
 import { demoOnlineOrders } from './onlineOrders.js';

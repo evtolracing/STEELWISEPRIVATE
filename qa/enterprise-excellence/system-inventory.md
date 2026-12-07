@@ -1,6 +1,6 @@
 # System inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e32c83e. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 1abe382. Do not edit by hand: change the source and rerun.
 
 Every figure here is counted from the code or measured in a test run. The module map itself (which files make a module, and its classification) is written by hand in `qa/tools/excellence-modules.mjs`.
 
@@ -9,15 +9,15 @@ Every figure here is counted from the code or measured in a test run. The module
 | Item | Count |
 |---|---:|
 | Modules | 51 |
-| Server route files | 87 |
-| API routes (each address counted; two route files are mounted twice) | 873 |
-| API routes that change data | 480 |
-| Database tables in the schema | 197 |
+| Server route files | 86 |
+| API routes (each address counted; two route files are mounted twice) | 869 |
+| API routes that change data | 478 |
+| Database tables in the schema | 196 |
 | Enumerations | 96 |
-| Migrations | 65 |
+| Migrations | 68 |
 | Screens (routes in the browser) | 139 |
-| Frontend source files | 358 (81,632 lines) |
-| Server route code | 30,424 lines |
+| Frontend source files | 361 (82,361 lines) |
+| Server route code | 30,240 lines |
 | Background jobs, queues, schedules, event bus | 0 |
 | Email or text providers | 0 |
 | Outside services called | 4 (three AI providers, one voice provider) plus partner webhooks |
@@ -282,8 +282,8 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Basis:** Works on its own tables and creates nothing in sales orders. Email parsing needs an AI key and was not run
 - **Purpose:** A second RFQ, quote, order and job pipeline with AI email parsing
 - **Screens:** none
-- **Server:** `src/backend/src/routes/orderHubRoutes.js`, `src/backend/src/routes/aiOrderHubRoutes.js`, `src/backend/src/routes/ingestRoutes.js`, `src/backend/src/routes/pipelineRoutes.js`; served at /api/v1, /api/v1/ai, /api/v1/ingest, /api/v1/pipeline
-- **Routes:** 15, of which 11 change data. Returned a success in a test this session: 2 of 15; of the changing routes, 0 of 11
+- **Server:** `src/backend/src/routes/orderHubRoutes.js`, `src/backend/src/routes/aiOrderHubRoutes.js`, `src/backend/src/routes/ingestRoutes.js`, `src/backend/src/routes/pipelineRoutes.js`; served at /api/v1, /api/v1/ai, /api/v1/ingest
+- **Routes:** 5, of which 5 change data. Returned a success in a test this session: 0 of 5; of the changing routes, 0 of 5
 - **Tables:** none directly in the route files (through a service, or none)
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** None
@@ -329,8 +329,8 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Versioned routings (called BOM recipes in the code: steps, not materials) and processing recipes
 - **Screens:** 3 (3 real): /bom//, /bom//new, /bom//:recipeId
 - **Server:** `src/backend/src/routes/processingRecipes.js`, `src/backend/src/routes/bomV1.js`; served at /api/processing-recipes, /api/v1/bom
-- **Routes:** 16, of which 11 change data. Returned a success in a test this session: 15 of 16; of the changing routes, 11 of 11
-- **Tables:** ProcessingRecipe, RecipeRoutingTemplate, BomRecipe
+- **Routes:** 20, of which 13 change data. Returned a success in a test this session: 19 of 20; of the changing routes, 13 of 13
+- **Tables:** ProcessingRecipe, RecipeRoutingTemplate, AppSetting, AuditLog, ProcessingOperation, BomRecipe
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Products, work centers
 - **Feeds:** Jobs, planning
@@ -452,7 +452,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Shop jobs: create, plan, move through the shop, every move recorded against a person and passed through one quality and open-steps gate
 - **Screens:** 4 (4 real): /production/shipping, /order-board, /schedule, /jobs/:id
 - **Server:** `src/backend/src/routes/jobs.js`, `src/backend/src/lib/jobGates.js`, `src/backend/src/lib/costing.js`; served at /api/jobs, /api/v1/jobs
-- **Routes:** 46, of which 24 change data. Returned a success in a test this session: 34 of 46; of the changing routes, 19 of 24
+- **Routes:** 48, of which 26 change data. Returned a success in a test this session: 34 of 48; of the changing routes, 19 of 26
 - **Tables:** Job, JobBoardPosition, WorkCenter, DispatchOperation, OrderLine, Order, WorkOrder, DispatchJob, WorkCenterType, DispatchTimeLog, AuditLog, User
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Sales orders, routings
@@ -759,7 +759,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Screens:** 2 (2 real): /ops-cockpit, /role-dashboard//
 - **Server:** `src/backend/src/routes/dashboard.js`, `src/backend/src/routes/opsCockpit.js`, `src/backend/src/routes/analyticsV1.js`, `src/backend/src/routes/eventsV1.js`, `src/backend/src/routes/demandShaping.js`, `src/backend/src/routes/compressionMetrics.js`; served at /api/demand-shaping, /api/metrics/compression, /api/dashboard, /api/v1/analytics, /api/v1/events, /api/ops-cockpit
 - **Routes:** 29, of which 9 change data. Returned a success in a test this session: 25 of 29; of the changing routes, 5 of 9
-- **Tables:** DemandSuggestionEvent, Location, DispatchOperation, Inventory, Order, QCHold, Coil, Shipment, Job, RFQ, Quote, Organization, WorkCenter, ExceptionEvent, MaterialMovement, Grade, AuditLog
+- **Tables:** DemandSuggestionEvent, Location, DispatchOperation, Order, Inventory, QCHold, Coil, Shipment, Job, RFQ, Quote, Organization, WorkCenter, ExceptionEvent, MaterialMovement, Grade, AuditLog
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Every operational module
 - **Feeds:** None
@@ -856,37 +856,37 @@ Finding B-014.
 
 | File | Lines | Pieces of state (useState) |
 |---|---:|---:|
-| src/frontend/src/help/manualContent.js | 3547 | 0 |
+| src/frontend/src/help/manualContent.js | 3550 | 0 |
 | src/frontend/src/router/AppRouter.jsx | 1523 | 0 |
-| src/frontend/src/pages/Admin/StaffManagementPage.jsx | 1337 | 35 |
+| src/frontend/src/pages/Admin/StaffManagementPage.jsx | 1333 | 35 |
 | src/frontend/src/pages/OpsCockpit/OpsCockpitPage.jsx | 1093 | 14 |
 | src/frontend/src/components/jobs/ModernJobCard.jsx | 1001 | 6 |
 | src/frontend/src/apps/bom/BomRecipeEditorPage.jsx | 969 | 23 |
 | src/frontend/src/components/layout/HeaderAIAssistant.jsx | 953 | 12 |
-| src/frontend/src/pages/Maintenance/WorkOrderCenter.jsx | 928 | 12 |
+| src/frontend/src/pages/Maintenance/WorkOrderCenter.jsx | 929 | 12 |
 | src/frontend/src/dashboard/widgets/index.jsx | 920 | 3 |
 | src/frontend/src/components/inventory/InventoryUpload.jsx | 853 | 7 |
 | src/frontend/src/pages/QC/QCInspectionPage.jsx | 833 | 16 |
-| src/frontend/src/components/jobs/JobPlanningDialog.jsx | 806 | 19 |
+| src/frontend/src/components/jobs/JobPlanningDialog.jsx | 803 | 19 |
 | src/frontend/src/pages/Customers/CustomerPreferencesPage.jsx | 802 | 11 |
 | src/frontend/src/apps/shopfloor/WorkCenterSelectPage.jsx | 762 | 15 |
-| src/frontend/src/pages/Admin/RecipeEditorPage.jsx | 724 | 18 |
+| src/frontend/src/pages/Admin/RecipeEditorPage.jsx | 734 | 19 |
 | src/frontend/src/apps/shopfloor/WorkCenterQueuePage.jsx | 710 | 10 |
-| src/frontend/src/pages/Executive/CompressionMetricsDashboard.jsx | 698 | 13 |
+| src/frontend/src/pages/Executive/CompressionMetricsDashboard.jsx | 699 | 13 |
 | src/frontend/src/components/layout/PrintQueueDrawer.jsx | 690 | 12 |
 | src/frontend/src/components/MapComponent.jsx | 679 | 4 |
-| src/frontend/src/pages/Maintenance/AssetRegistry.jsx | 653 | 19 |
-| src/backend/src/routes/jobs.js | 1358 | |
+| src/frontend/src/pages/Maintenance/AssetRegistry.jsx | 654 | 19 |
+| src/backend/src/routes/jobs.js | 1379 | |
 | src/backend/src/routes/safety.js | 1222 | |
 | src/backend/src/routes/productionQuality.js | 996 | |
 | src/backend/src/routes/stopWork.js | 991 | |
 | src/backend/src/routes/supplierQuality.js | 960 | |
-| src/backend/src/routes/opsCockpit.js | 874 | |
 | src/backend/src/routes/dispatchRoutes.js | 872 | |
+| src/backend/src/routes/opsCockpit.js | 869 | |
 | src/backend/src/routes/staff.js | 787 | |
+| src/backend/src/routes/intakeOrders.js | 755 | |
 | src/backend/src/routes/bomV1.js | 734 | |
 | src/backend/src/routes/operationsRoutes.js | 708 | |
-| src/backend/src/routes/intakeOrders.js | 680 | |
 | src/backend/src/routes/shipments.js | 671 | |
 
 ## Other counts from the frontend
@@ -896,8 +896,8 @@ Finding B-014.
 | Files over 600 lines | 24 |
 | Files over 1,000 lines | 5 |
 | TypeScript files | 0 |
-| Icon-only buttons | 218 |
-| aria-label attributes | 270 |
+| Icon-only buttons | 220 |
+| aria-label attributes | 273 |
 | Browser alert or confirm calls | 0 in 0 files |
 | Timers started (setInterval, setTimeout) | 51 |
 | Timers cleared | 41 |

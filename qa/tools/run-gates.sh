@@ -48,6 +48,7 @@ echo "== new order to dispatch"; node qa/sim/ui-order-flow.cjs 2>&1 | tail -6
 echo "== shop floor to shipping"; node qa/sim/ui-floor-to-ship.cjs 2>&1 | tail -6
 echo "== time tracking"; node qa/sim/ui-time-tracking.cjs 2>&1 | tail -6
 echo "== production screens"; node qa/sim/ui-production-overview.cjs 2>&1 | tail -6
+echo "== processing time factors"; node qa/sim/ui-processing-times.cjs 2>&1 | tail -4
 echo "== cancel demo jobs (database update, on a copy)"; PGPASSWORD=${PGPASSWORD:-password} qa/sim/db-cancel-demo-jobs.sh 2>&1 | tail -6
 echo "== first five locations (database update, on a copy)"; PGPASSWORD=${PGPASSWORD:-password} qa/sim/db-first-five-locations.sh 2>&1 | tail -8
 echo "== retire test data (database update, on a copy)"; PGPASSWORD=${PGPASSWORD:-password} qa/sim/db-retire-test-data.sh 2>&1 | tail -8
@@ -56,6 +57,7 @@ echo "== move old stock to the real branches (database update, on a copy)"; PGPA
 echo "== move old machines to the real branches (database update, on a copy)"; PGPASSWORD=${PGPASSWORD:-password} qa/sim/db-move-old-machines.sh 2>&1 | tail -6
 echo "== job board position (database update, on a copy)"; PGPASSWORD=${PGPASSWORD:-password} qa/sim/db-job-board-position.sh 2>&1 | tail -4
 echo "== store on real branches"; node qa/sim/store-branches.mjs --base http://localhost:3011 2>&1 | tail -6; node qa/sim/ui-store-branches.cjs 2>&1 | tail -6
+echo "== demand-shaping discounts on orders and invoices"; node qa/sim/demand-shaping.mjs --base http://localhost:3011 2>&1 | tail -6; node qa/sim/ui-demand-shaping.cjs 2>&1 | tail -6
 echo "== freight screens on real shipments"; node qa/sim/ui-freight.cjs 2>&1 | tail -6
 echo "== staff with no branch"; node qa/sim/ui-staff-no-branch.cjs 2>&1 | tail -6
 echo "== failed reads on the real-data screens"; node qa/sim/ui-failed-reads.cjs 2>&1 | tail -6

@@ -3,10 +3,10 @@
   "program": "Enterprise Excellence Program",
   "currentPhase": 12,
   "phaseStatus": "IMPLEMENTED — VERIFICATION INCOMPLETE",
-  "updated": "2026-12-07T03:30:40.740Z",
+  "updated": "2026-12-07T19:22:58.018Z",
   "repository": {
-    "branch": "claude/go-live-gaps-179660982926141",
-    "commit": "e32c83e852dc766411ff9f12fdc050c423b7fae3",
+    "branch": "claude/project-thread-1ooqc4",
+    "commit": "1abe382e05b5d08dc5d079a14a15ebcf110092e1",
     "baselineCommit": "2d801ff05d561a65ea029c5d4d5d1a32f3a36d55",
     "pullRequest": 36,
     "merged": false,
@@ -29,14 +29,14 @@
     "PLACEHOLDER OR MOCK": 4
   },
   "discovered": {
-    "apiRoutes": 873,
-    "apiRoutesThatChangeData": 480,
-    "routeFiles": 87,
-    "databaseTables": 197,
+    "apiRoutes": 869,
+    "apiRoutesThatChangeData": 478,
+    "routeFiles": 86,
+    "databaseTables": 196,
     "enumerations": 96,
-    "migrations": 65,
+    "migrations": 68,
     "screens": 139,
-    "frontendFiles": 358,
+    "frontendFiles": 361,
     "roles": 48
   },
   "workflowsMapped": 17,
@@ -47,14 +47,14 @@
     "kindsOfShopWork": 2
   },
   "findingsBySeverity": {
-    "P1": 130,
-    "P2": 188,
-    "P3": 125,
+    "P1": 131,
+    "P2": 190,
+    "P3": 126,
     "P0": 20,
     "P4": 1
   },
   "findingsByStatus": {
-    "VERIFIED FIXED": 375,
+    "VERIFIED FIXED": 379,
     "REQUIRES BUSINESS DECISION": 69,
     "IN PROGRESS": 4,
     "FIXED — NOT VERIFIED": 8,
@@ -68,7 +68,7 @@
     "P1": 10,
     "P4": 1
   },
-  "findingsTotal": 464,
+  "findingsTotal": 468,
   "findingsAddedThisPhase": 12,
   "testsExecuted": [
     {
@@ -288,9 +288,9 @@
   ],
   "testReach": {
     "routesWithSuccess": 719,
-    "routes": 873,
+    "routes": 869,
     "changingRoutesWithSuccess": 373,
-    "changingRoutes": 480
+    "changingRoutes": 478
   },
   "correctionsCompleted": [
     "B-001",

@@ -8,10 +8,16 @@
  *   PUT    /api/processing-recipes/:id         update (bumps version)
  *   DELETE /api/processing-recipes/:id         soft delete (DEPRECATED)
  *   POST   /api/processing-recipes/:id/activate
+ *   GET    /api/processing-recipes/time-factors       material, thickness and tolerance factors (anyone may read)
+ *   PUT    /api/processing-recipes/time-factors       save them (the recipe editors: lib/roleAccess.js)
+ *   GET    /api/processing-recipes/operations         the order-entry processes and their minutes each
+ *   PUT    /api/processing-recipes/operations/:id     change a process's minutes each
  */
 import { Router } from 'express';
 import prisma from '../lib/db.js';
 import { ci } from '../lib/dbText.js';
+import { getSetting } from '../lib/settings.js';
+import { TIME_FACTOR_KEY, TIME_FACTOR_DEFAULTS, readTimeFactors } from '../lib/processingTimeFactors.js';
 
 const router = Router();
 
@@ -100,6 +106,48 @@ router.get('/routing-templates', handle('list routing templates', async (req, re
       steps: (Array.isArray(t.steps) ? t.steps : []).map((s) => ({ ...s, recipe: byId.get(s.recipeId) || null })),
     })),
   });
+}));
+
+// ── Time factors ──
+router.get('/time-factors', handle('load time factors', async (req, res) => {
+  const saved = await getSetting(TIME_FACTOR_KEY);
+  const { data } = readTimeFactors(saved || {});
+  res.json({ data: data || TIME_FACTOR_DEFAULTS, defaults: TIME_FACTOR_DEFAULTS });
+}));
+
+router.put('/time-factors', handle('save time factors', async (req, res) => {
+  const { data, error } = readTimeFactors(req.body || {});
+  if (error) return res.status(400).json({ error });
+  await prisma.$transaction(async (tx) => {
+    await tx.appSetting.upsert({ where: { key: TIME_FACTOR_KEY }, update: { value: data }, create: { key: TIME_FACTOR_KEY, value: data } });
+    await tx.auditLog.create({ data: {
+      tenantId: req.user?.organizationId || null, category: 'DATA', eventType: 'UPDATE', userId: req.user?.id || null,
+      resourceType: 'AppSetting', resourceId: TIME_FACTOR_KEY, action: 'timeFactors.update', details: data,
+    } });
+  });
+  res.json({ data, defaults: TIME_FACTOR_DEFAULTS, success: true });
+}));
+
+// ── Order-entry processes: minutes each, used when no recipe fits the process ──
+router.get('/operations', handle('list processes', async (req, res) => {
+  const rows = await prisma.processingOperation.findMany({ orderBy: [{ division: 'asc' }, { name: 'asc' }] });
+  res.json({ data: rows.map((r) => ({ id: r.id, code: r.code, name: r.name, division: r.division, type: r.type, estimatedMinutes: r.estimatedMinutes, priceUnit: r.priceUnit, isActive: r.isActive })) });
+}));
+
+router.put('/operations/:id', handle('save process minutes', async (req, res) => {
+  const n = Number(req.body?.estimatedMinutes);
+  if (req.body?.estimatedMinutes === '' || !Number.isInteger(n) || n < 0 || n > 1440) return res.status(400).json({ error: 'Minutes each must be a whole number from 0 to 1440' });
+  const current = await prisma.processingOperation.findUnique({ where: { id: req.params.id } });
+  if (!current) return res.status(404).json({ error: 'Process not found' });
+  const r = await prisma.$transaction(async (tx) => {
+    const row = await tx.processingOperation.update({ where: { id: current.id }, data: { estimatedMinutes: n } });
+    await tx.auditLog.create({ data: {
+      tenantId: req.user?.organizationId || null, category: 'DATA', eventType: 'UPDATE', userId: req.user?.id || null,
+      resourceType: 'ProcessingOperation', resourceId: current.id, action: 'processMinutes.update', details: { code: current.code, from: current.estimatedMinutes, to: n },
+    } });
+    return row;
+  });
+  res.json({ data: { id: r.id, code: r.code, estimatedMinutes: r.estimatedMinutes } });
 }));
 
 router.get('/:id', handle('load recipe', async (req, res) => {

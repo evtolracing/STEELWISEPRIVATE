@@ -1,6 +1,6 @@
 # Quality scorecard
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e32c83e. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 1abe382. Do not edit by hand: change the source and rerun.
 
 The scores are a judgement from the evidence named beside them, not a measurement. They are carried from `qa/module-quality-scorecard.md` (each was set when its workstream audited the group) and changed in Phase 1 only where Phase 1 produced new evidence. A category with no evidence is NOT VERIFIED and is left out of the weighted figure, which is why no weighted figure here should be read as "out of 100 across everything". A score never overrides an open P0 or P1: the last column is the gate.
 
@@ -25,9 +25,9 @@ The scores are a judgement from the evidence named beside them, not a measuremen
 | Module group | Weighted score | Share of the weights that has evidence | Open P0 or P1 | Changing routes with a success-path test | Meets the gate |
 |---|---:|---:|---:|---|:-:|
 | Platform infrastructure | 82 | 90% | 1 | 2 of 11 | No |
-| Sales and customer operations | 80 | 100% | 1 | 40 of 58 | No |
-| Inventory and purchasing | 77 | 100% | 1 | 51 of 53 | No |
-| Manufacturing and processing | 82 | 100% | 0 | 80 of 99 | No |
+| Sales and customer operations | 80 | 100% | 1 | 40 of 52 | No |
+| Inventory and purchasing | 77 | 100% | 1 | 53 of 55 | No |
+| Manufacturing and processing | 82 | 100% | 0 | 80 of 101 | No |
 | Logistics and financial operations | 86 | 100% | 1 | 60 of 69 | No |
 | Enterprise experience | 60 | 92% | 0 | 46 of 60 | No |
 
@@ -55,10 +55,10 @@ The groups hide large differences. Classification and test reach per module:
 | Web store | IMPLEMENTED AND VERIFIED | 14 of 14 | F-008 |
 | Customer account pages | IMPLEMENTED AND VERIFIED | 0 of 1 |  |
 | Promise dates, cut-offs, branch comparison | IMPLEMENTED AND VERIFIED | n/a | S-010 |
-| Order hub and intake pipeline | DISCONNECTED | 0 of 11 |  |
+| Order hub and intake pipeline | DISCONNECTED | 0 of 5 |  |
 | Mobile rep | PLACEHOLDER OR MOCK | n/a |  |
 | Products, grades and heats | IMPLEMENTED AND VERIFIED | 6 of 6 | B-012 |
-| Routings and processing recipes | PARTIALLY IMPLEMENTED | 11 of 11 |  |
+| Routings and processing recipes | PARTIALLY IMPLEMENTED | 13 of 13 |  |
 | Customer specifications | IMPLEMENTED BUT NOT VERIFIED | n/a |  |
 | Stock items and stock levels | IMPLEMENTED AND VERIFIED | 12 of 13 | K-007, K-008, K-009 |
 | Receiving | IMPLEMENTED AND VERIFIED | 9 of 9 | K-011, K-013 |
@@ -66,7 +66,7 @@ The groups hide large differences. Classification and test reach per module:
 | Interbranch transfers | IMPLEMENTED AND VERIFIED | 9 of 9 |  |
 | Second stock list (unit tracking) | DISCONNECTED | n/a |  |
 | Remnants | PARTIALLY IMPLEMENTED | 3 of 4 | S-009 |
-| Jobs, job board and schedule | IMPLEMENTED AND VERIFIED | 19 of 24 | M-017, L-029 |
+| Jobs, job board and schedule | IMPLEMENTED AND VERIFIED | 19 of 26 | M-017, L-029 |
 | Coil work orders | IMPLEMENTED AND VERIFIED | 8 of 8 |  |
 | Dispatch, work centers and shop-floor operations | IMPLEMENTED AND VERIFIED | 16 of 16 | L-030 |
 | Planning and optimization | PARTIALLY IMPLEMENTED | 3 of 3 | L-025 |
@@ -133,7 +133,7 @@ Modules: Customers; RFQs and quotes; Order entry; Sales orders; Pricing and cust
 | Accessibility | 3% | 68 | Phase 9, measured by tool on every screen of the group: 0 controls with no name, 0 fields with no label, one main heading, text contrast corrected in the theme, rows open from the keyboard, forms say what is required and what is wrong. Held at 68: not a WCAG certificate; no screen reader, switch or voice user; no real device. Was null (New screens use labelled tables and controls. No keyboard or contrast audit was run) |
 | **Weighted over the 100% that has evidence** | | **80** | Target 95 |
 
-Changing routes with a success-path test: 40 of 58. Open findings against these modules: 7, of which P0 or P1: 1 (S-010).
+Changing routes with a success-path test: 40 of 52. Open findings against these modules: 7, of which P0 or P1: 1 (S-010).
 
 ### Inventory and purchasing
 
@@ -154,7 +154,7 @@ Modules: Products, grades and heats; Routings and processing recipes; Customer s
 | Accessibility | 3% | 68 | Phase 9, measured by tool on every screen of the group: 0 controls with no name, 0 fields with no label, one main heading, text contrast corrected in the theme, rows open from the keyboard, forms say what is required and what is wrong. Held at 68: not a WCAG certificate; no screen reader, switch or voice user; no real device. Was null (New screens use labelled tables and controls. No keyboard or contrast audit was run) |
 | **Weighted over the 100% that has evidence** | | **77** | Target 95 |
 
-Changing routes with a success-path test: 51 of 53. Open findings against these modules: 9, of which P0 or P1: 1 (K-007).
+Changing routes with a success-path test: 53 of 55. Open findings against these modules: 9, of which P0 or P1: 1 (K-007).
 
 ### Manufacturing and processing
 
@@ -175,7 +175,7 @@ Modules: Jobs, job board and schedule; Coil work orders; Dispatch, work centers 
 | Accessibility | 3% | 68 | Phase 9, measured by tool on every screen of the group: 0 controls with no name, 0 fields with no label, one main heading, text contrast corrected in the theme, rows open from the keyboard, forms say what is required and what is wrong. Held at 68: not a WCAG certificate; no screen reader, switch or voice user; no real device. Was null (New screens use labelled tables and controls. No keyboard or contrast audit was run) |
 | **Weighted over the 100% that has evidence** | | **82** | Target 95 |
 
-Changing routes with a success-path test: 80 of 99. Open findings against these modules: 7, of which P0 or P1: 0.
+Changing routes with a success-path test: 80 of 101. Open findings against these modules: 7, of which P0 or P1: 0.
 
 ### Logistics and financial operations
 

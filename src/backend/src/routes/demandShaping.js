@@ -6,17 +6,19 @@
  *   POST /api/demand-shaping/suggestions   body: order context → { data: Suggestion[] }
  *   POST /api/demand-shaping/accept        { suggestionId, orderId? }
  *   POST /api/demand-shaping/dismiss       { suggestionId, reason? }
- *   GET  /api/demand-shaping/analytics?period=LAST_30|LAST_90|LAST_YEAR
+ *   GET  /api/demand-shaping/analytics?period=LAST_7|LAST_30|LAST_90|LAST_YEAR
  *   GET/PUT /api/demand-shaping/config     discount tables (saved) and branch load (worked out from the plan)
  *
- * Every suggestion shown is logged, so acceptance rates come from real use.
+ * Every suggestion shown is logged, so acceptance rates come from real use. A tip taken on a saved order takes
+ * its percentage off that order's prices (lib/demandDiscounts.js, routes/intakeOrders.js); the report counts
+ * those orders and what they saved.
  */
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import prisma from '../lib/db.js';
 import { getSetting, putSetting } from '../lib/settings.js';
 import { acrossBranches } from '../lib/branchScope.js';
-import { branchLoad, branchKeyFor } from '../lib/branchLoad.js';
+import { branchLoad, branchKeyFor, windowLoad } from '../lib/branchLoad.js';
 
 const router = Router();
 const DAY = 86400000;
@@ -61,12 +63,16 @@ export function buildSuggestions(ctx, cfg, consolidation, now = new Date()) {
   const branches = cfg.branches || {};
   const branchKey = branches[ctx.branchKey] ? ctx.branchKey : null;
   const current = branchKey && branches[branchKey].load !== null ? branches[branchKey] : null;
-  const isHighLoad = current ? current.load >= (cfg.highLoadThreshold ?? 0.8) : false;
+  const threshold = cfg.highLoadThreshold ?? 0.8;
+  const isHighLoad = current ? current.load >= threshold : false;
   const shifts = cfg.dateShiftDiscounts || [];
+  const requested = ctx.requestedDate && !Number.isNaN(Date.parse(ctx.requestedDate)) ? new Date(ctx.requestedDate) : null;
 
-  if ((ctx.requestedDate || isHighLoad) && shifts.length) {
-    const base = ctx.requestedDate && !Number.isNaN(Date.parse(ctx.requestedDate)) ? new Date(ctx.requestedDate) : addDays(now, 2);
-    const picks = isHighLoad ? [[shifts[1] || shifts[0], 1], [shifts[2], 3]] : [[shifts[0], 2]];
+  // A later ship date is offered only when the branch is busy (2026-12-07). It used to be offered on every
+  // order that had a date, which on the entry screen was every order, busy or not.
+  if (isHighLoad && shifts.length) {
+    const base = requested || addDays(now, 2);
+    const picks = [[shifts[1] || shifts[0], 1], [shifts[2], 3]];
     picks.forEach(([s, priority], i) => {
       if (!s) return;
       const alt = addDays(base, s.daysLater);
@@ -75,8 +81,8 @@ export function buildSuggestions(ctx, cfg, consolidation, now = new Date()) {
         id: id(), type: 'ALT_DATE', priority,
         headline: i === 0 ? `Save ${s.pct}% — ship ${label(alt)} instead` : `Save ${s.pct}% — ship ${label(alt)}`,
         description: i === 0
-          ? `Moving your ship date ${s.label} reduces peak load and saves you ${money(savings)}.`
-          : `${s.label} later for ${money(savings)} off. Perfect if timing is flexible.`,
+          ? `${current.name} is ${Math.round(current.load * 100)}% booked this week. Moving the ship date ${s.label} takes ${s.pct}% (about ${money(savings)}) off this order.`
+          : `${s.label} later takes ${s.pct}% (about ${money(savings)}) off this order. Good when timing is flexible.`,
         savingsAmount: savings, savingsPct: s.pct, altDate: isoDay(alt), altDateLabel: label(alt),
         actionLabel: 'Use This Date', actionPayload: { field: 'requestedDate', value: isoDay(alt) },
       });
@@ -92,57 +98,77 @@ export function buildSuggestions(ctx, cfg, consolidation, now = new Date()) {
         id: id(), type: 'ALT_BRANCH', priority: 2,
         headline: `Ship from ${b.name} — ${daysSaved.toFixed(1)} days faster`,
         description: `${b.name} is at ${Math.round(b.load * 100)}% capacity (${Math.round((current.load - b.load) * 100)}% less than ${current.name}). Queue time: ~${b.queueDays} days.`,
-        savingsAmount: 0, altBranchKey: key, altBranchId: b.id, altBranchName: b.name, altBranchLoad: b.load, daysSaved,
+        savingsAmount: 0, savingsPct: 0, altBranchKey: key, altBranchId: b.id, altBranchName: b.name, altBranchLoad: b.load, daysSaved,
         actionLabel: `Switch to ${b.name}`, actionPayload: { field: 'location', value: key },
       });
     }
   }
 
-  const rush = (cfg.nonRushSavings || {})[ctx.priority];
+  // Moving from rush is suggested; it takes money off only when the owner sets a rate (2026-12-07: none,
+  // because rush is not charged extra today).
+  const rush = (cfg.nonRushSavings || {})[String(ctx.priority || '').toUpperCase()];
   if (rush) {
-    const savings = Math.round(subtotal * rush.pctOff / 100);
+    const pctOff = Number(rush.discountPct) > 0 ? Number(rush.discountPct) : 0;
+    const savings = Math.round(subtotal * pctOff / 100);
     out.push({
       id: id(), type: 'NON_RUSH', priority: 1,
-      headline: `Save ${rush.pctOff}% — switch to ${rush.downTo}`,
-      description: `${rush.label}: Save ${money(savings)} by choosing ${rush.downTo.toLowerCase()} processing. Current queue times allow it.`,
-      savingsAmount: savings, savingsPct: rush.pctOff, originalPriority: ctx.priority, suggestedPriority: rush.downTo,
-      actionLabel: `Downgrade to ${rush.downTo}`, actionPayload: { field: 'priority', value: rush.downTo },
+      headline: pctOff ? `Save ${pctOff}% — switch to ${rush.downTo}` : `Switch to ${rush.downTo} if the date allows`,
+      description: pctOff
+        ? `${rush.label}: ${pctOff}% (about ${money(savings)}) off this order with ${rush.downTo.toLowerCase()} processing.`
+        : `${rush.label}: ${rush.downTo.toLowerCase()} processing frees up rush capacity. There is no price change.`,
+      savingsAmount: savings, savingsPct: pctOff, originalPriority: ctx.priority, suggestedPriority: rush.downTo,
+      actionLabel: `Change to ${rush.downTo}`, actionPayload: { field: 'priority', value: rush.downTo },
     });
   }
 
-  const win = (cfg.offPeakWindows || [])[0];
-  if (isHighLoad && win) {
-    const savings = Math.round(subtotal * win.pctOff / 100);
-    const d = addDays(now, win.daysOut);
-    out.push({
-      id: id(), type: 'OFF_PEAK', priority: 4,
-      headline: `${win.pctOff}% off — schedule for ${win.label}`,
-      description: `Off-peak scheduling saves ${money(savings)}. ${current.name} has open capacity ${win.label.toLowerCase()}.`,
-      savingsAmount: savings, savingsPct: win.pctOff, windowLabel: win.label, altDate: isoDay(d),
-      actionLabel: 'Schedule Off-Peak', actionPayload: { field: 'requestedDate', value: isoDay(d) },
-    });
+  // An off-peak window is offered only when the plan shows it is quiet at this branch (2026-12-07). It used to
+  // say the branch "has open capacity" with nothing checked.
+  if (isHighLoad) {
+    const windows = cfg.offPeakWindows || [];
+    const loads = current.windows || [];
+    const pick = windows.map((w, i) => ({ w, figure: loads[i] })).find(({ figure }) =>
+      figure && figure.load !== null && figure.load < threshold && (!requested || figure.start >= isoDay(requested)));
+    if (pick) {
+      const { w, figure } = pick;
+      const savings = Math.round(subtotal * w.pctOff / 100);
+      const first = new Date(`${figure.start}T00:00:00Z`);
+      const last = new Date(`${figure.end}T00:00:00Z`);
+      const when = figure.start === figure.end ? label(first) : `${label(first)} – ${label(last)}`;
+      out.push({
+        id: id(), type: 'OFF_PEAK', priority: 4,
+        headline: `${w.pctOff}% off — ship ${when}`,
+        description: `${current.name} is ${Math.round(figure.load * 100)}% booked ${when}, against ${Math.round(current.load * 100)}% this week. Shipping then takes about ${money(savings)} off this order.`,
+        savingsAmount: savings, savingsPct: w.pctOff, windowLabel: when, altDate: figure.start,
+        actionLabel: 'Use This Date', actionPayload: { field: 'requestedDate', value: figure.start },
+      });
+    }
   }
 
+  // Consolidation is information: the open order is shown so the person can arrange one delivery. Nothing is
+  // merged and nothing comes off the price (2026-12-07; the button used to log a click and do nothing).
   if (consolidation) {
-    const pct = cfg.consolidatePct ?? 2;
     out.push({
       id: id(), type: 'CONSOLIDATE', priority: 5,
-      headline: `Combine with open order ${consolidation.orderNumber}`,
-      description: `This customer has ${consolidation.orderNumber} shipping ${label(new Date(consolidation.promisedDate))}. Consolidating saves a delivery run.`,
-      savingsAmount: Math.round(subtotal * pct / 100), savingsPct: pct, relatedOrderId: consolidation.orderNumber,
-      actionLabel: 'View & Consolidate', actionPayload: { field: 'consolidate', value: consolidation.orderNumber },
+      headline: `Open order ${consolidation.orderNumber} ships ${label(new Date(consolidation.promisedDate))}`,
+      description: `This customer already has ${consolidation.orderNumber} going out ${label(new Date(consolidation.promisedDate))}. Shipping this order with it saves a delivery run.`,
+      savingsAmount: 0, savingsPct: 0, relatedOrderId: consolidation.id, relatedOrderNumber: consolidation.orderNumber,
+      actionLabel: `Open ${consolidation.orderNumber}`, actionPayload: { field: 'openOrder', value: consolidation.id },
     });
   }
 
-  return out.sort((a, b) => a.priority - b.priority);
+  // Online checkout can act only on a branch change (it has no ship date or priority to change), so only that
+  // tip is shown there (2026-12-07; date tips there used to change nothing).
+  const usable = ctx.source === 'ECOMMERCE' ? out.filter((s) => s.type === 'ALT_BRANCH') : out;
+  return usable.sort((a, b) => a.priority - b.priority);
 }
 
 router.post('/suggestions', async (req, res, next) => {
   try {
     const ctx = req.body || {};
-    const real = await realBranchLoads();
+    const tables = await getSetting('demandShaping.config');
+    const real = await realBranchLoads(new Date(), tables.offPeakWindows || []);
     ctx.branchKey = branchKeyFor(real.list, ctx.branchKey);
-    const cfg = { ...(await getSetting('demandShaping.config')), branches: real.branches };
+    const cfg = { ...tables, branches: real.branches };
     const consolidation = ctx.source === 'CSR' ? await findConsolidation(ctx.customerId) : null;
     const data = buildSuggestions(ctx, cfg, consolidation);
     if (data.length) {
@@ -150,6 +176,8 @@ router.post('/suggestions', async (req, res, next) => {
         data: data.map((s) => ({
           suggestionId: s.id, action: 'SHOWN', type: s.type, savingsAmount: s.savingsAmount || 0,
           source: ctx.source || null, branchKey: ctx.branchKey || null,
+          savingsPct: s.savingsPct || 0, actionField: s.actionPayload?.field || null,
+          actionValue: s.actionPayload?.value == null ? null : String(s.actionPayload.value),
         })),
       });
     }
@@ -158,7 +186,7 @@ router.post('/suggestions', async (req, res, next) => {
 });
 
 /** Every branch the store sells from, by code, with its load from the plan. */
-export async function realBranchLoads(now = new Date()) {
+export async function realBranchLoads(now = new Date(), windows = []) {
   const branches = await prisma.location.findMany({
     where: { isActive: true, isBranch: true, sellsFrom: true },
     select: { id: true, code: true, name: true, _count: { select: { workCenters: { where: { isActive: true } } } } },
@@ -171,9 +199,73 @@ export async function realBranchLoads(now = new Date()) {
   }));
   const out = {};
   for (const b of branches) {
-    out[b.code] = { id: b.id, name: b.name, ...branchLoad({ machines: b._count.workCenters, steps: steps.filter((s) => s.dispatchJob.locationId === b.id), now }) };
+    const mine = steps.filter((s) => s.dispatchJob.locationId === b.id);
+    const machines = b._count.workCenters;
+    out[b.code] = {
+      id: b.id, name: b.name, ...branchLoad({ machines, steps: mine, now }),
+      windows: windows.map((w) => windowLoad({ machines, steps: mine, now, daysOut: w.daysOut, days: w.days ?? 2 })),
+    };
   }
   return { branches: out, list: branches };
+}
+
+/** How long a tip shown on a screen can still be taken on an order. */
+export const TIP_LIFETIME_MS = DAY;
+
+/**
+ * The tips an order asks for, as the server showed them (2026-12-07). `ids` are suggestion ids from the screen;
+ * `kept` are tips already on this order (they are not checked for age again). A tip is refused when it was never
+ * shown, was shown more than a day ago, or is already on another order. Returns { tips, refused }.
+ */
+export async function claimTips(db, ids, { orderId = null, kept = [], now = new Date() } = {}) {
+  const wanted = [...new Set((Array.isArray(ids) ? ids : []).map(String).filter(Boolean))].slice(0, 20);
+  const keptById = new Map((kept || []).map((t) => [t.suggestionId, t]));
+  const fresh = wanted.filter((id) => !keptById.has(id));
+  const shown = fresh.length ? await db.demandSuggestionEvent.findMany({ where: { suggestionId: { in: fresh }, action: 'SHOWN' } }) : [];
+  const taken = fresh.length ? await db.demandSuggestionEvent.findMany({
+    where: { suggestionId: { in: fresh }, action: 'ACCEPTED', orderId: { not: null } }, select: { suggestionId: true, orderId: true },
+  }) : [];
+  const tips = [];
+  const refused = [];
+  for (const id of wanted) {
+    if (keptById.has(id)) { tips.push(keptById.get(id)); continue; }
+    const ev = shown.find((e) => e.suggestionId === id);
+    if (!ev) { refused.push({ suggestionId: id, reason: 'not shown' }); continue; }
+    if (now.getTime() - new Date(ev.createdAt).getTime() > TIP_LIFETIME_MS) { refused.push({ suggestionId: id, reason: 'expired' }); continue; }
+    if (taken.some((t) => t.suggestionId === id && t.orderId !== orderId)) { refused.push({ suggestionId: id, reason: 'on another order' }); continue; }
+    tips.push({ suggestionId: id, type: ev.type, pct: Number(ev.savingsPct || 0), field: ev.actionField, value: ev.actionValue });
+  }
+  return { tips, refused };
+}
+
+/**
+ * Records which tips an order took and what each one actually saved, and lets go of tips the order no longer
+ * follows. The report counts these, not clicks (2026-12-07).
+ */
+export async function linkTips(db, { orderId, taken, applied, saved, user = null }) {
+  const paying = applied.reduce((s, t) => s + Number(t.pct), 0);
+  const ids = taken.map((t) => t.suggestionId);
+  await db.demandSuggestionEvent.updateMany({
+    where: { orderId, action: 'ACCEPTED', ...(ids.length && { suggestionId: { notIn: ids } }) },
+    data: { orderId: null },
+  });
+  for (const t of taken) {
+    const share = applied.some((a) => a.suggestionId === t.suggestionId) && paying > 0 ? Math.round((saved * Number(t.pct) / paying) * 100) / 100 : 0;
+    const shown = await db.demandSuggestionEvent.findFirst({ where: { suggestionId: t.suggestionId, action: 'SHOWN' } });
+    const done = await db.demandSuggestionEvent.updateMany({
+      where: { suggestionId: t.suggestionId, action: 'ACCEPTED', OR: [{ orderId: null }, { orderId }] },
+      data: { orderId, savingsAmount: share },
+    });
+    if (!done.count) {
+      await db.demandSuggestionEvent.create({
+        data: {
+          suggestionId: t.suggestionId, action: 'ACCEPTED', type: t.type, savingsAmount: share, orderId,
+          source: shown?.source || null, branchKey: shown?.branchKey || null, savingsPct: t.pct,
+          actionField: t.field || null, actionValue: t.value == null ? null : String(t.value), reason: user ? `taken on the order by ${user}` : null,
+        },
+      });
+    }
+  }
 }
 
 async function record(req, res, next, action) {
@@ -208,11 +300,20 @@ router.get('/analytics', async (req, res, next) => {
     const trendSince = new Date(now - 12 * 7 * DAY);
     const events = await prisma.demandSuggestionEvent.findMany({
       where: { createdAt: { gte: since < trendSince ? since : trendSince } },
-      select: { action: true, type: true, savingsAmount: true, createdAt: true },
+      select: { action: true, type: true, savingsAmount: true, createdAt: true, orderId: true },
     });
+    // "Taken" means on a saved order, with the money that order actually saved; a click that never reached an
+    // order is counted apart (2026-12-07: clicks used to be reported as accepted savings).
+    const onOrder = events.filter((e) => e.action === 'ACCEPTED' && e.orderId);
+    const orderIds = [...new Set(onOrder.map((e) => e.orderId))];
+    const live = orderIds.length ? new Set((await prisma.order.findMany({
+      where: { id: { in: orderIds }, status: { not: 'CANCELLED' } }, select: { id: true },
+    })).map((o) => o.id)) : new Set();
+    const isTaken = (e) => e.action === 'ACCEPTED' && e.orderId && live.has(e.orderId);
     const inPeriod = events.filter((e) => e.createdAt >= since);
     const shown = inPeriod.filter((e) => e.action === 'SHOWN');
-    const accepted = inPeriod.filter((e) => e.action === 'ACCEPTED');
+    const accepted = inPeriod.filter(isTaken);
+    const clickedOnly = inPeriod.filter((e) => e.action === 'ACCEPTED' && !isTaken(e));
     const sum = (list) => Math.round(list.reduce((s, e) => s + Number(e.savingsAmount), 0));
 
     const byType = TYPES.map((type) => {
@@ -226,7 +327,7 @@ router.get('/analytics', async (req, res, next) => {
       const start = new Date(now - (w + 1) * 7 * DAY);
       const end = new Date(now - w * 7 * DAY);
       const week = events.filter((e) => e.createdAt >= start && e.createdAt < end);
-      const acc = week.filter((e) => e.action === 'ACCEPTED');
+      const acc = week.filter(isTaken);
       weeklyTrend.push({
         week: `${start.getUTCMonth() + 1}/${start.getUTCDate()}`,
         shown: week.filter((e) => e.action === 'SHOWN').length,
@@ -240,10 +341,12 @@ router.get('/analytics', async (req, res, next) => {
         period,
         totalSuggestions: shown.length,
         accepted: accepted.length,
+        acceptedNotOnOrder: clickedOnly.length,
         acceptancePct: pct(accepted.length, shown.length),
+        // What the tips shown would have taken off, and what the orders that took them actually saved.
         totalSavingsOffered: sum(shown),
         totalSavingsAccepted: sum(accepted),
-        // Share of suggestions shown that moved work off a peak (later date, other branch, off-peak window).
+        // Share of tips shown that an order took and that moved work off a busy week (later date, other branch, off-peak).
         peakReductionPct: pct(accepted.filter((e) => LOAD_SHIFTING.has(e.type)).length, shown.length),
         byType,
         weeklyTrend,
@@ -257,7 +360,10 @@ router.get('/analytics', async (req, res, next) => {
 const tables = (cfg) => { const { branches: _old, ...rest } = cfg || {}; return rest; };
 
 router.get('/config', async (req, res, next) => {
-  try { res.json({ data: { ...tables(await getSetting('demandShaping.config')), branches: (await realBranchLoads()).branches } }); } catch (e) { next(e); }
+  try {
+    const cfg = tables(await getSetting('demandShaping.config'));
+    res.json({ data: { ...cfg, branches: (await realBranchLoads(new Date(), cfg.offPeakWindows || [])).branches } });
+  } catch (e) { next(e); }
 });
 
 router.put('/config', async (req, res, next) => {
@@ -265,7 +371,9 @@ router.put('/config', async (req, res, next) => {
     const merged = tables({ ...(await getSetting('demandShaping.config')), ...(req.body || {}) });
     const threshold = merged.highLoadThreshold;
     if (!(threshold > 0 && threshold <= 1.5)) return res.status(400).json({ error: 'The busy threshold must be a share between 0 and 1.5' });
-    res.json({ data: { ...(await putSetting('demandShaping.config', merged)), branches: (await realBranchLoads()).branches }, success: true });
+    if (merged.maxCombinedPct !== undefined && !(Number(merged.maxCombinedPct) > 0 && Number(merged.maxCombinedPct) <= 50)) return res.status(400).json({ error: 'The most all tips may take off together must be between 0 and 50 percent' });
+    const saved = await putSetting('demandShaping.config', merged);
+    res.json({ data: { ...saved, branches: (await realBranchLoads(new Date(), saved.offPeakWindows || [])).branches }, success: true });
   } catch (e) { next(e); }
 });
 

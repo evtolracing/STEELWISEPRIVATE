@@ -354,6 +354,8 @@ export default function OrderDetailPage() {
             // A saved order shows the money on file. While a draft is being edited the tax is an estimate at
             // the rate the order was saved with; the server works out the real figure on save.
             stored={editing ? undefined : order}
+            // Lines show their price before a demand-shaping discount; while editing, the discount is estimated.
+            discountPct={editing ? (order.demandShaping?.pct || 0) : 0}
             taxRate={Number(order.subtotal) > 0 ? (Number(order.taxAmount || 0) / Number(order.subtotal)) * 100 : 0}
             priceSource={order.priceSource}
             contractName={order.contractName}

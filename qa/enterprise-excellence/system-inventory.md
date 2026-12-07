@@ -1,6 +1,6 @@
 # System inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 7a4260d. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e32c83e. Do not edit by hand: change the source and rerun.
 
 Every figure here is counted from the code or measured in a test run. The module map itself (which files make a module, and its classification) is written by hand in `qa/tools/excellence-modules.mjs`.
 
@@ -10,14 +10,14 @@ Every figure here is counted from the code or measured in a test run. The module
 |---|---:|
 | Modules | 51 |
 | Server route files | 87 |
-| API routes (each address counted; two route files are mounted twice) | 871 |
-| API routes that change data | 478 |
+| API routes (each address counted; two route files are mounted twice) | 873 |
+| API routes that change data | 480 |
 | Database tables in the schema | 197 |
 | Enumerations | 96 |
 | Migrations | 65 |
 | Screens (routes in the browser) | 139 |
-| Frontend source files | 358 (81,876 lines) |
-| Server route code | 30,400 lines |
+| Frontend source files | 358 (81,632 lines) |
+| Server route code | 30,424 lines |
 | Background jobs, queues, schedules, event bus | 0 |
 | Email or text providers | 0 |
 | Outside services called | 4 (three AI providers, one voice provider) plus partner webhooks |
@@ -27,10 +27,10 @@ Every figure here is counted from the code or measured in a test run. The module
 
 | Classification | Modules |
 |---|---:|
-| IMPLEMENTED AND VERIFIED | 28 |
+| IMPLEMENTED AND VERIFIED | 29 |
 | PARTIALLY IMPLEMENTED | 9 |
 | IMPLEMENTED BUT NOT VERIFIED | 6 |
-| PLACEHOLDER OR MOCK | 5 |
+| PLACEHOLDER OR MOCK | 4 |
 | DISCONNECTED | 3 |
 
 IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfully by an automated test in this session and the result was checked. It does not mean the module is complete: see the findings listed against it.
@@ -89,7 +89,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Operators, skills, certifications, shifts
 - **Screens:** 1 (1 real): /admin/staff
 - **Server:** `src/backend/src/routes/staff.js`; served at /api/staff
-- **Routes:** 15, of which 9 change data. Returned a success in a test this session: 9 of 15; of the changing routes, 4 of 9
+- **Routes:** 15, of which 9 change data. Returned a success in a test this session: 12 of 15; of the changing routes, 7 of 9
 - **Tables:** Operator, WorkCenterType, Location, WorkCenter, DispatchTimeLog, OperatorSkill, Shift
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Users, work centers
@@ -104,12 +104,12 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Sales tax by state, store rules, catalogue visibility, demo seed switch
 - **Screens:** 11 (11 real): /admin/integrations, /admin/users, /admin/partners, /admin/roles, /admin/locations, /admin/tax-rates, /admin/audit-log, /admin/processing-recipes, /admin/staff, /admin/catalog, …
 - **Server:** `src/backend/src/routes/taxRates.js`, `src/backend/src/routes/onlineSettings.js`, `src/backend/src/routes/admin.js`; served at /api/tax-rates, /api/admin/online-settings, /api/admin
-- **Routes:** 12, of which 6 change data. Returned a success in a test this session: 8 of 12; of the changing routes, 2 of 6
+- **Routes:** 12, of which 6 change data. Returned a success in a test this session: 10 of 12; of the changing routes, 4 of 6
 - **Tables:** SalesTaxRate, Location, AppSetting, AuditLog
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Access control
 - **Feeds:** Order tax, web store
-- **Findings:** X-007, D-035
+- **Findings:** D-035
 - **Production concern:** Cut-off and promise settings are not stored
 
 ## Customer and sales operations
@@ -121,7 +121,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Customer accounts, addresses, terms, credit limit, pricing tier, preferences
 - **Screens:** 2 (2 real): /customers, /customers/preferences
 - **Server:** `src/backend/src/routes/customers.js`; served at /api/customers
-- **Routes:** 8, of which 4 change data. Returned a success in a test this session: 7 of 8; of the changing routes, 4 of 4
+- **Routes:** 8, of which 4 change data. Returned a success in a test this session: 6 of 8; of the changing routes, 3 of 4
 - **Tables:** Organization, AuditLog, CustomerPreference, CustomerPricingTier
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Access control
@@ -155,7 +155,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Customers, products, pricing, tax, credit
 - **Feeds:** Sales orders, jobs
-- **Findings:** X-007
+- **Findings:** none open
 - **Production concern:** Promise date and branch suggestion on this screen are mock rules
 
 ### Sales orders
@@ -238,13 +238,13 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Catalogue, cart, checkout at the system price, my orders
 - **Screens:** 8 (8 real): /shop, /shop/search, /shop/remnants, /shop/products/:id, /shop/cart, /shop/checkout, /shop/orders, /shop/orders/:id
 - **Server:** `src/backend/src/routes/ecom.js`, `src/backend/src/routes/onlineOrders.js`; served at /api/orders/online, /api/ecom, /api/admin/catalog
-- **Routes:** 22, of which 12 change data. Returned a success in a test this session: 17 of 22; of the changing routes, 8 of 12
-- **Tables:** OnlineOrder, Job, Order, Organization, Location, Product, Inventory
+- **Routes:** 24, of which 14 change data. Returned a success in a test this session: 23 of 24; of the changing routes, 14 of 14
+- **Tables:** OnlineOrder, Job, Order, Organization, Location, Product, Inventory, AuditLog
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Products, pricing, tax, customers
 - **Feeds:** Sales orders
-- **Findings:** X-007, F-008
-- **Production concern:** Checkout shows a promise date from mock rules
+- **Findings:** F-008
+- **Production concern:** The ship date at checkout comes from the branch cut-off rule; a branch with no rule saved promises nothing
 
 ### Customer account pages
 
@@ -261,20 +261,20 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Findings:** none open
 - **Production concern:** One of four account screens is a sample
 
-### Promise dates, cut-offs, branch comparison, split shipments
+### Promise dates, cut-offs, branch comparison
 
-- **Status:** PLACEHOLDER OR MOCK
-- **Basis:** No server route. Rules are built into the browser (X-007)
+- **Status:** IMPLEMENTED AND VERIFIED
+- **Basis:** Server routes under /api/ecom; unit tests promise, cutoffRules, branchComparison; sweep "Ship-date promise: answered by the server from the saved rule" (17 checks)
 - **Purpose:** Tells the customer when and from where an order can ship
 - **Screens:** 1 (1 real): /promise
-- **Server:** none
+- **Server:** `src/backend/src/lib/promise.js`, `src/backend/src/lib/cutoffRules.js`, `src/backend/src/lib/branchComparison.js`
 - **Routes:** 0
 - **Tables:** none directly in the route files (through a service, or none)
 - **Who may change it:** see permissions-matrix.md
-- **Depends on:** None
+- **Depends on:** Branches, cut-off rules, stock
 - **Feeds:** Order entry, web checkout
-- **Findings:** X-007, S-010
-- **Production concern:** A customer is shown a date and a branch from invented rules
+- **Findings:** S-010
+- **Production concern:** Capacity is a caution from rules of thumb; machine load and stock are not read when a date is promised
 
 ### Order hub and intake pipeline
 
@@ -329,7 +329,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Versioned routings (called BOM recipes in the code: steps, not materials) and processing recipes
 - **Screens:** 3 (3 real): /bom//, /bom//new, /bom//:recipeId
 - **Server:** `src/backend/src/routes/processingRecipes.js`, `src/backend/src/routes/bomV1.js`; served at /api/processing-recipes, /api/v1/bom
-- **Routes:** 16, of which 11 change data. Returned a success in a test this session: 11 of 16; of the changing routes, 7 of 11
+- **Routes:** 16, of which 11 change data. Returned a success in a test this session: 15 of 16; of the changing routes, 11 of 11
 - **Tables:** ProcessingRecipe, RecipeRoutingTemplate, BomRecipe
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Products, work centers
@@ -425,7 +425,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** None
 - **Feeds:** None
-- **Findings:** D-024
+- **Findings:** none open
 - **Production concern:** Reloads five whole tables on every request
 
 ### Remnants
@@ -435,7 +435,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Remnant listing, pricing, reserve and release for the store
 - **Screens:** none
 - **Server:** `src/backend/src/routes/remnants.js`; served at /api/remnants
-- **Routes:** 9, of which 4 change data. Returned a success in a test this session: 8 of 9; of the changing routes, 4 of 4
+- **Routes:** 9, of which 4 change data. Returned a success in a test this session: 7 of 9; of the changing routes, 3 of 4
 - **Tables:** none directly in the route files (through a service, or none)
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Stock, work orders (not connected)
@@ -452,7 +452,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Shop jobs: create, plan, move through the shop, every move recorded against a person and passed through one quality and open-steps gate
 - **Screens:** 4 (4 real): /production/shipping, /order-board, /schedule, /jobs/:id
 - **Server:** `src/backend/src/routes/jobs.js`, `src/backend/src/lib/jobGates.js`, `src/backend/src/lib/costing.js`; served at /api/jobs, /api/v1/jobs
-- **Routes:** 46, of which 24 change data. Returned a success in a test this session: 26 of 46; of the changing routes, 11 of 24
+- **Routes:** 46, of which 24 change data. Returned a success in a test this session: 34 of 46; of the changing routes, 19 of 24
 - **Tables:** Job, JobBoardPosition, WorkCenter, DispatchOperation, OrderLine, Order, WorkOrder, DispatchJob, WorkCenterType, DispatchTimeLog, AuditLog, User
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Sales orders, routings
@@ -482,7 +482,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Work-center kinds, queues, the scheduling run, start, pause and finish a step, time entries
 - **Screens:** 3 (3 real): /time-tracking, /shopfloor, /shopfloor/:workCenterId
 - **Server:** `src/backend/src/routes/dispatchRoutes.js`, `src/backend/src/routes/operationsRoutes.js`, `src/backend/src/routes/workCenters.js`, `src/backend/src/lib/productionRules.js`, `src/backend/src/lib/dispatchPlan.js`, `src/backend/src/lib/workCenterGuard.js`; served at /api/work-centers, /api/v1/work-centers, /api/v1/dispatch, /api/v1/operations
-- **Routes:** 35, of which 16 change data. Returned a success in a test this session: 28 of 35; of the changing routes, 12 of 16
+- **Routes:** 35, of which 16 change data. Returned a success in a test this session: 32 of 35; of the changing routes, 16 of 16
 - **Tables:** WorkCenter, Location, Job, WorkCenterType, DispatchDivision, DispatchOperation, Operator, DispatchTimeLog
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Jobs, staff, maintenance (lockout)
@@ -542,7 +542,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Assets, maintenance orders, lockout of a machine from scheduling
 - **Screens:** 5 (5 real): /maintenance/dashboard, /maintenance/work-orders, /maintenance/assets, /maintenance/pm-schedules, /maintenance/parts
 - **Server:** `src/backend/src/routes/maintenanceOrders.js`, `src/backend/src/routes/assets.js`; served at /api/maintenance-orders, /api/assets
-- **Routes:** 17, of which 9 change data. Returned a success in a test this session: 12 of 17; of the changing routes, 6 of 9
+- **Routes:** 17, of which 9 change data. Returned a success in a test this session: 14 of 17; of the changing routes, 8 of 9
 - **Tables:** MaintenanceOrder, Asset, AssetType, WorkCenter
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Work centers
@@ -609,7 +609,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Sales orders, quotes, shipments, invoices, purchase orders
 - **Feeds:** Outside systems
-- **Findings:** H-014, B-019
+- **Findings:** B-019
 - **Production concern:** Failed events are retried only when the host calls the scheduled address (B-019)
 
 ### Integrations and scheduled work
@@ -758,7 +758,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Role dashboard, operations cockpit, sales and pricing dashboards, exception events
 - **Screens:** 2 (2 real): /ops-cockpit, /role-dashboard//
 - **Server:** `src/backend/src/routes/dashboard.js`, `src/backend/src/routes/opsCockpit.js`, `src/backend/src/routes/analyticsV1.js`, `src/backend/src/routes/eventsV1.js`, `src/backend/src/routes/demandShaping.js`, `src/backend/src/routes/compressionMetrics.js`; served at /api/demand-shaping, /api/metrics/compression, /api/dashboard, /api/v1/analytics, /api/v1/events, /api/ops-cockpit
-- **Routes:** 29, of which 9 change data. Returned a success in a test this session: 23 of 29; of the changing routes, 3 of 9
+- **Routes:** 29, of which 9 change data. Returned a success in a test this session: 25 of 29; of the changing routes, 5 of 9
 - **Tables:** DemandSuggestionEvent, Location, DispatchOperation, Inventory, Order, QCHold, Coil, Shipment, Job, RFQ, Quote, Organization, WorkCenter, ExceptionEvent, MaterialMovement, Grade, AuditLog
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Every operational module
@@ -772,7 +772,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Cockpit, simulation, forecast, decision log, digital twin
 - **Screens:** 6 (6 real): /executive/cockpit, /executive/simulation, /executive/forecast, /executive/decisions, /executive/digital-twin, /executive/compression-metrics
 - **Server:** `src/backend/src/routes/executive.js`; served at /api/executive
-- **Routes:** 24, of which 11 change data. Returned a success in a test this session: 20 of 24; of the changing routes, 9 of 11
+- **Routes:** 24, of which 11 change data. Returned a success in a test this session: 19 of 24; of the changing routes, 8 of 11
 - **Tables:** none directly in the route files (through a service, or none)
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** nothing
@@ -788,7 +788,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Stop-work events with clearance steps and evidence
 - **Screens:** 2 (2 real): /safety/stop-work, /safety/stop-work/:id
 - **Server:** `src/backend/src/routes/stopWork.js`; served at /api/safety/stop-work
-- **Routes:** 13, of which 7 change data. Returned a success in a test this session: 10 of 13; of the changing routes, 5 of 7
+- **Routes:** 13, of which 7 change data. Returned a success in a test this session: 9 of 13; of the changing routes, 4 of 7
 - **Tables:** none directly in the route files (through a service, or none)
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** nothing

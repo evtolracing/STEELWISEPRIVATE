@@ -3,10 +3,10 @@
   "program": "Enterprise Excellence Program",
   "currentPhase": 12,
   "phaseStatus": "IMPLEMENTED — VERIFICATION INCOMPLETE",
-  "updated": "2026-12-07T01:43:38.447Z",
+  "updated": "2026-12-07T03:30:40.740Z",
   "repository": {
-    "branch": "claude/project-thread-l39d30",
-    "commit": "7a4260de4b5824b4ae1fbe533e1675a63450ca41",
+    "branch": "claude/go-live-gaps-179660982926141",
+    "commit": "e32c83e852dc766411ff9f12fdc050c423b7fae3",
     "baselineCommit": "2d801ff05d561a65ea029c5d4d5d1a32f3a36d55",
     "pullRequest": 36,
     "merged": false,
@@ -22,15 +22,15 @@
   "modulesDiscovered": 51,
   "modulesAudited": 51,
   "modulesByClassification": {
-    "IMPLEMENTED AND VERIFIED": 28,
+    "IMPLEMENTED AND VERIFIED": 29,
     "IMPLEMENTED BUT NOT VERIFIED": 6,
     "PARTIALLY IMPLEMENTED": 9,
-    "PLACEHOLDER OR MOCK": 5,
-    "DISCONNECTED": 3
+    "DISCONNECTED": 3,
+    "PLACEHOLDER OR MOCK": 4
   },
   "discovered": {
-    "apiRoutes": 871,
-    "apiRoutesThatChangeData": 478,
+    "apiRoutes": 873,
+    "apiRoutesThatChangeData": 480,
     "routeFiles": 87,
     "databaseTables": 197,
     "enumerations": 96,
@@ -54,18 +54,18 @@
     "P4": 1
   },
   "findingsByStatus": {
-    "VERIFIED FIXED": 368,
-    "REQUIRES BUSINESS DECISION": 73,
+    "VERIFIED FIXED": 375,
+    "REQUIRES BUSINESS DECISION": 69,
     "IN PROGRESS": 4,
-    "BLOCKED": 5,
+    "FIXED — NOT VERIFIED": 8,
     "NOT APPLICABLE": 2,
-    "FIXED — NOT VERIFIED": 7,
-    "ACCEPTED RISK WITH APPROVAL": 5
+    "BLOCKED": 4,
+    "ACCEPTED RISK WITH APPROVAL": 2
   },
   "openFindingsBySeverity": {
-    "P2": 47,
-    "P3": 35,
-    "P1": 11,
+    "P2": 45,
+    "P3": 31,
+    "P1": 10,
     "P4": 1
   },
   "findingsTotal": 464,
@@ -287,10 +287,10 @@
     }
   ],
   "testReach": {
-    "routesWithSuccess": 692,
-    "routes": 871,
-    "changingRoutesWithSuccess": 346,
-    "changingRoutes": 478
+    "routesWithSuccess": 719,
+    "routes": 873,
+    "changingRoutesWithSuccess": 373,
+    "changingRoutes": 480
   },
   "correctionsCompleted": [
     "B-001",
@@ -346,6 +346,7 @@
     "H-010",
     "H-011",
     "H-013",
+    "H-014",
     "H-016",
     "H-017",
     "H-018",
@@ -404,7 +405,7 @@
       "group": "Sales and customer operations",
       "weighted": 80,
       "evidenceShare": 100,
-      "openP0P1": 2
+      "openP0P1": 1
     },
     {
       "group": "Inventory and purchasing",
@@ -428,7 +429,7 @@
       "group": "Enterprise experience",
       "weighted": 60,
       "evidenceShare": 92,
-      "openP0P1": 1
+      "openP0P1": 0
     }
   ],
   "unverifiedAreas": [

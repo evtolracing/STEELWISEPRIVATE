@@ -14,6 +14,7 @@ import { Build as CARIcon, Refresh as RefreshIcon, Add as AddIcon, Close as Clos
 import { CQ, call, query, fmtDate, dayValue, words, StatusChip, useLoad, useDebounced, useToast, PageHeader, StatusTabs, EmptyRow, Pager, Field, ReasonDialog, EightDSteps } from '../SQM/qualityKit'
 import { EffectivenessDialog } from '../SQM/SCARManagementPage'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const LIMIT = 25
 const STATUSES = ['OPEN', 'IN_PROGRESS', 'VERIFICATION', 'CLOSED', 'CANCELLED']
@@ -48,17 +49,17 @@ function NewDialog({ open, options, onClose, onSaved }) {
             {(options?.carSources || Object.keys(SOURCE)).map((s) => <MenuItem key={s} value={s}>{SOURCE[s] || words(s)}</MenuItem>)}
           </TextField>
           {form.source === 'CUSTOMER_CLAIM' && (
-            <TextField select label="Claims it answers" value={form.claimIds} onChange={set('claimIds')} fullWidth required SelectProps={{ multiple: true, renderValue: (ids) => ids.map((id) => choices.find((c) => c.id === id)?.claimNumber || '').join(', ') }} helperText={choices.length ? 'One or more open claims' : 'There is no open claim to answer. Choose another source, or enter the claim first.'}>
+            <SearchableTextField label="Claims it answers" value={form.claimIds} onChange={set('claimIds')} fullWidth required SelectProps={{ multiple: true, renderValue: (ids) => ids.map((id) => choices.find((c) => c.id === id)?.claimNumber || '').join(', ') }} helperText={choices.length ? 'One or more open claims' : 'There is no open claim to answer. Choose another source, or enter the claim first.'}>
               {choices.map((c) => <MenuItem key={c.id} value={c.id}><Checkbox size="small" checked={form.claimIds.includes(c.id)} />{c.claimNumber}: {c.customer?.name}, {words(c.defectType).toLowerCase()}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           )}
           <TextField label="Title" value={form.title} onChange={set('title')} fullWidth required inputProps={{ 'data-field': 'car-title' }} />
           <TextField label="The problem" value={form.problemStatement} onChange={set('problemStatement')} fullWidth required multiline minRows={3} helperText="What went wrong, how much, and how it was found (at least 10 characters)" inputProps={{ 'data-field': 'car-problem' }} />
           <Stack direction="row" spacing={2}>
-            <TextField select label="Owner" value={form.ownerId} onChange={set('ownerId')} fullWidth>
+            <SearchableTextField label="Owner" value={form.ownerId} onChange={set('ownerId')} fullWidth>
               <MenuItem value="">Me</MenuItem>
               {(options?.staff || []).map((u) => <MenuItem key={u.id} value={u.id}>{u.name}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
             <TextField label="Due" type="date" value={form.dueDate} onChange={set('dueDate')} fullWidth InputLabelProps={{ shrink: true }} helperText="Empty: 50 days from today" />
           </Stack>
         </Stack>
@@ -92,10 +93,10 @@ function ActionDialog({ open, options, onClose, onSave }) {
           </TextField>
           <TextField label="What is to be done" value={form.description} onChange={set('description')} fullWidth required multiline minRows={2} inputProps={{ 'data-field': 'action-description' }} />
           <Stack direction="row" spacing={2}>
-            <TextField select label="Owner" value={form.ownerId} onChange={set('ownerId')} fullWidth>
+            <SearchableTextField label="Owner" value={form.ownerId} onChange={set('ownerId')} fullWidth>
               <MenuItem value="">Me</MenuItem>
               {(options?.staff || []).map((u) => <MenuItem key={u.id} value={u.id}>{u.name}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
             <TextField label="Due" type="date" value={form.dueDate} onChange={set('dueDate')} fullWidth InputLabelProps={{ shrink: true }} inputProps={{ 'data-field': 'action-due' }} />
           </Stack>
         </Stack>
@@ -181,9 +182,9 @@ function CarDialog({ id, options, onClose, onChanged, say }) {
               {!locked && (
                 <>
                   <Grid item xs={12} md={6}>
-                    <TextField select label="Owner" value={form.ownerId} onChange={set('ownerId')} fullWidth>
+                    <SearchableTextField label="Owner" value={form.ownerId} onChange={set('ownerId')} fullWidth>
                       {(options?.staff || []).map((u) => <MenuItem key={u.id} value={u.id}>{u.name}</MenuItem>)}
-                    </TextField>
+                    </SearchableTextField>
                   </Grid>
                   <Grid item xs={12} md={6}><TextField label="Due" type="date" value={form.dueDate} onChange={set('dueDate')} fullWidth InputLabelProps={{ shrink: true }} /></Grid>
                 </>
@@ -276,18 +277,18 @@ function CarDialog({ id, options, onClose, onChanged, say }) {
         <DialogTitle>Which supplier?</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>The linked claims do not name one heat, so the mill is not known. Choose the supplier the SCAR goes to.</Typography>
-          <TextField select label="Supplier" value={scarSupplier} onChange={(e) => setScarSupplier(e.target.value)} fullWidth SelectProps={{ SelectDisplayProps: { 'data-field': 'scar-supplier' } }}>
+          <SearchableTextField label="Supplier" value={scarSupplier} onChange={(e) => setScarSupplier(e.target.value)} fullWidth SelectProps={{ SelectDisplayProps: { 'data-field': 'scar-supplier' } }}>
             {(options?.suppliers || []).map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
-          </TextField>
+          </SearchableTextField>
         </DialogContent>
         <DialogActions><Button onClick={() => setDialog(null)}>Cancel</Button><Button variant="contained" disabled={!scarSupplier || busy} onClick={raiseScar} data-action="confirm-scar">Raise SCAR</Button></DialogActions>
       </Dialog>
       <Dialog open={dialog === 'link'} onClose={() => setDialog(null)} maxWidth="sm" fullWidth>
         <DialogTitle>Link a claim</DialogTitle>
         <DialogContent>
-          <TextField select label="Claim" value={linkClaim} onChange={(e) => setLinkClaim(e.target.value)} fullWidth sx={{ mt: 1 }} SelectProps={{ SelectDisplayProps: { 'data-field': 'link-claim' } }}>
+          <SearchableTextField label="Claim" value={linkClaim} onChange={(e) => setLinkClaim(e.target.value)} fullWidth sx={{ mt: 1 }} SelectProps={{ SelectDisplayProps: { 'data-field': 'link-claim' } }}>
             {(claims.data?.data || []).filter((c) => !linked.has(c.id)).map((c) => <MenuItem key={c.id} value={c.id}>{c.claimNumber}: {c.customer?.name}, {words(c.defectType).toLowerCase()}</MenuItem>)}
-          </TextField>
+          </SearchableTextField>
         </DialogContent>
         <DialogActions><Button onClick={() => setDialog(null)}>Cancel</Button><Button variant="contained" disabled={!linkClaim || busy} onClick={async () => { if (await act('/claims', 'POST', { claimId: linkClaim }, 'Claim linked')) setDialog(null) }} data-action="confirm-link">Link</Button></DialogActions>
       </Dialog>

@@ -10,6 +10,7 @@ import {
 } from '@mui/material'
 import { LookupField, NcrStatusChip, SEVERITY, dateTime, day, errorText, fmt, labelOf, newKey, pq, usd, useOptions, useAddressParams } from './shared'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const COSTS = [['costScrap', 'Scrap'], ['costRework', 'Rework'], ['costSorting', 'Sorting and inspection'], ['costOther', 'Other (freight, credit, markdown)']]
 const HOLD_TEXT = {
@@ -73,9 +74,9 @@ export function NewNcrDialog({ options, preset, onClose, onSaved }) {
             </TextField>
           </Grid>
           <Grid item xs={12} sm={4}>
-            <TextField select fullWidth size="small" label="Defect" required value={form.defectCode} onChange={(e) => set({ defectCode: e.target.value })}>
+            <SearchableTextField fullWidth size="small" label="Defect" required value={form.defectCode} onChange={(e) => set({ defectCode: e.target.value })}>
               {options.defectCodes.map((s) => <MenuItem key={s.value} value={s.value}>{s.label}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           </Grid>
           <Grid item xs={12} sm={4}>
             <TextField select fullWidth size="small" label="Severity" value={form.severity} onChange={(e) => set({ severity: e.target.value })}>
@@ -90,10 +91,10 @@ export function NewNcrDialog({ options, preset, onClose, onSaved }) {
           </Grid>
           <Grid item xs={12} sm={6}><LookupField type="job" label="Job" value={job} onChange={(j) => { setJob(j); if (j?.workCenterId && !form.workCenterId) set({ workCenterId: j.workCenterId }) }} /></Grid>
           <Grid item xs={12} sm={6}>
-            <TextField select fullWidth size="small" label="Work center" value={form.workCenterId} onChange={(e) => set({ workCenterId: e.target.value })}>
+            <SearchableTextField fullWidth size="small" label="Work center" value={form.workCenterId} onChange={(e) => set({ workCenterId: e.target.value })}>
               <MenuItem value="">None</MenuItem>
               {options.workCenters.map((w) => <MenuItem key={w.id} value={w.id}>{w.code} · {w.name}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           </Grid>
           <Grid item xs={12} sm={6}><LookupField type="coil" label="Stock item (tag number)" value={coil} onChange={setCoil} /></Grid>
           <Grid item xs={12} sm={6}>
@@ -288,7 +289,7 @@ function NcrDialog({ id, options, onClose, onChanged }) {
                   <Grid container spacing={2}>
                     <Grid item xs={12}><TextField fullWidth size="small" required label="What is wrong" value={form.title} onChange={(e) => set({ title: e.target.value })} /></Grid>
                     <Grid item xs={12}><TextField fullWidth size="small" multiline minRows={2} label="Details" value={form.description} onChange={(e) => set({ description: e.target.value })} /></Grid>
-                    <Grid item xs={6} md={3}><TextField select fullWidth size="small" label="Defect" value={form.defectCode} onChange={(e) => set({ defectCode: e.target.value })}>{options.defectCodes.map((s) => <MenuItem key={s.value} value={s.value}>{s.label}</MenuItem>)}</TextField></Grid>
+                    <Grid item xs={6} md={3}><SearchableTextField fullWidth size="small" label="Defect" value={form.defectCode} onChange={(e) => set({ defectCode: e.target.value })}>{options.defectCodes.map((s) => <MenuItem key={s.value} value={s.value}>{s.label}</MenuItem>)}</SearchableTextField></Grid>
                     <Grid item xs={6} md={3}><TextField select fullWidth size="small" label="Severity" value={form.severity} onChange={(e) => set({ severity: e.target.value })}>{options.severities.map((s) => <MenuItem key={s} value={s}>{SEVERITY[s][0]}</MenuItem>)}</TextField></Grid>
                     <Grid item xs={6} md={3}><TextField fullWidth size="small" type="number" label="Quantity affected" value={form.qtyAffected} onChange={(e) => set({ qtyAffected: e.target.value })} /></Grid>
                     <Grid item xs={6} md={3}><TextField fullWidth size="small" label="CAR number" value={form.carReference} onChange={(e) => set({ carReference: e.target.value })} /></Grid>
@@ -386,14 +387,14 @@ export default function NCRManagement() {
           <MenuItem value="">Anywhere</MenuItem>
           {(options?.sources || []).map((s) => <MenuItem key={s.value} value={s.value}>{s.label}</MenuItem>)}
         </TextField>
-        <TextField select size="small" label="Defect" value={filter.defectCode} onChange={(e) => setFilter({ defectCode: e.target.value })} sx={{ width: 240 }}>
+        <SearchableTextField size="small" label="Defect" value={filter.defectCode} onChange={(e) => setFilter({ defectCode: e.target.value })} sx={{ width: 240 }}>
           <MenuItem value="">Any defect</MenuItem>
           {(options?.defectCodes || []).map((s) => <MenuItem key={s.value} value={s.value}>{s.label}</MenuItem>)}
-        </TextField>
-        <TextField select size="small" label="Work center" value={options ? filter.workCenterId : ''} onChange={(e) => setFilter({ workCenterId: e.target.value })} sx={{ width: 240 }}>
+        </SearchableTextField>
+        <SearchableTextField size="small" label="Work center" value={options ? filter.workCenterId : ''} onChange={(e) => setFilter({ workCenterId: e.target.value })} sx={{ width: 240 }}>
           <MenuItem value="">Any work center</MenuItem>
           {(options?.workCenters || []).map((w) => <MenuItem key={w.id} value={w.id}>{w.code} · {w.name}</MenuItem>)}
-        </TextField>
+        </SearchableTextField>
       </Stack>
 
       <Paper variant="outlined">

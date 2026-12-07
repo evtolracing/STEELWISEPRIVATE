@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react'
 import { Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import client from '../../api/client'
+import { SearchableTextField } from '../common/SearchableSelect'
 
 export default function PutOnMachineDialog({ job, mode = 'machine', open, onClose, onSaved }) {
   const [data, setData] = useState(null)
@@ -61,9 +62,9 @@ export default function PutOnMachineDialog({ job, mode = 'machine', open, onClos
             </Typography>
             {mode === 'machine' && (
               machines.length ? (
-                <TextField select size="small" label="Machine" value={machine} onChange={(e) => setMachine(e.target.value)} disabled={!data.mayChange} inputProps={{ 'data-testid': 'put-on-machine-pick' }}>
+                <SearchableTextField size="small" label="Machine" value={machine} onChange={(e) => setMachine(e.target.value)} disabled={!data.mayChange} inputProps={{ 'data-testid': 'put-on-machine-pick' }}>
                   {machines.map((m) => <MenuItem key={m.id} value={m.id}>{m.name} · {m.stepsWaiting} {m.stepsWaiting === 1 ? 'step' : 'steps'} waiting</MenuItem>)}
-                </TextField>
+                </SearchableTextField>
               ) : <Alert severity="warning">No machine at this job's branch does this kind of work. Use Change plan to change the step.</Alert>
             )}
             <TextField size="small" label="Why?" value={reason} onChange={(e) => setReason(e.target.value)} required disabled={!data.mayChange}

@@ -52,6 +52,7 @@ import {
   TOLERANCE_CLASS, MATERIAL_MODIFIERS, THICKNESS_BANDS,
   estimateRecipeTime, formatMinutes,
 } from '../../services/processingRecipesApi'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 // ─── CONSTANTS ───────────────────────────────────────────────────────────────
 
@@ -533,9 +534,9 @@ export default function RecipeEditorPage() {
                   <Grid item xs={4}>
                     <FormControl fullWidth size="small">
                       <InputLabel>Work Center</InputLabel>
-                      <Select value={formData.workCenter} label="Work Center" onChange={e => updateField('workCenter', e.target.value)}>
+                      <SearchableSelect value={formData.workCenter} label="Work Center" onChange={e => updateField('workCenter', e.target.value)}>
                         {WORK_CENTERS.map(wc => <MenuItem key={wc} value={wc}>{wc}</MenuItem>)}
-                      </Select>
+                      </SearchableSelect>
                     </FormControl>
                   </Grid>
                 </Grid>
@@ -579,7 +580,7 @@ export default function RecipeEditorPage() {
                   <Grid item xs={6}>
                     <FormControl fullWidth size="small">
                       <InputLabel>Applicable Materials</InputLabel>
-                      <Select
+                      <SearchableSelect
                         multiple value={formData.applicableMaterials || []} label="Applicable Materials"
                         onChange={e => updateField('applicableMaterials', e.target.value)}
                         renderValue={sel => sel.join(', ')}
@@ -587,7 +588,7 @@ export default function RecipeEditorPage() {
                         {Object.keys(MATERIAL_MODIFIERS).filter(k => k !== 'DEFAULT').map(g => (
                           <MenuItem key={g} value={g}>{g} (×{MATERIAL_MODIFIERS[g]})</MenuItem>
                         ))}
-                      </Select>
+                      </SearchableSelect>
                     </FormControl>
                   </Grid>
                   <Grid item xs={6}>
@@ -635,11 +636,11 @@ export default function RecipeEditorPage() {
                     <Grid item xs={6}>
                       <FormControl fullWidth size="small">
                         <InputLabel>Material Grade</InputLabel>
-                        <Select value={previewGrade} label="Material Grade" onChange={e => setPreviewGrade(e.target.value)}>
+                        <SearchableSelect value={previewGrade} label="Material Grade" onChange={e => setPreviewGrade(e.target.value)}>
                           {Object.keys(MATERIAL_MODIFIERS).filter(k => k !== 'DEFAULT').map(g => (
                             <MenuItem key={g} value={g}>{g} (×{MATERIAL_MODIFIERS[g]})</MenuItem>
                           ))}
-                        </Select>
+                        </SearchableSelect>
                       </FormControl>
                     </Grid>
                     <Grid item xs={6}>

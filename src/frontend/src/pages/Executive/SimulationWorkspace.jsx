@@ -12,6 +12,7 @@ import {
 } from '@mui/material'
 import { Add as AddIcon, Archive as ArchiveIcon, CompareArrows as CompareIcon, Delete as DeleteIcon, PlayArrow as RunIcon, Refresh as RefreshIcon, Save as SaveIcon } from '@mui/icons-material'
 import client from '../../api/client'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const errorText = (e, fallback) => e?.response?.data?.error || fallback
 const usd0 = (n) => `$${Math.round(Number(n) || 0).toLocaleString('en-US')}`
@@ -63,21 +64,21 @@ function Lever({ change, options, onChange, onRemove, index }) {
         <Typography variant="subtitle2" sx={{ minWidth: 170 }}>{index + 1}. {LEVERS[change.type].label}</Typography>
         {change.type === 'DEMAND' && (
           <>
-            <TextField select size="small" label="Category" value={change.category} onChange={set('category')} sx={{ minWidth: 220 }} SelectProps={{ SelectDisplayProps: { 'data-testid': 'lever-category' } }}>
+            <SearchableTextField size="small" label="Category" value={change.category} onChange={set('category')} sx={{ minWidth: 220 }} SelectProps={{ SelectDisplayProps: { 'data-testid': 'lever-category' } }}>
               <MenuItem value="ALL">All categories</MenuItem>
               {options.categories.map((c) => <MenuItem key={c} value={c}>{c}</MenuItem>)}
               {change.category !== 'ALL' && !options.categories.includes(change.category) && <MenuItem value={change.category}>{change.category} (no recent orders)</MenuItem>}
-            </TextField>
+            </SearchableTextField>
             {num('pct', 'Change (%)', { helperText: '-100 to 500' })}
           </>
         )}
         {change.type === 'SHIFT' && (
           <>
-            <TextField select size="small" label="Work centers" value={change.workCenterType} onChange={set('workCenterType')} sx={{ minWidth: 200 }} SelectProps={{ SelectDisplayProps: { 'data-testid': 'lever-workCenterType' } }}>
+            <SearchableTextField size="small" label="Work centers" value={change.workCenterType} onChange={set('workCenterType')} sx={{ minWidth: 200 }} SelectProps={{ SelectDisplayProps: { 'data-testid': 'lever-workCenterType' } }}>
               <MenuItem value="ALL">Every work center</MenuItem>
               {options.workCenterTypes.map((t) => <MenuItem key={t} value={t}>{t}</MenuItem>)}
               {change.workCenterType !== 'ALL' && !options.workCenterTypes.includes(change.workCenterType) && <MenuItem value={change.workCenterType}>{change.workCenterType} (none here)</MenuItem>}
-            </TextField>
+            </SearchableTextField>
             <TextField select size="small" label="Shifts" value={change.shifts} onChange={set('shifts')} sx={{ width: 170 }} SelectProps={{ SelectDisplayProps: { 'data-testid': 'lever-shifts' } }}>
               <MenuItem value={1}>Add one shift</MenuItem><MenuItem value={2}>Add two shifts</MenuItem><MenuItem value={-1}>Remove one shift</MenuItem><MenuItem value={-2}>Remove two shifts</MenuItem>
             </TextField>
@@ -86,10 +87,10 @@ function Lever({ change, options, onChange, onRemove, index }) {
         )}
         {change.type === 'MACHINE_DOWN' && (
           <>
-            <TextField select size="small" label="Machine" value={change.workCenterId} onChange={set('workCenterId')} sx={{ minWidth: 280 }} SelectProps={{ SelectDisplayProps: { 'data-testid': 'lever-workCenterId' } }}>
+            <SearchableTextField size="small" label="Machine" value={change.workCenterId} onChange={set('workCenterId')} sx={{ minWidth: 280 }} SelectProps={{ SelectDisplayProps: { 'data-testid': 'lever-workCenterId' } }}>
               {options.workCenters.map((w) => <MenuItem key={w.id} value={w.id}>{w.code} {w.name}</MenuItem>)}
               {change.workCenterId && !options.workCenters.some((w) => w.id === change.workCenterId) && <MenuItem value={change.workCenterId}>A machine no longer on file here</MenuItem>}
-            </TextField>
+            </SearchableTextField>
             {num('days', 'Working days down', { helperText: '1 to 90' })}
           </>
         )}
@@ -327,10 +328,10 @@ export default function SimulationWorkspace() {
           <Typography variant="body2" color="text.secondary">What would happen if demand, shifts, a machine, prices or lead times changed, worked out from today's open jobs, capacity, orders and stock.</Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <TextField select size="small" label="Branch" value={locationId} onChange={(e) => { setLocationId(e.target.value); setResult(null) }} sx={{ minWidth: 220 }} SelectProps={{ displayEmpty: true, SelectDisplayProps: { 'data-testid': 'sim-branch' } }} InputLabelProps={{ shrink: true }}>
+          <SearchableTextField size="small" label="Branch" value={locationId} onChange={(e) => { setLocationId(e.target.value); setResult(null) }} sx={{ minWidth: 220 }} SelectProps={{ displayEmpty: true, SelectDisplayProps: { 'data-testid': 'sim-branch' } }} InputLabelProps={{ shrink: true }}>
             <MenuItem value="">All branches</MenuItem>
             {options.branches.map((b) => <MenuItem key={b.id} value={b.id}>{b.code} {b.name}</MenuItem>)}
-          </TextField>
+          </SearchableTextField>
           <TextField select size="small" label="Horizon" value={horizonDays} onChange={(e) => { setHorizonDays(Number(e.target.value)); setResult(null) }} sx={{ width: 130 }} SelectProps={{ SelectDisplayProps: { 'data-testid': 'sim-horizon' } }}>
             {options.horizons.map((h) => <MenuItem key={h} value={h}>{h} days</MenuItem>)}
           </TextField>

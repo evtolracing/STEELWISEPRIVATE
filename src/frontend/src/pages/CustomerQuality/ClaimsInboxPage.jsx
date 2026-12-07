@@ -15,6 +15,7 @@ import { Inbox as ClaimsIcon, Refresh as RefreshIcon, Add as AddIcon, Close as C
 import { uploadDocument, getEntityDocuments, deleteDocument } from '../../api/documents'
 import { CQ, call, query, fmtDate, fmtDateTime, fmtQty, money, words, StatusChip, useLoad, useDebounced, useToast, PageHeader, Tiles, StatusTabs, EmptyRow, Pager, Field, ReasonDialog } from '../SQM/qualityKit'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const LIMIT = 25
 const STATUSES = ['TRIAGE', 'INVESTIGATING', 'ACCEPTED', 'REJECTED', 'CLOSED']
@@ -68,9 +69,9 @@ function NewClaimDialog({ open, options, onClose, onSaved }) {
             helperText={trace ? '' : 'Optional. Finds the customer, invoice, shipment and what shipped.'}
           />
           {trace ? <Button onClick={clearOrder}>Change order</Button> : (
-            <TextField select label="Customer" value={form.customerId} onChange={set('customerId')} fullWidth required SelectProps={{ SelectDisplayProps: { 'data-field': 'claim-customer' } }}>
+            <SearchableTextField label="Customer" value={form.customerId} onChange={set('customerId')} fullWidth required SelectProps={{ SelectDisplayProps: { 'data-field': 'claim-customer' } }}>
               {(options?.customers || []).map((c) => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
           )}
         </Stack>
         {trace && (
@@ -83,23 +84,23 @@ function NewClaimDialog({ open, options, onClose, onSaved }) {
             </Stack>
             <Grid container spacing={2}>
               <Grid item xs={12} md={4}>
-                <TextField select size="small" label="Invoice" value={form.invoiceId} onChange={set('invoiceId')} fullWidth disabled={!trace.invoices.length} helperText={trace.invoices.length ? '' : 'Not invoiced yet'}>
+                <SearchableTextField size="small" label="Invoice" value={form.invoiceId} onChange={set('invoiceId')} fullWidth disabled={!trace.invoices.length} helperText={trace.invoices.length ? '' : 'Not invoiced yet'}>
                   <MenuItem value="">Not named</MenuItem>
                   {trace.invoices.map((i) => <MenuItem key={i.id} value={i.id}>{i.invoiceNumber}</MenuItem>)}
-                </TextField>
+                </SearchableTextField>
               </Grid>
               <Grid item xs={12} md={4}>
-                <TextField select size="small" label="Shipment" value={form.shipmentId} onChange={set('shipmentId')} fullWidth disabled={!trace.shipments.length} helperText={trace.shipments.length ? '' : 'No shipment on file'}>
+                <SearchableTextField size="small" label="Shipment" value={form.shipmentId} onChange={set('shipmentId')} fullWidth disabled={!trace.shipments.length} helperText={trace.shipments.length ? '' : 'No shipment on file'}>
                   <MenuItem value="">Not named</MenuItem>
                   {trace.shipments.map((s) => <MenuItem key={s.id} value={s.id}>{s.shipmentNumber}{s.shippedAt ? `, shipped ${fmtDate(s.shippedAt)}` : ''}</MenuItem>)}
-                </TextField>
+                </SearchableTextField>
               </Grid>
               <Grid item xs={12} md={4}>
                 {trace.items.length ? (
-                  <TextField select size="small" label="Stock item that shipped" value={form.coilId} onChange={set('coilId')} fullWidth>
+                  <SearchableTextField size="small" label="Stock item that shipped" value={form.coilId} onChange={set('coilId')} fullWidth>
                     <MenuItem value="">Not known</MenuItem>
                     {trace.items.map((i) => <MenuItem key={i.id} value={i.id}>{i.coilNumber}{i.heat ? `, heat ${i.heat.heatNumber}` : ''}</MenuItem>)}
-                  </TextField>
+                  </SearchableTextField>
                 ) : <TextField size="small" label="Heat number" value={form.heatNumber} onChange={set('heatNumber')} fullWidth helperText="From the tag or the certificate, if the customer has it" inputProps={{ 'data-field': 'claim-heat' }} />}
               </Grid>
             </Grid>
@@ -323,10 +324,10 @@ function ClaimDialog({ id, options, onClose, onChanged, say }) {
                   {open && <Grid item xs={12}><TextField label="What the customer reported" value={edit.description} onChange={(e) => setEdit({ ...edit, description: e.target.value })} fullWidth multiline minRows={2} /></Grid>}
                   <Grid item xs={12}><TextField label="Investigation notes" value={edit.investigationNotes} onChange={(e) => setEdit({ ...edit, investigationNotes: e.target.value })} fullWidth multiline minRows={3} inputProps={{ 'data-field': 'investigation-notes' }} /></Grid>
                   <Grid item xs={12} md={4}>
-                    <TextField select label="Assigned to" value={edit.assignedToId} onChange={(e) => setEdit({ ...edit, assignedToId: e.target.value })} fullWidth SelectProps={{ SelectDisplayProps: { 'data-field': 'assigned-to' } }}>
+                    <SearchableTextField label="Assigned to" value={edit.assignedToId} onChange={(e) => setEdit({ ...edit, assignedToId: e.target.value })} fullWidth SelectProps={{ SelectDisplayProps: { 'data-field': 'assigned-to' } }}>
                       <MenuItem value="">Nobody</MenuItem>
                       {(options?.staff || []).map((u) => <MenuItem key={u.id} value={u.id}>{u.name}</MenuItem>)}
-                    </TextField>
+                    </SearchableTextField>
                   </Grid>
                   {open && <Grid item xs={6} md={4}><TextField label="Amount claimed (USD)" type="number" value={edit.claimedAmount} onChange={(e) => setEdit({ ...edit, claimedAmount: e.target.value })} fullWidth inputProps={{ min: 0, step: '0.01', 'data-field': 'edit-claimed' }} /></Grid>}
                   {open && (

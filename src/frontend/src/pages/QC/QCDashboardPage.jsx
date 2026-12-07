@@ -46,6 +46,7 @@ import { useNavigate } from 'react-router-dom'
 import { getQCQueue, getQCStats, getInspections, createInspection, getInspectors } from '../../api/qc'
 import { isOpenInspection, openInspectionOf, inspectionStatusLabel } from './qcRules'
 import JobFacility from '../../components/jobs/JobFacility'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const statusColors = {
   PENDING: 'default',
@@ -265,8 +266,7 @@ export default function QCDashboardPage() {
               )}
               <Divider sx={{ my: 2 }} />
 
-              <TextField
-                select
+              <SearchableTextField
                 fullWidth
                 label="Assign Inspector"
                 value={selectedInspector}
@@ -280,7 +280,7 @@ export default function QCDashboardPage() {
                     {op.firstName} {op.lastName} ({op.employeeCode})
                   </MenuItem>
                 ))}
-              </TextField>
+              </SearchableTextField>
 
               <TextField
                 fullWidth

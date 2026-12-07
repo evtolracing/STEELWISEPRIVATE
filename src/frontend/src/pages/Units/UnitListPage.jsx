@@ -14,6 +14,7 @@ import { StatusChip } from '../../components/common'
 import { InventoryUpload } from '../../components/inventory'
 import { bulkUploadInventory } from '../../api/inventory'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const PAGE = 25
 const STATUSES = [
@@ -110,10 +111,10 @@ export default function UnitListPage() {
               <MenuItem value="">All statuses</MenuItem>
               {STATUSES.map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
             </TextField>
-            <TextField select label="Grade" size="small" value={filters.gradeId} onChange={setFilter('gradeId')} sx={{ minWidth: 160 }}>
+            <SearchableTextField label="Grade" size="small" value={filters.gradeId} onChange={setFilter('gradeId')} sx={{ minWidth: 160 }}>
               <MenuItem value="">All grades</MenuItem>
               {grades.map((g) => <MenuItem key={g.id} value={g.id}>{g.code}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
             {noCost !== null && (
               <TextField select label="Cost" size="small" value={filters.cost} onChange={setFilter('cost')} sx={{ minWidth: 250 }} data-testid="cost-filter">
                 <MenuItem value="">Any cost</MenuItem>

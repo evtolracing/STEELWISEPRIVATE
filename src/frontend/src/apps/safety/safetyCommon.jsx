@@ -9,6 +9,7 @@ import {
   TextField, Typography,
 } from '@mui/material'
 import client from '../../api/client'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 // ── API ─────────────────────────────────────────────────────────────────────────────────────────
 const newKey = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `${Date.now()}-${Math.round(performance.now() * 1000)}`)
@@ -119,29 +120,29 @@ export function Notice({ error, notice, onClose }) {
 // ── Fields ──────────────────────────────────────────────────────────────────────────────────────
 export function BranchField({ lookups, value, onChange, label: l = 'Branch', allowAll, allLabel = 'All my branches', ...rest }) {
   return (
-    <TextField select size="small" label={l} value={value || ''} onChange={(e) => onChange(e.target.value)} {...rest}>
+    <SearchableTextField size="small" label={l} value={value || ''} onChange={(e) => onChange(e.target.value)} {...rest}>
       {allowAll && <MenuItem value="">{allLabel}</MenuItem>}
       {(lookups?.branches || []).map((b) => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
-    </TextField>
+    </SearchableTextField>
   )
 }
 export function PersonField({ lookups, value, onChange, label: l = 'Person', branchId, allowNone, ...rest }) {
   const people = [...(lookups?.people || [])].sort((a, b) => (branchId ? (b.homeLocationId === branchId) - (a.homeLocationId === branchId) : 0) || a.name.localeCompare(b.name))
   return (
-    <TextField select size="small" label={l} value={value || ''} onChange={(e) => onChange(e.target.value)} {...rest}>
+    <SearchableTextField size="small" label={l} value={value || ''} onChange={(e) => onChange(e.target.value)} {...rest}>
       {allowNone && <MenuItem value="">Anyone</MenuItem>}
       {people.map((p) => <MenuItem key={p.id} value={p.id}>{p.name}{p.title ? `, ${p.title}` : ''}</MenuItem>)}
-    </TextField>
+    </SearchableTextField>
   )
 }
 export function WorkCenterField({ lookups, branchId, value, onChange, ...rest }) {
   const list = (lookups?.workCenters || []).filter((w) => !branchId || w.locationId === branchId)
   if (!list.length) return null
   return (
-    <TextField select size="small" label="Machine or work center" value={value || ''} onChange={(e) => onChange(e.target.value)} {...rest}>
+    <SearchableTextField size="small" label="Machine or work center" value={value || ''} onChange={(e) => onChange(e.target.value)} {...rest}>
       <MenuItem value="">None</MenuItem>
       {list.map((w) => <MenuItem key={w.id} value={w.id}>{w.name}</MenuItem>)}
-    </TextField>
+    </SearchableTextField>
   )
 }
 export function EnumField({ options, value, onChange, label: l, allowAll, allLabel = 'All', ...rest }) {

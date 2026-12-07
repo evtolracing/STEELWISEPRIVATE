@@ -8,10 +8,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Alert, Box, Button, Chip, CircularProgress, FormControlLabel, Grid, LinearProgress, MenuItem, Paper, Stack, Switch,
-  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Typography,
+  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography,
 } from '@mui/material'
 import { Refresh as RefreshIcon } from '@mui/icons-material'
 import client from '../../api/client'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 
 const REFRESH_SECONDS = 30
 const errorText = (e, fallback) => e?.response?.data?.error || fallback
@@ -106,9 +107,9 @@ export default function DigitalTwinViewer() {
           </Typography>
         </Box>
         <Stack direction="row" spacing={1} alignItems="center">
-          <TextField select size="small" label="Branch" value={branch?.id || ''} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 260 }} SelectProps={{ SelectDisplayProps: { 'data-testid': 'twin-branch' } }} disabled={!data?.branches?.length}>
+          <SearchableTextField size="small" label="Branch" value={branch?.id || ''} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 260 }} SelectProps={{ SelectDisplayProps: { 'data-testid': 'twin-branch' } }} disabled={!data?.branches?.length}>
             {(data?.branches || []).map((b) => <MenuItem key={b.id} value={b.id}>{b.code} {b.name} ({b.workCenters} work center{b.workCenters === 1 ? '' : 's'})</MenuItem>)}
-          </TextField>
+          </SearchableTextField>
           <FormControlLabel control={<Switch checked={live} onChange={(e) => setLive(e.target.checked)} inputProps={{ 'data-testid': 'twin-live' }} />} label="Live" />
           <Button variant="outlined" startIcon={<RefreshIcon />} onClick={() => load()} disabled={loading} data-testid="twin-refresh">Refresh</Button>
         </Stack>

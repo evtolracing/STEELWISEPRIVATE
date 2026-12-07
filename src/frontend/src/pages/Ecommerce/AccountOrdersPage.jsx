@@ -23,6 +23,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { listAccountOrders, exportOrdersCSV } from '../../services/customerAccountApi'
 import useEnterpriseAccount from '../../hooks/useEnterpriseAccount'
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 const STATUS_CFG = {
   NEEDS_REVIEW:  { color: 'warning',   icon: <RateReview fontSize="inherit" />,   label: 'Needs Review' },
@@ -156,10 +157,10 @@ export default function AccountOrdersPage() {
             <Grid item xs={12} sm={3}>
               <FormControl fullWidth size="small">
                 <InputLabel>Branch</InputLabel>
-                <Select value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)} label="Branch">
+                <SearchableSelect value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)} label="Branch">
                   <MenuItem value="">All Branches</MenuItem>
                   {branches.map(b => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
-                </Select>
+                </SearchableSelect>
               </FormControl>
             </Grid>
             <Grid item xs={12} sm={3}>

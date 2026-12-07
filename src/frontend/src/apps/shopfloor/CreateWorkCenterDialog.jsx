@@ -13,7 +13,6 @@ import {
   TextField,
   FormControl,
   InputLabel,
-  Select,
   MenuItem,
   Grid,
   Typography,
@@ -36,6 +35,7 @@ import {
   Factory as FactoryIcon,
 } from '@mui/icons-material'
 import { ICON_MAP } from './iconMap'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 export default function CreateWorkCenterDialog({
   open,
@@ -202,7 +202,7 @@ export default function CreateWorkCenterDialog({
           <Grid item xs={12}>
             <FormControl fullWidth required>
               <InputLabel>Work Center Type</InputLabel>
-              <Select
+              <SearchableSelect
                 value={form.workCenterType}
                 label="Work Center Type"
                 onChange={handleChange('workCenterType')}
@@ -231,7 +231,7 @@ export default function CreateWorkCenterDialog({
                       </MenuItem>
                     )
                   })}
-              </Select>
+              </SearchableSelect>
             </FormControl>
           </Grid>
 
@@ -265,7 +265,7 @@ export default function CreateWorkCenterDialog({
           <Grid item xs={12} sm={6}>
             <FormControl fullWidth required>
               <InputLabel>Location</InputLabel>
-              <Select
+              <SearchableSelect
                 value={form.locationId}
                 label="Location"
                 onChange={handleChange('locationId')}
@@ -275,7 +275,7 @@ export default function CreateWorkCenterDialog({
                     {loc.name} ({loc.id})
                   </MenuItem>
                 ))}
-              </Select>
+              </SearchableSelect>
             </FormControl>
           </Grid>
 
@@ -283,7 +283,7 @@ export default function CreateWorkCenterDialog({
           <Grid item xs={12} sm={6}>
             <FormControl fullWidth>
               <InputLabel>Division</InputLabel>
-              <Select
+              <SearchableSelect
                 value={form.division}
                 label="Division"
                 onChange={handleChange('division')}
@@ -303,7 +303,7 @@ export default function CreateWorkCenterDialog({
                     </Stack>
                   </MenuItem>
                 ))}
-              </Select>
+              </SearchableSelect>
             </FormControl>
           </Grid>
 

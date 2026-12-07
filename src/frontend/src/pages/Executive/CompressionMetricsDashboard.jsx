@@ -88,6 +88,7 @@ import {
   slaColor,
 } from '../../services/compressionMetricsApi';
 import { activateOnKey } from '../../utils/activateOnKey'
+import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 // ─── STAGE ICONS ─────────────────────────────────────────────────────────────
 
@@ -264,24 +265,24 @@ const CompressionMetricsDashboard = () => {
           <FilterList color="action" />
           <FormControl size="small" sx={{ minWidth: 130 }}>
             <InputLabel>Branch</InputLabel>
-            <Select value={branchId} label="Branch" onChange={e => setBranchId(e.target.value)}>
+            <SearchableSelect value={branchId} label="Branch" onChange={e => setBranchId(e.target.value)}>
               <MenuItem value="">All Branches</MenuItem>
               {filterOptions.branches.map(b => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
-            </Select>
+            </SearchableSelect>
           </FormControl>
           <FormControl size="small" sx={{ minWidth: 120 }}>
             <InputLabel>Division</InputLabel>
-            <Select value={division} label="Division" onChange={e => setDivision(e.target.value)}>
+            <SearchableSelect value={division} label="Division" onChange={e => setDivision(e.target.value)}>
               <MenuItem value="">All Divisions</MenuItem>
               {filterOptions.divisions.map(d => <MenuItem key={d} value={d}>{d}</MenuItem>)}
-            </Select>
+            </SearchableSelect>
           </FormControl>
           <FormControl size="small" sx={{ minWidth: 130 }}>
             <InputLabel>CSR</InputLabel>
-            <Select value={csrId} label="CSR" onChange={e => setCsrId(e.target.value)}>
+            <SearchableSelect value={csrId} label="CSR" onChange={e => setCsrId(e.target.value)}>
               <MenuItem value="">All CSRs</MenuItem>
               {filterOptions.csrs.map(c => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
-            </Select>
+            </SearchableSelect>
           </FormControl>
           <FormControl size="small" sx={{ minWidth: 130 }}>
             <InputLabel>Time Range</InputLabel>

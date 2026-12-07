@@ -10,6 +10,7 @@ import { AIProviderService } from '../services/ai/AIProviderService.js';
 import { JOB_NUMBER_PATTERN } from '../lib/jobNumbers.js';
 import { rebalance } from '../lib/queueMoves.js';
 import { expediteJobTx } from '../lib/jobPriority.js';
+import { jobCustomerName } from '../lib/jobCustomer.js';
 
 const router = Router();
 const aiService = new AIProviderService();
@@ -155,7 +156,7 @@ router.get('/', async (req, res) => {
 
     activeJobs.forEach(job => {
       const hrsLeft = hoursFromNow(job.scheduledEnd || job.dueDate);
-      const customer = job.order?.buyer?.name || 'Unknown';
+      const customer = jobCustomerName(job);
       const entry = {
         id: job.jobNumber,
         customer,
@@ -250,7 +251,7 @@ router.get('/', async (req, res) => {
         time: formatTimeSince(j.scheduledEnd),
         type: 'OVERDUE',
         icon: '🔴',
-        title: `${j.jobNumber} overdue - ${j.order?.buyer?.name || 'Unknown'}`,
+        title: `${j.jobNumber} overdue - ${jobCustomerName(j)}`,
         eta: `${Math.abs(hoursFromNow(j.scheduledEnd))}h late`,
         severity: 'error',
       });

@@ -89,6 +89,8 @@ try {
   const rebalance = recs.find((r) => r.title === `Rebalance ${busy.code} bottleneck`);
   check('Ops Cockpit answers the scheduler', cockpit.status === 200, cockpit.status);
   check('Ops Cockpit recommends moving work off the busy saw to the idle saw', rebalance && rebalance.action.startsWith(`Move jobs to ${idle.code}`), JSON.stringify(recs.map((r) => r.title)));
+  // D-062: a job with no order used to show its customer as "Unknown" on the risk list and in the recommendations.
+  check('Ops Cockpit never names a customer "Unknown"', !/Unknown/.test(JSON.stringify([cockpit.body?.promiseRisk, recs.map((r) => r.title), cockpit.body?.exceptions])), JSON.stringify(cockpit.body?.promiseRisk || {}).match(/.{0,40}Unknown.{0,20}/)?.[0]);
   const runRow = (cockpit.body?.workCenterUtilization || []).find((w) => w.id === running.code);
   check('a saw with a step being cut shows one step running', runRow && runRow.stepsRunning === 1, JSON.stringify(runRow));
   const busyRow = (cockpit.body?.workCenterUtilization || []).find((w) => w.id === busy.code);

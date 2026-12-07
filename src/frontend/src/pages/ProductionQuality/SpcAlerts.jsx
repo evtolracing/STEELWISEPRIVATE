@@ -10,6 +10,7 @@ import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, ToggleButton, ToggleButtonGroup, Typography,
 } from '@mui/material'
 import { NewNcrDialog } from './NCRManagement'
+import { SearchableTextField } from '../../components/common/SearchableSelect'
 import { dateTime, day, errorText, fmt, newKey, pq } from './shared'
 
 const STATUS = { OPEN: ['Waiting', 'error'], ACKNOWLEDGED: ['Acknowledged', 'warning'], ACTIONED: ['Answered', 'success'] }
@@ -154,9 +155,9 @@ function WorkOrderDialog({ alert, onClose, onDone }) {
           <Alert severity="warning">No asset is registered for {alert.workCenter?.code || 'this machine'}. Add it under Maintenance, Assets, then raise the work order here.</Alert>
         ) : (
           <Stack spacing={2} sx={{ pt: 0.5 }}>
-            <TextField select fullWidth size="small" required label="Asset" value={assetId} onChange={(e) => setAssetId(e.target.value)}>
+            <SearchableTextField fullWidth size="small" required label="Asset" value={assetId} onChange={(e) => setAssetId(e.target.value)}>
               {alert.assets.map((a) => <MenuItem key={a.id} value={a.id}>{a.assetNumber} · {a.name}</MenuItem>)}
-            </TextField>
+            </SearchableTextField>
             <TextField select fullWidth size="small" label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)}>
               {[['EMERGENCY', 'Emergency: now'], ['HIGH', 'High: same day'], ['NORMAL', 'Normal: within 3 days'], ['LOW', 'Low: within a week']].map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
             </TextField>

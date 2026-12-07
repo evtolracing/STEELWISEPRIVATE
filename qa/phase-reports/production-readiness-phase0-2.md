@@ -110,12 +110,25 @@ The owner applies them. Copies with a short README are in the project files unde
 
 - **Phase 1, the live system.** Backup restore test (E-015), applying the database updates and the limited database role (Y-008, W-014, G-011), alerts and the scheduled run (B-019). The owner's, by rule. NOT VERIFIED from here.
 - **Cost of the live stock that has none.** The filter now lists it; someone has to enter the figures. How many items that is on the live system is NOT VERIFIED. On the QA data the executive cockpit shows the effect: margin is given only for sales whose stock has a cost, and it says how much that covers.
-- **Production cost (L-026).** Material and scrap are costed. Labor, machine time and overhead need rates from the owner; none was invented.
+- **Production cost (L-026).** Material and scrap are costed. Labor is costed at the rate on file, or at a standard shop rate where none is on file, and is then marked as an estimate (see the addendum). The owner's own rates and overhead are still open.
 - **Test reach (B-016).** Measured, not finished: see the figures above. The routes still without a success-path test are listed by `node qa/tools/exercised.mjs` and `qa/enterprise-excellence/.discovery.json`.
-- **The counter workflow engine under `/api/pos`** (58 routes, sessions kept in server memory, about 9,000 lines). No screen calls it: the Counter screen uses `/api/pos/quick-sale`. Ten test suites exercise it, so retiring it is a pull request of its own and the owner's call.
 - **The permission "Plan an order and mark it for packaging" (orders:plan).** It guarded only two Order Hub routes, which now answer 410. Taking it out of the catalog is a new catalog version with a database update for the built-in roles. Pull request 96 already carries the next catalog version, so it is left for that one. Until then the permission shows in the Roles grid and guards nothing live.
 - **Tables nothing uses** (B-017, G-003). Removing them is a destructive database change and needs the owner's approval.
 - **Real providers, real printers, the hosted site's file store.** No test called a real provider (H-005, D-011b, K-013).
+
+## Addendum, 2026-12-06 evening: the owner's three answers
+
+The owner answered the report the same day: yes to retiring the counter engine, "use industry standard for now" for the rates, and run the SQL files.
+
+1. **Counter workflow engine retired.** Every address under `/api/pos` except `/api/pos/quick-sale` answers 410 RETIRED and says where counter sales are. `src/backend/src/workflows/pos` is deleted (about 9,000 lines with the routes). Nothing in the database is removed. The simulation, the security sweep (one price in every channel), Phase 2 and Phase 5 check it.
+2. **Standard shop rates.** Where a kind of work center has no rate on file, a job's time is costed at a standard rate: saw 65, plastic saw 60, shear 75, router 95, CNC 100, plasma 110, waterjet 130, laser 140, packout 50, any other kind 75 dollars an hour. These are typical job-shop figures chosen by engineering as a starting point. They are not the owner's figures and not from a published rate card. The job page and the order closeout say when labor is an estimate. A rate entered on the Shop Floor under Manage Types replaces the standard one. No database change.
+3. **SQL files.** The owner asked for the two files to be run through his signed-in Supabase session. Both were run in the SQL Editor on the live database (project STEELWISE, branch main), in order, exactly as written. A read-only query before showed 63 updates applied and none missing. A read-only query after showed 65 applied, both of today's recorded, the two indexes present, no stock history note with the old wording, and no table without row level security.
+
+**Second full gate, on the code with the two changes above (commit 7a4260d), one unbroken run from a rebuilt database.** Every phase passed: simulation three seeds with 0 reconciliation problems; security sweep 21 sections; 785 unit tests; Phase 2 to 8 scenarios; Phase 9 screens 232 of 232; 154 screens measured with every count at or under its ceiling; Phase 9.5 ledger 158 of 158; Phase 10 277 of 277; Phase 11 enterprise run within the approved speed limits and 320 of 320 scenarios; Phase 12 68 of 68; baseline probe; 478 changing routes with 0 lacking an access rule; 0 of 287 screen calls without a route; lint and build.
+
+One check failed, in the module walk-throughs (9 of 10 suites passed): the executive cockpit logged a browser error, because its weekly chart drew a bar with a negative height for a week whose credits outweighed its invoices. The chart now draws that bar empty and keeps the figure in its title. The suite was run again on the same database, where it had failed: 7 of 7 pass. The fault was in the application before this pull request and showed with this week's dates.
+
+Test reach from this run's server logs: 346 of 478 routes that change data answered with success at least once (72 percent), and 692 of 871 routes of any kind. The totals fell because the retired engine's routes are gone.
 
 ## Directive gates
 
@@ -137,5 +150,5 @@ Readiness decision: **CONDITIONAL**. The engineering part of Phases 0 and 2 is c
 ## Next
 
 1. The owner reviews pull request 98 and says when to merge.
-2. The owner applies the two database updates, in order, after the merge.
+2. The two database updates are applied (2026-12-06, see the addendum).
 3. Phase 1 on the live system (the owner), then Phase 3: scope, training and acceptance testing with the pilot branch.

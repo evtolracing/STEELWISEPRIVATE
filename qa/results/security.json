@@ -1,6 +1,6 @@
 {
- "base": "http://localhost:3002",
- "at": "2026-12-07T00:27:53.917Z",
+ "base": "http://localhost:3011",
+ "at": "2026-12-07T00:37:21.467Z",
  "endpointsInInventory": 906,
  "endpointsSwept": 906,
  "sections": {

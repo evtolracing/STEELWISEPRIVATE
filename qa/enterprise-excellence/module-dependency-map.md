@@ -1,6 +1,6 @@
 # Module dependency map
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit fbe602a. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 7a4260d. Do not edit by hand: change the source and rerun.
 
 Two views. The first is the business flow, written by hand in the module map. The second is measured: which tables more than one module touches, and which shared code files the route files import. A change to a shared table or a shared file needs the tests of every module listed beside it.
 
@@ -67,8 +67,8 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | AuditLog | Sign-in and sessions; Users, roles and branches; Settings, tax rates and online settings; Customers; Order entry; Sales orders; Pricing and customer tiers; Counter quick sale; Stock items and stock levels; Purchase orders and supply position; Jobs, job board and schedule; Coil work orders; Quality inspections; Shipping; Returns; Partner API; AI assistant and voice; Operations cockpit and dashboards | 18 |
 | Location | Sign-in and sessions; Users, roles and branches; Staff and operators; Settings, tax rates and online settings; RFQs and quotes; Order entry; Web store; Stock items and stock levels; Receiving; Purchase orders and supply position; Interbranch transfers; Dispatch, work centers and shop-floor operations; Shipping; Operations cockpit and dashboards | 14 |
 | Order | Users, roles and branches; RFQs and quotes; Order entry; Sales orders; Counter quick sale; Web store; Purchase orders and supply position; Jobs, job board and schedule; Shipping; Returns; Partner API; Operations cockpit and dashboards | 12 |
-| Organization | Users, roles and branches; Customers; RFQs and quotes; Order entry; Counter session flow (older); Web store; Products, grades and heats; Stock items and stock levels; Purchase orders and supply position; Partner API; Operations cockpit and dashboards | 11 |
 | Job | Order entry; Web store; Customer specifications; Jobs, job board and schedule; Coil work orders; Dispatch, work centers and shop-floor operations; Planning and optimization; Quality inspections; Material tracking, packages and drop tags; Shipping; Operations cockpit and dashboards | 11 |
+| Organization | Users, roles and branches; Customers; RFQs and quotes; Order entry; Web store; Products, grades and heats; Stock items and stock levels; Purchase orders and supply position; Partner API; Operations cockpit and dashboards | 10 |
 | Coil | Sales orders; Products, grades and heats; Stock items and stock levels; Receiving; Interbranch transfers; Coil work orders; Material tracking, packages and drop tags; Shipping; Returns; Operations cockpit and dashboards | 10 |
 | Inventory | Sales orders; Web store; Stock items and stock levels; Receiving; Interbranch transfers; Coil work orders; Shipping; Returns; Operations cockpit and dashboards | 9 |
 | OrderLine | Order entry; Sales orders; Customer specifications; Purchase orders and supply position; Jobs, job board and schedule; Coil work orders; Shipping; Returns | 8 |
@@ -104,8 +104,8 @@ Two views. The first is the business flow, written by hand in the module map. Th
 
 | File | Imported by (route files) | Count |
 |---|---|---:|
-| lib/db.js | adminLocations.js, aiAssistant.js, analyticsV1.js, assets.js, auth.js, bomV1.js, coils.js, compressionMetrics.js, … | 72 |
-| lib/roleStore.js | auth.js, coils.js, customers.js, dispatchRoutes.js, dropTagRoutes.js, grades.js, heats.js, intakeOrders.js, … | 24 |
+| lib/db.js | adminLocations.js, aiAssistant.js, analyticsV1.js, assets.js, auth.js, bomV1.js, coils.js, compressionMetrics.js, … | 71 |
+| lib/roleStore.js | auth.js, coils.js, customers.js, dispatchRoutes.js, dropTagRoutes.js, grades.js, heats.js, intakeOrders.js, … | 23 |
 | lib/numbering.js | customerQuality.js, intakeOrders.js, inventory.js, invoices.js, maintenance.js, maintenanceOrders.js, orders.js, productionQuality.js, … | 19 |
 | lib/branchScope.js | adminLocations.js, auth.js, contractors.js, contractors.js, demandShaping.js, dispatchRoutes.js, documents.js, ecom.js, … | 17 |
 | lib/fieldRules.js | assets.js, contractors.js, grades.js, heats.js, maintenance.js, maintenanceOrders.js, products.js, training.js, … | 10 |

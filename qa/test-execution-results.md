@@ -1,6 +1,6 @@
 # Test execution results
 
-Generated 2026-12-07T00:09:44.094Z by `qa/tools/report.mjs` from the files in `qa/results/`. Nothing here is typed by hand.
+Generated 2026-12-07T01:43:37.514Z by `qa/tools/report.mjs` from the files in `qa/results/`. Nothing here is typed by hand.
 
 All runs were against the local QA database `steelwise_qa` (80 test branches, 280 work centers, 323 stock items, 16 test customers). No production system was touched.
 
@@ -24,11 +24,11 @@ All runs were against the local QA database `steelwise_qa` (80 test branches, 28
 | `r8-7001.json` | 7001 | 50 | 50 | 0 | 0 | 0 | 712 | 776 | 8 of 8 pass | 0 problems in 323 stock items and 59 orders |
 | `r8-7002.json` | 7002 | 50 | 50 | 0 | 0 | 0 | 708 | 771 | 8 of 8 pass | 0 problems in 323 stock items and 118 orders |
 | `r8-7003.json` | 7003 | 50 | 50 | 0 | 0 | 0 | 700 | 769 | 8 of 8 pass | 0 problems in 323 stock items and 177 orders |
-| `final-8001.json` | 8001 | 50 | 50 | 0 | 0 | 0 | 822 | 787 | 8 of 8 pass | 0 problems in 323 stock items and 59 orders |
-| `final-8002.json` | 8002 | 50 | 50 | 0 | 0 | 0 | 816 | 789 | 8 of 8 pass | 0 problems in 323 stock items and 118 orders |
-| `final-8003.json` | 8003 | 50 | 50 | 0 | 0 | 0 | 817 | 791 | 8 of 8 pass | 0 problems in 323 stock items and 177 orders |
+| `final-8001.json` | 8001 | 50 | 50 | 0 | 0 | 0 | 804 | 781 | 8 of 8 pass | 0 problems in 323 stock items and 59 orders |
+| `final-8002.json` | 8002 | 50 | 50 | 0 | 0 | 0 | 798 | 783 | 8 of 8 pass | 0 problems in 323 stock items and 118 orders |
+| `final-8003.json` | 8003 | 50 | 50 | 0 | 0 | 0 | 799 | 785 | 8 of 8 pass | 0 problems in 323 stock items and 177 orders |
 
-**Final consecutive cycles:** 3 cycles, 150 jobs: 150 passed, 0 failed, 0 blocked. 2455 API steps and 2367 checks. Seeds 8001, 8002, 8003.
+**Final consecutive cycles:** 3 cycles, 150 jobs: 150 passed, 0 failed, 0 blocked. 2401 API steps and 2349 checks. Seeds 8001, 8002, 8003.
 
 ### By category across the final cycles
 
@@ -50,13 +50,13 @@ All runs were against the local QA database `steelwise_qa` (80 test branches, 28
 ### Simultaneous-request probes (last final cycle)
 
 - Pass: 10 simultaneous orders all saved with distinct numbers. statuses 201,201,201,201,201,201,201,201,201,201; 10 distinct
-- Pass: two reservations racing for the same stock: exactly one wins. statuses 201,409; available 2640
-- Pass: two shipments racing for the same order line: exactly one is created. statuses 201,409
+- Pass: two reservations racing for the same stock: exactly one wins. statuses 409,201; available 2640
+- Pass: two shipments racing for the same order line: exactly one is created. statuses 409,201
 - Pass: one shipment dispatched three times at once: counted once. statuses 200,409,409; line shipped 3960 of 3960; on hand 6600 → 2640
 - Pass: 10 simultaneous jobs all saved with distinct numbers. statuses 201,201,201,201,201,201,201,201,201,201
 - Pass: one shipment invoiced three more times at once: billed once. statuses 409,409,409; 1 invoice(s), 3960 billed of 3960 shipped
 - Pass: three full payments at once on one invoice: taken once. statuses 201,409,409; paid 2574 of 2574
-- Pass: one return received three times at once: counted once, one credit. statuses 409,200,409; 1 credit memo(s); source coil on hand 2640 → 3630
+- Pass: one return received three times at once: counted once, one credit. statuses 200,409,409; 1 credit memo(s); source coil on hand 2640 → 3630
 
 The reconciliation also found 52 inconsistencies in the demo seed orders (created by the seed script, not by the app). Examples: SO-P1001: fully shipped but status is CONFIRMED; SO-P1003: fully shipped but status is CONFIRMED; SO-C2001 line 1: shipped 7 ≠ shipments that left 0.
 
@@ -76,23 +76,23 @@ The reconciliation also found 52 inconsistencies in the demo seed orders (create
 
 ## Security, isolation and robustness sweep
 
-Run 2026-12-07T00:06:38.520Z. 920 of 920 routes swept.
+Run 2026-12-07T00:37:21.467Z. 906 of 906 routes swept.
 
 | Check | Result | Detail |
 |---|---|---|
-| No access without signing in | Pass | 880 routes tried with no token, 0 did not refuse (40 documented public or partner routes skipped) |
+| No access without signing in | Pass | 866 routes tried with no token, 0 did not refuse (40 documented public or partner routes skipped) |
 | Partner API needs a partner token | Pass | 60 calls, 0 let in |
 | Forged and invalid sign-ins are refused | Pass | 5 cases, 0 problems |
-| Customer logins are held to the store | Pass | 855 staff routes tried as a customer, 0 not refused |
+| Customer logins are held to the store | Pass | 841 staff routes tried as a customer, 0 not refused |
 | Customers and divisions cannot see each other | Pass | 31 checks, 0 problems |
 | Staff roles and departments | Pass | 18 checks, 0 problems |
-| Read routes do not crash on bad input | Pass | 1164 reads, 0 server errors |
+| Read routes do not crash on bad input | Pass | 1140 reads, 0 server errors |
 | Core write routes reject bad input cleanly | Pass | 38 bad requests, 0 not answered with a 4xx |
 | Documents: upload, list, download, delete | Pass | 11 checks, 0 problems |
 | Web checkout uses the system price, not the browser's | Pass | 4 checks, 0 problems |
 | Platform safeguards: bounded lists, tracing, real figures, database rules | Pass | 33 checks, 0 problems |
 | Error replies do not expose internals | Pass | 0 replies exposed internal detail |
-| One customer, one price in every sales channel | Pass | 47 checks, 0 problems |
+| One customer, one price in every sales channel | Pass | 43 checks, 0 problems |
 | Order entry screen follows the order rules | Pass | 44 checks, 0 problems |
 | Stock items: lists, cost, edits, holds | Pass | 32 checks, 0 problems |
 | Credit hold: over the limit waits for a manager | Pass | 22 checks, 0 problems |
@@ -104,7 +104,7 @@ Run 2026-12-07T00:06:38.520Z. 920 of 920 routes swept.
 
 ## Screen check
 
-Run 2026-12-06T23:30:26.299Z as qa-admin@qa.test. Every route in the app's router was opened in a real browser (Chromium).
+Run 2026-12-07T01:11:48.156Z as qa-admin@qa.test. Every route in the app's router was opened in a real browser (Chromium).
 
 - Screens opened: 133
 - OK: 133
@@ -120,8 +120,8 @@ Run 2026-12-06T23:30:26.299Z as qa-admin@qa.test. Every route in the app's route
 | `GET /api/coils/:id → 404` | `/units/:id` |
 | `GET /api/work-orders/:id → 404` | `/work-orders/:id` |
 | `GET /api/qc/inspections/:id → 404` | `/qc/inspect/:id` |
-| `GET /api/jobs/:id/history → 404` | `/jobs/:id` |
 | `GET /api/jobs/:id → 404` | `/jobs/:id` |
+| `GET /api/jobs/:id/history → 404` | `/jobs/:id` |
 | `GET /api/shipments/freight/shipments/:id/quote → 404` | `/freight/comparison/:shipmentId` |
 | `GET /api/shipments/freight/shipments/:id/route → 404` | `/freight/route/:shipmentId` |
 | `GET /api/orders/intake/:id → 404` | `/orders/:id` |
@@ -132,7 +132,7 @@ Screens with an id in the address were opened with an id that does not exist, so
 
 ## Sales screens operated in a browser
 
-Run 2026-12-06T22:59:54.179Z with `qa/sim/ui-sales.cjs`: Sales Rep Mobile, Sales Dashboard, Pricing and Credit Holds were used as a clerk and as a manager, and what they showed was compared with the database.
+Run 2026-12-07T00:41:53.927Z with `qa/sim/ui-sales.cjs`: Sales Rep Mobile, Sales Dashboard, Pricing and Credit Holds were used as a clerk and as a manager, and what they showed was compared with the database.
 
 - Checks: 24
 - Failed: 0
@@ -199,7 +199,7 @@ Run 2026-11-20T11:20:49.321Z with `qa/sim/ui-inventory.cjs`: stock items, heats 
 
 ## Shop screens operated in a browser
 
-Run 2026-12-06T22:59:35.371Z with `qa/sim/ui-shop.cjs`: the job, schedule, time tracking and work order screens were used as an operator and as a manager, and what they showed was compared with the server.
+Run 2026-12-07T00:41:35.407Z with `qa/sim/ui-shop.cjs`: the job, schedule, time tracking and work order screens were used as an operator and as a manager, and what they showed was compared with the server.
 
 - Checks: 30
 - Failed: 0
@@ -239,7 +239,7 @@ Run 2026-12-06T22:59:35.371Z with `qa/sim/ui-shop.cjs`: the job, schedule, time 
 
 ## Shipping and invoice screens operated in a browser
 
-Run 2026-12-06T22:59:08.554Z with `qa/sim/ui-shipping.cjs`: a shipment was created, dispatched, delivered and cancelled as shipping staff, and a payment recorded as a manager; what the screens showed was compared with the server.
+Run 2026-12-07T00:41:09.430Z with `qa/sim/ui-shipping.cjs`: a shipment was created, dispatched, delivered and cancelled as shipping staff, and a payment recorded as a manager; what the screens showed was compared with the server.
 
 - Checks: 27
 - Failed: 0
@@ -276,7 +276,7 @@ Run 2026-12-06T22:59:08.554Z with `qa/sim/ui-shipping.cjs`: a shipment was creat
 
 ## Sample notices and invented figures checked in a browser
 
-Run 2026-12-06T22:58:52.138Z with `qa/sim/ui-experience.cjs`.
+Run 2026-12-07T00:40:55.123Z with `qa/sim/ui-experience.cjs`.
 
 - Checks: 26
 - Failed: 0

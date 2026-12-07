@@ -1,6 +1,6 @@
 # System inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit fbe602a. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 7a4260d. Do not edit by hand: change the source and rerun.
 
 Every figure here is counted from the code or measured in a test run. The module map itself (which files make a module, and its classification) is written by hand in `qa/tools/excellence-modules.mjs`.
 
@@ -10,14 +10,14 @@ Every figure here is counted from the code or measured in a test run. The module
 |---|---:|
 | Modules | 51 |
 | Server route files | 87 |
-| API routes (each address counted; two route files are mounted twice) | 928 |
-| API routes that change data | 514 |
+| API routes (each address counted; two route files are mounted twice) | 871 |
+| API routes that change data | 478 |
 | Database tables in the schema | 197 |
 | Enumerations | 96 |
 | Migrations | 65 |
 | Screens (routes in the browser) | 139 |
-| Frontend source files | 358 (81,862 lines) |
-| Server route code | 31,692 lines |
+| Frontend source files | 358 (81,876 lines) |
+| Server route code | 30,400 lines |
 | Background jobs, queues, schedules, event bus | 0 |
 | Email or text providers | 0 |
 | Outside services called | 4 (three AI providers, one voice provider) plus partner webhooks |
@@ -222,9 +222,9 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Basis:** Off the menu. Will-call screens use sample orders (X-008). Three pricing routes cannot work (B-006). 5 of 36 write routes succeed in a test
 - **Purpose:** A multi-screen counter flow with sessions, will call and its own pricing calls
 - **Screens:** 1 (1 real): /pos/retail
-- **Server:** `src/backend/src/routes/pos.js`; served at /api/pos
-- **Routes:** 57, of which 36 change data. Returned a success in a test this session: 14 of 57; of the changing routes, 7 of 36
-- **Tables:** Organization
+- **Server:** `src/backend/src/routes/pos.js`
+- **Routes:** 0
+- **Tables:** none directly in the route files (through a service, or none)
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Products, customers
 - **Feeds:** None found
@@ -856,7 +856,7 @@ Finding B-014.
 
 | File | Lines | Pieces of state (useState) |
 |---|---:|---:|
-| src/frontend/src/help/manualContent.js | 3546 | 0 |
+| src/frontend/src/help/manualContent.js | 3547 | 0 |
 | src/frontend/src/router/AppRouter.jsx | 1523 | 0 |
 | src/frontend/src/pages/Admin/StaffManagementPage.jsx | 1337 | 35 |
 | src/frontend/src/pages/OpsCockpit/OpsCockpitPage.jsx | 1093 | 14 |
@@ -877,7 +877,6 @@ Finding B-014.
 | src/frontend/src/components/MapComponent.jsx | 679 | 4 |
 | src/frontend/src/pages/Maintenance/AssetRegistry.jsx | 653 | 19 |
 | src/backend/src/routes/jobs.js | 1358 | |
-| src/backend/src/routes/pos.js | 1313 | |
 | src/backend/src/routes/safety.js | 1222 | |
 | src/backend/src/routes/productionQuality.js | 996 | |
 | src/backend/src/routes/stopWork.js | 991 | |
@@ -888,6 +887,7 @@ Finding B-014.
 | src/backend/src/routes/bomV1.js | 734 | |
 | src/backend/src/routes/operationsRoutes.js | 708 | |
 | src/backend/src/routes/intakeOrders.js | 680 | |
+| src/backend/src/routes/shipments.js | 671 | |
 
 ## Other counts from the frontend
 

@@ -78,7 +78,7 @@
   },
   "B-009": {
    "status": "VERIFIED FIXED",
-   "statusNote": "Readiness re-baseline, 2026-12-06: one stock list and one order record are in use. The second stock list can no longer be read or written (every /api/v1/inventory route answers 410 and names the real route), no screen reads it, and the Order Hub screens are deleted. The Order Hub API (contacts, RFQ, quotes and orders kept in server memory under /api/v1) is closed too: each route answers 410 RETIRED and names the real route (qa/sim/phase2-integrity.mjs, six checks). The unused tables stay in the database until the owner approves removing them (B-017); nothing reads or writes them.",
+   "statusNote": "Readiness re-baseline, 2026-12-06: one stock list and one order record are in use. The second stock list can no longer be read or written (every /api/v1/inventory route answers 410 and names the real route), no screen reads it, and the Order Hub screens are deleted. The counter workflow engine under /api/pos (a second way to make a counter sale, 58 routes, called by no screen) was retired on the owner's word of 2026-12-06: every address under /api/pos except quick-sale answers 410 RETIRED. The Order Hub API (contacts, RFQ, quotes and orders kept in server memory under /api/v1) is closed too: each route answers 410 RETIRED and names the real route (qa/sim/phase2-integrity.mjs, six checks). The unused tables stay in the database until the owner approves removing them (B-017); nothing reads or writes them.",
    "verification": "qa/sim/phase6-inventory.mjs \"410 retired, and it says where the real records are\" and \"the retired v1 stock writes change nothing\" (106 of 106 scenarios in the gate); qa/tools/api-contract.mjs --strict (screen calls with no server route: 0 of 287; it now reads the routes from the running server and is a step of the gate and of the nightly run)."
   },
   "I-012 (D-024)": {
@@ -106,9 +106,14 @@
    "statusNote": "Readiness re-baseline, 2026-12-06: the method is in place (actual cost per item; a receipt against a purchase order takes the cost of its line; every movement carries it; a movement of an item with no cost is held, never valued at zero). New on this branch: the stock list has a filter \"On hand with no cost on file\" with the count, and the item screen has Set cost, both only for the roles that may see cost. What is left is not code: someone enters the cost of the live stock that has none, which the filter now lists.",
    "verification": "qa/sim/ui-inventory.cjs (13 checks named \"cost:\"); qa/sim/security.mjs \"a sales login may not list stock by cost\", \"a manager gets stock on hand with no cost, and the true total\", \"an unknown cost filter is refused\" (the first fails when the server check is taken out)."
   },
+  "L-026": {
+   "status": "IN PROGRESS",
+   "statusNote": "Readiness re-baseline, 2026-12-06: owner's decision the same day: \"use industry standard for now\". Where a kind of work center has no hourly rate on file, a job's clocked time is costed at a standard shop rate (src/backend/src/lib/costing.js STANDARD_SHOP_RATES: saw 65, shear 75, plasma 110, laser 140 dollars an hour and so on; 75 for any other kind). The job cost and the order closeout mark that labor as an estimate and name the kinds; the job page and the closeout panel show it. A rate entered on the kind replaces the standard one at once. The standard figures are typical job-shop rates chosen by engineering, not the owner's and not from a published rate card. Still open: the owner's own rates, and overhead, which is not included.",
+   "verification": "src/backend/test/phase7Rules.test.js (rate choice and estimate flags); qa/sim/phase7-manufacturing.mjs (2 hours at the standard rate is 150 dollars and marked estimated; 120 dollars and not estimated once 60 an hour is on file)."
+  },
   "B-016": {
    "status": "IN PROGRESS",
-   "statusNote": "Readiness re-baseline, 2026-12-06: measured again from the server logs of the full gate: 353 of 514 routes that change data answered with success at least once (706 of 928 routes in all). On 2026-11-23 it was 217 of 372. The module walk-throughs (safety, people and assets, supplier, production and customer quality, executive, freight) run every night and are not yet steps of the gate, so the routes only they reach are not in this count.",
+   "statusNote": "Readiness re-baseline, 2026-12-06: measured again from the server logs of the full gate: 346 of 478 routes that change data answered with success at least once (692 of 871 routes in all). On 2026-11-23 it was 217 of 372. The module walk-throughs (safety, people and assets, supplier, production and customer quality, executive, freight) run every night and are not yet steps of the gate, so the routes only they reach are not in this count.",
    "verification": "qa/tools/exercised.mjs on the gate server logs; qa/enterprise-excellence/progress.json testReach."
   }
  }

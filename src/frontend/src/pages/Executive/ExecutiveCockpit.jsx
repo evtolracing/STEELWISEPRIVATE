@@ -73,7 +73,8 @@ function WeeklyBars({ weeks }) {
     <Box>
       <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Weekly bookings and sales, last 13 weeks">
         {weeks.map((w, i) => {
-          const hb = (w.bookings / max) * (H - 4); const hs = (w.sales / max) * (H - 4)
+          // A week whose credits outweigh its invoices nets below zero: the bar is drawn empty and the figure is in its title.
+          const hb = Math.max(0, (w.bookings / max) * (H - 4)); const hs = Math.max(0, (w.sales / max) * (H - 4))
           return (
             <g key={w.weekStart}>
               <title>{`Week of ${w.weekStart}: booked ${usd(w.bookings, false)}, invoiced ${usd(w.sales, false)}`}</title>

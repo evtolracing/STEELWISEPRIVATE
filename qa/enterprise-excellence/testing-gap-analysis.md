@@ -1,6 +1,6 @@
 # Testing gap analysis
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit fbe602a. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 7a4260d. Do not edit by hand: change the source and rerun.
 
 ## What exists
 
@@ -23,9 +23,9 @@ Measured from the server's request log during the full gate run of this session 
 
 | Measure | Count |
 |---|---:|
-| Routes that returned a success | 706 of 928 (76%) |
-| Changing routes that returned a success | 353 of 514 (69%) |
-| Routes called at all (including refusals) | 924 of 928 |
+| Routes that returned a success | 692 of 871 (79%) |
+| Changing routes that returned a success | 346 of 478 (72%) |
+| Routes called at all (including refusals) | 867 of 871 |
 | Screens operated by a browser suite (not just opened) | about 30 of 139 |
 | Screens opened without a crash | 125 of 125 that take no record id |
 
@@ -33,7 +33,6 @@ Measured from the server's request log during the full gate run of this session 
 
 | Module | Changing routes | With a success-path test | Without |
 |---|---:|---:|---:|
-| Counter session flow (older) | 36 | 7 | 29 |
 | Jobs, job board and schedule | 24 | 11 | 13 |
 | Material tracking, packages and drop tags | 33 | 20 | 13 |
 | Order hub and intake pipeline | 11 | 0 | 11 |

@@ -1,8 +1,8 @@
 # API inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit fbe602a. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 7a4260d. Do not edit by hand: change the source and rerun.
 
-928 routes in 87 route files, served at 89 mount points. 514 change data.
+871 routes in 87 route files, served at 89 mount points. 478 change data.
 
 ## What the columns mean
 
@@ -15,11 +15,11 @@ Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit fbe602a. Do not
 
 | Measure | Count |
 |---|---:|
-| Routes that returned a success in a test | 706 of 928 |
-| Changing routes that returned a success in a test | 353 of 514 |
+| Routes that returned a success in a test | 692 of 871 |
+| Changing routes that returned a success in a test | 346 of 478 |
 | Changing handlers with two or more database writes and no transaction | 27 |
 | Read routes with a list query that has no row limit | 87 |
-| Handlers with no try/catch of their own | 455 (many use a shared wrapper) |
+| Handlers with no try/catch of their own | 451 (many use a shared wrapper) |
 | Routes that use raw SQL | 13 |
 | Calls the screens make that have no server route | 0 |
 
@@ -795,70 +795,6 @@ Mounted at /api/pos/quick-sale. Tables: Product, Order, Invoice, Payment, Materi
 | `POST /api/pos/quick-sale/:saleId/void` | yes | 1 |  |  |  |  |
 | `POST /api/pos/quick-sale/email-receipt` |  |  |  |  |  |  |
 | `POST /api/pos/quick-sale/sms-receipt` |  |  |  |  |  |  |
-
-### pos.js (57 routes, 1313 lines)
-
-Mounted at /api/pos. Tables: Organization.
-
-| Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
-|---|:-:|---:|:-:|:-:|:-:|---|
-| `GET /api/pos/workflow/definition` | yes |  |  |  |  |  |
-| `GET /api/pos/flows` | yes |  |  |  |  |  |
-| `GET /api/pos/flows/:flowId` |  |  |  |  |  |  |
-| `GET /api/pos/flows/:flowId/screens` |  |  |  |  |  |  |
-| `GET /api/pos/flows/:flowId/screens/:screenId` |  |  |  |  |  |  |
-| `GET /api/pos/components` | yes |  |  |  |  |  |
-| `GET /api/pos/validation-rules` | yes |  |  |  |  |  |
-| `GET /api/pos/validation/rules` | yes |  |  |  |  |  |
-| `POST /api/pos/validation/field` |  |  |  |  |  |  |
-| `POST /api/pos/validation/entity` |  |  |  |  |  |  |
-| `POST /api/pos/validation/business-rules` |  |  |  |  |  |  |
-| `POST /api/pos/validation/screen` |  |  |  |  |  |  |
-| `POST /api/pos/validation/order` |  |  |  |  |  |  |
-| `POST /api/pos/validation/quick-sale` |  |  |  |  |  |  |
-| `POST /api/pos/validation/will-call` |  |  |  |  |  |  |
-| `POST /api/pos/pricing/session` |  |  |  |  |  |  |
-| `POST /api/pos/pricing/line` |  |  |  |  |  |  |
-| `DELETE /api/pos/pricing/line/:lineNumber` |  |  |  |  |  |  |
-| `POST /api/pos/pricing/discount/preview` |  |  |  |  |  |  |
-| `POST /api/pos/pricing/discount/apply` |  |  |  |  |  |  |
-| `POST /api/pos/pricing/refresh` |  |  |  |  |  |  |
-| `GET /api/pos/pricing/:sessionId` |  |  |  |  |  |  |
-| `POST /api/pos/pricing/estimate` | yes |  |  |  |  |  |
-| `POST /api/pos/pricing/margin/validate` |  |  |  |  |  |  |
-| `POST /api/pos/pricing/processing` |  |  |  |  |  |  |
-| `POST /api/pos/pricing/quantity-breaks` |  |  |  |  |  |  |
-| `GET /api/pos/sessions/:sessionId/screen` |  |  |  |  |  |  |
-| `GET /api/pos/sessions/:sessionId/screen/validate` |  |  |  |  |  |  |
-| `POST /api/pos/sessions/:sessionId/screen/next` |  |  |  |  |  |  |
-| `POST /api/pos/sessions/:sessionId/screen/previous` |  |  |  |  |  |  |
-| `GET /api/pos/sessions/:sessionId/progress` |  |  |  |  |  |  |
-| `POST /api/pos/sessions` | yes |  |  |  |  |  |
-| `GET /api/pos/sessions` | yes |  |  |  |  |  |
-| `GET /api/pos/sessions/:sessionId` |  |  |  |  |  |  |
-| `DELETE /api/pos/sessions/:sessionId` |  |  |  |  |  |  |
-| `POST /api/pos/sessions/:sessionId/suspend` |  |  |  |  |  |  |
-| `POST /api/pos/sessions/:sessionId/transition` | yes |  |  |  |  |  |
-| `GET /api/pos/sessions/:sessionId/actions` |  |  |  |  |  |  |
-| `GET /api/pos/sessions/:sessionId/customers/search` |  |  |  |  |  |  |
-| `POST /api/pos/sessions/:sessionId/customers/select` | yes |  |  |  |  |  |
-| `POST /api/pos/sessions/:sessionId/customers` |  |  |  |  |  |  |
-| `POST /api/pos/division-flow` |  |  |  |  |  |  |
-| `GET /api/pos/divisions/:divisionId/ship-tos` |  |  |  |  |  |  |
-| `POST /api/pos/sessions/:sessionId/division` |  |  |  |  |  |  |
-| `GET /api/pos/sessions/:sessionId/tax-jurisdiction` |  |  |  |  |  |  |
-| `GET /api/pos/sessions/:sessionId/products/search` |  |  |  |  |  |  |
-| `GET /api/pos/sessions/:sessionId/products/:productId` |  |  |  |  |  |  |
-| `POST /api/pos/sessions/:sessionId/products/add` | yes |  |  |  |  |  |
-| `POST /api/pos/sessions/:sessionId/products/add-processed` |  |  |  |  |  |  |
-| `PUT /api/pos/sessions/:sessionId/lines/:lineId` |  |  |  |  |  |  |
-| `DELETE /api/pos/sessions/:sessionId/lines/:lineId` |  |  |  |  |  |  |
-| `POST /api/pos/sessions/:sessionId/pricing/discount` | yes |  |  |  |  |  |
-| `DELETE /api/pos/sessions/:sessionId/pricing/discount/:discountId` |  |  |  |  |  |  |
-| `POST /api/pos/sessions/:sessionId/pricing/discount/:discountId/approve` |  |  |  |  |  |  |
-| `POST /api/pos/sessions/:sessionId/pricing/calculate` | yes |  |  |  |  |  |
-| `POST /api/pos/sessions/:sessionId/pricing/recalculate` |  |  |  |  |  |  |
-| `GET /api/pos/sessions/:sessionId/pricing` | yes |  |  |  |  |  |
 
 ### ai.js (9 routes, 335 lines)
 

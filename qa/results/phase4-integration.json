@@ -1,9 +1,9 @@
 {
- "at": "2026-12-07T00:30:07.217Z",
- "base": "http://localhost:3002",
+ "at": "2026-12-07T00:38:29.364Z",
+ "base": "http://localhost:3011",
  "scenarios": 66,
- "passed": 65,
- "checks": 548,
+ "passed": 66,
+ "checks": 558,
  "groups": {
   "Internal API contracts and validation": {
    "scenarios": 11,
@@ -32,8 +32,8 @@
   },
   "Security, isolation and recovery": {
    "scenarios": 11,
-   "passed": 10,
-   "checks": 106
+   "passed": 11,
+   "checks": 116
   }
  },
  "results": [
@@ -171,7 +171,7 @@
     }
    ],
    "pass": true,
-   "ms": 178
+   "ms": 189
   },
   {
    "group": "Internal API contracts and validation",
@@ -206,7 +206,7 @@
      "ok": true
     },
     {
-     "what": "and is less than half the size (41609 against 98380 bytes)",
+     "what": "and is less than half the size (41766 against 98532 bytes)",
      "ok": true
     },
     {
@@ -223,7 +223,7 @@
     }
    ],
    "pass": true,
-   "ms": 154
+   "ms": 145
   },
   {
    "group": "Internal API contracts and validation",
@@ -303,7 +303,7 @@
     }
    ],
    "pass": true,
-   "ms": 160
+   "ms": 143
   },
   {
    "group": "Internal API contracts and validation",
@@ -327,7 +327,7 @@
     }
    ],
    "pass": true,
-   "ms": 76
+   "ms": 81
   },
   {
    "group": "Internal API contracts and validation",
@@ -379,7 +379,7 @@
     }
    ],
    "pass": true,
-   "ms": 47
+   "ms": 35
   },
   {
    "group": "Internal API contracts and validation",
@@ -447,7 +447,7 @@
     }
    ],
    "pass": true,
-   "ms": 213
+   "ms": 140
   },
   {
    "group": "Internal API contracts and validation",
@@ -487,7 +487,7 @@
     }
    ],
    "pass": true,
-   "ms": 59
+   "ms": 42
   },
   {
    "group": "Internal API contracts and validation",
@@ -507,7 +507,7 @@
     }
    ],
    "pass": true,
-   "ms": 30
+   "ms": 22
   },
   {
    "group": "Internal API contracts and validation",
@@ -555,7 +555,7 @@
     }
    ],
    "pass": true,
-   "ms": 182
+   "ms": 189
   },
   {
    "group": "Internal API contracts and validation",
@@ -663,7 +663,7 @@
     }
    ],
    "pass": true,
-   "ms": 102
+   "ms": 75
   },
   {
    "group": "Internal API contracts and validation",
@@ -687,7 +687,7 @@
     }
    ],
    "pass": true,
-   "ms": 43
+   "ms": 35
   },
   {
    "group": "Cross-module workflow communication",
@@ -755,7 +755,7 @@
     }
    ],
    "pass": true,
-   "ms": 214
+   "ms": 167
   },
   {
    "group": "Cross-module workflow communication",
@@ -787,7 +787,7 @@
     }
    ],
    "pass": true,
-   "ms": 104
+   "ms": 84
   },
   {
    "group": "Cross-module workflow communication",
@@ -843,7 +843,7 @@
     }
    ],
    "pass": true,
-   "ms": 201
+   "ms": 155
   },
   {
    "group": "Cross-module workflow communication",
@@ -895,7 +895,7 @@
     }
    ],
    "pass": true,
-   "ms": 206
+   "ms": 167
   },
   {
    "group": "Cross-module workflow communication",
@@ -955,7 +955,7 @@
     }
    ],
    "pass": true,
-   "ms": 129
+   "ms": 133
   },
   {
    "group": "Cross-module workflow communication",
@@ -983,7 +983,7 @@
     }
    ],
    "pass": true,
-   "ms": 151
+   "ms": 171
   },
   {
    "group": "Cross-module workflow communication",
@@ -1055,7 +1055,7 @@
     }
    ],
    "pass": true,
-   "ms": 309
+   "ms": 265
   },
   {
    "group": "Cross-module workflow communication",
@@ -1087,7 +1087,7 @@
     }
    ],
    "pass": true,
-   "ms": 51
+   "ms": 45
   },
   {
    "group": "Cross-module workflow communication",
@@ -1123,7 +1123,7 @@
     }
    ],
    "pass": true,
-   "ms": 88
+   "ms": 67
   },
   {
    "group": "Cross-module workflow communication",
@@ -1163,7 +1163,7 @@
     }
    ],
    "pass": true,
-   "ms": 55
+   "ms": 41
   },
   {
    "group": "Event processing and background jobs",
@@ -1223,7 +1223,7 @@
     }
    ],
    "pass": true,
-   "ms": 249
+   "ms": 215
   },
   {
    "group": "Event processing and background jobs",
@@ -1255,7 +1255,7 @@
     }
    ],
    "pass": true,
-   "ms": 606
+   "ms": 582
   },
   {
    "group": "Event processing and background jobs",
@@ -1299,7 +1299,7 @@
     }
    ],
    "pass": true,
-   "ms": 208
+   "ms": 159
   },
   {
    "group": "Event processing and background jobs",
@@ -1347,7 +1347,7 @@
     }
    ],
    "pass": true,
-   "ms": 317
+   "ms": 232
   },
   {
    "group": "Event processing and background jobs",
@@ -1375,7 +1375,7 @@
     }
    ],
    "pass": true,
-   "ms": 60
+   "ms": 44
   },
   {
    "group": "Event processing and background jobs",
@@ -1403,7 +1403,7 @@
     }
    ],
    "pass": true,
-   "ms": 656
+   "ms": 547
   },
   {
    "group": "Event processing and background jobs",
@@ -1431,7 +1431,7 @@
     }
    ],
    "pass": true,
-   "ms": 680
+   "ms": 586
   },
   {
    "group": "Event processing and background jobs",
@@ -1451,7 +1451,7 @@
     }
    ],
    "pass": true,
-   "ms": 208
+   "ms": 145
   },
   {
    "group": "Event processing and background jobs",
@@ -1475,7 +1475,7 @@
     }
    ],
    "pass": true,
-   "ms": 502
+   "ms": 437
   },
   {
    "group": "Event processing and background jobs",
@@ -1507,7 +1507,7 @@
     }
    ],
    "pass": true,
-   "ms": 1598
+   "ms": 1217
   },
   {
    "group": "Event processing and background jobs",
@@ -1547,7 +1547,7 @@
     }
    ],
    "pass": true,
-   "ms": 56
+   "ms": 70
   },
   {
    "group": "Event processing and background jobs",
@@ -1567,7 +1567,7 @@
     }
    ],
    "pass": true,
-   "ms": 327
+   "ms": 258
   },
   {
    "group": "Event processing and background jobs",
@@ -1591,7 +1591,7 @@
     }
    ],
    "pass": true,
-   "ms": 1690
+   "ms": 1651
   },
   {
    "group": "Webhooks and external service failures",
@@ -1611,7 +1611,7 @@
     }
    ],
    "pass": true,
-   "ms": 74
+   "ms": 79
   },
   {
    "group": "Webhooks and external service failures",
@@ -1635,7 +1635,7 @@
     }
    ],
    "pass": true,
-   "ms": 4721
+   "ms": 4725
   },
   {
    "group": "Webhooks and external service failures",
@@ -1659,7 +1659,7 @@
     }
    ],
    "pass": true,
-   "ms": 10
+   "ms": 11
   },
   {
    "group": "Webhooks and external service failures",
@@ -1703,7 +1703,7 @@
     }
    ],
    "pass": true,
-   "ms": 6501
+   "ms": 6492
   },
   {
    "group": "Webhooks and external service failures",
@@ -1735,7 +1735,7 @@
     }
    ],
    "pass": true,
-   "ms": 6910
+   "ms": 6928
   },
   {
    "group": "Webhooks and external service failures",
@@ -1807,7 +1807,7 @@
     }
    ],
    "pass": true,
-   "ms": 213
+   "ms": 210
   },
   {
    "group": "Webhooks and external service failures",
@@ -1823,7 +1823,7 @@
     }
    ],
    "pass": true,
-   "ms": 183
+   "ms": 171
   },
   {
    "group": "Webhooks and external service failures",
@@ -1859,7 +1859,7 @@
     }
    ],
    "pass": true,
-   "ms": 205
+   "ms": 166
   },
   {
    "group": "Webhooks and external service failures",
@@ -1887,7 +1887,7 @@
     }
    ],
    "pass": true,
-   "ms": 82
+   "ms": 71
   },
   {
    "group": "Webhooks and external service failures",
@@ -1947,7 +1947,7 @@
     }
    ],
    "pass": true,
-   "ms": 44
+   "ms": 36
   },
   {
    "group": "Webhooks and external service failures",
@@ -1971,7 +1971,7 @@
     }
    ],
    "pass": true,
-   "ms": 705
+   "ms": 688
   },
   {
    "group": "Idempotency, retries and concurrency",
@@ -1999,7 +1999,7 @@
     }
    ],
    "pass": true,
-   "ms": 122
+   "ms": 120
   },
   {
    "group": "Idempotency, retries and concurrency",
@@ -2031,7 +2031,7 @@
     }
    ],
    "pass": true,
-   "ms": 201
+   "ms": 195
   },
   {
    "group": "Idempotency, retries and concurrency",
@@ -2059,7 +2059,7 @@
     }
    ],
    "pass": true,
-   "ms": 235
+   "ms": 202
   },
   {
    "group": "Idempotency, retries and concurrency",
@@ -2087,7 +2087,7 @@
     }
    ],
    "pass": true,
-   "ms": 534
+   "ms": 460
   },
   {
    "group": "Idempotency, retries and concurrency",
@@ -2119,7 +2119,7 @@
     }
    ],
    "pass": true,
-   "ms": 82
+   "ms": 71
   },
   {
    "group": "Idempotency, retries and concurrency",
@@ -2139,7 +2139,7 @@
     }
    ],
    "pass": true,
-   "ms": 70
+   "ms": 71
   },
   {
    "group": "Idempotency, retries and concurrency",
@@ -2167,7 +2167,7 @@
     }
    ],
    "pass": true,
-   "ms": 222
+   "ms": 202
   },
   {
    "group": "Idempotency, retries and concurrency",
@@ -2207,7 +2207,7 @@
     }
    ],
    "pass": true,
-   "ms": 391
+   "ms": 338
   },
   {
    "group": "Idempotency, retries and concurrency",
@@ -2223,7 +2223,7 @@
     }
    ],
    "pass": true,
-   "ms": 39
+   "ms": 38
   },
   {
    "group": "Idempotency, retries and concurrency",
@@ -2243,7 +2243,7 @@
     }
    ],
    "pass": true,
-   "ms": 30
+   "ms": 29
   },
   {
    "group": "Security, isolation and recovery",
@@ -2299,7 +2299,7 @@
     }
    ],
    "pass": true,
-   "ms": 121
+   "ms": 107
   },
   {
    "group": "Security, isolation and recovery",
@@ -2351,7 +2351,7 @@
     }
    ],
    "pass": true,
-   "ms": 53
+   "ms": 55
   },
   {
    "group": "Security, isolation and recovery",
@@ -2423,7 +2423,7 @@
     }
    ],
    "pass": true,
-   "ms": 218
+   "ms": 229
   },
   {
    "group": "Security, isolation and recovery",
@@ -2467,7 +2467,7 @@
     }
    ],
    "pass": true,
-   "ms": 14
+   "ms": 13
   },
   {
    "group": "Security, isolation and recovery",
@@ -2507,7 +2507,7 @@
     }
    ],
    "pass": true,
-   "ms": 640
+   "ms": 612
   },
   {
    "group": "Security, isolation and recovery",
@@ -2527,7 +2527,7 @@
     }
    ],
    "pass": true,
-   "ms": 225
+   "ms": 212
   },
   {
    "group": "Security, isolation and recovery",
@@ -2579,7 +2579,7 @@
     }
    ],
    "pass": true,
-   "ms": 947
+   "ms": 961
   },
   {
    "group": "Security, isolation and recovery",
@@ -2663,20 +2663,59 @@
     }
    ],
    "pass": true,
-   "ms": 66
+   "ms": 65
   },
   {
    "group": "Security, isolation and recovery",
    "name": "the server log holds request ids and reasons, and no key, token or signing secret",
    "asserts": [
     {
-     "what": "a server log was given to read (--server-log)",
-     "ok": false,
-     "detail": "not given"
+     "what": "the log is being written",
+     "ok": true
+    },
+    {
+     "what": "the speech key does not appear",
+     "ok": true
+    },
+    {
+     "what": "the AI key does not appear",
+     "ok": true
+    },
+    {
+     "what": "the scheduler secret does not appear",
+     "ok": true
+    },
+    {
+     "what": "a partner's client secret does not appear",
+     "ok": true
+    },
+    {
+     "what": "a partner's token does not appear",
+     "ok": true
+    },
+    {
+     "what": "a staff token does not appear",
+     "ok": true
+    },
+    {
+     "what": "the QA sign-in password does not appear",
+     "ok": true
+    },
+    {
+     "what": "no webhook signing secret appears",
+     "ok": true
+    },
+    {
+     "what": "failures are written as one line with what failed and why",
+     "ok": true
+    },
+    {
+     "what": "the provider's own error text (which quoted a key) was not copied into the log",
+     "ok": true
     }
    ],
-   "pass": false,
-   "ms": 0
+   "pass": true,
+   "ms": 19
   },
   {
    "group": "Security, isolation and recovery",
@@ -2704,7 +2743,7 @@
     }
    ],
    "pass": true,
-   "ms": 201
+   "ms": 183
   },
   {
    "group": "Security, isolation and recovery",
@@ -2756,7 +2795,7 @@
     }
    ],
    "pass": true,
-   "ms": 12
+   "ms": 10
   }
  ]
 }

@@ -2721,6 +2721,15 @@ const manualModules = [
             'Open "Readings behind the chart" to see the numbers as a table.',
           ]},
           { type: 'tip', value: 'The period, the baseline and the chosen chart are kept in the address, so you can send a colleague a link to exactly what you are looking at.' },
+          { type: 'text', value: 'Alerts. When an inspection is saved, its readings go on their machine\'s chart at once. If they break a rule, the person who saved it is told, and an alert goes out: it is listed under "Alerts waiting" at the top of the SPC page, on the Integrations page and on the shop-floor exception feed, and it is sent to the alert channel when one is set up. A check of every machine\'s chart also runs with the daily scheduled run.' },
+          { type: 'steps', items: [
+            'Acknowledge: say what was found or done. The alert leaves the waiting list and the note stays with it.',
+            'Raise NCR: the NCR form opens filled in from the alert. The NCR answers every open flag on that chart.',
+            'Work order: raises a quality-related maintenance work order on the machine\'s asset. It waits for maintenance to approve it. The machine needs an asset under Maintenance, Assets.',
+            'Tick "All" to see the alerts already dealt with, with their NCR or work order.',
+          ]},
+          { type: 'text', value: 'Locking limits. Once a process has run steady, open its chart and click "Lock these limits". The dialog shows the limits before anything is saved, and warns when the baseline itself broke a rule; you can then lock anyway only by saying why. From then on every inspection is judged against the locked limits, whatever period you look at, so a slow drift cannot widen them. Click "Recalculate limits" after a real change to the process (a new machine, tooling or method), or "Unlock" to go back to limits from the baseline.' },
+          { type: 'warning', value: 'Charts and inspections marked "Data pack" are made-up readings from the production quality data pack, there to try the screens. They never send an alert. Remove them with remove-production-quality.sql before relying on the charts.' },
         ],
       },
       {

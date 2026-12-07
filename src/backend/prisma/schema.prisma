@@ -5845,23 +5845,25 @@ model InspectionPlan {
 }
 
 model InspectionCharacteristic {
-  id           String                  @id @default(uuid())
-  planId       String
-  sequence     Int
-  name         String
-  unit         String                  @default("in")
-  basis        String                  @default("VALUE") // VALUE: the reading; DEVIATION: the reading minus the piece's target
-  nominal      Decimal?                @db.Decimal(18, 6)
-  lsl          Decimal?                @db.Decimal(18, 6)
-  usl          Decimal?                @db.Decimal(18, 6)
-  sampleSize   Int                     @default(1)
-  frequency    String                  @default("FIRST_PIECE") // FIRST_PIECE, EVERY_N, LAST_PIECE, EVERY_PIECE, EACH_SETUP
-  frequencyN   Int?
-  gauge        String?
-  isActive     Boolean                 @default(true)
-  createdAt    DateTime                @default(now())
-  plan         InspectionPlan          @relation(fields: [planId], references: [id], onDelete: Cascade)
-  measurements InspectionMeasurement[]
+  id            String                  @id @default(uuid())
+  planId        String
+  sequence      Int
+  name          String
+  unit          String                  @default("in")
+  basis         String                  @default("VALUE") // VALUE: the reading; DEVIATION: the reading minus the piece's target
+  nominal       Decimal?                @db.Decimal(18, 6)
+  lsl           Decimal?                @db.Decimal(18, 6)
+  usl           Decimal?                @db.Decimal(18, 6)
+  sampleSize    Int                     @default(1)
+  frequency     String                  @default("FIRST_PIECE") // FIRST_PIECE, EVERY_N, LAST_PIECE, EVERY_PIECE, EACH_SETUP
+  frequencyN    Int?
+  gauge         String?
+  isActive      Boolean                 @default(true)
+  createdAt     DateTime                @default(now())
+  plan          InspectionPlan          @relation(fields: [planId], references: [id], onDelete: Cascade)
+  measurements  InspectionMeasurement[]
+  spcLimits     SpcControlLimit[]
+  spcViolations SpcViolation[]
 
   @@index([planId])
 }
@@ -5887,6 +5889,7 @@ model InspectionRecord {
   createdAt     DateTime                @default(now())
   plan          InspectionPlan          @relation(fields: [planId], references: [id], onDelete: Restrict)
   measurements  InspectionMeasurement[]
+  spcViolations SpcViolation[]
 
   @@index([planId])
   @@index([jobId])
@@ -5911,6 +5914,68 @@ model InspectionMeasurement {
 
   @@index([recordId])
   @@index([characteristicId])
+}
+
+/// Control limits a quality manager locked for one chart (migration 20261207060000_spc_alerts_and_limits).
+/// workCenterKey is the work center's id, or '' for the chart of every machine together. Locking again
+/// replaces the row; the audit log keeps what it replaced.
+model SpcControlLimit {
+  id               String                   @id @default(uuid())
+  characteristicId String
+  workCenterKey    String                   @default("")
+  workCenterId     String?
+  chartType        String // XBAR_R, I_MR
+  n                Int
+  centerLine       Decimal                  @db.Decimal(18, 6)
+  lcl              Decimal                  @db.Decimal(18, 6)
+  ucl              Decimal                  @db.Decimal(18, 6)
+  rangeCenter      Decimal                  @db.Decimal(18, 6)
+  rangeLcl         Decimal                  @db.Decimal(18, 6)
+  rangeUcl         Decimal                  @db.Decimal(18, 6)
+  baselineCount    Int
+  baselineFrom     DateTime?
+  baselineTo       DateTime?
+  reason           String?
+  lockedById       String?
+  lockedAt         DateTime                 @default(now())
+  characteristic   InspectionCharacteristic @relation(fields: [characteristicId], references: [id], onDelete: Cascade)
+
+  @@unique([characteristicId, workCenterKey])
+}
+
+/// One Western Electric rule broken by one inspection on one machine's chart, kept so it can be alerted on,
+/// acknowledged and answered by an NCR or a maintenance work order (MaintenanceOrder.spcViolationId).
+model SpcViolation {
+  id                 String                   @id @default(uuid())
+  characteristicId   String
+  workCenterId       String?
+  workCenterKey      String                   @default("")
+  inspectionRecordId String
+  chart              String // XBAR, R, I, MR
+  rule               Int
+  value              Decimal                  @db.Decimal(18, 6)
+  centerLine         Decimal?                 @db.Decimal(18, 6)
+  lcl                Decimal?                 @db.Decimal(18, 6)
+  ucl                Decimal?                 @db.Decimal(18, 6)
+  limitsLocked       Boolean                  @default(false)
+  pointAt            DateTime
+  detectedAt         DateTime                 @default(now())
+  detectedBy         String                   @default("RECORD") // RECORD: when the inspection was saved; SCAN: the periodic check
+  status             String                   @default("OPEN") // OPEN, ACKNOWLEDGED, ACTIONED
+  demo               Boolean                  @default(false) // the inspection came from the production quality data pack
+  acknowledgedById   String?
+  acknowledgedAt     DateTime?
+  note               String?
+  ncrId              String?
+  maintenanceOrderId String?
+  record             InspectionRecord         @relation(fields: [inspectionRecordId], references: [id], onDelete: Cascade)
+  characteristic     InspectionCharacteristic @relation(fields: [characteristicId], references: [id], onDelete: Cascade)
+
+  @@unique([inspectionRecordId, characteristicId, chart, rule])
+  @@index([status, detectedAt])
+  @@index([characteristicId, workCenterKey])
+  @@index([ncrId])
+  @@index([maintenanceOrderId])
 }
 
 /// A nonconformance report. Its material is held through QCHold (QCHold.ncrId) until the disposition is signed.

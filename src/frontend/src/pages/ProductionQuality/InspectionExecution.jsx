@@ -113,6 +113,12 @@ function RecordTab({ options, reloadOptions }) {
           {saved.ncr && <> NCR {saved.ncr.ncrNumber} was raised for it.</>}
         </Alert>
       )}
+      {saved?.spcViolations?.length > 0 && (
+        <Alert severity="warning" sx={{ mb: 2 }} data-testid="spc-check-result"
+          action={<Button color="inherit" size="small" onClick={() => navigate(`/production-quality/spc?alerts=open&characteristicId=${saved.spcViolations[0].characteristicId}${saved.workCenter?.id ? `&workCenterId=${saved.workCenter.id}` : ''}`)}>Open the chart</Button>}>
+          The machine&apos;s control chart flagged this inspection: {[...new Set(saved.spcViolations.map((v) => v.characteristic))].join(', ')} (rule {[...new Set(saved.spcViolations.map((v) => v.rule))].sort().join(', ')}). An alert went to quality.
+        </Alert>
+      )}
       <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6} md={3}><LookupField type="job" label="Job" value={job} onChange={pickJob} disabled={Boolean(saved)} /></Grid>
@@ -302,7 +308,7 @@ function RecordsTab({ options, params, update }) {
             <TableBody>
               {rows.map((r) => (
                 <TableRow tabIndex={0} onKeyDown={activateOnKey} key={r.id} hover sx={{ cursor: 'pointer' }} onClick={() => update({ record: r.id })}>
-                  <TableCell sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{r.recordNumber}</TableCell>
+                  <TableCell sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{r.recordNumber}{r.demo && <Chip size="small" variant="outlined" color="warning" label="Data pack" title="Made-up readings from the production quality data pack" sx={{ ml: 1 }} />}</TableCell>
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>{dateTime(r.inspectedAt)}</TableCell>
                   <TableCell>{r.plan.name}</TableCell>
                   <TableCell>{labelOf(options.stages, r.stage)}</TableCell>

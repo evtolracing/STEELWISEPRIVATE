@@ -108,6 +108,8 @@ export const BRANCH_OWNED = {
   InspectionRecord: { field: 'locationId', moves: false, where: ownOrUnassigned },
   InspectionMeasurement: through((ids) => ({ record: ownOrUnassigned(ids) })),
   Nonconformance: { field: 'locationId', moves: false, where: ownOrUnassigned },
+  // An SPC violation belongs to the branch of the inspection that broke the rule (2026-12-07).
+  SpcViolation: through((ids) => ({ record: ownOrUnassigned(ids) })),
   WorkCenter: direct('locationId'),
   DispatchJob: direct('locationId'),
   DispatchOperation: through((ids) => ({ dispatchJob: { locationId: { in: ids } } })),

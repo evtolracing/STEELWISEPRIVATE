@@ -3,7 +3,8 @@
  *
  * An alert is a condition a person must look at: a ledger posting that failed, an attempt to post an
  * entry that does not balance, a login paused after repeated wrong passwords, a partner event that
- * could not be delivered, a reconciliation difference, a scheduled run that stopped.
+ * could not be delivered, a reconciliation difference, a scheduled run that stopped, a machine's SPC chart
+ * that broke a Western Electric rule (services/spcWatch.js).
  *
  * raiseAlert() does three things, and never throws, so it can never break the work that raised it:
  *   1. one JSON log line with level "alert" (the host's log search and any log drain pick it up);
@@ -31,6 +32,7 @@ export const ALERT_KINDS = {
   SCHEDULED_RUN_FAILED: { severity: 'CRITICAL', what: 'The scheduled run failed' },
   DATABASE_UNREACHABLE: { severity: 'CRITICAL', what: 'The database did not answer' },
   SHIPPED_NOT_INVOICED: { severity: 'WARNING', what: 'Goods have left the dock without an invoice' },
+  SPC_OUT_OF_CONTROL: { severity: 'WARNING', what: 'A machine\'s SPC chart is out of control' },
 };
 export const DEDUPE_MINUTES = 15;
 

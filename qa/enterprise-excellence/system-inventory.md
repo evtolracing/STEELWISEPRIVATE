@@ -1,6 +1,6 @@
 # System inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit e32c83e. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 5ed9f36. Do not edit by hand: change the source and rerun.
 
 Every figure here is counted from the code or measured in a test run. The module map itself (which files make a module, and its classification) is written by hand in `qa/tools/excellence-modules.mjs`.
 
@@ -10,14 +10,14 @@ Every figure here is counted from the code or measured in a test run. The module
 |---|---:|
 | Modules | 51 |
 | Server route files | 87 |
-| API routes (each address counted; two route files are mounted twice) | 873 |
-| API routes that change data | 480 |
+| API routes (each address counted; two route files are mounted twice) | 877 |
+| API routes that change data | 482 |
 | Database tables in the schema | 197 |
 | Enumerations | 96 |
-| Migrations | 65 |
+| Migrations | 66 |
 | Screens (routes in the browser) | 139 |
-| Frontend source files | 358 (81,632 lines) |
-| Server route code | 30,424 lines |
+| Frontend source files | 360 (82,033 lines) |
+| Server route code | 30,472 lines |
 | Background jobs, queues, schedules, event bus | 0 |
 | Email or text providers | 0 |
 | Outside services called | 4 (three AI providers, one voice provider) plus partner webhooks |
@@ -329,8 +329,8 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Versioned routings (called BOM recipes in the code: steps, not materials) and processing recipes
 - **Screens:** 3 (3 real): /bom//, /bom//new, /bom//:recipeId
 - **Server:** `src/backend/src/routes/processingRecipes.js`, `src/backend/src/routes/bomV1.js`; served at /api/processing-recipes, /api/v1/bom
-- **Routes:** 16, of which 11 change data. Returned a success in a test this session: 15 of 16; of the changing routes, 11 of 11
-- **Tables:** ProcessingRecipe, RecipeRoutingTemplate, BomRecipe
+- **Routes:** 20, of which 13 change data. Returned a success in a test this session: 19 of 20; of the changing routes, 13 of 13
+- **Tables:** ProcessingRecipe, RecipeRoutingTemplate, AppSetting, AuditLog, ProcessingOperation, BomRecipe
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Products, work centers
 - **Feeds:** Jobs, planning
@@ -870,7 +870,7 @@ Finding B-014.
 | src/frontend/src/components/jobs/JobPlanningDialog.jsx | 806 | 19 |
 | src/frontend/src/pages/Customers/CustomerPreferencesPage.jsx | 802 | 11 |
 | src/frontend/src/apps/shopfloor/WorkCenterSelectPage.jsx | 762 | 15 |
-| src/frontend/src/pages/Admin/RecipeEditorPage.jsx | 724 | 18 |
+| src/frontend/src/pages/Admin/RecipeEditorPage.jsx | 733 | 19 |
 | src/frontend/src/apps/shopfloor/WorkCenterQueuePage.jsx | 710 | 10 |
 | src/frontend/src/pages/Executive/CompressionMetricsDashboard.jsx | 698 | 13 |
 | src/frontend/src/components/layout/PrintQueueDrawer.jsx | 690 | 12 |
@@ -896,8 +896,8 @@ Finding B-014.
 | Files over 600 lines | 24 |
 | Files over 1,000 lines | 5 |
 | TypeScript files | 0 |
-| Icon-only buttons | 218 |
-| aria-label attributes | 270 |
+| Icon-only buttons | 220 |
+| aria-label attributes | 272 |
 | Browser alert or confirm calls | 0 in 0 files |
 | Timers started (setInterval, setTimeout) | 51 |
 | Timers cleared | 41 |

@@ -22,6 +22,21 @@ import { demoPriceLevels, demoTaxRates, demoProcesses, demoTemplates } from './i
 import { demoGrades, demoProducts, demoStock } from './catalog.js';
 import { demoOnlineOrders } from './onlineOrders.js';
 import { demoRemnants } from './remnants.js';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+// Demonstration orders shipped with goods on no invoice get a paid history invoice, as the live site's database
+// update 20261207190000 gives them (D-023), so a demonstration database does not raise SHIPPED_NOT_INVOICED.
+const HISTORY_BILLING = fileURLToPath(new URL('../../../prisma/migrations/20261207190000_demo_orders_paid_history_invoices/migration.sql', import.meta.url));
+async function billShippedDemoOrders() {
+  const statements = fs.readFileSync(HISTORY_BILLING, 'utf8').split(/;\s*\n/).map((x) => x.replace(/^\s*--.*$/gm, '').trim()).filter(Boolean);
+  await prisma.$transaction(async (tx) => { for (const sql of statements) await tx.$executeRawUnsafe(sql); });
+}
+/** Removes the paid history invoices of these demonstration orders, so the orders can be made again. */
+async function clearHistoryInvoices(orderIds) {
+  await prisma.payment.deleteMany({ where: { invoice: { orderId: { in: orderIds } }, id: { endsWith: '-hist-inv-pay' } } });
+  await prisma.invoice.deleteMany({ where: { orderId: { in: orderIds }, id: { endsWith: '-hist-inv' } } });
+}
 import { demoStoreListings } from './storeListings.js';
 import { portalTier, portalOrders, portalWebOrders } from './portal.js';
 import { demoRecipes, demoRoutingTemplates } from './processingRecipes.js';
@@ -349,6 +364,7 @@ async function seedPortal() {
   const ids = portalOrders.map((o) => o.id);
   await prisma.onlineOrder.deleteMany({ where: { id: { in: portalWebOrders.map((w) => w.id) } } });
   await prisma.shipmentItem.deleteMany({ where: { shipment: { orderId: { in: ids } } } });
+  await clearHistoryInvoices(ids);
   await prisma.invoice.deleteMany({ where: { orderId: { in: ids } } });
   await prisma.shipment.deleteMany({ where: { orderId: { in: ids } } });
   await prisma.orderLine.deleteMany({ where: { orderId: { in: ids } } });
@@ -414,6 +430,7 @@ async function seedPortal() {
       },
     });
   }
+  await billShippedDemoOrders();
   return { orders: portalOrders.length, shipments, webOrders: portalWebOrders.length };
 }
 
@@ -454,6 +471,7 @@ async function seedAnalytics() {
 
   const orders = buildAnalyticsOrders();
   const ids = orders.map((o) => `cmp-so-${o.n}`);
+  await clearHistoryInvoices(ids);
   await prisma.shipment.deleteMany({ where: { orderId: { in: ids } } });
   await prisma.job.deleteMany({ where: { orderId: { in: ids } } });
   await prisma.onlineOrder.deleteMany({ where: { id: { in: orders.map((o) => `cmp-web-${o.n}`) } } });
@@ -519,6 +537,7 @@ async function seedAnalytics() {
   const events = buildDemandEvents();
   await prisma.demandSuggestionEvent.createMany({ data: events });
 
+  await billShippedDemoOrders();
   return { branches: analyticsBranches.length, csrs: analyticsCsrs.length, orders: orders.length, quotes: quoted.length, webOrders: web.length, shipments: shipped.length, demandEvents: events.length };
 }
 

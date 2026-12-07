@@ -27,7 +27,8 @@ const FORBIDDEN = /\b(sample|demo|mock|mocked|test data|lorem|placeholder|acme|f
 // Each screen and something from the pack that has to be on it. A pattern, because the rows on top change with the day.
 const SO = /SO-04\d{3}/; const TAG = /(JX|BC|CT|L2|PV)-2[56]-[12]\d{5}/; const JOB = /JOB-04\d{3}-\d+/;
 const SCREENS = [
-  ['Customers', '/customers', /Grand River Fabricating|Cascade Standard|Capital City Welding/],
+  // The list is alphabetical (137 customers on the live site), so a pack customer near the top of the alphabet (D-008).
+  ['Customers', '/customers', /Albion Machine & Hydraulics|Grand River Fabricating|Cascade Standard|Capital City Welding/],
   ['Customer preferences', '/customers/preferences', /./],
   ['Quotes and requests', '/sales/rfq-inbox', /RFQ-0023\d\d/],
   ['Sales dashboard', '/sales/dashboard', /\$\s?[\d,]{3,}|RFQ-0023\d\d|QT-0027\d\d/],

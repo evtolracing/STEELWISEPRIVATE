@@ -112,7 +112,7 @@ export default function ProcessingConfigurator({ steps = [], onChange, division,
 
           {steps.length > 0 && (
             <Box sx={{ display: 'flex', gap: 2, mt: 1.5, pt: 1, borderTop: 1, borderColor: 'divider' }}>
-              <Typography variant="caption" color="text.secondary">Est. time: {totalMinutes} min</Typography>
+              <Typography variant="caption" color="text.secondary">Est. time: about {totalMinutes} min per piece</Typography>
               <Typography variant="caption" fontWeight={600}>Processing total: ${totalCost.toFixed(2)}</Typography>
             </Box>
           )}

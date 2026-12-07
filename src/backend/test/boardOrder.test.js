@@ -133,3 +133,15 @@ test('the step a job is on is the running one, else the first not finished', () 
   assert.equal(currentPlanStep({ planSteps: [{ status: 'COMPLETE', name: 'a' }, { status: 'PENDING', name: 'b' }] }).name, 'b');
   assert.equal(currentPlanStep({ planSteps: [] }), null);
 });
+
+test('a job that has not started is not sent to inspection, packing or the dock from the board (owner, 2026-12-07)', () => {
+  const stages = STAGES.map((key) => ({ key, label: key }));
+  for (const status of ['ORDERED', 'SCHEDULED']) {
+    for (const stage of ['NOT_PLANNED', 'NO_MACHINE', 'QUEUED']) {
+      for (const to of ['WAITING_QC', 'PACKAGING', 'READY_TO_SHIP']) assert.match(boardMove(job(stage, { status }), to).why || '', /has not started/, `${status} ${stage} → ${to}`);
+      assert.ok(!moveChoices(job(stage, { status }), stages).some((s) => ['WAITING_QC', 'PACKAGING', 'READY_TO_SHIP'].includes(s.key)));
+      assert.deepEqual(boardMove(job(stage, { status }), 'ON_HOLD'), { kind: 'status', status: 'ON_HOLD' });
+    }
+  }
+  assert.deepEqual(boardMove(job('QUEUED', { status: 'IN_PROCESS' }), 'WAITING_QC'), { kind: 'status', status: 'WAITING_QC' });
+});

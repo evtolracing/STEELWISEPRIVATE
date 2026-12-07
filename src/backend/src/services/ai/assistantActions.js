@@ -14,6 +14,7 @@
  */
 import crypto from 'node:crypto';
 import config from '../../config/index.js';
+import { EXPEDITABLE_STATUSES } from '../../lib/jobPriority.js';
 
 /** How long a proposal can wait for Confirm. */
 export const PROPOSAL_TTL_MS = 10 * 60 * 1000;
@@ -40,8 +41,15 @@ export const CHANGES = {
     body: (a) => (a.note ? { note: a.note } : {}),
     say: (a, r) => `Release the credit hold on order ${r.orderNumber}${a.note ? ` (note: ${a.note})` : ''}.`,
   },
+  job_expedite: {
+    about: 'Expedite a job: raise its priority one step (at most hot) so the Shop Floor works it sooner. Its stage does not change. When the person asks to expedite, rush, hurry or prioritize a job, use this, never job_status.',
+    read: '/api/jobs/{id}', method: 'POST', path: '/api/jobs/{id}/expedite', screen: '/jobs/{id}', number: (r) => r.jobNumber,
+    refuse: (a, r) => (r.priority === 'HOT' ? `Job ${r.jobNumber} is already hot priority. Nothing to change.` : !EXPEDITABLE_STATUSES.includes(r.status) ? `Job ${r.jobNumber} is ${words(r.status)}, so it cannot be expedited.` : null),
+    body: () => ({}),
+    say: (a, r) => `Expedite job ${r.jobNumber}: raise it from ${words(r.priority || 'NORMAL')} to ${r.priority === 'HIGH' ? 'hot' : 'high'} priority so the Shop Floor works it sooner. It stays ${words(r.status)}.`,
+  },
   job_status: {
-    about: `Move a job to another stage. Needs status: ${JOB_MOVES.join(', ')}. Optional note saying why.`,
+    about: `Move a job to another stage. Needs status: ${JOB_MOVES.join(', ')}. Optional note saying why. Not for expediting: an expedite is job_expedite. A job that has not started goes to IN_PROCESS (its steps go on the Shop Floor), never straight to WAITING_QC or later.`,
     read: '/api/jobs/{id}', method: 'POST', path: '/api/jobs/{id}/status', screen: '/jobs/{id}', number: (r) => r.jobNumber,
     statuses: JOB_MOVES,
     body: (a) => ({ status: a.status, ...(a.note ? { note: a.note } : {}) }),
@@ -140,6 +148,8 @@ export async function proposeChange(args, { read, userId, now = Date.now() }) {
   if (seen.statusCode !== 200 || !seen.body || typeof seen.body !== 'object') return { text: JSON.stringify({ error: 'No such record. Look it up first and use its id.' }) };
   const record = seen.body;
   if (change.statuses && record.status === status) return { text: JSON.stringify({ error: `It is already ${words(status)}. Nothing to change.` }) };
+  const refused = change.refuse ? change.refuse(a, record) : null;
+  if (refused) return { text: JSON.stringify({ error: refused }) };
 
   const summary = change.say(a, record);
   const proposal = {

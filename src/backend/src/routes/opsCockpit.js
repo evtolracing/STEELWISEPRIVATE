@@ -9,6 +9,7 @@ import prisma from '../lib/db.js';
 import { AIProviderService } from '../services/ai/AIProviderService.js';
 import { JOB_NUMBER_PATTERN } from '../lib/jobNumbers.js';
 import { rebalance } from '../lib/queueMoves.js';
+import { expediteJobTx } from '../lib/jobPriority.js';
 
 const router = Router();
 const aiService = new AIProviderService();
@@ -573,16 +574,10 @@ router.post('/recommendations/accept', async (req, res) => {
       // Expedite: bump priority of the specific job
       const jobMatch = recommendation.title.match(JOB_NUMBER_PATTERN);
       if (jobMatch) {
-        const job = await prisma.job.findFirst({ where: { jobNumber: jobMatch[0] } });
-        if (job) {
-          // Priority runs from 1 (low) to 5 (hot), so expediting raises the number. (It used to lower it, which pushed the job back.)
-          const newPriority = Math.min(5, (job.priority || 3) + 1);
-          const open = ['ORDERED', 'SCHEDULED', 'IN_PROCESS', 'WAITING_QC', 'PACKAGING', 'ON_HOLD'].includes(job.status);
-          if (open) await prisma.job.update({ where: { id: job.id }, data: { priority: newPriority } });
-          results.push(open
-            ? { action: 'expedited', jobNumber: job.jobNumber, newPriority }
-            : { action: 'not expedited', jobNumber: job.jobNumber, reason: `the job is ${job.status.toLowerCase().replace(/_/g, ' ')}` });
-        }
+        const job = await prisma.job.findFirst({ where: { jobNumber: jobMatch[0] }, select: { id: true } });
+        // Only the priority changes, on the job and on its plan (the Shop Floor queues by the plan's priority).
+        // The job's stage never changes here (lib/jobPriority.js).
+        if (job) results.push(await prisma.$transaction((tx) => expediteJobTx(tx, job.id)));
       }
     } else if (recommendation.title?.includes('allocated material') || recommendation.title?.includes('Review allocated')) {
       // Review allocated: gather allocation details for the operator

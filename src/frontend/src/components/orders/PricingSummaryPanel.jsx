@@ -31,7 +31,9 @@ const fmt = (n) => `$${(n ?? 0).toLocaleString('en-US', { minimumFractionDigits:
 
 // `stored` is the money saved on an order (subtotal, tax, freight and total). When it is given the
 // panel shows those figures as they are on file and works nothing out for itself.
-export default function PricingSummaryPanel({ lines = [], taxRate = 0, taxAmount, priceSource, contractName, loading, stored }) {
+// `discountPct` (entry screen only): the demand-shaping discount the tips taken will give, as an estimate; the
+// server works out the real figure on save. A stored order shows its own (stored.demandShaping).
+export default function PricingSummaryPanel({ lines = [], taxRate = 0, taxAmount, priceSource, contractName, loading, stored, discountPct = 0 }) {
   if (loading) return (
     <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
       {[...Array(6)].map((_, i) => <Skeleton key={i} height={24} sx={{ my: 0.5 }} />)}
@@ -42,8 +44,11 @@ export default function PricingSummaryPanel({ lines = [], taxRate = 0, taxAmount
   const processingTotal = lines.filter(l => l.lineType === 'PROCESSING').reduce((s, l) => s + (l.extPrice || 0), 0)
   const suppliesTotal = lines.filter(l => l.lineType === 'SUPPLIES').reduce((s, l) => s + (l.extPrice || 0), 0)
   const feeTotal = lines.filter(l => l.lineType === 'FEE').reduce((s, l) => s + (l.extPrice || 0), 0)
-  const subtotal = materialTotal + processingTotal + suppliesTotal + feeTotal
+  const listTotal = materialTotal + processingTotal + suppliesTotal + feeTotal
+  const discount = discountPct > 0 ? Math.round(listTotal * discountPct) / 100 : 0
+  const subtotal = listTotal - discount
   const computedTax = taxAmount ?? subtotal * (taxRate / 100)
+  const storedDiscount = Number(stored?.demandShaping?.discountAmount || 0)
   const grandTotal = subtotal + computedTax
 
   return (
@@ -65,6 +70,10 @@ export default function PricingSummaryPanel({ lines = [], taxRate = 0, taxAmount
       <Divider sx={{ my: 1 }} />
       {stored ? (
         <>
+          {storedDiscount > 0 && (
+            <Row label={`Scheduling discount (${stored.demandShaping.pct}%)`} value={`−${fmt(storedDiscount)}`} color="success.dark"
+              tooltip="Taken off the line prices for a later ship date or an off-peak slot. The invoice carries it." />
+          )}
           <Row label="Subtotal" value={fmt(Number(stored.subtotal || 0))} bold />
           <Row label="Tax" value={fmt(Number(stored.taxAmount || 0))} />
           <Row label="Freight" value={fmt(Number(stored.freightAmount || 0))} />
@@ -73,6 +82,10 @@ export default function PricingSummaryPanel({ lines = [], taxRate = 0, taxAmount
         </>
       ) : (
         <>
+          {discount > 0 && (
+            <Row label={`Scheduling discount (${discountPct}%)`} value={`−${fmt(discount)}`} color="success.dark"
+              tooltip="Estimate. The discount is checked and worked out again when the order is saved." />
+          )}
           <Row label="Subtotal" value={fmt(subtotal)} bold />
           <Row label={`Tax (${Number(taxRate.toFixed ? taxRate.toFixed(2) : taxRate)}%)`} value={fmt(computedTax)} />
           <Divider sx={{ my: 1 }} />

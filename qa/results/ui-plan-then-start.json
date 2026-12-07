@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-05T06:14:45.340Z",
+  "when": "2026-12-07T06:17:15.304Z",
   "checks": [
     {
       "name": "the server refuses Planned for a job with no steps, and says why",

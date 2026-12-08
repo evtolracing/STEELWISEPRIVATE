@@ -23,3 +23,35 @@ test('a stored request key is not itself rewritten by the amount rounding', () =
   const args = { data: { scope: 'u POST /api/orders', key: 'abcdefgh', bodyHash: 'x', status: 'IN_PROGRESS' } };
   assert.equal(roundedArgs('RequestKey', 'create', args), args);
 });
+
+// ── D-059: an answer that could not be saved at first is saved on a later try ───────────────────────
+// Before the fix the save was tried once. When it failed (the database connection had just dropped) the key
+// stayed "in progress", ran out after a minute, and the caller's retry took the payment a second time.
+test('D-059: a failed save of the answer is tried again, so the repeat gets the first answer and the work runs once', async () => {
+  const { requestKeys, useKeyStore } = await import('../src/middleware/requestKeys.js');
+  const rows = new Map();
+  let failSaves = 2; let saveTries = 0; let ran = 0;
+  const store = { requestKey: {
+    create: async ({ data }) => { const id = `${data.scope} ${data.key}`; if (rows.has(id)) throw Object.assign(new Error('unique'), { code: 'P2002' }); const row = { id, ...data, status: 'IN_PROGRESS', createdAt: new Date() }; rows.set(id, row); return row; },
+    findUnique: async ({ where }) => rows.get(`${where.scope_key.scope} ${where.scope_key.key}`) || null,
+    update: async ({ where, data }) => { saveTries++; if (failSaves-- > 0) throw new Error('Server has closed the connection.'); Object.assign(rows.get(where.id), data); return rows.get(where.id); },
+    updateMany: async () => ({ count: 0 }),
+    deleteMany: async ({ where }) => { if (where.id) rows.delete(where.id); return {}; },
+  } };
+  const call = () => new Promise((resolve) => {
+    const out = { headers: {} };
+    const res = { statusCode: 200, set(k, v) { out.headers[k] = v; return res; }, status(c) { res.statusCode = c; out.status = c; return res; }, json(b) { out.body = b; resolve(out); return res; }, on() {} };
+    const req = { method: 'POST', originalUrl: '/api/invoices/1/payments', body: { amount: 12 }, user: { id: 'u1' }, id: 'r1', get: (h) => (h === 'Idempotency-Key' ? 'key-12345678' : undefined) };
+    requestKeys(req, res, () => { ran++; res.status(201).json({ id: 'payment-1' }); });
+  });
+  useKeyStore(store, { saveWait: 1 });
+  try {
+    const first = await call();
+    assert.deepEqual({ status: first.status, body: first.body }, { status: 201, body: { id: 'payment-1' } });
+    assert.equal(saveTries, 3, 'two failed saves, then one that held');
+    assert.equal([...rows.values()][0].status, 'DONE', 'the answer is kept');
+    const again = await call();
+    assert.equal(ran, 1, 'the payment was taken once');
+    assert.deepEqual({ status: again.status, body: again.body, replayed: again.headers['Idempotency-Replayed'] }, { status: 201, body: { id: 'payment-1' }, replayed: 'true' });
+  } finally { useKeyStore(null); }
+});

@@ -16,6 +16,7 @@ import { placeStartedJob } from '../lib/dispatchRun.js';
 import { planChange, mayChangePlan, hasWork, PLAN_CHANGED, PLAN_OPEN_JOB_STATUSES } from '../lib/planChange.js';
 import { arrangeRows, boardOrderError, positionsFor } from '../lib/boardOrder.js';
 import { workOrderLines, jobFacility, productionRow, filterRows, unplacedRows, stageCounts, machineCounts, bookedMachineId, planLights, STAGES, CLOSED as PRODUCTION_CLOSED } from '../lib/productionView.js';
+import { jobCustomerName } from '../lib/jobCustomer.js';
 
 const router = Router();
 const STALE = 'This job was changed by someone else a moment ago. Reload it and try again.';
@@ -419,7 +420,7 @@ router.get('/sla-risk', async (req, res) => {
         dueDate: job.scheduledEnd,
         hoursRemaining,
         riskLevel,
-        customerName: job.order?.buyer?.name || 'Unknown',
+        customerName: jobCustomerName(job),
         orderNumber: job.order?.orderNumber || 'N/A',
         workCenter: job.workCenter?.name || 'Unassigned',
       };

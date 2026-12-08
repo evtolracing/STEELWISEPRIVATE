@@ -10,6 +10,7 @@ import { shipForJob } from './shipments.js';
 import { createTraceEvent } from '../services/dropTagService.js';
 import prisma from '../lib/db.js';
 import { changeJobStatusTx } from '../lib/jobGates.js';
+import { jobCustomerName } from '../lib/jobCustomer.js';
 
 const router = express.Router();
 
@@ -400,7 +401,7 @@ router.get('/staging', async (req, res) => {
       jobNumber: job.jobNumber,
       ...jobFacility(job),
       status: job.status,
-      customerName: job.order?.buyer?.name || 'Unknown',
+      customerName: jobCustomerName(job),
       orderNumber: job.order?.orderNumber,
       shipTo: [job.order?.shipToCity, job.order?.shipToState].filter(Boolean).join(', '),
       dueDate: job.order?.requiredDate,

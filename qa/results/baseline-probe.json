@@ -1,11 +1,11 @@
 {
  "base": "http://localhost:3011",
- "at": "2026-12-07T06:16:37.103Z",
+ "at": "2026-12-07T23:39:54.963Z",
  "sections": {
   "Read-only roles cannot change anything": {
    "pass": true,
-   "summary": "874 write calls as auditor and data analyst, 0 not refused",
-   "tested": 874,
+   "summary": "878 write calls as auditor and data analyst, 0 not refused",
+   "tested": 878,
    "findings": []
   },
   "A second address follows the same department rules": {
@@ -15,14 +15,14 @@
   },
   "Write routes sent an empty body do not crash": {
    "pass": true,
-   "summary": "435 write routes, 0 answered with a server error (allowed: 0), 5 saved a record from nothing",
-   "tested": 435,
+   "summary": "442 write routes, 0 answered with a server error (allowed: 0), 5 saved a record from nothing",
+   "tested": 442,
    "byStatus": {
-    "200": 19,
+    "200": 20,
     "201": 3,
-    "400": 201,
+    "400": 203,
     "403": 1,
-    "404": 205,
+    "404": 209,
     "405": 2,
     "410": 3,
     "501": 1
@@ -38,9 +38,9 @@
   },
   "Branch to branch access (reported, not judged)": {
    "pass": true,
-   "summary": "a login whose home branch is P12N8J8L read 0 stock rows of another branch → 200; the same login listed orders of every branch → 200; it opened one order by id → 404; it placed a hold on a stock item at the other branch → 400; rows that assign users to branches (UserLocation): 246; to divisions (UserDivision): 0",
+   "summary": "a login whose home branch is KZO read 0 stock rows of another branch → 200; the same login listed orders of every branch → 200; it opened one order by id → 404; it placed a hold on a stock item at the other branch → 400; rows that assign users to branches (UserLocation): 246; to divisions (UserDivision): 0",
    "observations": [
-    "a login whose home branch is P12N8J8L read 0 stock rows of another branch → 200",
+    "a login whose home branch is KZO read 0 stock rows of another branch → 200",
     "the same login listed orders of every branch → 200",
     "it opened one order by id → 404",
     "it placed a hold on a stock item at the other branch → 400",

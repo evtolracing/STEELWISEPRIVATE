@@ -38,7 +38,12 @@ const LIVE_INVOICE = { notIn: ['DRAFT', 'CANCELLED'] };
 const OPEN_SO = ['PENDING', 'CONFIRMED', 'PARTIAL', 'HOLD'];
 const unitKey = (u) => String(u || 'LB').toUpperCase().replace(/S$/, '').replace(/^POUND$/, 'LB').replace(/^PIECE$|^PC$/, 'EA');
 
+let testDb = null;
+/** For tests: the cockpit reads the given store instead of the database (null puts the database back). */
+export const useCockpitDb = (store) => { testDb = store || null; };
+
 function requireDb() {
+  if (testDb) return testDb;
   if (!prisma) throw new Error('Database is not configured');
   return prisma;
 }
@@ -88,7 +93,17 @@ async function bookingsAndSales(db, now) {
   const since = weekStart(new Date(now.getTime() - 12 * 7 * DAY));
 
   const [orders, invoices, payments] = await Promise.all([
-    db.order.findMany({ where: { orderType: 'SO', status: { not: 'CANCELLED' }, orderDate: { gte: since < prevStart ? since : prevStart } }, select: { orderDate: true, totalAmount: true, subtotal: true, lines: { select: { extendedPrice: true } } } }),
+    // The lines are read only for orders that carry no total of their own (orderValue falls back to them);
+    // reading every line of every order was a third of this tile's time at volume.
+    db.order.findMany({ where: { orderType: 'SO', status: { not: 'CANCELLED' }, orderDate: { gte: since < prevStart ? since : prevStart } }, select: { id: true, orderDate: true, totalAmount: true, subtotal: true } })
+      .then(async (rows) => {
+        const bare = rows.filter((o) => o.totalAmount == null && o.subtotal == null).map((o) => o.id);
+        if (!bare.length) return rows;
+        const lines = await db.orderLine.findMany({ where: { orderId: { in: bare } }, select: { orderId: true, extendedPrice: true } });
+        const byOrder = new Map();
+        for (const l of lines) { if (!byOrder.has(l.orderId)) byOrder.set(l.orderId, []); byOrder.get(l.orderId).push(l); }
+        return rows.map((o) => (byOrder.has(o.id) ? { ...o, lines: byOrder.get(o.id) } : o));
+      }),
     db.invoice.findMany({ where: { status: LIVE_INVOICE, invoiceDate: { gte: since < prevStart ? since : prevStart } }, select: { invoiceDate: true, subtotal: true, kind: true } }),
     db.payment.findMany({ where: { paymentDate: { gte: prevStart }, amount: { gt: 0 }, NOT: { paymentMethod: 'CREDIT' }, invoice: { kind: 'INVOICE' } }, select: { amount: true, paymentDate: true } }),
   ]);
@@ -122,14 +137,21 @@ async function bookingsAndSales(db, now) {
  * Every stock item with something on hand, read once. The margin tile (cost per product) and the inventory tile
  * (value, holds, slow stock) both work from these rows; they used to read the table once each.
  */
-function stockRows(db) {
-  return db.inventory.findMany({
+async function stockRows(db) {
+  // Three plain reads put together here. Asking for the branch and the stock item inside the one read made it
+  // three times as slow at volume (measured 69 ms against 24 ms for 1,400 rows).
+  const rows = await db.inventory.findMany({
     where: { qtyOnHand: { gt: 0 } },
-    select: {
-      qtyOnHand: true, qtyOnHold: true, unit: true, unitCost: true, avgCost: true, lastMovement: true, createdAt: true,
-      location: { select: { code: true, name: true } }, coil: { select: { productId: true, unitCost: true } },
-    },
+    select: { qtyOnHand: true, qtyOnHold: true, unit: true, unitCost: true, avgCost: true, lastMovement: true, createdAt: true, locationId: true, coilId: true },
   });
+  const ids = (key) => [...new Set(rows.map((r) => r[key]).filter(Boolean))];
+  const [locations, coils] = await Promise.all([
+    ids('locationId').length ? db.location.findMany({ where: { id: { in: ids('locationId') } }, select: { id: true, code: true, name: true } }) : [],
+    ids('coilId').length ? db.coil.findMany({ where: { id: { in: ids('coilId') } }, select: { id: true, productId: true, unitCost: true } }) : [],
+  ]);
+  const locationOf = new Map(locations.map((l) => [l.id, { code: l.code, name: l.name }]));
+  const coilOf = new Map(coils.map((c) => [c.id, { productId: c.productId, unitCost: c.unitCost }]));
+  return rows.map(({ locationId, coilId, ...r }) => ({ ...r, location: locationOf.get(locationId) || null, coil: coilOf.get(coilId) || null }));
 }
 
 // ── Margin ──────────────────────────────────────────────────────────────────────────────────────
@@ -161,13 +183,15 @@ export function marginFrom({ revenue, costedRevenue, cost }) {
   };
 }
 
+/** An invoice whose cost is the cost of the shipment it bills: every movement of that shipment has a cost. */
+export const costedByShipment = (inv, shipCost, shipUncosted) => inv.kind === 'INVOICE' && Boolean(inv.shipmentId) && shipCost.has(inv.shipmentId) && !shipUncosted.has(inv.shipmentId);
+
 /** The live invoices of a span of days with the cost of what each one shipped, read once. */
 async function invoicedBetween(db, from, to) {
   const invoices = await db.invoice.findMany({
     where: { status: LIVE_INVOICE, invoiceDate: { gte: from, lte: to } },
     select: {
       id: true, kind: true, subtotal: true, shipmentId: true, orderId: true, invoiceDate: true,
-      lines: { select: { quantity: true, unit: true, extendedPrice: true, orderLine: { select: { productId: true } } } },
     },
   });
   const shipmentIds = invoices.map((i) => i.shipmentId).filter(Boolean);
@@ -181,6 +205,17 @@ async function invoicedBetween(db, from, to) {
     if (m.unitCost == null) { shipUncosted.add(m.shipmentId); continue; }
     shipCost.set(m.shipmentId, (shipCost.get(m.shipmentId) || 0) + num(m.qtyMoved) * num(m.unitCost));
   }
+  // The lines are needed only where the cost of the shipment itself cannot be used (no shipment, a shipment
+  // with an uncosted movement, a credit memo). Most invoices are costed by their shipment, so their lines
+  // are not read at all: reading every line was most of the margin tile's time at volume.
+  const byLines = invoices.filter((i) => !costedByShipment(i, shipCost, shipUncosted)).map((i) => i.id);
+  const lines = byLines.length ? await db.invoiceLine.findMany({
+    where: { invoiceId: { in: byLines } },
+    select: { invoiceId: true, quantity: true, unit: true, extendedPrice: true, orderLine: { select: { productId: true } } },
+  }) : [];
+  const linesOf = new Map();
+  for (const l of lines) { if (!linesOf.has(l.invoiceId)) linesOf.set(l.invoiceId, []); linesOf.get(l.invoiceId).push(l); }
+  for (const inv of invoices) inv.lines = linesOf.get(inv.id) || [];
   return { from, to, invoices, shipCost, shipUncosted };
 }
 
@@ -194,7 +229,7 @@ async function marginBetween(db, from, to, costs, loaded) {
     const sign = inv.kind === 'CREDIT' ? -1 : 1;
     const sub = num(inv.subtotal); // credit memos are already negative
     revenue += sub;
-    if (inv.kind === 'INVOICE' && inv.shipmentId && shipCost.has(inv.shipmentId) && !shipUncosted.has(inv.shipmentId)) {
+    if (costedByShipment(inv, shipCost, shipUncosted)) {
       costedRevenue += sub; cost += shipCost.get(inv.shipmentId);
       continue;
     }
@@ -536,7 +571,17 @@ export async function getSection(name, now = new Date()) {
 }
 export const SECTIONS = ['bookings', 'margin', 'service', 'backlog', 'inventory', 'receivables', 'throughput', 'safety', 'approvals'];
 
-export async function getCockpitData(now = new Date()) {
+// Requests that arrive while the cockpit is being worked out share that one answer instead of each reading
+// everything again (four people opening it at once made four full reads). Nothing is kept once it is answered,
+// so every later request is worked out afresh. A caller that names its own moment is always worked out alone.
+let inFlight = null;
+export function getCockpitData(now) {
+  if (now) return workOutCockpit(now);
+  if (!inFlight) inFlight = workOutCockpit(new Date()).finally(() => { inFlight = null; });
+  return inFlight;
+}
+
+async function workOutCockpit(now) {
   const db = requireDb();
   // Stock and invoices are each read once and shared by the margin and inventory tiles, and nothing waits on
   // them that does not need them: every other tile starts at the same moment.

@@ -52,7 +52,9 @@ const OUT = arg('out', 'qa/results/ui-inventory.json');
     // K-007: stock on hand with no cost can be found and given one, by those who may see cost and nobody else.
     {
       // A QA item at a QA branch gives the heat, grade and branch, so the new item is where the QA logins work.
-      const withHeat = (await api('/api/coils?search=QA-&limit=50', clerk)).find((c) => c.coilNumber?.startsWith('QA-') && c.heat?.heatNumber && c.grade?.code && c.locationId);
+      // The search is for the fixture coils (QA-L..): "QA-" alone also matches the heats of items the earlier suites made,
+      // and after a full gate the first 50 of those hold no fixture coil (the suite stopped here in gate order).
+      const withHeat = (await api('/api/coils?search=QA-L&limit=50', clerk)).find((c) => c.coilNumber?.startsWith('QA-') && c.heat?.heatNumber && c.grade?.code && c.locationId);
       const number = `QA-NOCOST-${Date.now().toString(36).toUpperCase()}`;
       const made = await fetch(`${API}/api/inventory/receipts`, { method: 'POST', headers: { authorization: `Bearer ${boss.token}`, 'content-type': 'application/json' }, body: JSON.stringify({ coilNumber: number, form: 'PLATE', heatNumber: withHeat.heat.heatNumber, gradeCode: withHeat.grade.code, thicknessIn: 0.5, widthIn: 48, lengthIn: 96, weightLb: 1000, locationId: withHeat.locationId, notes: 'QA: received with no purchase order, so no cost' }) }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => ({})) }));
       check('cost: a receipt with no purchase order leaves the item with no cost', made.status === 201 && made.body.item && made.body.item.unitCost == null, `${made.status} ${JSON.stringify(made.body).slice(0, 200)}`);

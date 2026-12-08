@@ -33,11 +33,14 @@ test('accepting says where the order went', () => {
 test('the accept route makes the work orders unless the order waits on credit hold', () => {
   const src = fs.readFileSync(new URL('../src/routes/onlineOrders.js', import.meta.url), 'utf8');
   const accept = src.slice(src.indexOf("router.post('/:id/accept'"), src.indexOf("router.post('/:id/work-orders'"));
-  assert.match(accept, /if \(!gate\.creditHold\) \{\s*try \{ made = await workOrdersFor\(order\.id, req\.user\)/);
+  // The credit check has just passed in this request, so the work orders are made without running it again (D-064).
+  assert.match(accept, /if \(!gate\.creditHold\) \{\s*try \{ made = await workOrdersFor\(order\.id, req\.user, \{ creditChecked: true \}\)/);
 });
 
 test('an accepted web order belongs to a branch: the one named, else the accepting person\'s', () => {
   const src = fs.readFileSync(new URL('../src/routes/onlineOrders.js', import.meta.url), 'utf8');
-  assert.match(src, /const branchId = locationId \? String\(locationId\) : \(await sellingBranch\(req\.user, null\)\)\?\.id \|\| null;/);
+  // The accepting person's branch is read together with the other checks (D-064); it is still used only when no branch is named.
+  assert.match(src, /locationId \? null : sellingBranch\(req\.user, null\),/);
+  assert.match(src, /const branchId = locationId \? String\(locationId\) : homeBranch\?\.id \|\| null;/);
   assert.match(src, /\.\.\.\(branchId && \{ locationId: branchId \}\)/);
 });

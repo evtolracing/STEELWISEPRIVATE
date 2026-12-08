@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T04:13:30.484Z",
+ "at": "2026-12-07T22:28:16.442Z",
  "identity": {
   "db": "steelwise_qa",
   "usr": "postgres",
@@ -9,13 +9,13 @@
   "max_connections": "100"
  },
  "counts": {
-  "tables": 198,
-  "columns": 3066,
-  "primaryKeys": 198,
-  "foreignKeys": 225,
-  "uniqueIndexes": 112,
+  "tables": 199,
+  "columns": 3104,
+  "primaryKeys": 199,
+  "foreignKeys": 228,
+  "uniqueIndexes": 114,
   "checks": 92,
-  "indexes": 742,
+  "indexes": 748,
   "schemas": 1,
   "views": 0,
   "materializedViews": 0,
@@ -25,7 +25,7 @@
   "partitionedTables": 0,
   "policies": 0,
   "enums": 96,
-  "migrationsApplied": 66,
+  "migrationsApplied": 70,
   "migrationsFailed": 0
  },
  "other": {
@@ -52,7 +52,7 @@
   "partitionedTables": [],
   "policies": [],
   "enums": 96,
-  "migrationsApplied": 66,
+  "migrationsApplied": 70,
   "migrationsFailed": 0
  },
  "tables": [
@@ -101,8 +101,8 @@
   {
    "name": "AuditLog",
    "rls": false,
-   "bytes": 3096576,
-   "rows": 4767
+   "bytes": 3334144,
+   "rows": 5094
   },
   {
    "name": "BomOperation",
@@ -131,8 +131,8 @@
   {
    "name": "Coil",
    "rls": false,
-   "bytes": 737280,
-   "rows": 953
+   "bytes": 745472,
+   "rows": 952
   },
   {
    "name": "CommodityPrice",
@@ -179,7 +179,7 @@
   {
    "name": "DemandSuggestionEvent",
    "rls": false,
-   "bytes": 417792,
+   "bytes": 434176,
    "rows": 1242
   },
   {
@@ -197,7 +197,7 @@
   {
    "name": "DispatchOperation",
    "rls": false,
-   "bytes": 294912,
+   "bytes": 303104,
    "rows": 224
   },
   {
@@ -365,8 +365,8 @@
   {
    "name": "Inventory",
    "rls": false,
-   "bytes": 581632,
-   "rows": 953
+   "bytes": 532480,
+   "rows": 952
   },
   {
    "name": "InventoryAdjustment",
@@ -401,19 +401,19 @@
   {
    "name": "Invoice",
    "rls": false,
-   "bytes": 458752,
-   "rows": 407
+   "bytes": 491520,
+   "rows": 456
   },
   {
    "name": "InvoiceLine",
    "rls": false,
-   "bytes": 368640,
-   "rows": 419
+   "bytes": 434176,
+   "rows": 473
   },
   {
    "name": "Job",
    "rls": false,
-   "bytes": 548864,
+   "bytes": 540672,
    "rows": 558
   },
   {
@@ -425,7 +425,7 @@
   {
    "name": "JobInspection",
    "rls": false,
-   "bytes": 335872,
+   "bytes": 344064,
    "rows": 216
   },
   {
@@ -539,8 +539,8 @@
   {
    "name": "MaterialMovement",
    "rls": false,
-   "bytes": 983040,
-   "rows": 1237
+   "bytes": 1056768,
+   "rows": 1240
   },
   {
    "name": "MeterReading",
@@ -563,31 +563,31 @@
   {
    "name": "Operator",
    "rls": false,
-   "bytes": 155648,
+   "bytes": 163840,
    "rows": 55
   },
   {
    "name": "OperatorSkill",
    "rls": false,
-   "bytes": 106496,
+   "bytes": 122880,
    "rows": 58
   },
   {
    "name": "Order",
    "rls": false,
-   "bytes": 761856,
+   "bytes": 671744,
    "rows": 1040
   },
   {
    "name": "OrderLine",
    "rls": false,
-   "bytes": 761856,
+   "bytes": 598016,
    "rows": 1066
   },
   {
    "name": "OrderLineAllocation",
    "rls": false,
-   "bytes": 188416,
+   "bytes": 204800,
    "rows": 115
   },
   {
@@ -635,26 +635,20 @@
   {
    "name": "PartnerApiLog",
    "rls": false,
-   "bytes": 180224,
+   "bytes": 196608,
    "rows": 153
   },
   {
    "name": "PartnerWebhook",
    "rls": false,
-   "bytes": 98304,
+   "bytes": 65536,
    "rows": 16
   },
   {
    "name": "Payment",
    "rls": false,
-   "bytes": 237568,
-   "rows": 216
-  },
-  {
-   "name": "PipelineRun",
-   "rls": false,
-   "bytes": 32768,
-   "rows": 0
+   "bytes": 278528,
+   "rows": 265
   },
   {
    "name": "PosSession",
@@ -689,8 +683,8 @@
   {
    "name": "PrintQueueJob",
    "rls": false,
-   "bytes": 139264,
-   "rows": 16
+   "bytes": 622592,
+   "rows": 341
   },
   {
    "name": "ProcessingOperation",
@@ -719,13 +713,13 @@
   {
    "name": "QCHold",
    "rls": false,
-   "bytes": 180224,
-   "rows": 58
+   "bytes": 155648,
+   "rows": 60
   },
   {
    "name": "Quote",
    "rls": false,
-   "bytes": 172032,
+   "bytes": 163840,
    "rows": 57
   },
   {
@@ -749,7 +743,7 @@
   {
    "name": "RFQLine",
    "rls": false,
-   "bytes": 114688,
+   "bytes": 98304,
    "rows": 46
   },
   {
@@ -762,7 +756,7 @@
    "name": "RateWindow",
    "rls": false,
    "bytes": 81920,
-   "rows": 92
+   "rows": 94
   },
   {
    "name": "RecipeRoutingTemplate",
@@ -779,7 +773,7 @@
   {
    "name": "RequestKey",
    "rls": false,
-   "bytes": 155648,
+   "bytes": 180224,
    "rows": 24
   },
   {
@@ -791,7 +785,7 @@
   {
    "name": "Role",
    "rls": false,
-   "bytes": 114688,
+   "bytes": 131072,
    "rows": 49
   },
   {
@@ -1043,13 +1037,13 @@
   {
    "name": "Shipment",
    "rls": false,
-   "bytes": 466944,
+   "bytes": 450560,
    "rows": 451
   },
   {
    "name": "ShipmentItem",
    "rls": false,
-   "bytes": 393216,
+   "bytes": 409600,
    "rows": 420
   },
   {
@@ -1077,15 +1071,27 @@
    "rows": 0
   },
   {
+   "name": "SpcControlLimit",
+   "rls": false,
+   "bytes": 24576,
+   "rows": 0
+  },
+  {
+   "name": "SpcViolation",
+   "rls": false,
+   "bytes": 57344,
+   "rows": 0
+  },
+  {
    "name": "StockTransfer",
    "rls": false,
-   "bytes": 163840,
+   "bytes": 180224,
    "rows": 63
   },
   {
    "name": "StockTransferLine",
    "rls": false,
-   "bytes": 98304,
+   "bytes": 114688,
    "rows": 67
   },
   {
@@ -1169,7 +1175,7 @@
   {
    "name": "TraceEvent",
    "rls": false,
-   "bytes": 253952,
+   "bytes": 245760,
    "rows": 83
   },
   {
@@ -1187,7 +1193,7 @@
   {
    "name": "UserLocation",
    "rls": false,
-   "bytes": 188416,
+   "bytes": 204800,
    "rows": 246
   },
   {
@@ -1211,13 +1217,13 @@
   {
    "name": "WebhookDelivery",
    "rls": false,
-   "bytes": 2244608,
+   "bytes": 2039808,
    "rows": 1182
   },
   {
    "name": "WorkCenter",
    "rls": false,
-   "bytes": 212992,
+   "bytes": 221184,
    "rows": 339
   },
   {
@@ -1229,20 +1235,20 @@
   {
    "name": "WorkOrder",
    "rls": false,
-   "bytes": 163840,
+   "bytes": 172032,
    "rows": 76
   },
   {
    "name": "WorkOrderOutput",
    "rls": false,
-   "bytes": 106496,
-   "rows": 64
+   "bytes": 114688,
+   "rows": 63
   },
   {
    "name": "_prisma_migrations",
    "rls": false,
    "bytes": 65536,
-   "rows": 66
+   "rows": 70
   }
  ],
  "columns": [
@@ -4953,6 +4959,36 @@
    "udt": "timestamp",
    "nullable": false,
    "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "DemandSuggestionEvent",
+   "c": "savingsPct",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 65,
+   "s": 30
+  },
+  {
+   "t": "DemandSuggestionEvent",
+   "c": "actionField",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "DemandSuggestionEvent",
+   "c": "actionValue",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
    "p": null,
    "s": null
   },
@@ -15207,6 +15243,16 @@
    "s": null
   },
   {
+   "t": "OrderLine",
+   "c": "priceBeforeDiscount",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 65,
+   "s": 30
+  },
+  {
    "t": "OrderLineAllocation",
    "c": "id",
    "type": "text",
@@ -16913,66 +16959,6 @@
    "udt": "timestamp",
    "nullable": false,
    "def": "CURRENT_TIMESTAMP",
-   "p": null,
-   "s": null
-  },
-  {
-   "t": "PipelineRun",
-   "c": "id",
-   "type": "text",
-   "udt": "text",
-   "nullable": false,
-   "def": null,
-   "p": null,
-   "s": null
-  },
-  {
-   "t": "PipelineRun",
-   "c": "currentStage",
-   "type": "text",
-   "udt": "text",
-   "nullable": false,
-   "def": null,
-   "p": null,
-   "s": null
-  },
-  {
-   "t": "PipelineRun",
-   "c": "channel",
-   "type": "text",
-   "udt": "text",
-   "nullable": false,
-   "def": null,
-   "p": null,
-   "s": null
-  },
-  {
-   "t": "PipelineRun",
-   "c": "data",
-   "type": "jsonb",
-   "udt": "jsonb",
-   "nullable": false,
-   "def": null,
-   "p": null,
-   "s": null
-  },
-  {
-   "t": "PipelineRun",
-   "c": "createdAt",
-   "type": "timestamp without time zone",
-   "udt": "timestamp",
-   "nullable": false,
-   "def": "CURRENT_TIMESTAMP",
-   "p": null,
-   "s": null
-  },
-  {
-   "t": "PipelineRun",
-   "c": "updatedAt",
-   "type": "timestamp without time zone",
-   "udt": "timestamp",
-   "nullable": false,
-   "def": null,
    "p": null,
    "s": null
   },
@@ -28697,6 +28683,406 @@
    "s": null
   },
   {
+   "t": "SpcControlLimit",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "characteristicId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "workCenterKey",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "''::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "workCenterId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "chartType",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "n",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": null,
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "centerLine",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "lcl",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "ucl",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "rangeCenter",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "rangeLcl",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "rangeUcl",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "baselineCount",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": null,
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "baselineFrom",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "baselineTo",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "reason",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "lockedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcControlLimit",
+   "c": "lockedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "id",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "characteristicId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "workCenterId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "workCenterKey",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "''::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "inspectionRecordId",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "chart",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "rule",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": false,
+   "def": null,
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "SpcViolation",
+   "c": "value",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": false,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "SpcViolation",
+   "c": "centerLine",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "SpcViolation",
+   "c": "lcl",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "SpcViolation",
+   "c": "ucl",
+   "type": "numeric",
+   "udt": "numeric",
+   "nullable": true,
+   "def": null,
+   "p": 18,
+   "s": 6
+  },
+  {
+   "t": "SpcViolation",
+   "c": "limitsLocked",
+   "type": "boolean",
+   "udt": "bool",
+   "nullable": false,
+   "def": "false",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "pointAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "detectedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": false,
+   "def": "CURRENT_TIMESTAMP",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "detectedBy",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'RECORD'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "status",
+   "type": "text",
+   "udt": "text",
+   "nullable": false,
+   "def": "'OPEN'::text",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "demo",
+   "type": "boolean",
+   "udt": "bool",
+   "nullable": false,
+   "def": "false",
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "acknowledgedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "acknowledgedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "note",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "ncrId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "SpcViolation",
+   "c": "maintenanceOrderId",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
    "t": "StockTransfer",
    "c": "id",
    "type": "text",
@@ -35506,18 +35892,6 @@
    ]
   },
   {
-   "t": "PipelineRun",
-   "name": "PipelineRun_pkey",
-   "kind": "p",
-   "ref": null,
-   "ondelete": " ",
-   "valid": true,
-   "def": "PRIMARY KEY (id)",
-   "cols": [
-    "id"
-   ]
-  },
-  {
    "t": "PosSession",
    "name": "PosSession_pkey",
    "kind": "p",
@@ -37165,6 +37539,66 @@
    ]
   },
   {
+   "t": "SpcControlLimit",
+   "name": "SpcControlLimit_characteristicId_fkey",
+   "kind": "f",
+   "ref": "InspectionCharacteristic",
+   "ondelete": "c",
+   "valid": true,
+   "def": "FOREIGN KEY (\"characteristicId\") REFERENCES \"InspectionCharacteristic\"(id) ON UPDATE CASCADE ON DELETE CASCADE",
+   "cols": [
+    "characteristicId"
+   ]
+  },
+  {
+   "t": "SpcControlLimit",
+   "name": "SpcControlLimit_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
+   "t": "SpcViolation",
+   "name": "SpcViolation_characteristicId_fkey",
+   "kind": "f",
+   "ref": "InspectionCharacteristic",
+   "ondelete": "c",
+   "valid": true,
+   "def": "FOREIGN KEY (\"characteristicId\") REFERENCES \"InspectionCharacteristic\"(id) ON UPDATE CASCADE ON DELETE CASCADE",
+   "cols": [
+    "characteristicId"
+   ]
+  },
+  {
+   "t": "SpcViolation",
+   "name": "SpcViolation_inspectionRecordId_fkey",
+   "kind": "f",
+   "ref": "InspectionRecord",
+   "ondelete": "c",
+   "valid": true,
+   "def": "FOREIGN KEY (\"inspectionRecordId\") REFERENCES \"InspectionRecord\"(id) ON UPDATE CASCADE ON DELETE CASCADE",
+   "cols": [
+    "inspectionRecordId"
+   ]
+  },
+  {
+   "t": "SpcViolation",
+   "name": "SpcViolation_pkey",
+   "kind": "p",
+   "ref": null,
+   "ondelete": " ",
+   "valid": true,
+   "def": "PRIMARY KEY (id)",
+   "cols": [
+    "id"
+   ]
+  },
+  {
    "t": "StockTransfer",
    "name": "StockTransfer_branches_differ",
    "kind": "c",
@@ -38429,7 +38863,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"AuditLog_pkey\" ON public.\"AuditLog\" USING btree (id)",
-   "bytes": 376832,
+   "bytes": 401408,
    "cols": [
     "id"
    ],
@@ -38441,7 +38875,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"AuditLog_resourceType_resourceId_idx\" ON public.\"AuditLog\" USING btree (\"resourceType\", \"resourceId\")",
-   "bytes": 262144,
+   "bytes": 311296,
    "cols": [
     "resourceType",
     "resourceId"
@@ -38454,7 +38888,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"AuditLog_tenantId_timestamp_idx\" ON public.\"AuditLog\" USING btree (\"tenantId\", \"timestamp\")",
-   "bytes": 172032,
+   "bytes": 180224,
    "cols": [
     "tenantId",
     "timestamp"
@@ -38467,7 +38901,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"AuditLog_userId_timestamp_idx\" ON public.\"AuditLog\" USING btree (\"userId\", \"timestamp\")",
-   "bytes": 540672,
+   "bytes": 598016,
    "cols": [
     "userId",
     "timestamp"
@@ -39071,6 +39505,18 @@
   },
   {
    "t": "DemandSuggestionEvent",
+   "name": "DemandSuggestionEvent_orderId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"DemandSuggestionEvent_orderId_idx\" ON public.\"DemandSuggestionEvent\" USING btree (\"orderId\")",
+   "bytes": 16384,
+   "cols": [
+    "orderId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "DemandSuggestionEvent",
    "name": "DemandSuggestionEvent_pkey",
    "uniq": true,
    "pk": true,
@@ -39268,7 +39714,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"DispatchTimeLog_pkey\" ON public.\"DispatchTimeLog\" USING btree (id)",
-   "bytes": 40960,
+   "bytes": 32768,
    "cols": [
     "id"
    ],
@@ -40636,7 +41082,7 @@
    "uniq": true,
    "pk": false,
    "def": "CREATE UNIQUE INDEX \"Invoice_invoiceNumber_key\" ON public.\"Invoice\" USING btree (\"invoiceNumber\")",
-   "bytes": 32768,
+   "bytes": 40960,
    "cols": [
     "invoiceNumber"
    ],
@@ -40660,7 +41106,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"Invoice_pkey\" ON public.\"Invoice\" USING btree (id)",
-   "bytes": 57344,
+   "bytes": 49152,
    "cols": [
     "id"
    ],
@@ -40672,7 +41118,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"Invoice_shipmentId_idx\" ON public.\"Invoice\" USING btree (\"shipmentId\")",
-   "bytes": 40960,
+   "bytes": 49152,
    "cols": [
     "shipmentId"
    ],
@@ -40684,7 +41130,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"InvoiceLine_invoiceId_idx\" ON public.\"InvoiceLine\" USING btree (\"invoiceId\")",
-   "bytes": 57344,
+   "bytes": 49152,
    "cols": [
     "invoiceId"
    ],
@@ -40780,7 +41226,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"Job_pkey\" ON public.\"Job\" USING btree (id)",
-   "bytes": 57344,
+   "bytes": 65536,
    "cols": [
     "id"
    ],
@@ -41734,7 +42180,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"MaterialMovement_coilId_idx\" ON public.\"MaterialMovement\" USING btree (\"coilId\")",
-   "bytes": 73728,
+   "bytes": 90112,
    "cols": [
     "coilId"
    ],
@@ -41746,7 +42192,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"MaterialMovement_createdById_idx\" ON public.\"MaterialMovement\" USING btree (\"createdById\")",
-   "bytes": 32768,
+   "bytes": 40960,
    "cols": [
     "createdById"
    ],
@@ -42205,7 +42651,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"Order_pkey\" ON public.\"Order\" USING btree (id)",
-   "bytes": 98304,
+   "bytes": 81920,
    "cols": [
     "id"
    ],
@@ -42253,7 +42699,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"OrderLine_orderId_idx\" ON public.\"OrderLine\" USING btree (\"orderId\")",
-   "bytes": 98304,
+   "bytes": 81920,
    "cols": [
     "orderId"
    ],
@@ -42265,7 +42711,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"OrderLine_pkey\" ON public.\"OrderLine\" USING btree (id)",
-   "bytes": 90112,
+   "bytes": 98304,
    "cols": [
     "id"
    ],
@@ -42289,7 +42735,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"OrderLine_returnOfLineId_idx\" ON public.\"OrderLine\" USING btree (\"returnOfLineId\")",
-   "bytes": 32768,
+   "bytes": 16384,
    "cols": [
     "returnOfLineId"
    ],
@@ -42301,7 +42747,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"OrderLineAllocation_coilId_idx\" ON public.\"OrderLineAllocation\" USING btree (\"coilId\")",
-   "bytes": 40960,
+   "bytes": 32768,
    "cols": [
     "coilId"
    ],
@@ -42313,7 +42759,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"OrderLineAllocation_orderLineId_idx\" ON public.\"OrderLineAllocation\" USING btree (\"orderLineId\")",
-   "bytes": 16384,
+   "bytes": 40960,
    "cols": [
     "orderLineId"
    ],
@@ -42837,42 +43283,6 @@
    "partial": false
   },
   {
-   "t": "PipelineRun",
-   "name": "PipelineRun_currentStage_idx",
-   "uniq": false,
-   "pk": false,
-   "def": "CREATE INDEX \"PipelineRun_currentStage_idx\" ON public.\"PipelineRun\" USING btree (\"currentStage\")",
-   "bytes": 8192,
-   "cols": [
-    "currentStage"
-   ],
-   "partial": false
-  },
-  {
-   "t": "PipelineRun",
-   "name": "PipelineRun_pkey",
-   "uniq": true,
-   "pk": true,
-   "def": "CREATE UNIQUE INDEX \"PipelineRun_pkey\" ON public.\"PipelineRun\" USING btree (id)",
-   "bytes": 8192,
-   "cols": [
-    "id"
-   ],
-   "partial": false
-  },
-  {
-   "t": "PipelineRun",
-   "name": "PipelineRun_updatedAt_idx",
-   "uniq": false,
-   "pk": false,
-   "def": "CREATE INDEX \"PipelineRun_updatedAt_idx\" ON public.\"PipelineRun\" USING btree (\"updatedAt\")",
-   "bytes": 8192,
-   "cols": [
-    "updatedAt"
-   ],
-   "partial": false
-  },
-  {
    "t": "PosSession",
    "name": "PosSession_pkey",
    "uniq": true,
@@ -42966,7 +43376,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"PrintQueueJob_jobId_type_status_idx\" ON public.\"PrintQueueJob\" USING btree (\"jobId\", type, status)",
-   "bytes": 16384,
+   "bytes": 57344,
    "cols": [
     "jobId",
     "type",
@@ -42993,7 +43403,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"PrintQueueJob_pkey\" ON public.\"PrintQueueJob\" USING btree (id)",
-   "bytes": 16384,
+   "bytes": 32768,
    "cols": [
     "id"
    ],
@@ -43005,7 +43415,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"PrintQueueJob_status_createdAt_idx\" ON public.\"PrintQueueJob\" USING btree (status, \"createdAt\")",
-   "bytes": 16384,
+   "bytes": 32768,
    "cols": [
     "status",
     "createdAt"
@@ -45775,7 +46185,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"Shipment_pkey\" ON public.\"Shipment\" USING btree (id)",
-   "bytes": 57344,
+   "bytes": 49152,
    "cols": [
     "id"
    ],
@@ -45958,6 +46368,108 @@
    "bytes": 8192,
    "cols": [
     "sparePartId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SpcControlLimit",
+   "name": "SpcControlLimit_characteristicId_workCenterKey_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"SpcControlLimit_characteristicId_workCenterKey_key\" ON public.\"SpcControlLimit\" USING btree (\"characteristicId\", \"workCenterKey\")",
+   "bytes": 8192,
+   "cols": [
+    "characteristicId",
+    "workCenterKey"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SpcControlLimit",
+   "name": "SpcControlLimit_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"SpcControlLimit_pkey\" ON public.\"SpcControlLimit\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SpcViolation",
+   "name": "SpcViolation_characteristicId_workCenterKey_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SpcViolation_characteristicId_workCenterKey_idx\" ON public.\"SpcViolation\" USING btree (\"characteristicId\", \"workCenterKey\")",
+   "bytes": 8192,
+   "cols": [
+    "characteristicId",
+    "workCenterKey"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SpcViolation",
+   "name": "SpcViolation_inspectionRecordId_characteristicId_chart_rule_key",
+   "uniq": true,
+   "pk": false,
+   "def": "CREATE UNIQUE INDEX \"SpcViolation_inspectionRecordId_characteristicId_chart_rule_key\" ON public.\"SpcViolation\" USING btree (\"inspectionRecordId\", \"characteristicId\", chart, rule)",
+   "bytes": 8192,
+   "cols": [
+    "inspectionRecordId",
+    "characteristicId",
+    "chart",
+    "rule"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SpcViolation",
+   "name": "SpcViolation_maintenanceOrderId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SpcViolation_maintenanceOrderId_idx\" ON public.\"SpcViolation\" USING btree (\"maintenanceOrderId\")",
+   "bytes": 8192,
+   "cols": [
+    "maintenanceOrderId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SpcViolation",
+   "name": "SpcViolation_ncrId_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SpcViolation_ncrId_idx\" ON public.\"SpcViolation\" USING btree (\"ncrId\")",
+   "bytes": 8192,
+   "cols": [
+    "ncrId"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SpcViolation",
+   "name": "SpcViolation_pkey",
+   "uniq": true,
+   "pk": true,
+   "def": "CREATE UNIQUE INDEX \"SpcViolation_pkey\" ON public.\"SpcViolation\" USING btree (id)",
+   "bytes": 8192,
+   "cols": [
+    "id"
+   ],
+   "partial": false
+  },
+  {
+   "t": "SpcViolation",
+   "name": "SpcViolation_status_detectedAt_idx",
+   "uniq": false,
+   "pk": false,
+   "def": "CREATE INDEX \"SpcViolation_status_detectedAt_idx\" ON public.\"SpcViolation\" USING btree (status, \"detectedAt\")",
+   "bytes": 8192,
+   "cols": [
+    "status",
+    "detectedAt"
    ],
    "partial": false
   },
@@ -46803,7 +47315,7 @@
    "uniq": true,
    "pk": false,
    "def": "CREATE UNIQUE INDEX \"UserLocation_userId_locationId_key\" ON public.\"UserLocation\" USING btree (\"userId\", \"locationId\")",
-   "bytes": 40960,
+   "bytes": 57344,
    "cols": [
     "userId",
     "locationId"
@@ -46926,7 +47438,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"WebhookDelivery_eventId_idx\" ON public.\"WebhookDelivery\" USING btree (\"eventId\")",
-   "bytes": 81920,
+   "bytes": 65536,
    "cols": [
     "eventId"
    ],
@@ -46938,7 +47450,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"WebhookDelivery_nextRetryAt_idx\" ON public.\"WebhookDelivery\" USING btree (\"nextRetryAt\")",
-   "bytes": 98304,
+   "bytes": 73728,
    "cols": [
     "nextRetryAt"
    ],
@@ -46950,7 +47462,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"WebhookDelivery_pkey\" ON public.\"WebhookDelivery\" USING btree (id)",
-   "bytes": 163840,
+   "bytes": 139264,
    "cols": [
     "id"
    ],
@@ -46962,7 +47474,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"WebhookDelivery_status_idx\" ON public.\"WebhookDelivery\" USING btree (status)",
-   "bytes": 49152,
+   "bytes": 40960,
    "cols": [
     "status"
    ],
@@ -46974,7 +47486,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"WebhookDelivery_status_nextRetryAt_idx\" ON public.\"WebhookDelivery\" USING btree (status, \"nextRetryAt\")",
-   "bytes": 122880,
+   "bytes": 106496,
    "cols": [
     "status",
     "nextRetryAt"
@@ -46987,7 +47499,7 @@
    "uniq": true,
    "pk": false,
    "def": "CREATE UNIQUE INDEX \"WebhookDelivery_webhookId_eventId_key\" ON public.\"WebhookDelivery\" USING btree (\"webhookId\", \"eventId\")",
-   "bytes": 319488,
+   "bytes": 286720,
    "cols": [
     "webhookId",
     "eventId"
@@ -47036,7 +47548,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"WorkCenter_pkey\" ON public.\"WorkCenter\" USING btree (id)",
-   "bytes": 49152,
+   "bytes": 40960,
    "cols": [
     "id"
    ],
@@ -47208,7 +47720,7 @@
    "column": "tenantId",
    "nullable": true,
    "target": null,
-   "rows": 4767,
+   "rows": 5094,
    "set": 6,
    "orphans": null
   },
@@ -47217,7 +47729,7 @@
    "column": "targetUserId",
    "nullable": true,
    "target": "User",
-   "rows": 4767,
+   "rows": 5094,
    "set": 0,
    "orphans": null
   },
@@ -47226,8 +47738,8 @@
    "column": "resourceId",
    "nullable": true,
    "target": null,
-   "rows": 4767,
-   "set": 4766,
+   "rows": 5094,
+   "set": 5093,
    "orphans": null
   },
   {
@@ -47235,7 +47747,7 @@
    "column": "sessionId",
    "nullable": true,
    "target": null,
-   "rows": 4767,
+   "rows": 5094,
    "set": 0,
    "orphans": null
   },
@@ -47244,7 +47756,7 @@
    "column": "correlationId",
    "nullable": true,
    "target": null,
-   "rows": 4767,
+   "rows": 5094,
    "set": 0,
    "orphans": null
   },
@@ -48233,7 +48745,7 @@
    "table": "MaintenanceOrder",
    "column": "spcViolationId",
    "nullable": true,
-   "target": null,
+   "target": "SpcViolation",
    "rows": 2,
    "set": 0,
    "orphans": null
@@ -48585,8 +49097,8 @@
    "column": "jobId",
    "nullable": true,
    "target": "Job",
-   "rows": 16,
-   "set": 5,
+   "rows": 341,
+   "set": 330,
    "orphans": 1
   },
   {
@@ -48594,8 +49106,8 @@
    "column": "locationId",
    "nullable": true,
    "target": "Location",
-   "rows": 16,
-   "set": 16,
+   "rows": 341,
+   "set": 341,
    "orphans": 0
   },
   {
@@ -48603,7 +49115,7 @@
    "column": "ncrId",
    "nullable": true,
    "target": null,
-   "rows": 58,
+   "rows": 60,
    "set": 0,
    "orphans": null
   },
@@ -49832,6 +50344,60 @@
    "orphans": null
   },
   {
+   "table": "SpcControlLimit",
+   "column": "workCenterId",
+   "nullable": true,
+   "target": "WorkCenter",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SpcControlLimit",
+   "column": "lockedById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SpcViolation",
+   "column": "workCenterId",
+   "nullable": true,
+   "target": "WorkCenter",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SpcViolation",
+   "column": "acknowledgedById",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SpcViolation",
+   "column": "ncrId",
+   "nullable": true,
+   "target": null,
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
+   "table": "SpcViolation",
+   "column": "maintenanceOrderId",
+   "nullable": true,
+   "target": "MaintenanceOrder",
+   "rows": 0,
+   "set": null,
+   "orphans": null
+  },
+  {
    "table": "StockTransfer",
    "column": "shippedById",
    "nullable": true,
@@ -50166,8 +50732,8 @@
   }
  ],
  "audit": {
-  "referenceColumnsWithNoForeignKey": 332,
-  "ofWhichTargetKnown": 149,
+  "referenceColumnsWithNoForeignKey": 338,
+  "ofWhichTargetKnown": 153,
   "ofWhichHaveOrphans": [
    "DispatchTimeLog.jobId → Job: 151 of 151",
    "DispatchTimeLog.operatorId → User: 151 of 151",
@@ -50179,7 +50745,7 @@
    "IntakeOrder.locationId → Location: 2 of 2",
    "InventoryUnit.locationId → Location: 15 of 15",
    "Package.packageId → Package: 16 of 16",
-   "PrintQueueJob.jobId → Job: 1 of 5",
+   "PrintQueueJob.jobId → Job: 1 of 330",
    "RfidScanEvent.inventoryId → Inventory: 5 of 5"
   ],
   "floatingPointColumns": [
@@ -50363,7 +50929,7 @@
   ],
   "foreignKeysNotValidated": [],
   "foreignKeyDeleteRules": {
-   "cascade": 52,
+   "cascade": 55,
    "restrict": 90,
    "set null": 83
   },
@@ -50416,7 +50982,6 @@
    "Nonconformance",
    "PMSchedule",
    "PMTemplate",
-   "PipelineRun",
    "PosSession",
    "PricingAnalytics",
    "PricingOverride",
@@ -50466,6 +51031,8 @@
    "ShipmentStop",
    "SparePart",
    "SparePartTransaction",
+   "SpcControlLimit",
+   "SpcViolation",
    "StopWorkAudit",
    "StopWorkEvent",
    "StopWorkEvidence",

@@ -284,6 +284,14 @@ test('fieldsOf lists top-level fields and one level into nested records', async 
   assert.deepEqual(fieldsOf({ a: 1, b: { c: 2, d: { e: 3 } }, lines: [1] }), ['a', 'b.c']);
 });
 
+test('D-060: the fields offered after a wrong field come from every record, not only the first', async () => {
+  const { fieldsOfAll } = await import('../src/services/ai/assistantTools.js');
+  // The newest order has no customer: its record has no buyer.* fields at all.
+  const rows = [{ id: 1, orderNumber: 'SO-2', buyer: null }, { id: 2, orderNumber: 'SO-1', buyer: { name: 'Acme', code: 'ACM' } }];
+  assert.deepEqual(fieldsOfAll(rows), ['id', 'orderNumber', 'buyer.name', 'buyer.code']);
+  assert.deepEqual(fieldsOfAll([]), []);
+});
+
 test('"today" is the asker\'s own day: 11 PM in Los Angeles is still November 30', async () => {
   const m = await import('../src/services/ai/assistantAgent.js');
   const late = new Date('2026-12-01T07:13:00Z');

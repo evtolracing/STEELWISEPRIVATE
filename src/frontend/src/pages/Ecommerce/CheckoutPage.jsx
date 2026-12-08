@@ -70,7 +70,7 @@ export default function CheckoutPage() {
       shipTo: session?.shipTo ? { lat: session.shipTo.lat, lng: session.shipTo.lng } : undefined,
     })
       .then(res => { setFulfillmentSuggestions(res.suggestions || []); setFulfillmentError(null) })
-      .catch(() => { setFulfillmentSuggestions([]); setFulfillmentError('The branches could not be compared just now. The order can still be placed at the branch chosen.') })
+      .catch(() => { setFulfillmentSuggestions([]); setFulfillmentError('The locations could not be compared just now. The order can still be placed at the location chosen.') })
       .finally(() => setFulfillmentLoading(false))
   }, [items, session?.division, session?.locationId, session?.shipTo])
 

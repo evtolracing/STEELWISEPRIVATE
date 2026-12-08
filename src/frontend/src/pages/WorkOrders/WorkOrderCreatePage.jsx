@@ -282,7 +282,7 @@ export default function WorkOrderCreatePage() {
                     filterOptions={(options, state) => options.filter((item) => stockMatches(item, state.inputValue)).slice(0, SHOWN)}
                     loadingText="Loading stock..."
                     noOptionsText={coils.length === 0
-                      ? 'No stock is free to cut at the branch chosen at the top of the page. Choose another branch, or receive stock first.'
+                      ? 'No stock is free to cut at the location chosen at the top of the page. Choose another location, or receive stock first.'
                       : 'Nothing matches. Try the stock number, material, grade, form (plate, sheet, coil) or a size.'}
                     ListboxProps={{ 'data-testid': 'wo-source-list', style: { maxHeight: 420 } }}
                     renderOption={(props, item) => (

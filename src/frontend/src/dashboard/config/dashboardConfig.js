@@ -55,9 +55,9 @@ export const DASHBOARD_CONFIG = {
   // ============================================
   BRANCH_MANAGER: {
     layout: '2-column',
-    title: 'Branch Operations',
+    title: 'Location Operations',
     widgets: [
-      { widgetType: 'FLOW_BOARD', title: 'Branch Flow', size: 'large' },
+      { widgetType: 'FLOW_BOARD', title: 'Location Flow', size: 'large' },
       { widgetType: 'BOTTLENECK_STRIP', title: 'Bottlenecks', size: 'small' },
       { widgetType: 'SLA_RISK', title: 'At-Risk Orders', size: 'medium' },
       { widgetType: 'WORKCENTER_UTIL', title: 'Machine Utilization', size: 'medium' },
@@ -301,7 +301,7 @@ export const ROLE_DISPLAY_NAMES = {
   CEO: 'CEO',
   CFO: 'CFO',
   VP_OPERATIONS: 'VP Operations',
-  BRANCH_MANAGER: 'Branch Manager',
+  BRANCH_MANAGER: 'Location Manager',
   SCHEDULER: 'Scheduler',
   CSR: 'Customer Service Rep',
   SUPERVISOR: 'Shop Floor Supervisor',

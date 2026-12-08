@@ -14,7 +14,7 @@ import { activateOnKey } from '../../utils/activateOnKey'
 
 const errorText = (e, fallback) => e?.response?.data?.error || fallback
 const fmt = (n, unit) => (unit === 'lb' ? `${Math.round(Number(n) || 0).toLocaleString()} lb` : `$${Math.round(Number(n) || 0).toLocaleString()}`)
-const GROUPS = [['category', 'Product category'], ['branch', 'Branch'], ['total', 'All demand']]
+const GROUPS = [['category', 'Product category'], ['branch', 'Location'], ['total', 'All demand']]
 const MEASURES = [['value', 'Dollars'], ['weight', 'Pounds']]
 const HORIZONS = [['4W', '4 weeks'], ['13W', '13 weeks'], ['26W', '26 weeks']]
 const METHOD_COLOR = { HOLT: 'primary', HOLT_WINTERS: 'secondary', MOVING_AVERAGE: 'info', INSUFFICIENT_HISTORY: 'default' }

@@ -125,7 +125,7 @@ function RecordDialog({ id, options, onClose, onChanged, say }) {
               <Field label="Quantity affected">{fmtQty(row.qtyAffected, row.unit)}</Field>
               <Field label="Cost">{money(row.costImpact)}</Field>
               <Field label="Raised">{fmtDate(row.createdAt)}{row.createdBy ? ` by ${row.createdBy}` : ''}</Field>
-              <Field label="Branch">{row.location?.name}</Field>
+              <Field label="Location">{row.location?.name}</Field>
             </Stack>
             {edit ? (
               <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>

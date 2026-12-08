@@ -84,7 +84,7 @@ export function moreFlows(ctx) {
       const picks = R.shuffle(pool).slice(0, spec.count || 2);
       if (!picks.length) throw new Error(`nothing to transfer from ${spec.from}`);
       picks.forEach((c) => claimed.set(c.id, 1e12));
-      const t = (await A.post(who(spec.from, 'shipping'), '/api/inventory/transfers', { toLocationId: locs[spec.to].id, coilIds: picks.map((c) => c.id), carrier: spec.carrier || 'Branch truck', notes: spec.notes })).body;
+      const t = (await A.post(who(spec.from, 'shipping'), '/api/inventory/transfers', { toLocationId: locs[spec.to].id, coilIds: picks.map((c) => c.id), carrier: spec.carrier || 'Location truck', notes: spec.notes })).body;
       const id = t.id || t.transfer?.id || t.data?.id;
       if (!spec.receive) return;
       Q.at(C.after(target, hrs(5, 20)), `receive transfer at ${spec.to}`, async () => { await A.post(who(spec.to, 'receiving'), `/api/inventory/transfers/${id}/receive`, {}); });

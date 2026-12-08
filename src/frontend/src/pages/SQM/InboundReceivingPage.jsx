@@ -108,7 +108,7 @@ export default function InboundReceivingPage() {
           <TableHead>
             <TableRow>
               <TableCell>Received</TableCell><TableCell>Stock item</TableCell><TableCell>Material</TableCell><TableCell>Heat</TableCell><TableCell align="right">Quantity</TableCell>
-              <TableCell>Supplier</TableCell><TableCell>Purchase order</TableCell><TableCell>Branch</TableCell><TableCell>Inspection</TableCell><TableCell />
+              <TableCell>Supplier</TableCell><TableCell>Purchase order</TableCell><TableCell>Location</TableCell><TableCell>Inspection</TableCell><TableCell />
             </TableRow>
           </TableHead>
           <TableBody>

@@ -41,7 +41,7 @@ function Overview({ status, can, go }) {
           {s.openExceptions} business event{s.openExceptions === 1 ? ' has' : 's have'} not posted. Each one says why.
         </Alert>
       )}
-      {!can.company && <Alert severity="info" sx={{ mb: 2 }}>You see the reports of your own branch. A branch view of the trial balance need not balance, because the other side of an entry can sit at another branch.</Alert>}
+      {!can.company && <Alert severity="info" sx={{ mb: 2 }}>You see the reports of your own location. A location view of the trial balance need not balance, because the other side of an entry can sit at another location.</Alert>}
       {can.company && (
         <Paper sx={{ p: 2 }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>

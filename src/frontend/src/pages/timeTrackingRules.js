@@ -127,7 +127,7 @@ const cell = (value) => {
 
 /** The entries as a CSV file. Hours are a plain number so a spreadsheet can add them up. */
 export function csvText(entries = [], now = Date.now(), stamp = (iso) => (iso ? new Date(iso).toLocaleString() : '')) {
-  const head = ['Job', 'Order', 'Customer', 'Step', 'Work center', 'Branch', 'Operator', 'Status', 'Started', 'Ended', 'Hours', 'Time', 'Stop reason']
+  const head = ['Job', 'Order', 'Customer', 'Step', 'Work center', 'Location', 'Operator', 'Status', 'Started', 'Ended', 'Hours', 'Time', 'Stop reason']
   const rows = entries.map((e) => {
     const secs = entrySeconds(e, now)
     return [e.jobNumber, e.orderNumber, e.customerName, e.operationName, e.workCenterName, e.locationName, e.operatorName, e.running ? 'RUNNING' : e.status,

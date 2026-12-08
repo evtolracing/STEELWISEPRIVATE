@@ -332,7 +332,7 @@ export default async function guard(ctx, state) {
     const want = ['LEDGER_CUTOVER_DRY_RUN', 'LEDGER_ACTIVATED', 'LEDGER_APPROVAL_RECORDED', 'LEDGER_ENTRY_DRAFTED', 'LEDGER_ENTRY_POSTED', 'LEDGER_DRAFT_DELETED', 'LEDGER_ENTRY_REVERSED', 'LEDGER_EVENT_RETRIED', 'LEDGER_MISSING_RECORDED', 'LEDGER_MAPPING_CHANGED', 'LEDGER_ACCOUNT_ADDED', 'LEDGER_ACCOUNT_CHANGED', 'LEDGER_DEACTIVATED', 'LEDGER_RESUMED', 'LEDGER_PERIOD_CLOSED'];
     for (const t of want) { const rows = await ctx.auditsOf(t); ok(`${t}: logged with a person`, rows.length >= 1 && rows.every((a) => a.userId), `${rows.length}`); }
     const reads = await ctx.auditsOf('LEDGER_REPORT_READ');
-    ok('report reads are logged with the role and the scope', reads.some((a) => a.details.role === 'AUDITOR' && a.details.scope === 'all') && reads.some((a) => a.details.role === 'BRANCH_MANAGER' && a.details.scope === 'own branches'));
+    ok('report reads are logged with the role and the scope', reads.some((a) => a.details.role === 'AUDITOR' && a.details.scope === 'all') && reads.some((a) => a.details.role === 'BRANCH_MANAGER' && a.details.scope === 'own locations'));
     ok('refused reads are not logged as reads', !reads.some((a) => ['SALES_REP', 'OPERATOR_SAW', 'CUSTOMER_ADMIN'].includes(a.details.role)));
     const sys = await prisma.journalEntry.count({ where: { kind: { in: ['SYSTEM', 'REVERSAL', 'MANUAL'] }, createdById: null, createdByService: null, NOT: { entryNumber: { startsWith: 'JE-QA' } } } }); // JE-QA: the one entry this run posted by SQL to test the database guard
     ok('every entry names the person or the service that wrote it', sys === 0, sys);
@@ -358,7 +358,7 @@ export default async function guard(ctx, state) {
         ctx.clearHits('ai');
         await ask(bm1, 'What is the revenue of my branch in the ledger?');
         const b = told(); const mine = (await bm1.get('/api/ledger/reports/revenue')).body.total;
-        ok('a branch manager\'s question is answered from their own branch only', b.includes('"access": "own branches"') && b.includes(`"netSales": "${mine}"`) && !b.includes('"receivables"') && !b.includes('salesTaxPayableByState'), b.slice(0, 300));
+        ok('a branch manager\'s question is answered from their own branch only', b.includes('"access": "own locations"') && b.includes(`"netSales": "${mine}"`) && !b.includes('"receivables"') && !b.includes('salesTaxPayableByState'), b.slice(0, 300));
         ctx.clearHits('ai');
         await ask(sales, 'Tell me the trial balance and accounts receivable');
         const s = told();
@@ -368,7 +368,7 @@ export default async function guard(ctx, state) {
         ok('asked to post, the assistant is given the same read-only figures and nothing else happens', told().includes('"access": "company"'));
       }
       const logs = await ctx.auditsOf('LEDGER_AI_READ');
-      ok('the reads are in the audit log with role and scope', logs.some((l) => l.userId === cfo.user.id && l.details.outcome === 'READ' && l.details.scope === 'all') && (!own || logs.some((l) => l.userId === bm1.user.id && l.details.scope === 'own branches')));
+      ok('the reads are in the audit log with role and scope', logs.some((l) => l.userId === cfo.user.id && l.details.outcome === 'READ' && l.details.scope === 'all') && (!own || logs.some((l) => l.userId === bm1.user.id && l.details.scope === 'own locations')));
       ok('the refusal is in the audit log', !own || logs.some((l) => l.userId === sales.user.id && l.details.outcome === 'REFUSED'));
       ok('nothing in the books changed', (await snapshot()) === before);
     } finally { if (own) await ctx.stopStub(); }

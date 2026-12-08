@@ -370,7 +370,7 @@ function WorkCenterSelectPage() {
             <CardContent>
               <Grid container spacing={3}>
                 {[
-                  ['In production', stats.counts?.inProduction, 'inherit', 'Jobs at this branch not yet through their steps'],
+                  ['In production', stats.counts?.inProduction, 'inherit', 'Jobs at this location not yet through their steps'],
                   ['Not planned', stats.counts?.NOT_PLANNED, 'warning.light', 'No route yet: plan them on the Order Board'],
                   ['Waiting for a machine', stats.counts?.NO_MACHINE, 'error.light', 'Planned, next step on no machine: Run Dispatch'],
                   ['Queued', stats.counts?.QUEUED, 'info.light', 'Next step waiting at a machine'],
@@ -388,12 +388,12 @@ function WorkCenterSelectPage() {
                 ))}
               </Grid>
               <Typography variant="caption" sx={{ display: 'block', mt: 1.5, opacity: 0.85 }} data-testid="shopfloor-scope">
-                Counted at {locations.find((l) => l.id === selectedLocation)?.name || 'this branch'} only. The Order Board shows every branch.
+                Counted at {locations.find((l) => l.id === selectedLocation)?.name || 'this location'} only. The Order Board shows every location.
               </Typography>
               {stats.noBranch?.count > 0 && (
                 <Typography variant="caption" sx={{ display: 'block', mt: 0.5, color: 'warning.light' }} data-testid="shopfloor-no-branch">
-                  {stats.noBranch.count} open {stats.noBranch.count === 1 ? 'job belongs' : 'jobs belong'} to no branch and {stats.noBranch.count === 1 ? 'is' : 'are'} not counted here
-                  {stats.noBranch.notPlanned ? ` (${stats.noBranch.notPlanned} not planned)` : ''}: plan {stats.noBranch.count === 1 ? 'it' : 'them'} at a branch on the Order Board
+                  {stats.noBranch.count} open {stats.noBranch.count === 1 ? 'job belongs' : 'jobs belong'} to no location and {stats.noBranch.count === 1 ? 'is' : 'are'} not counted here
+                  {stats.noBranch.notPlanned ? ` (${stats.noBranch.notPlanned} not planned)` : ''}: plan {stats.noBranch.count === 1 ? 'it' : 'them'} at a location on the Order Board
                   {stats.noBranch.jobNumbers?.length ? ` (${stats.noBranch.jobNumbers.slice(0, 5).join(', ')}${stats.noBranch.count > 5 ? ', …' : ''})` : ''}.
                 </Typography>
               )}

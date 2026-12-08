@@ -22,7 +22,7 @@ const API_BASE = import.meta.env.VITE_API_URL || '/api'
  */
 export async function evaluatePromise({ locationId, division, requestedShipDate, itemsSummary }) {
   if (!locationId) {
-    return { data: { status: 'YELLOW', message: 'Pick a branch to see when this can ship.', cutoffLocal: null, cutoffMet: null, requestedShipDate: requestedShipDate || null, earliestShipDate: null, suggestedDates: [], reasons: ['NO_RULES'], capacityNote: null } }
+    return { data: { status: 'YELLOW', message: 'Pick a location to see when this can ship.', cutoffLocal: null, cutoffMet: null, requestedShipDate: requestedShipDate || null, earliestShipDate: null, suggestedDates: [], reasons: ['NO_RULES'], capacityNote: null } }
   }
   let summary = itemsSummary
   if (itemsSummary?.processingStepsDetail?.length) {
@@ -43,10 +43,10 @@ export async function evaluatePromise({ locationId, division, requestedShipDate,
 
 // The server's reason codes, in words a customer reads. A closed period carries its own reason.
 const REASON_WORDS = {
-  NO_RULES: 'Cut-off times are not set for this branch',
+  NO_RULES: 'Cut-off times are not set for this location',
   CUTOFF_PASSED: "Past today's cut-off",
-  NON_SHIP_DAY: 'The branch does not ship that day',
-  BLACKOUT_WINDOW: 'The branch is closed that day',
+  NON_SHIP_DAY: 'The location does not ship that day',
+  BLACKOUT_WINDOW: 'The location is closed that day',
   DATE_IN_PAST: 'That date has passed',
   SAME_DAY_NOT_AVAILABLE: 'Same-day is not offered',
   NEXT_DAY_DISABLED: 'Next-day is not offered',

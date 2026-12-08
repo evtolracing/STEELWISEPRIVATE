@@ -78,7 +78,7 @@ function pickEdits(body) {
 /** Only the branch a shipment leaves from changes it. The selling branch can read it. */
 function ownDock(shipment) {
   const branches = myBranches();
-  if (branches && !branches.includes(shipment.fromLocationId)) refuse(403, 'This shipment leaves from another branch. Only that branch can change it.');
+  if (branches && !branches.includes(shipment.fromLocationId)) refuse(403, 'This shipment leaves from another location. Only that location can change it.');
 }
 
 /**
@@ -301,7 +301,7 @@ router.post('/', handle('create shipment', async (req, res) => {
   const body = req.body || {};
   if (!body.orderId || !body.fromLocationId) refuse(400, 'orderId and fromLocationId are required');
   const branches = myBranches();
-  if (branches && !branches.includes(String(body.fromLocationId))) refuse(403, 'That record belongs to another branch.');
+  if (branches && !branches.includes(String(body.fromLocationId))) refuse(403, 'That record belongs to another location.');
   const [order, location] = await Promise.all([
     orderToShip({ id: String(body.orderId) }, { id: true, status: true, orderNumber: true }, String(body.fromLocationId)),
     prisma.location.findUnique({ where: { id: String(body.fromLocationId) }, select: { id: true } }),
@@ -383,11 +383,11 @@ async function consumeReserved(tx, shipment, item, userId) {
     // What leaves this dock must be standing at this dock (N-001). Otherwise the other branch's
     // balance falls for a truck that left from here.
     if (held?.inventory && held.inventory.locationId !== shipment.fromLocationId) {
-      const at = held.inventory.location ? `${held.inventory.location.name} (${held.inventory.location.code})` : 'another branch';
-      refuse(409, `Stock item ${held.coilNumber} reserved for this shipment is at ${at}, not at the branch this shipment leaves from. Transfer it here, or ship it from ${at}.`);
+      const at = held.inventory.location ? `${held.inventory.location.name} (${held.inventory.location.code})` : 'another location';
+      refuse(409, `Stock item ${held.coilNumber} reserved for this shipment is at ${at}, not at the location this shipment leaves from. Transfer it here, or ship it from ${at}.`);
     }
     if (held?.inventory?.status === 'IN_TRANSIT') {
-      refuse(409, `Stock item ${held.coilNumber} reserved for this shipment is still on its way from another branch. Receive the transfer first.`);
+      refuse(409, `Stock item ${held.coilNumber} reserved for this shipment is still on its way from another location. Receive the transfer first.`);
     }
     if (held && (held.status === 'HOLD' || ['FAILED', 'HOLD'].includes(held.qcStatus))) {
       refuse(409, `Stock item ${held.coilNumber} reserved for this shipment is on hold. Release the hold, or reserve other stock, before shipping.`);

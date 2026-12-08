@@ -42,7 +42,7 @@ export async function trialBalance({ asOf, from, to, branches = null } = {}) {
     const net = d.minus(c);
     return { code: r.code, name: r.name, type: r.type, debit: money(d), credit: money(c), balance: money(r.normalSide === 'DEBIT' ? net : net.neg()), balanceSide: r.normalSide };
   });
-  return { from: f, to: t, accounts, totals: { debit: money(debit), credit: money(credit) }, balanced: debit.equals(credit), scope: branches == null ? 'all branches' : 'your branches', note: branches == null ? null : 'Limited to lines of your branches. A branch view need not balance: the other side of an entry can sit at another branch.' };
+  return { from: f, to: t, accounts, totals: { debit: money(debit), credit: money(credit) }, balanced: debit.equals(credit), scope: branches == null ? 'all locations' : 'your locations', note: branches == null ? null : 'Limited to lines of your locations. A location view need not balance: the other side of an entry can sit at another location.' };
 }
 
 /** The lines of one account, oldest first, with the balance brought forward. */
@@ -96,15 +96,18 @@ export async function listEntries({ from, to, status, kind, eventKind, sourceId,
 }
 
 const GROUPS = {
-  branch: { col: S`l."locationId"`, join: S`LEFT JOIN "Location" g ON g."id" = l."locationId"`, name: S`g."code" || ' ' || g."name"` },
+  location: { col: S`l."locationId"`, join: S`LEFT JOIN "Location" g ON g."id" = l."locationId"`, name: S`g."code" || ' ' || g."name"` },
   division: { col: S`l."division"`, join: Prisma.empty, name: S`l."division"` },
   customer: { col: S`l."customerId"`, join: S`LEFT JOIN "Organization" g ON g."id" = l."customerId"`, name: S`g."name"` },
   product: { col: S`l."productId"`, join: S`LEFT JOIN "Product" g ON g."id" = l."productId"`, name: S`g."sku" || ' ' || g."name"` },
 };
+// "branch" is the old name of "location" (Alro says location, Eli 2026-12-08): a saved link or an older caller still works.
+const groupName = (by) => (String(by) === 'branch' ? 'location' : by);
 
-/** Sales by branch, division, customer or product: revenue less returns and allowances, from the books. */
-export async function revenue({ by = 'branch', from, to, branches = null } = {}) {
-  const g = (Object.hasOwn(GROUPS, String(by)) && GROUPS[by]) || refuse(400, 'by must be branch, division, customer or product');
+/** Sales by location, division, customer or product: revenue less returns and allowances, from the books. */
+export async function revenue({ by: asked = 'location', from, to, branches = null } = {}) {
+  const by = groupName(asked);
+  const g = (Object.hasOwn(GROUPS, String(by)) && GROUPS[by]) || refuse(400, 'by must be location, division, customer or product');
   const [f, t] = [day(from, 'from'), day(to, 'to')];
   const rows = await prisma.$queryRaw(S`
     SELECT ${g.col} AS "key", MAX(${g.name}) AS "name",
@@ -119,8 +122,9 @@ export async function revenue({ by = 'branch', from, to, branches = null } = {})
 }
 
 /** Sales less the cost of the material sold. Deliberately not called a profit and loss statement. */
-export async function grossMargin({ by = 'branch', from, to, branches = null } = {}) {
-  if (!['branch', 'division'].includes(by)) refuse(400, 'by must be branch or division');
+export async function grossMargin({ by: asked = 'location', from, to, branches = null } = {}) {
+  const by = groupName(asked);
+  if (!['location', 'division'].includes(by)) refuse(400, 'by must be location or division');
   const g = GROUPS[by];
   const [f, t] = [day(from, 'from'), day(to, 'to')];
   const rows = await prisma.$queryRaw(S`
@@ -197,14 +201,14 @@ export async function inventoryValuation({ branches = null } = {}) {
   const row = (id) => by.get(id || '') || by.set(id || '', { locationId: id, raw: ZERO, finished: ZERO, inTransit: ZERO, records: ZERO, items: 0, uncosted: 0 }).get(id || '');
   for (const l of ledger) { const r = row(l.locationId); if (l.key === 'INVENTORY_RAW') r.raw = cents(l.v); else if (l.key === 'INVENTORY_FINISHED') r.finished = cents(l.v); else r.inTransit = cents(l.v); }
   for (const x of records) { const r = row(x.locationId); r.records = cents(x.value); r.items = x.items; r.uncosted = x.uncosted; }
-  const rows = [...by.values()].map((r) => { const led = r.raw.plus(r.finished).plus(r.inTransit); const loc = locs.find((l) => l.id === r.locationId); return { locationId: r.locationId, branch: loc ? `${loc.code} ${loc.name}` : '(no branch)', rawMaterial: money(r.raw), finishedGoods: money(r.finished), inTransit: money(r.inTransit), ledger: money(led), records: money(r.records), difference: money(led.minus(r.records)), items: r.items, uncostedItems: r.uncosted }; }).sort((a, b) => a.branch.localeCompare(b.branch));
+  const rows = [...by.values()].map((r) => { const led = r.raw.plus(r.finished).plus(r.inTransit); const loc = locs.find((l) => l.id === r.locationId); return { locationId: r.locationId, branch: loc ? `${loc.code} ${loc.name}` : '(no location)', rawMaterial: money(r.raw), finishedGoods: money(r.finished), inTransit: money(r.inTransit), ledger: money(led), records: money(r.records), difference: money(led.minus(r.records)), items: r.items, uncostedItems: r.uncosted }; }).sort((a, b) => a.branch.localeCompare(b.branch));
   const sum = (k) => rows.reduce((s, r) => s.plus(r[k]), ZERO);
   const items = branches == null ? await itemDifferences(100) : [];
   return {
     asOf: new Date().toISOString(), method: 'Specific identification: each item at its own cost on file (proposed policy 6, not approved).', rows,
     totals: { rawMaterial: money(sum('rawMaterial')), finishedGoods: money(sum('finishedGoods')), inTransit: money(sum('inTransit')), ledger: money(sum('ledger')), records: money(sum('records')), difference: money(sum('ledger').minus(sum('records'))), uncostedItems: rows.reduce((s, r) => s + r.uncostedItems, 0) },
     itemsThatDisagree: items.map((i) => ({ ...i, ledger: money(i.ledger), records: money(i.records), difference: money(i.difference), withinRounding: Math.abs(Number(i.difference)) <= ROUNDING_PER_ITEM })),
-    note: 'Items with no cost on file are counted and left out of both sides: they are not valued at zero. Stock in transit is held at the sending branch in the stock records until it is received.',
+    note: 'Items with no cost on file are counted and left out of both sides: they are not valued at zero. Stock in transit is held at the sending location in the stock records until it is received.',
   };
 }
 
@@ -296,7 +300,7 @@ export async function incomeStatement({ from, to, branches = null } = {}) {
     summary: { netSales: s.REVENUE.total, costOfGoodsSold: s.COST_OF_SALES.total, grossProfit: money(gross), operatingExpenses: s.OPERATING_EXPENSES.total, operatingIncome: money(operating), otherIncome: s.OTHER_INCOME.total, otherExpense: s.OTHER_EXPENSE.total, incomeBeforeTax: money(beforeTax), incomeTax: s.INCOME_TAX.total, netIncome: money(net) },
     // The sections must add up to what the accounts themselves say: credits less debits of every income and expense account.
     agreesWithAccounts: net.equals(check),
-    scope: branches == null ? 'all branches' : 'your branches', note: STATEMENT_NOTE, ...(await sandboxOf()),
+    scope: branches == null ? 'all locations' : 'your locations', note: STATEMENT_NOTE, ...(await sandboxOf()),
   };
 }
 
@@ -334,8 +338,8 @@ export async function balanceSheet({ asOf, branches = null } = {}) {
     sections: Object.values(s).map(({ value, ...rest }) => ({ ...rest, total: money(value) })),
     totals: { assets: money(assets), liabilities: money(liabilities), equity: money(s.EQUITY.value), liabilitiesAndEquity: money(liabilities.plus(s.EQUITY.value)), netIncomeThisYear: money(thisYear), earningsOfEarlierYears: money(earlierYears) },
     balanced: difference.isZero(), difference: money(difference),
-    scope: branches == null ? 'all branches' : 'your branches',
-    note: `${STATEMENT_NOTE}${branches == null ? '' : ' Limited to lines of your branches: a branch view need not balance, because the other side of an entry can sit at another branch.'}`, ...(await sandboxOf()),
+    scope: branches == null ? 'all locations' : 'your locations',
+    note: `${STATEMENT_NOTE}${branches == null ? '' : ' Limited to lines of your locations: a location view need not balance, because the other side of an entry can sit at another location.'}`, ...(await sandboxOf()),
   };
 }
 
@@ -460,7 +464,7 @@ export async function reconcile(userId = null) {
   // 4. Stock in transit.
   const [transitLedger] = await prisma.$queryRaw(S`SELECT COALESCE(SUM(l."debit" - l."credit"), 0)::text AS v FROM ${LINES} WHERE ${POSTED} AND a."code" = ${codeOf('INVENTORY_IN_TRANSIT')}`);
   const [transitRecords] = await prisma.$queryRaw(S`SELECT COALESCE(SUM(ROUND(tl."qtyShipped" * c."unitCost", 2)), 0)::text AS v FROM "StockTransferLine" tl JOIN "StockTransfer" t ON t."id" = tl."transferId" JOIN "Coil" c ON c."id" = tl."coilId" JOIN "Location" f ON f."id" = t."fromLocationId" JOIN "Location" g ON g."id" = t."toLocationId" WHERE t."status" = 'SHIPPED' AND c."unitCost" > 0 AND f."ownerId" = g."ownerId"`);
-  checks.push(check('IN_TRANSIT', 'Stock in transit between branches', { ledger: transitLedger.v, records: transitRecords.v, status: cents(transitLedger.v).equals(cents(transitRecords.v)) ? 'MATCH' : 'DIFFERENCE', note: 'Transfers between branches of the same owner, at cost. A transfer between different owners is held as an exception and is in neither figure.' }));
+  checks.push(check('IN_TRANSIT', 'Stock in transit between locations', { ledger: transitLedger.v, records: transitRecords.v, status: cents(transitLedger.v).equals(cents(transitRecords.v)) ? 'MATCH' : 'DIFFERENCE', note: 'Transfers between locations of the same owner, at cost. A transfer between different owners is held as an exception and is in neither figure.' }));
 
   // 5-7. What was billed, taxed and collected since the books began, beside the books' own entries from business events.
   const inBooks = (type, id) => S`(${id} IN (SELECT x."sourceId" FROM "LedgerEvent" x WHERE x."sourceType" = ${type}))`;
@@ -540,7 +544,7 @@ export async function createExport({ provider: p, from, to }, userId) {
     const locs = await tx.location.findMany({ select: { id: true, code: true } });
     const branch = (id) => locs.find((l) => l.id === id)?.code || '';
     const number = `EXP-${prov.slice(0, 2)}-${String((await tx.ledgerExportBatch.count()) + 1).padStart(5, '0')}`;
-    const head = ['batch', 'entry_number', 'entry_date', 'entry_kind', 'reverses_entry', 'line', 'external_account', 'ledger_account', 'ledger_account_name', 'debit', 'credit', 'currency', 'branch', 'customer_id', 'product_id', 'tax_state', 'source', 'memo'];
+    const head = ['batch', 'entry_number', 'entry_date', 'entry_kind', 'reverses_entry', 'line', 'external_account', 'ledger_account', 'ledger_account_name', 'debit', 'credit', 'currency', 'location', 'customer_id', 'product_id', 'tax_state', 'source', 'memo'];
     const numbers = new Map(entries.map((e) => [e.id, e.entryNumber]));
     const priorNumbers = new Map((await tx.journalEntry.findMany({ where: { id: { in: entries.map((e) => e.reversesEntryId).filter(Boolean) } }, select: { id: true, entryNumber: true } })).map((e) => [e.id, e.entryNumber]));
     const rows = entries.flatMap((e) => e.lines.map((l) => [number, e.entryNumber, isoDay(e.entryDate), e.kind, e.reversesEntryId ? (numbers.get(e.reversesEntryId) || priorNumbers.get(e.reversesEntryId) || '') : '', l.lineNumber, maps.find((m) => m.accountCode === l.account.code).externalAccount, l.account.code, l.account.name, money(l.debit), money(l.credit), e.currency, branch(l.locationId), l.customerId || '', l.productId || '', l.jurisdiction || '', e.eventKind ? `${e.eventKind}:${e.sourceId}` : '', l.memo || e.memo || '']));

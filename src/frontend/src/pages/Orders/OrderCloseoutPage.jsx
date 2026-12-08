@@ -53,7 +53,7 @@ export default function OrderCloseoutPage() {
         {loading && <LinearProgress />}
         <TableContainer>
           <Table size="small" aria-label="Orders not closed">
-            <TableHead><TableRow><TableCell>Order</TableCell><TableCell>Customer</TableCell><TableCell>Branch</TableCell><TableCell>Entered</TableCell><TableCell align="right">Order total</TableCell><TableCell>Waiting for</TableCell></TableRow></TableHead>
+            <TableHead><TableRow><TableCell>Order</TableCell><TableCell>Customer</TableCell><TableCell>Location</TableCell><TableCell>Entered</TableCell><TableCell align="right">Order total</TableCell><TableCell>Waiting for</TableCell></TableRow></TableHead>
             <TableBody>
               {rows.map((o) => (
                 <TableRow key={o.id} hover>

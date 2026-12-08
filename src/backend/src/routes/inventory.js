@@ -139,8 +139,8 @@ const refused = (res, error, label) => {
 
 async function ship(req, shipment) {
   const dest = await prisma.location.findUnique({ where: { id: shipment.toLocationId }, select: { id: true, isActive: true } });
-  if (!dest) throw Object.assign(new Error('Destination branch not found'), { refuse: true, status: 400 });
-  if (!dest.isActive) throw Object.assign(new Error('That branch is not in use'), { refuse: true, status: 400 });
+  if (!dest) throw Object.assign(new Error('Destination location not found'), { refuse: true, status: 400 });
+  if (!dest.isActive) throw Object.assign(new Error('That location is not in use'), { refuse: true, status: 400 });
   return createNumbered({
     count: () => acrossBranches(() => prisma.stockTransfer.count()),
     format: padded('TRF', 6),
@@ -157,7 +157,7 @@ router.post('/transfer', async (req, res) => {
     if (!inv) return res.status(404).json({ error: 'Stock item not found' });
     if (fromLocationId && fromLocationId !== inv.locationId) return res.status(409).json({ error: 'This item is not at the location you are transferring from' });
     if (toLocationId === inv.locationId) return res.status(400).json({ error: 'The item is already at that location' });
-    if (inv.status === 'IN_TRANSIT') return res.status(409).json({ error: 'This item is already on its way to another branch' });
+    if (inv.status === 'IN_TRANSIT') return res.status(409).json({ error: 'This item is already on its way to another location' });
     const onHand = Number(inv.qtyOnHand);
     if (onHand <= 0) return res.status(409).json({ error: 'There is nothing on hand to transfer' });
     if (req.body.qty != null) {
@@ -168,7 +168,7 @@ router.post('/transfer', async (req, res) => {
       }
     }
     const transfer = await ship(req, { ...readShipment({ ...req.body, coilIds: [coilId] }) });
-    res.status(201).json({ transfer: transferReply(transfer), inTransit: true, message: `Transfer ${transfer.transferNumber} is on its way. The receiving branch receives it when it arrives.` });
+    res.status(201).json({ transfer: transferReply(transfer), inTransit: true, message: `Transfer ${transfer.transferNumber} is on its way. The receiving location receives it when it arrives.` });
   } catch (error) {
     refused(res, error, 'transfer inventory');
   }

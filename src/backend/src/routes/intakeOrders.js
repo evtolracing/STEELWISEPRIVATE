@@ -405,8 +405,8 @@ router.get('/branches', async (req, res) => {
     const home = req.user?.homeLocationId && rows.some((r) => r.id === req.user.homeLocationId) ? req.user.homeLocationId : rows[0]?.id || null;
     res.json({ data: rows, homeLocationId: home, allBranches: allowed === null });
   } catch (error) {
-    console.error('Intake branches failed:', error);
-    res.status(500).json({ error: 'The branches could not be loaded' });
+    console.error('Intake locations failed:', error);
+    res.status(500).json({ error: 'The locations could not be loaded' });
   }
 });
 

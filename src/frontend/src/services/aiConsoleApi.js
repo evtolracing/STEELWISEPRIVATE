@@ -7,7 +7,7 @@
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 export async function askOpsAssistant({ role, query, context = {} }) {
-  const where = [context.locationId && `branch ${context.locationId}`, context.division && context.division !== 'ALL' && `division ${context.division}`].filter(Boolean).join(', ');
+  const where = [context.locationId && `location ${context.locationId}`, context.division && context.division !== 'ALL' && `division ${context.division}`].filter(Boolean).join(', ');
   const question = where ? `${query}\n\n(I am looking at the operations dashboard${role ? ` as ${role}` : ''}, for ${where}.)` : query;
   try {
     const response = await fetch(`${API_BASE}/ai/assistant`, {

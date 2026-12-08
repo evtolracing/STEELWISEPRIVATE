@@ -66,7 +66,7 @@ export default function ViewControls() {
   const showBranch = branches.length > 0 || allBranches
   const branchValue = branchId || (allBranches || branches.length !== 1 ? ALL : branches[0].id)
   const branchOptions = [
-    ...(allBranches || branches.length > 1 ? [{ value: ALL, label: user?.branchScope === 'ALL' ? 'All branches' : 'All my branches' }] : []),
+    ...(allBranches || branches.length > 1 ? [{ value: ALL, label: user?.branchScope === 'ALL' ? 'All locations' : 'All my locations' }] : []),
     ...branches.map((b) => ({ value: b.id, label: b.name || b.code })),
   ]
   const roleOptions = [
@@ -79,8 +79,8 @@ export default function ViewControls() {
     <Stack direction="row" spacing={1} sx={{ mr: 1, display: { xs: 'none', sm: 'flex' } }}>
       {showBranch && (
         <SearchPicker
-          label="Branch"
-          hint={branches.length === 1 && !allBranches ? 'Your branch' : 'Records shown are from this branch'}
+          label="Location"
+          hint={branches.length === 1 && !allBranches ? 'Your location' : 'Records shown are from this location'}
           options={branchOptions}
           value={branchValue}
           disabled={branches.length === 1 && !allBranches}

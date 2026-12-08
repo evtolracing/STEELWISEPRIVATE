@@ -162,7 +162,7 @@ export function scopedArgs(model, operation, args, scope) {
       const rows = operation === 'upsert' ? [args.create] : [].concat(args?.data || []);
       for (const row of rows) {
         const to = row?.[rule.field];
-        if (to !== undefined && to !== null && !ids.includes(to)) throw new OutsideBranch('That record belongs to another branch.');
+        if (to !== undefined && to !== null && !ids.includes(to)) throw new OutsideBranch('That record belongs to another location.');
       }
     }
     if (operation !== 'upsert') return args;
@@ -171,7 +171,7 @@ export function scopedArgs(model, operation, args, scope) {
   if ((operation === 'update' || operation === 'updateMany') && rule.field && !rule.moves) {
     const to = args?.data?.[rule.field];
     const value = to && typeof to === 'object' ? to.set : to;
-    if (value !== undefined && value !== null && !ids.includes(value)) throw new OutsideBranch('That record belongs to another branch.');
+    if (value !== undefined && value !== null && !ids.includes(value)) throw new OutsideBranch('That record belongs to another location.');
   }
   if (!FILTERED.has(operation)) return args;
   return { ...args, where: { ...(args?.where || {}), AND: [].concat(args?.where?.AND || [], rule.where(ids)) } };

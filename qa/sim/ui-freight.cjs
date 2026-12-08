@@ -124,7 +124,7 @@ const DAY = 86400000;
     const row = page.getByTestId('freight-planner-row').filter({ hasText: ready.orderNumber });
     const text = await row.innerText();
     check('an order shows its customer, town, branch, lateness and work', text.includes(customer.name) && text.includes('Lansing, MI') && text.includes('QA-L01') && text.includes('2 days late') && text.includes('1 ready, 1 still in work'), text);
-    await page.getByLabel('Selling branch').click();
+    await page.getByLabel('Selling location').click();
     const offered = await page.getByRole('option').allInnerTexts();
     const real = [...new Set(readyList.filter((o) => o.location).map((o) => o.location.name))];
     check('the branch filter offers only branches these orders were sold at', real.every((n) => offered.includes(n)) && !['Detroit', 'Chicago', 'Cleveland'].some((n) => offered.includes(n) && !real.includes(n)), offered);

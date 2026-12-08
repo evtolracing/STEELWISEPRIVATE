@@ -76,7 +76,7 @@ export function locationInput(body = {}, { creating = false } = {}) {
   for (const k of ['isOutdoor', 'hasCrane', 'sellsFrom', 'shipsFrom']) if (has(k)) out[k] = Boolean(body[k]);
   for (const k of ['divisions', 'processes']) if (has(k)) out[k] = list(body[k]);
   for (const k of ['managerId', 'parentId']) if (has(k)) out[k] = text(body[k]) || null;
-  if (out.isBranch && out.parentId) return { error: 'A branch cannot sit inside another location. Clear "inside of" or mark it a storage area.' };
+  if (out.isBranch && out.parentId) return { error: 'A location cannot sit inside another location. Clear "inside of" or mark it a storage area.' };
   return { data: out };
 }
 
@@ -85,13 +85,13 @@ export function deactivationBlocks(open = {}) {
   const n = (k) => Number(open[k]) || 0;
   const s = (count, one, many) => `${count} ${count === 1 ? one : many}`;
   const out = [];
-  if (n('openOrders')) out.push(`${s(n('openOrders'), 'open order', 'open orders')}: ship, complete or cancel them, or move them to another branch`);
+  if (n('openOrders')) out.push(`${s(n('openOrders'), 'open order', 'open orders')}: ship, complete or cancel them, or move them to another location`);
   if (n('openJobs')) out.push(`${s(n('openJobs'), 'open job', 'open jobs')} planned here: finish or cancel them`);
   if (n('stock')) out.push(`${s(n('stock'), 'stock record', 'stock records')} with material on hand: transfer or adjust it out`);
   if (n('openShipments')) out.push(`${s(n('openShipments'), 'shipment', 'shipments')} not yet delivered: deliver or cancel them`);
   if (n('openTransfers')) out.push(`${s(n('openTransfers'), 'stock transfer', 'stock transfers')} on the way: receive or cancel them`);
   if (n('activeMachines')) out.push(`${s(n('activeMachines'), 'active work center', 'active work centers')}: switch them off or move them`);
-  if (n('activeUsers')) out.push(`${s(n('activeUsers'), 'active person has', 'active people have')} this as their home branch: give them another home branch (or pick one below)`);
+  if (n('activeUsers')) out.push(`${s(n('activeUsers'), 'active person has', 'active people have')} this as their home location: give them another home location (or pick one below)`);
   if (n('activeChildren')) out.push(`${s(n('activeChildren'), 'active storage area', 'active storage areas')} inside it: switch them off first`);
   return out;
 }

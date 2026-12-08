@@ -9,7 +9,7 @@ const saw = { id: 'wc-saw', name: 'Saw 1', type: 'SAW', isActive: true };
 
 test('a picked machine must be at the branch, online, of the step\'s kind and not locked out', () => {
   assert.equal(chosenMachineError({ machine: saw, kind: 'SAW', at: 'Step 1' }), null);
-  assert.match(chosenMachineError({ machine: null, kind: 'SAW', at: 'Step 1' }), /^Step 1: that machine is not at the branch/);
+  assert.match(chosenMachineError({ machine: null, kind: 'SAW', at: 'Step 1' }), /^Step 1: that machine is not at the location/);
   assert.match(chosenMachineError({ machine: { ...saw, isActive: false }, kind: 'SAW', at: 'Step 2' }), /^Step 2: Saw 1 is offline/);
   assert.match(chosenMachineError({ machine: saw, kind: 'DEBURR', at: 'Step 1' }), /Saw 1 does not do DEBURR/);
   assert.match(chosenMachineError({ machine: saw, kind: 'SAW', at: 'Step 1', lockedReason: 'Saw 1 is locked out for maintenance (MO-1)' }), /locked out/);

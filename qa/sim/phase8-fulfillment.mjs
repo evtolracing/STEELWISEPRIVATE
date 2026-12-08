@@ -223,7 +223,7 @@ async function stagedJob({ qty = 400, loc = L1, wc = wc1, reserve = true } = {})
     const s = await newShipment(o, [[o.lines[0], 400]]);
     const d = await docs(s.body.id);
     ok('the reservation stands', rz.status < 300, `${rz.status}`);
-    ok('the pick list marks the item as at another branch', d.body.lines[0].stock[0]?.atThisDock === false && d.body.missing.some((m) => /another branch/.test(m)));
+    ok('the pick list marks the item as at another location', d.body.lines[0].stock[0]?.atThisDock === false && d.body.missing.some((m) => /another location/.test(m)));
     const go = await B.dispatch(s.body);
     ok('dispatch is refused and names the branch that holds it', go.status === 409 && /QA Branch 2|QA-L02/.test(err(go)), `${go.status} ${err(go)}`);
     ok('the other branch\'s stock is untouched and nothing is invoiced', num((await stock(c)).qtyOnHand) === 900 && (await B.invoicesOf(o.id)).length === 0);

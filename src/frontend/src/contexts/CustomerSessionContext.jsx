@@ -82,7 +82,7 @@ export function CustomerSessionProvider({ children }) {
     getStoreBranches()
       .then((res) => { if (live) { setLocations(res.data || []); setLocationsError(null) } })
       // A failed read is said out loud: an empty list alone would read as "no branch sells online".
-      .catch(() => { if (live) { setLocations([]); setLocationsError('The branch list could not be loaded. Refresh the page to try again.') } })
+      .catch(() => { if (live) { setLocations([]); setLocationsError('The location list could not be loaded. Refresh the page to try again.') } })
     return () => { live = false }
   }, [userId])
   // A session with no branch, or with one that is no longer sold from, takes the person's home branch or the first.

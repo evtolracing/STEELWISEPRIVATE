@@ -107,7 +107,7 @@ export default function DigitalTwinViewer() {
           </Typography>
         </Box>
         <Stack direction="row" spacing={1} alignItems="center">
-          <SearchableTextField size="small" label="Branch" value={branch?.id || ''} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 260 }} SelectProps={{ SelectDisplayProps: { 'data-testid': 'twin-branch' } }} disabled={!data?.branches?.length}>
+          <SearchableTextField size="small" label="Location" value={branch?.id || ''} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 260 }} SelectProps={{ SelectDisplayProps: { 'data-testid': 'twin-branch' } }} disabled={!data?.branches?.length}>
             {(data?.branches || []).map((b) => <MenuItem key={b.id} value={b.id}>{b.code} {b.name} ({b.workCenters} work center{b.workCenters === 1 ? '' : 's'})</MenuItem>)}
           </SearchableTextField>
           <FormControlLabel control={<Switch checked={live} onChange={(e) => setLive(e.target.checked)} inputProps={{ 'data-testid': 'twin-live' }} />} label="Live" />
@@ -117,7 +117,7 @@ export default function DigitalTwinViewer() {
 
       {error && <Alert severity="error" sx={{ mb: 2 }} data-testid="twin-error">{error}{data ? ` Showing the picture from ${clock(data.asOf)}.` : ''}</Alert>}
       {!data && loading && <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}><CircularProgress aria-label="Reading the plant" /></Box>}
-      {data && !branch && <Alert severity="info" data-testid="twin-no-branch">No branch is on file for you to see.</Alert>}
+      {data && !branch && <Alert severity="info" data-testid="twin-no-branch">No location is on file for you to see.</Alert>}
 
       {data && branch && (
         <>
@@ -148,7 +148,7 @@ export default function DigitalTwinViewer() {
             </ToggleButtonGroup>
           </Stack>
           {data.workCenters.length === 0 ? (
-            <Alert severity="info" sx={{ mb: 2 }} data-testid="twin-no-centers">No work center is on file at this branch. Add them on Admin, Work Centers.</Alert>
+            <Alert severity="info" sx={{ mb: 2 }} data-testid="twin-no-centers">No work center is on file at this location. Add them on Admin, Work Centers.</Alert>
           ) : centers.length === 0 ? (
             <Alert severity="info" sx={{ mb: 2 }} data-testid="twin-none-match">No work center is in that state right now.</Alert>
           ) : (
@@ -164,7 +164,7 @@ export default function DigitalTwinViewer() {
                 <Table size="small" stickyHeader data-testid="twin-stock">
                   <TableHead><TableRow><TableCell>Category</TableCell><TableCell align="right">Items</TableCell><TableCell align="right">On hand</TableCell><TableCell align="right">Available</TableCell><TableCell align="right">Allocated</TableCell><TableCell align="right">On hold</TableCell></TableRow></TableHead>
                   <TableBody>
-                    {data.stock.length === 0 && <TableRow><TableCell colSpan={6}><Typography variant="body2" color="text.secondary" data-testid="twin-stock-none">No stock is on file at this branch.</Typography></TableCell></TableRow>}
+                    {data.stock.length === 0 && <TableRow><TableCell colSpan={6}><Typography variant="body2" color="text.secondary" data-testid="twin-stock-none">No stock is on file at this location.</Typography></TableCell></TableRow>}
                     {data.stock.map((s) => (
                       <TableRow key={`${s.category}|${s.unit}`} data-testid="twin-stock-row">
                         <TableCell>{s.category}</TableCell>
@@ -211,7 +211,7 @@ export default function DigitalTwinViewer() {
                     {data.inbound.map((r) => (
                       <TableRow key={`${r.kind}-${r.id}`} hover data-testid="twin-inbound-row">
                         <TableCell><Typography variant="body2" fontWeight={700}>{r.number}</Typography></TableCell>
-                        <TableCell>{r.kind === 'TRANSFER' ? 'Transfer from a branch' : 'Purchase order'}</TableCell>
+                        <TableCell>{r.kind === 'TRANSFER' ? 'Transfer from a location' : 'Purchase order'}</TableCell>
                         <TableCell>{r.from || 'Not on file'}</TableCell>
                         <TableCell>{r.kind === 'TRANSFER' ? `Shipped ${dayOf(r.shippedAt)}` : dayOf(r.due)}{r.late && <Chip size="small" color="error" label="Overdue" sx={{ ml: 0.5 }} />}</TableCell>
                         <TableCell align="right">{r.openLines} of {r.lines}</TableCell>

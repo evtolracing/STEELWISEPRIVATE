@@ -138,7 +138,7 @@ async function checkRefs(header) {
       return `${f === 'buyerId' ? 'Customer' : 'Seller'} not found`;
     }
   }
-  if (header.locationId && !(await prisma.location.findUnique({ where: { id: header.locationId }, select: { id: true } }))) return 'Branch not found';
+  if (header.locationId && !(await prisma.location.findUnique({ where: { id: header.locationId }, select: { id: true } }))) return 'Location not found';
   return null;
 }
 

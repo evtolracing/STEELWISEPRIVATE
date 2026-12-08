@@ -156,9 +156,9 @@ export default function AccountOrdersPage() {
           <Grid container spacing={2} alignItems="center">
             <Grid item xs={12} sm={3}>
               <FormControl fullWidth size="small">
-                <InputLabel>Branch</InputLabel>
-                <SearchableSelect value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)} label="Branch">
-                  <MenuItem value="">All Branches</MenuItem>
+                <InputLabel>Location</InputLabel>
+                <SearchableSelect value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)} label="Location">
+                  <MenuItem value="">All Locations</MenuItem>
                   {branches.map(b => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
                 </SearchableSelect>
               </FormControl>
@@ -203,7 +203,7 @@ export default function AccountOrdersPage() {
             <TableHead>
               <TableRow sx={{ bgcolor: 'grey.50' }}>
                 <TableCell sx={{ fontWeight: 600 }}>Order #</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Branch</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Location</TableCell>
                 <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
                 <TableCell sx={{ fontWeight: 600 }}>ETA</TableCell>
                 <TableCell sx={{ fontWeight: 600 }} align="right">Total</TableCell>

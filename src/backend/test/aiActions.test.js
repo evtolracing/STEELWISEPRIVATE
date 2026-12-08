@@ -37,7 +37,7 @@ test('work moves only to an online machine of the same kind at the same branch',
   assert.match(machineSwapError(saw('a'), null), /not at your branch|not on file/);
   assert.match(machineSwapError(saw('a'), saw('b', { isActive: false })), /offline/);
   assert.match(machineSwapError(saw('a'), saw('b', { type: 'SHEAR' })), /different kind/);
-  assert.match(machineSwapError(saw('a'), saw('b', { locationId: 'L2' })), /another branch/);
+  assert.match(machineSwapError(saw('a'), saw('b', { locationId: 'L2' })), /another location/);
   assert.match(machineSwapError(saw('a'), saw('b'), 'Saw B is locked out for maintenance'), /locked out/);
 });
 

@@ -138,7 +138,7 @@ export default function TransfersPage() {
         <TransferIcon color="primary" sx={{ fontSize: 36 }} />
         <Box sx={{ flex: 1 }}>
           <Typography component="h1" variant="h4" fontWeight={700}>Transfers</Typography>
-          <Typography variant="body2" color="text.secondary">Material on its way between branches. Send an item from its page; receive it here when it arrives.</Typography>
+          <Typography variant="body2" color="text.secondary">Material on its way between locations. Send an item from its page; receive it here when it arrives.</Typography>
         </Box>
         <Button startIcon={<RefreshIcon />} onClick={load}>Refresh</Button>
       </Stack>
@@ -146,7 +146,7 @@ export default function TransfersPage() {
       <Paper>
         <Tabs value={tab} onChange={(e, v) => setTab(v)} aria-label="Which transfers">
           <Tab value="in" label="Coming in" />
-          <Tab value="out" label="Sent by my branch" />
+          <Tab value="out" label="Sent by my location" />
           <Tab value="all" label="All I can see" />
         </Tabs>
         {loading && <LinearProgress />}
@@ -169,7 +169,7 @@ export default function TransfersPage() {
                   </TableRow>
                 )
               })}
-              {!loading && !error && rows.length === 0 && <TableRow><TableCell colSpan={8} align="center" sx={{ py: 5 }}>{tab === 'in' ? 'Nothing is on its way to your branch.' : 'No transfers.'}</TableCell></TableRow>}
+              {!loading && !error && rows.length === 0 && <TableRow><TableCell colSpan={8} align="center" sx={{ py: 5 }}>{tab === 'in' ? 'Nothing is on its way to your location.' : 'No transfers.'}</TableCell></TableRow>}
             </TableBody>
           </Table>
         </TableContainer>

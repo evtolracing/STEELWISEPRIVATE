@@ -96,7 +96,7 @@ export default function UnitDetailPage() {
       if (dialog === 'move') await call('/api/inventory/transfers', 'POST', { coilIds: [id], toLocationId: form.toLocationId, carrier: form.carrier, reference: form.reference })
       if (dialog === 'cost') await call(`/api/coils/${id}`, 'PUT', { unitCost: form.unitCost })
       if (dialog === 'count') await call('/api/inventory/adjust', 'POST', { coilId: id, countedQty: Number(form.countedQty), reason: form.reason, notes: form.notes })
-      setNotice(dialog === 'cost' ? 'Cost saved' : dialog === 'count' ? 'Quantity corrected' : dialog === 'hold' ? 'Item put on hold' : dialog === 'release' ? 'Hold released' : dialog === 'move' ? 'Sent. The item is in transit until the receiving branch receives it on the Transfers screen.' : 'Changes saved')
+      setNotice(dialog === 'cost' ? 'Cost saved' : dialog === 'count' ? 'Quantity corrected' : dialog === 'hold' ? 'Item put on hold' : dialog === 'release' ? 'Hold released' : dialog === 'move' ? 'Sent. The item is in transit until the receiving location receives it on the Transfers screen.' : 'Changes saved')
       setDialog(null)
       load()
     } catch (e) {
@@ -156,7 +156,7 @@ export default function UnitDetailPage() {
             )}
 
             {inv?.status === 'IN_TRANSIT' && (
-              <Alert severity="info" sx={{ mb: 2 }}>This item is on its way to another branch. It cannot be sold, reserved, cut or shipped until it is received on the Transfers screen.</Alert>
+              <Alert severity="info" sx={{ mb: 2 }}>This item is on its way to another location. It cannot be sold, reserved, cut or shipped until it is received on the Transfers screen.</Alert>
             )}
             <Paper sx={{ p: 2, mb: 2 }}>
               <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 1 }}>Stock</Typography>
@@ -166,7 +166,7 @@ export default function UnitDetailPage() {
                   <Fact label="Available" value={amount(inv.qtyAvailable, inv.unit)} />
                   <Fact label="Reserved for orders" value={amount(inv.qtyAllocated, inv.unit)} />
                   <Fact label="On hold" value={amount(inv.qtyOnHold, inv.unit)} />
-                  {inv.status === 'IN_TRANSIT' && <Fact label="In transit to another branch" value={amount(Number(inv.qtyOnHand), inv.unit)} />}
+                  {inv.status === 'IN_TRANSIT' && <Fact label="In transit to another location" value={amount(Number(inv.qtyOnHand), inv.unit)} />}
                 </Grid>
               ) : (
                 <Typography variant="body2" color="text.secondary">This item has not been received into stock yet.</Typography>
@@ -245,7 +245,7 @@ export default function UnitDetailPage() {
       </Box>
 
       <Dialog open={Boolean(dialog)} onClose={() => !saving && setDialog(null)} maxWidth={dialog === 'edit' ? 'sm' : 'xs'} fullWidth>
-        <DialogTitle>{dialog === 'hold' ? 'Put on hold' : dialog === 'release' ? 'Release hold' : dialog === 'move' ? 'Send to another branch' : dialog === 'count' ? 'Correct the quantity on hand' : dialog === 'cost' ? 'Cost of this item' : 'Edit item details'}</DialogTitle>
+        <DialogTitle>{dialog === 'hold' ? 'Put on hold' : dialog === 'release' ? 'Release hold' : dialog === 'move' ? 'Send to another location' : dialog === 'count' ? 'Correct the quantity on hand' : dialog === 'cost' ? 'Cost of this item' : 'Edit item details'}</DialogTitle>
         <DialogContent>
           {dialog === 'hold' && (
             <Stack spacing={2} sx={{ mt: 1 }}>
@@ -264,7 +264,7 @@ export default function UnitDetailPage() {
           )}
           {dialog === 'move' && (
             <Stack spacing={2} sx={{ mt: 1 }}>
-              <Typography variant="body2">The whole item is sent, with anything reserved on it. It is now at {unit?.location?.name || unit?.location?.code || 'no recorded location'}. Once sent it is in transit: it cannot be sold, reserved, cut or shipped until the receiving branch receives it on the Transfers screen.</Typography>
+              <Typography variant="body2">The whole item is sent, with anything reserved on it. It is now at {unit?.location?.name || unit?.location?.code || 'no recorded location'}. Once sent it is in transit: it cannot be sold, reserved, cut or shipped until the receiving location receives it on the Transfers screen.</Typography>
               <SearchableTextField fullWidth label="Send to" required {...field('toLocationId')}>
                 {locations.filter((l) => l.id !== unit?.locationId).map((l) => <MenuItem key={l.id} value={l.id}>{l.code}{l.name && l.name !== l.code ? `: ${l.name}` : ''}</MenuItem>)}
               </SearchableTextField>

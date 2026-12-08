@@ -173,7 +173,7 @@ export const TOOLS = [
           params: { type: 'object', description: 'Query parameters for the address, e.g. {"search":"Acme","limit":"50"}', additionalProperties: { type: 'string' } },
           match: { type: 'string', description: 'Optional: keep only records whose text contains this (e.g. an order number, a customer name, a grade)' },
           limit: { type: 'integer', description: `How many records to show you, 1 to ${MAX_ROWS}. Default ${DEFAULT_ROWS}.` },
-          group_by: { type: 'string', description: `Optional, for lists: count ALL matching records (up to ${MAX_AGGREGATE} across pages) by this field, e.g. "buyer.name", "status", "grade", "locationName". Use it for top-N, "by customer", "by branch" and similar questions instead of counting rows yourself.` },
+          group_by: { type: 'string', description: `Optional, for lists: count ALL matching records (up to ${MAX_AGGREGATE} across pages) by this field, e.g. "buyer.name", "status", "grade", "locationName". Use it for top-N, "by customer", "by location" and similar questions instead of counting rows yourself.` },
           sum: { type: 'string', description: 'Optional, with or without group_by: add up this numeric field over ALL matching records, e.g. "totalAmount", "weightLb", "qtyOnHand".' },
           from: { type: 'string', description: 'Optional, for lists: keep records dated on or after this day (YYYY-MM-DD). Reads every page. Use for "this month", "last week" and similar.' },
           to: { type: 'string', description: 'Optional: keep records dated on or before this day (YYYY-MM-DD).' },

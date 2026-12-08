@@ -77,8 +77,8 @@ function reasons(inv, cutoff, proc, dist) {
   const out = [];
   out.push(inv.available
     ? { code: 'INV_OK', label: `${inv.totalQty} stock ${inv.totalQty === 1 ? 'item' : 'items'} available`, impact: 'positive' }
-    : { code: 'INV_NONE', label: 'No stock of this division at this branch', impact: 'negative' });
-  if (!cutoff.isSet) out.push({ code: 'CUTOFF_NOT_SET', label: 'Cut-off times are not set for this branch', impact: 'neutral' });
+    : { code: 'INV_NONE', label: 'No stock of this division at this location', impact: 'negative' });
+  if (!cutoff.isSet) out.push({ code: 'CUTOFF_NOT_SET', label: 'Cut-off times are not set for this location', impact: 'neutral' });
   else if (cutoff.cutoffLocal === null) out.push({ code: 'CUTOFF_OFF', label: 'Next-day shipping is off for this division', impact: 'neutral' });
   else if (cutoff.cutoffMet && cutoff.minutesLeft > 60) out.push({ code: 'CUTOFF_OK', label: `${Math.floor(cutoff.minutesLeft / 60)}h ${cutoff.minutesLeft % 60}m until cutoff`, impact: 'positive' });
   else if (cutoff.cutoffMet) out.push({ code: 'CUTOFF_SOON', label: `Only ${cutoff.minutesLeft}m until cutoff`, impact: 'neutral' });

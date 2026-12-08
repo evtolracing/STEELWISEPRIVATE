@@ -65,7 +65,7 @@ function BranchCard({ suggestion, isCurrent, onSelect, compact, readOnly }) {
       {/* Header row */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: compact ? 0.5 : 1 }}>
         {recommended && (
-          <Tooltip title="Recommended fulfillment branch">
+          <Tooltip title="Recommended fulfillment location">
             <Star sx={{ fontSize: 20, color: 'warning.main' }} />
           </Tooltip>
         )}
@@ -139,7 +139,7 @@ function BranchCard({ suggestion, isCurrent, onSelect, compact, readOnly }) {
                 onClick={() => onSelect?.(locationId, locationName)}
                 sx={{ fontSize: '0.7rem' }}
               >
-                {recommended ? 'Use This Branch' : 'Select'}
+                {recommended ? 'Use This Location' : 'Select'}
               </Button>
             )}
             {isCurrent && !readOnly && (
@@ -170,7 +170,7 @@ function BranchCard({ suggestion, isCurrent, onSelect, compact, readOnly }) {
           sx={{ fontSize: '0.7rem', mt: 0.5, py: 0 }}
           fullWidth
         >
-          {recommended ? 'Use This Branch' : 'Select'}
+          {recommended ? 'Use This Location' : 'Select'}
         </Button>
       )}
     </Paper>
@@ -211,10 +211,10 @@ export default function FulfillmentSuggestionPanel({
       }}>
         <EmojiEvents sx={{ fontSize: 20, color: isBestCurrent ? 'success.main' : 'warning.main' }} />
         <Typography variant="subtitle2" fontWeight={700}>
-          Branch Fulfillment{compact ? '' : ' Suggestions'}
+          Location Fulfillment{compact ? '' : ' Suggestions'}
         </Typography>
         {isBestCurrent ? (
-          <Chip label="Current branch is best" size="small" color="success" variant="outlined"
+          <Chip label="Current location is best" size="small" color="success" variant="outlined"
             sx={{ ml: 'auto', height: 20, fontSize: '0.65rem' }} />
         ) : (
           <Chip label="Better option available" size="small" color="warning"

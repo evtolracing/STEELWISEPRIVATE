@@ -29,7 +29,7 @@ export const SUGGESTION_TYPE = {
 
 export const SUGGESTION_LABELS = {
   [SUGGESTION_TYPE.ALT_DATE]:    'Alternate Ship Date',
-  [SUGGESTION_TYPE.ALT_BRANCH]:  'Alternate Branch',
+  [SUGGESTION_TYPE.ALT_BRANCH]:  'Alternate Location',
   [SUGGESTION_TYPE.NON_RUSH]:    'Standard Speed Savings',
   [SUGGESTION_TYPE.CONSOLIDATE]: 'Order Consolidation',
   [SUGGESTION_TYPE.OFF_PEAK]:    'Off-Peak Scheduling',

@@ -151,9 +151,9 @@ export default function AccountDocumentsPage() {
             </Select>
           </FormControl>
           <FormControl size="small" sx={{ minWidth: 140 }}>
-            <InputLabel>Branch</InputLabel>
-            <SearchableSelect value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)} label="Branch">
-              <MenuItem value="">All Branches</MenuItem>
+            <InputLabel>Location</InputLabel>
+            <SearchableSelect value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)} label="Location">
+              <MenuItem value="">All Locations</MenuItem>
               {branches.map(b => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
             </SearchableSelect>
           </FormControl>
@@ -206,7 +206,7 @@ export default function AccountDocumentsPage() {
                 <TableCell sx={{ fontWeight: 600 }}>Document</TableCell>
                 <TableCell sx={{ fontWeight: 600 }}>Type</TableCell>
                 <TableCell sx={{ fontWeight: 600 }}>Order</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Branch</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Location</TableCell>
                 <TableCell sx={{ fontWeight: 600 }}>Date</TableCell>
                 <TableCell sx={{ fontWeight: 600 }} align="right">Size</TableCell>
                 <TableCell width={48} />

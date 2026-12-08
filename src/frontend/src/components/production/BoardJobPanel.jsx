@@ -49,7 +49,7 @@ export default function BoardJobPanel({ job, stages = [], open, onClose, onMove,
           </Typography>
         ))}
         <Typography variant="body2" color="text.secondary">
-          {[job.locationName || 'No branch on file', job.division, job.dueDate ? `Due ${calendarDate(job.dueDate)}` : 'No due date'].filter(Boolean).join(' · ')}
+          {[job.locationName || 'No location on file', job.division, job.dueDate ? `Due ${calendarDate(job.dueDate)}` : 'No due date'].filter(Boolean).join(' · ')}
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>{stepText(job)}{job.workCenterName ? ` · ${job.workCenterName}` : ''}</Typography>
 

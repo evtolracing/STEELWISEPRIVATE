@@ -75,10 +75,10 @@ export function planSchedule(jobs, workCenters, { locationId, division, horizonH
   const unassignedJobs = [];
 
   for (const job of scored) {
-    if (!job.locationId) { unassignedJobs.push({ ...job, reason: 'The branch this job is worked at is not on file' }); continue; }
+    if (!job.locationId) { unassignedJobs.push({ ...job, reason: 'The location this job is worked at is not on file' }); continue; }
     if (!job.workCenterType) { unassignedJobs.push({ ...job, reason: 'The job does not say what kind of work center it needs' }); continue; }
     const fits = centers.filter((wc) => wc.workCenterType === job.workCenterType && wc.locationId === job.locationId);
-    if (!fits.length) { unassignedJobs.push({ ...job, reason: `No ${job.workCenterType} work center is online at this job's branch` }); continue; }
+    if (!fits.length) { unassignedJobs.push({ ...job, reason: `No ${job.workCenterType} work center is online at this job's location` }); continue; }
     fits.sort((a, b) => schedules[a.id].totalMinutes - schedules[b.id].totalMinutes || schedules[a.id].jobs.length - schedules[b.id].jobs.length || String(a.name).localeCompare(String(b.name)));
     const wc = fits[0];
     const s = schedules[wc.id];
@@ -160,7 +160,7 @@ export function applyError(job, workCenter, item) {
   if (item.workCenterId) {
     if (!workCenter) return 'Work center not found';
     if (workCenter.isActive === false) return 'Work center is offline';
-    if (job.branchId && workCenter.locationId !== job.branchId) return 'Work center is at another branch';
+    if (job.branchId && workCenter.locationId !== job.branchId) return 'Work center is at another location';
     if (job.operationType && workCenter.type && upper(job.operationType) !== upper(workCenter.type)) return `Work center is a ${workCenter.type}; the job needs a ${job.operationType}`;
   }
   const bad = (v) => v != null && v !== '' && Number.isNaN(new Date(v).getTime());

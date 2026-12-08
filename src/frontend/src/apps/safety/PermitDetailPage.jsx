@@ -88,7 +88,7 @@ export default function PermitDetailPage() {
             <Paper variant="outlined" sx={{ p: 2 }}>
               <Grid container spacing={2}>
                 <Grid item xs={6} md={3}><KV k="Kind" v={permitTypeLabel(p.type)} /></Grid>
-                <Grid item xs={6} md={3}><KV k="Branch" v={p.branch?.name} /></Grid>
+                <Grid item xs={6} md={3}><KV k="Location" v={p.branch?.name} /></Grid>
                 <Grid item xs={6} md={3}><KV k="Where" v={[p.exactLocation, p.workCenter?.name].filter(Boolean).join(' · ')} /></Grid>
                 <Grid item xs={6} md={3}><KV k="Requested by" v={p.requestedByName} /></Grid>
                 <Grid item xs={6} md={3}><KV k="Valid from" v={dateTime(p.validFrom)} /></Grid>

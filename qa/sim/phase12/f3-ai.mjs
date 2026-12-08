@@ -36,7 +36,7 @@ export default async function run(c) {
     const want = String(rep.body.totals.ledger);
     ok('the receivables figure given for the CFO is the figure on the report', sentOf().includes(want) || sentOf().includes(Number(want).toFixed(2)), want);
     clearHits('ai'); await ask(P.manager(bB), q); const mgr = sentOf();
-    ok('a branch manager gets own-branch figures and is told so', /own branches/.test(mgr) && !/"inTheBooks"/.test(mgr), mgr.slice(0, 160));
+    ok('a location manager gets own-location figures and is told so', /own locations/.test(mgr) && !/"inTheBooks"/.test(mgr), mgr.slice(0, 160));
     const other = await prisma.location.findUnique({ where: { id: bA.id } });
     const block = (mgr.match(/netSalesByBranch[\s\S]{0,4000}/) || [''])[0];
     ok('and no other branch\'s sales are in it', !block.includes(`"${other.name}"`), other.name);

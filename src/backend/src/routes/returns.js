@@ -284,7 +284,7 @@ router.post('/:id/receive', handle('receive return', async (req, res) => {
           if (unitKey(stock.unit) !== unitKey(line.unit)) {
             refuse(409, `Line ${line.lineNumber}: the return is counted in ${line.unit} and stock item ${stock.coil.coilNumber} in ${stock.unit}. Receive it into a stock item counted in ${line.unit}, or scrap it.`);
           }
-          if (stock.status === 'IN_TRANSIT') refuse(409, `Line ${line.lineNumber}: stock item ${stock.coil.coilNumber} is on its way to another branch. Name another stock item, or receive the return after the transfer arrives.`);
+          if (stock.status === 'IN_TRANSIT') refuse(409, `Line ${line.lineNumber}: stock item ${stock.coil.coilNumber} is on its way to another location. Name another stock item, or receive the return after the transfer arrives.`);
           const inv = await tx.inventory.update({
             where: { coilId },
             data: { qtyOnHand: { increment: qty }, qtyAvailable: { increment: qty }, lastMovement: new Date() },

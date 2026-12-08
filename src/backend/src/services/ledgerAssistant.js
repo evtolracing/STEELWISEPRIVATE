@@ -33,17 +33,17 @@ export async function ledgerForAssistant(user) {
   const company = COMPANY_READERS.includes(role);
   if (!company && !BRANCH_READERS.includes(role)) {
     await log(user, 'REFUSED');
-    return { access: 'none', instruction: 'This person is not allowed to read the financial ledger. Give no ledger figure of any kind. Say that ledger reports are for the finance team, and that a branch manager can read their own branch reports.' };
+    return { access: 'none', instruction: 'This person is not allowed to read the financial ledger. Give no ledger figure of any kind. Say that ledger reports are for the finance team, and that a location manager can read their own location reports.' };
   }
   const act = await activation();
   if (!act.effectiveDate) {
-    await log(user, 'READ', { scope: company ? 'all' : 'own branches', active: false });
-    return { access: company ? 'company' : 'own branches', active: false, instruction: 'The books have not been started, so there are no ledger figures. Nothing posts until an accountant approves the chart of accounts and the accounting policies.' };
+    await log(user, 'READ', { scope: company ? 'all' : 'own locations', active: false });
+    return { access: company ? 'company' : 'own locations', active: false, instruction: 'The books have not been started, so there are no ledger figures. Nothing posts until an accountant approves the chart of accounts and the accounting policies.' };
   }
   const scope = company ? { branches: null } : { branches: currentScope()?.branches ?? [] };
-  const [tb, revenue, margin] = await Promise.all([reports.trialBalance(scope), reports.revenue({ by: 'branch', ...scope }), reports.grossMargin({ by: 'branch', ...scope })]);
+  const [tb, revenue, margin] = await Promise.all([reports.trialBalance(scope), reports.revenue({ by: 'location', ...scope }), reports.grossMargin({ by: 'location', ...scope })]);
   const out = {
-    access: company ? 'company' : 'own branches', active: act.active, postingSince: act.effectiveDate, rules: RULES,
+    access: company ? 'company' : 'own locations', active: act.active, postingSince: act.effectiveDate, rules: RULES,
     accountBalances: tb.accounts.filter((a) => a.debit !== '0.00' || a.credit !== '0.00').map((a) => ({ code: a.code, name: a.name, balance: a.balance, side: a.balanceSide === 'DEBIT' ? 'debit' : 'credit' })),
     netSalesByBranch: revenue.rows.slice(0, 40).map((r) => ({ branch: r.name, net: r.net })), netSales: revenue.total,
     grossMarginOnMaterialByBranch: margin.rows.slice(0, 40).map((r) => ({ branch: r.name, netSales: r.netSales, materialCost: r.materialCost, grossMarginOnMaterial: r.grossMarginOnMaterial })),
@@ -57,8 +57,8 @@ export async function ledgerForAssistant(user) {
       lastReconciliation: last[0] ? { ranAt: last[0].ranAt, everythingAgreed: last[0].passed, checksThatDidNot: last[0].exceptions } : null,
     });
   } else {
-    out.note = 'These are the figures of this person\'s own branches only. A branch view of the trial balance need not balance. Receivables, sales tax and company totals are not available to a branch manager.';
+    out.note = 'These are the figures of this person\'s own locations only. A location view of the trial balance need not balance. Receivables, sales tax and company totals are not available to a location manager.';
   }
-  await log(user, 'READ', { scope: company ? 'all' : 'own branches', active: act.active });
+  await log(user, 'READ', { scope: company ? 'all' : 'own locations', active: act.active });
   return out;
 }

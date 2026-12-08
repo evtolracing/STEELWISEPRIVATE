@@ -64,7 +64,7 @@ function readScope(req, res, report = null) {
     const scope = currentScope();
     return { branches: scope?.branches ?? [] };
   }
-  deny(res, 'The ledger can be read by finance, the executive role and the auditor. A branch manager reads the reports of their own branch.');
+  deny(res, 'The ledger can be read by finance, the executive role and the auditor. A location manager reads the reports of their own location.');
   return null;
 }
 
@@ -125,7 +125,7 @@ router.get('/reports/:name', handle('read the report', async (req, res) => {
   if (!scope) return;
   const { from, to, asOf, by, code, year, month, status, limit, offset } = req.query;
   const out = await run({ from, to, asOf, by, code, year, month, status, limit, offset }, scope);
-  await logRead(req, req.params.name, { from, to, by, code, year, month, scope: scope.branches == null ? 'all' : 'own branches' });
+  await logRead(req, req.params.name, { from, to, by, code, year, month, scope: scope.branches == null ? 'all' : 'own locations' });
   res.json(out);
 }));
 
@@ -136,14 +136,14 @@ router.get('/entries', handle('list the entries', async (req, res) => {
   const { from, to, status, kind, eventKind, sourceId, q, limit, offset } = req.query;
   const list = await reports.listEntries({ from, to, status, kind, eventKind, sourceId, q, limit, offset, ...scope });
   // Who read the journal, and with what filter, is recorded like a report read (W-019).
-  await logRead(req, 'journal', { from, to, status, kind, eventKind, sourceId, q: q ? String(q).slice(0, 80) : undefined, scope: scope.branches == null ? 'all' : 'own branches' });
+  await logRead(req, 'journal', { from, to, status, kind, eventKind, sourceId, q: q ? String(q).slice(0, 80) : undefined, scope: scope.branches == null ? 'all' : 'own locations' });
   res.json(list);
 }));
 router.get('/entries/:id', handle('read the entry', async (req, res) => {
   const scope = readScope(req, res);
   if (!scope) return;
   const entry = await reports.getEntry(req.params.id, scope);
-  await logRead(req, 'journal-entry', { entryId: req.params.id, entryNumber: entry?.entryNumber, scope: scope.branches == null ? 'all' : 'own branches' });
+  await logRead(req, 'journal-entry', { entryId: req.params.id, entryNumber: entry?.entryNumber, scope: scope.branches == null ? 'all' : 'own locations' });
   res.json(entry);
 }));
 router.post('/entries', finance, handle('save the draft entry', async (req, res) => {

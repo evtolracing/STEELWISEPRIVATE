@@ -532,7 +532,7 @@ export function assessRisks(t) {
     const share = bl.openOrders ? s.lateCount / bl.openOrders : 1;
     add(share > 0.1 ? 25 : 15, 'SERVICE', share > 0.1 ? 'HIGH' : 'MEDIUM', `${s.lateCount} open order${s.lateCount === 1 ? '' : 's'} past the promised date ($${Math.round(s.valueLate).toLocaleString()} still to ship)`, `Expedite ${s.late[0]?.orderNumber || 'the late orders'} and confirm new dates with the customers`, '/orders');
   }
-  if (s.onTimePct != null && s.onTimePct < 90) add(15, 'SERVICE', s.onTimePct < 80 ? 'HIGH' : 'MEDIUM', `On-time delivery ${s.onTimePct}% over the last 30 days`, 'Review late shipments by branch and carrier', '/shipping');
+  if (s.onTimePct != null && s.onTimePct < 90) add(15, 'SERVICE', s.onTimePct < 80 ? 'HIGH' : 'MEDIUM', `On-time delivery ${s.onTimePct}% over the last 30 days`, 'Review late shipments by location and carrier', '/shipping');
   if (ar.pastDuePct != null && ar.pastDuePct > 20) add(ar.buckets.d90plus > 0 ? 15 : 10, 'CASH', ar.buckets.d90plus > 0 ? 'HIGH' : 'MEDIUM', `${ar.pastDuePct}% of receivables past due ($${Math.round(ar.pastDue).toLocaleString()})`, `Call ${ar.topOverdue[0]?.customer || 'the largest past-due customers'} about ${ar.topOverdue[0]?.invoiceNumber || 'their open invoices'}`, '/orders/invoices');
   if (inv.slowMovingPct != null && inv.slowMovingPct > 25) add(10, 'INVENTORY', 'MEDIUM', `${inv.slowMovingPct}% of stock value has not moved in 90 days`, 'Review slow-moving stock for transfer or the outlet', '/inventory');
   if (t.margin.changePts != null && t.margin.changePts < -2) add(10, 'MARGIN', 'MEDIUM', `Margin down ${Math.abs(t.margin.changePts)} points from last month`, 'Review price overrides and quotes below target', '/sales/dashboard');

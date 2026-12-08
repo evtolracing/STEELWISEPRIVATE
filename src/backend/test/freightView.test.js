@@ -40,7 +40,7 @@ test('the exception list gives each shipment its reason, worst first', () => {
 
 test('the route line says what is on file and what is not', () => {
   assert.equal(routeLine({ fromLocation: { code: 'CT', name: 'Charlotte' }, order: { buyer: { city: 'Lansing', state: 'MI' } } }), 'CT Charlotte to Lansing, MI');
-  assert.equal(routeLine({ order: { buyer: {} } }), 'No branch on file to no delivery town on file');
+  assert.equal(routeLine({ order: { buyer: {} } }), 'No location on file to no delivery town on file');
 });
 
 test('days to the promised date', () => {

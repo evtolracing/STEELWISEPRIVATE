@@ -56,7 +56,7 @@ const wrap = (label, fn) => async (req, res) => {
 const router = Router();
 // The branches the store sells from, and each one's cut-off rule: read by the store, the promise check and the
 // cut-off clock. Location is not a branch-owned record, so every signed-in person gets the same list.
-router.get('/branches', wrap('load branches', async () => ({
+router.get('/branches', wrap('load locations', async () => ({
   data: await prisma.location.findMany({
     where: { isActive: true, isBranch: true, sellsFrom: true },
     select: { id: true, code: true, name: true, city: true, state: true, timezone: true },
@@ -65,7 +65,7 @@ router.get('/branches', wrap('load branches', async () => ({
 })));
 // Which branch suits an order best. Stock is counted at every branch, also for a person held to their own:
 // the answer is a count per branch, never a stock record, and choosing where to fill an order needs all of them.
-router.post('/branch-comparison', wrap('compare branches', async (req) => {
+router.post('/branch-comparison', wrap('compare locations', async (req) => {
   const { division = 'METALS', requiredProcessing, shipTo, excludeLocationId } = req.body || {};
   const [branches, rules] = await Promise.all([
     prisma.location.findMany({
@@ -100,14 +100,14 @@ router.get('/cutoff-rules/:locationId', wrap('load cut-off rules', async (req) =
 // The ship-date promise: worked out here, on the server's clock, from the branch's saved cut-off rule.
 router.post('/promise/evaluate', wrap('check the ship date', async (req) => {
   const { locationId, division, requestedShipDate, itemsSummary } = req.body || {};
-  if (!locationId) return { status: 400, error: 'Pick a branch first' };
+  if (!locationId) return { status: 400, error: 'Pick a location first' };
   if (requestedShipDate && !/^\d{4}-\d{2}-\d{2}$/.test(String(requestedShipDate))) return { status: 400, error: 'The ship date must be a day such as 2026-12-31' };
   const [rule] = await branchCutoffRules(locationId);
   return { data: evaluatePromise(rule || null, { division, requestedShipDate, itemsSummary }) };
 }));
 // A clerk chose a branch other than the suggested one: kept in the audit log with who and why.
-router.post('/fulfillment-overrides', wrap('record the branch choice', async (req) => {
-  if (isCustomerLogin(req.user)) return { status: 403, error: 'Only staff record a branch choice' };
+router.post('/fulfillment-overrides', wrap('record the location choice', async (req) => {
+  if (isCustomerLogin(req.user)) return { status: 403, error: 'Only staff record a location choice' };
   const input = overrideInput(req.body);
   if (input.error) return { status: 400, error: input.error };
   const row = await prisma.auditLog.create({

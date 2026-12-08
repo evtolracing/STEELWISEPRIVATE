@@ -68,7 +68,7 @@ export function roleChangeDenial(actor, existing, change = {}, facts = {}) {
     const shown = String(change.displayName || '').trim();
     if (!shown || shown.length > 60) return 'Give the role a display name of up to 60 characters.';
   }
-  if (change.branchScope !== undefined && !BRANCH_SCOPES.includes(change.branchScope)) return 'Pick which branches the role sees: every branch, assigned branches, or the home branch only.';
+  if (change.branchScope !== undefined && !BRANCH_SCOPES.includes(change.branchScope)) return 'Pick which locations the role sees: every location, assigned locations, or the home location only.';
   if (existing?.isSystem && change.isActive === false) return 'A built-in role cannot be switched off: logins point at it. Take permissions away from it instead.';
   if (existing && change.isActive === false && facts.holders > 0) return `${facts.holders} ${facts.holders === 1 ? 'person holds' : 'people hold'} this role. Move them to another role first.`;
 

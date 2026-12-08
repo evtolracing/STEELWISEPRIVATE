@@ -128,7 +128,7 @@ router.post('/:id/accept', async (req, res) => {
     ]);
     if (!buyer) return res.status(400).json({ error: 'Customer not found' });
     if (buyer.isActive === false) return res.status(409).json({ error: 'This customer account is inactive. Reactivate it before accepting the order.', code: 'CUSTOMER_INACTIVE' });
-    if (locationId && !namedBranch) return res.status(400).json({ error: 'Branch not found' });
+    if (locationId && !namedBranch) return res.status(400).json({ error: 'Location not found' });
 
     // The order belongs to a branch: the one named, else the home branch of the person accepting it (whose tax it
     // already paid). Without one its work orders were counted at no branch on the shop floor (owner, 2026-12-02).

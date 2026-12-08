@@ -67,7 +67,7 @@ const check = (name, ok, detail = '') => { if (ok) passed += 1; else failed.push
   const clerkMe = (await call(clerk, 'GET', '/api/auth/me')).body;
   check('a person whose home is the new branch sees that branch and no other', ((clerkMe?.user || clerkMe)?.branches || []).length === 1 && ((clerkMe?.user || clerkMe)?.branches || [])[0]?.id === loc.id, JSON.stringify(((clerkMe?.user || clerkMe)?.branches || []).map((b) => b.code)));
   const blocked = await call(owner, 'POST', `/api/admin/locations/${loc.id}/deactivate`, {});
-  check('it is not switched off while a person and a storage area are attached, and says what', blocked.status === 409 && (blocked.body?.blocks || []).some((b) => /home branch/.test(b)) && (blocked.body?.blocks || []).some((b) => /storage area/.test(b)), JSON.stringify(blocked.body).slice(0, 300));
+  check('it is not switched off while a person and a storage area are attached, and says what', blocked.status === 409 && (blocked.body?.blocks || []).some((b) => /home location/.test(b)) && (blocked.body?.blocks || []).some((b) => /storage area/.test(b)), JSON.stringify(blocked.body).slice(0, 300));
   const detail = (await call(owner, 'GET', `/api/admin/locations/${loc.id}`)).body;
   check('its page says it was used, so it cannot be deleted', detail?.everUsed === true && detail?.used?.users === 1 && detail?.used?.children === 1, JSON.stringify(detail?.used));
   check('deleting a used location is refused with the reason', (await call(owner, 'DELETE', `/api/admin/locations/${loc.id}`)).status === 409);
@@ -88,7 +88,7 @@ const check = (name, ok, detail = '') => { if (ok) passed += 1; else failed.push
   const rowOf = (page, text) => page.locator('[data-testid="location-row"]', { hasText: text }).first();
   await rowOf(top.page, code).waitFor({ timeout: 20000 }).catch(() => {});
   let rowText = await rowOf(top.page, code).innerText().catch(() => '');
-  check('the Locations screen lists the new branch with its address, phone and people', rowText.includes('1298 Lipsey Dr., Charlotte, MI 48813') && rowText.includes('(517) 555-0100') && /Branch/.test(rowText) && /Active/.test(rowText), rowText.replace(/\n/g, ' | '));
+  check('the Locations screen lists the new location with its address, phone and people', rowText.includes('1298 Lipsey Dr., Charlotte, MI 48813') && rowText.includes('(517) 555-0100') && /Location/.test(rowText) && /Active/.test(rowText), rowText.replace(/\n/g, ' | '));
   check('the menu has Locations for the super admin', (await top.page.getByRole('link', { name: 'Locations', exact: true }).count()) > 0);
   check('the super admin has Add, Edit, Switch off and Delete', (await top.page.getByRole('button', { name: 'Add location' }).count()) === 1 && /Edit/.test(rowText) && /Switch off/.test(rowText) && /Delete/.test(rowText), rowText.replace(/\n/g, ' | '));
 
@@ -123,7 +123,7 @@ const check = (name, ok, detail = '') => { if (ok) passed += 1; else failed.push
   await rowOf(top.page, code).getByRole('button', { name: 'Switch off' }).click();
   await top.page.locator('[data-testid="location-blocks"]').waitFor({ timeout: 15000 }).catch(() => {});
   const blocksText = await top.page.locator('[data-testid="location-blocks"]').innerText().catch(() => '');
-  check('switching off shows what is still attached before anything happens', /home branch/.test(blocksText) && /storage area/.test(blocksText), blocksText.replace(/\n/g, ' | '));
+  check('switching off shows what is still attached before anything happens', /home location/.test(blocksText) && /storage area/.test(blocksText), blocksText.replace(/\n/g, ' | '));
   await top.page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
 
   // Delete dialog on the used branch: refused with the reason; on the never-used one: deleted.

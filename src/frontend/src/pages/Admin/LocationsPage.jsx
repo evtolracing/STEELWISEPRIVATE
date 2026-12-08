@@ -55,7 +55,7 @@ export default function LocationsPage() {
     try {
       const body = locationPayload(form)
       const r = form.id ? await client.put(`/admin/locations/${form.id}`, body) : await client.post('/admin/locations', body)
-      setNotice(form.id ? `${r.data?.data?.name} was saved.` : `${r.data?.data?.name} was added. Assign its people on the Users screen and its machines on the Work Centers screen: until then only all-branch roles see it.`)
+      setNotice(form.id ? `${r.data?.data?.name} was saved.` : `${r.data?.data?.name} was added. Assign its people on the Users screen and its machines on the Work Centers screen: until then only all-location roles see it.`)
       setForm(null); load()
     } catch (e) { setFormError(errorText(e, 'The location did not save')) } finally { setSaving(false) }
   }
@@ -91,7 +91,7 @@ export default function LocationsPage() {
         <Box>
           <Typography component="h1" variant="h5" fontWeight={700}>Locations</Typography>
           <Typography variant="body2" color="text.secondary">
-            Branches and the storage areas inside them. A branch that is switched off leaves every branch list and keeps its history.
+            Locations and the storage areas inside them. A location that is switched off leaves every location list and keeps its history.
           </Typography>
         </Box>
         <Stack direction="row" spacing={1} alignItems="center">
@@ -128,7 +128,7 @@ export default function LocationsPage() {
                 <TableRow key={l.id} hover data-testid="location-row">
                   <TableCell sx={{ fontWeight: 600 }}>{l.code}</TableCell>
                   <TableCell>{l.name}</TableCell>
-                  <TableCell>{l.isBranch ? 'Branch' : `Storage area${l.parentName ? ` in ${l.parentName}` : ''}`}</TableCell>
+                  <TableCell>{l.isBranch ? 'Location' : `Storage area${l.parentName ? ` in ${l.parentName}` : ''}`}</TableCell>
                   <TableCell>{addressLine(l) || 'None on file'}</TableCell>
                   <TableCell>{l.phone || ''}</TableCell>
                   <TableCell>{l.managerName || ''}</TableCell>
@@ -166,8 +166,8 @@ export default function LocationsPage() {
                   <FormControl fullWidth size="small">
                     <InputLabel id="location-kind-label">Kind</InputLabel>
                     <Select labelId="location-kind-label" label="Kind" value={form.isBranch ? 'BRANCH' : 'STORAGE'} onChange={(e) => setForm((f) => ({ ...f, isBranch: e.target.value === 'BRANCH', parentId: e.target.value === 'BRANCH' ? '' : f.parentId }))}>
-                      <MenuItem value="BRANCH">Branch</MenuItem>
-                      <MenuItem value="STORAGE">Storage area inside a branch</MenuItem>
+                      <MenuItem value="BRANCH">Location</MenuItem>
+                      <MenuItem value="STORAGE">Storage area inside a location</MenuItem>
                     </Select>
                   </FormControl>
                 </Grid>
@@ -219,7 +219,7 @@ export default function LocationsPage() {
                     getOptionLabel={(p) => [p.firstName, p.lastName].filter(Boolean).join(' ') || p.email || ''}
                     isOptionEqualToValue={(a, b) => a.id === b.id}
                     onChange={(_, v) => setForm((f) => ({ ...f, managerId: v?.id || '' }))}
-                    renderInput={(params) => <TextField {...params} label="Branch manager" />} />
+                    renderInput={(params) => <TextField {...params} label="Location manager" />} />
                 </Grid>
                 <Grid item xs={12} sm={6}>
                   <Autocomplete multiple freeSolo size="small" options={divisions} value={form.divisions} onChange={(_, v) => setForm((f) => ({ ...f, divisions: v }))}
@@ -262,7 +262,7 @@ export default function LocationsPage() {
                   <Box component="ul" sx={{ mt: 0, pl: 3 }} data-testid="location-blocks">{off.detail.blocks.map((b) => <li key={b}><Typography variant="body2">{b}</Typography></li>)}</Box>
                 </>
               ) : (
-                <Typography variant="body2">Nothing is open here. It will leave every branch list. Its orders, stock records and history are kept, and it can be switched on again.</Typography>
+                <Typography variant="body2">Nothing is open here. It will leave every location list. Its orders, stock records and history are kept, and it can be switched on again.</Typography>
               ))}
               {onlyUsersBlock && (
                 <FormControl fullWidth size="small" sx={{ mt: 2 }}>

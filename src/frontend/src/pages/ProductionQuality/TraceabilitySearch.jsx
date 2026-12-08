@@ -156,7 +156,7 @@ export default function TraceabilitySearch() {
               />
               <Typography variant="subtitle2" sx={{ px: 2, pt: 2 }}>Stock items ({c.stockItems})</Typography>
               <Rows
-                label="Stock items" head={['Tag', 'Product', 'Grade', 'Heat', 'Branch', 'Weight', 'Status', 'Quality']} rows={trace.stockItems} empty="No stock item is connected."
+                label="Stock items" head={['Tag', 'Product', 'Grade', 'Heat', 'Location', 'Weight', 'Status', 'Quality']} rows={trace.stockItems} empty="No stock item is connected."
                 render={(s) => (
                   <TableRow key={s.id} hover>
                     <TableCell>{link('coil', s.id, s.coilNumber)}</TableCell><TableCell>{s.product}</TableCell><TableCell>{s.grade}</TableCell><TableCell>{s.heatNumber}</TableCell><TableCell>{s.branch}</TableCell>

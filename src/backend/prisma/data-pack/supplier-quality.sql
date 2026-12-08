@@ -617,7 +617,7 @@ LEFT JOIN (VALUES
   (1, 3, 'All plate from the heat held and measured. Two more plates pulled before shipping.'),
   (1, 4, 'Mill rolled under gauge; our receiving check for plate did not include a thickness reading.'),
   (1, 5, 'Micrometer thickness check added to receiving for plate and sheet, recorded on the incoming inspection.'),
-  (1, 6, 'Receiving instruction updated and in use at every branch. Supplier corrective action issued to the mill.'),
+  (1, 6, 'Receiving instruction updated and in use at every location. Supplier corrective action issued to the mill.'),
   (1, 7, 'Incoming inspection plan now requires thickness on every plate lot. Receivers trained and signed off.'),
   (1, 8, 'Reviewed with sales and the customer. Customer confirmed the replacement material was in size.'),
   (2, 1, 'Quality manager, receiving lead, warehouse supervisor and the account manager.'),
@@ -647,7 +647,7 @@ SELECT 'sqpack-act-' || v.car || '-' || v.k, 'sqpack-car-' || v.car, v.kind, v.d
 FROM (VALUES
   (1, 1, 'CONTAINMENT', 'Measure every plate of the heat still in stock and hold anything under size.', 2, true),
   (1, 2, 'CORRECTIVE',  'Add a micrometer thickness reading to the receiving check for plate and sheet.', 14, true),
-  (1, 3, 'PREVENTIVE',  'Train receivers at every branch on the revised check and record the sign-off.', 30, true),
+  (1, 3, 'PREVENTIVE',  'Train receivers at every location on the revised check and record the sign-off.', 30, true),
   (2, 1, 'CONTAINMENT', 'Open and sort the remaining bundles from the heat.', 2, true),
   (2, 2, 'CORRECTIVE',  'Open one bundle per lot of wrapped sheet at receiving.', 10, true),
   (2, 3, 'PREVENTIVE',  'Ask purchasing to add covered transport to the mill''s shipping instructions.', 40, false),

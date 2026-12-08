@@ -167,7 +167,7 @@ export default function PermitsPage() {
       </Paper>
       <Paper variant="outlined">
         <Table size="small">
-          <TableHead><TableRow><TableCell>Number</TableCell><TableCell>Kind</TableCell><TableCell>Job</TableCell><TableCell>Branch</TableCell><TableCell>Valid</TableCell><TableCell>Sign-offs</TableCell><TableCell>Status</TableCell></TableRow></TableHead>
+          <TableHead><TableRow><TableCell>Number</TableCell><TableCell>Kind</TableCell><TableCell>Job</TableCell><TableCell>Location</TableCell><TableCell>Valid</TableCell><TableCell>Sign-offs</TableCell><TableCell>Status</TableCell></TableRow></TableHead>
           <TableBody>
             {(rows || []).map((p) => {
               const signed = new Set(p.signoffs.map((s) => s.signoffType))

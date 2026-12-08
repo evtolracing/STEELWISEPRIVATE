@@ -40,5 +40,5 @@ export async function updateLocationCutoffRules(locationId, payload) {
 
 /** The branches the store sells from. Returns { data: [{ id, code, name, city, state, timezone }] } */
 export async function getStoreBranches() {
-  return read(await fetch(`${API_BASE}/ecom/branches`), 'The branches could not be loaded')
+  return read(await fetch(`${API_BASE}/ecom/branches`), 'The locations could not be loaded')
 }

@@ -16,7 +16,7 @@ import client from '../../api/client'
 import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 const errorText = (e, fallback) => e?.response?.data?.error || fallback
-const SCOPES = { ALL: 'Every branch', ASSIGNED: 'Home branch and assigned branches', OWN: 'Home branch only' }
+const SCOPES = { ALL: 'Every location', ASSIGNED: 'Home location and assigned locations', OWN: 'Home location only' }
 const COLUMNS = ['view', 'create', 'edit', 'delete']
 const day = (t) => (t ? new Date(t).toISOString().slice(0, 10) : '')
 const endOfDay = (d) => (d ? new Date(`${d}T23:59:59`).toISOString() : null)

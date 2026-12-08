@@ -66,7 +66,7 @@ export async function digitalTwin(locationId = null, now = new Date()) {
   const branches = allBranches.map(({ _count, ...b }) => ({ ...b, workCenters: _count.workCenters }));
   if (!branches.length) return { asOf: now.toISOString(), branches: [], branch: null, workCenters: [], stock: [], outbound: [], inbound: [], totals: null };
   const branch = locationId ? branches.find((b) => b.id === locationId) : [...branches].sort((a, b) => b.workCenters - a.workCenters)[0];
-  if (!branch) throw refuse(404, 'That branch is not on file, or it is not one of yours');
+  if (!branch) throw refuse(404, 'That location is not on file, or it is not one of yours');
 
   const dayStart = startOfDayIn(branch.timezone || 'America/Detroit', now);
   const dayEnd = new Date(dayStart.getTime() + 86400000);

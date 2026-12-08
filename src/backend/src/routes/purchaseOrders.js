@@ -48,7 +48,7 @@ router.get('/supply-position', async (req, res) => {
     const wantBranch = typeof req.query.locationId === 'string' ? req.query.locationId : null;
     const wantGrade = typeof req.query.gradeId === 'string' ? req.query.gradeId : null;
     if (wantBranch && ((branches && !branches.includes(wantBranch)) || !(await prisma.location.findUnique({ where: { id: wantBranch }, select: { id: true } })))) {
-      return res.status(404).json({ error: 'Branch not found' });
+      return res.status(404).json({ error: 'Location not found' });
     }
     const ids = wantBranch ? [wantBranch] : branches; // null = every branch
     const inBranch = (col) => (ids ? Prisma.sql`AND ${Prisma.raw(col)} = ANY(${ids})` : Prisma.empty);

@@ -99,7 +99,7 @@ export default function OrderStockPanel({ orderId, refreshKey, onChanged }) {
           {line && (
             <>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                {line.description}. {amount(openToReserve(line), line.unit)} still to reserve. Stock at this order's branch is listed first.
+                {line.description}. {amount(openToReserve(line), line.unit)} still to reserve. Stock at this order's location is listed first.
               </Typography>
               <Box component="form" onSubmit={(e) => { e.preventDefault(); findStock(search.trim()) }} sx={{ display: 'flex', gap: 1, mb: 2 }}>
                 <TextField size="small" fullWidth label="Search by tag, heat or grade" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -122,7 +122,7 @@ export default function OrderStockPanel({ orderId, refreshKey, onChanged }) {
                         <TableCell>Grade</TableCell>
                         <TableCell>Size</TableCell>
                         <TableCell>Heat</TableCell>
-                        <TableCell>Branch</TableCell>
+                        <TableCell>Location</TableCell>
                         <TableCell align="right">Available</TableCell>
                       </TableRow>
                     </TableHead>

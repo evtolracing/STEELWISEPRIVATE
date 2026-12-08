@@ -55,7 +55,7 @@ const refuse = (status, message, extra) => { throw new Refuse(status, message, e
 const handle = (what, fn) => async (req, res) => {
   try { await fn(req, res); } catch (error) {
     if (error instanceof Refuse) return res.status(error.status).json({ error: error.message, ...(error.extra || {}) });
-    if (error?.name === 'OutsideBranch') return res.status(403).json({ error: 'That record belongs to another branch.' });
+    if (error?.name === 'OutsideBranch') return res.status(403).json({ error: 'That record belongs to another location.' });
     if (error?.code === 'P2025') return res.status(404).json({ error: 'Not found' });
     if (error?.name === 'PrismaClientValidationError' || error?.code === 'P2003') return res.status(400).json({ error: 'A field is not valid' });
     console.error(`Safety: ${what} failed:`, error);
@@ -92,11 +92,11 @@ const num = (d) => (d == null ? null : Number(d));
 
 async function locationFor(req, locationId) {
   const id = text(locationId) || currentScope()?.home || req.user?.homeLocationId;
-  if (!id) refuse(400, 'Pick the branch');
+  if (!id) refuse(400, 'Pick the location');
   const loc = await prisma.location.findFirst({ where: { id, isActive: true }, select: { id: true } });
-  if (!loc) refuse(400, 'That branch is not on file');
+  if (!loc) refuse(400, 'That location is not on file');
   const branches = currentScope()?.branches;
-  if (branches && currentScope()?.bypass === 0 && !branches.includes(id)) refuse(403, 'That branch is not one of yours.');
+  if (branches && currentScope()?.bypass === 0 && !branches.includes(id)) refuse(403, 'That location is not one of yours.');
   return id;
 }
 
@@ -1031,7 +1031,7 @@ router.post('/training/assignments', handle('assign the training', async (req, r
   if (!ids.length) refuse(400, 'Pick at least one person');
   const dueDate = dateOf(req.body.dueDate, 'Due date', true);
   const visible = await visibleUserIds(req);
-  for (const id of ids) { await personCheck(req, id); if (visible && !visible.includes(id)) refuse(403, 'One of those people is not at your branches.'); }
+  for (const id of ids) { await personCheck(req, id); if (visible && !visible.includes(id)) refuse(403, 'One of those people is not at your locations.'); }
   const made = await tx(async (db) => {
     const out = [];
     for (const id of ids) {

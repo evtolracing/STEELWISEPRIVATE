@@ -39,13 +39,13 @@ export default function TaxRatesPage() {
     <Box sx={{ p: 3, maxWidth: 720 }}>
       <Typography component="h1" variant="h5" fontWeight={700}>Sales tax rates</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        A sale is taxed at the rate for the state of the branch that makes it. A state with no rate here is charged no tax. Tax-exempt customers are never charged.
+        A sale is taxed at the rate for the state of the location that makes it. A state with no rate here is charged no tax. Tax-exempt customers are never charged.
       </Typography>
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>{notice}</Alert>}
       {missing.length > 0 && (
         <Alert severity="warning" sx={{ mb: 2 }}>
-          You have branches in these states with no tax rate, so sales there charge no tax:{' '}
+          You have locations in these states with no tax rate, so sales there charge no tax:{' '}
           {missing.map((s) => <Chip key={s} size="small" label={s} sx={{ mr: 0.5 }} onClick={() => setState(s)} />)}
         </Alert>
       )}

@@ -150,7 +150,7 @@ export default function InspectionDetailPage() {
           <Stack spacing={2}>
             <Paper variant="outlined" sx={{ p: 2 }}>
               <Grid container spacing={2}>
-                <Grid item xs={6} md={3}><KV k="Branch" v={i.branch?.name} /></Grid>
+                <Grid item xs={6} md={3}><KV k="Location" v={i.branch?.name} /></Grid>
                 <Grid item xs={6} md={3}><KV k="Equipment or area" v={i.assetNumber} /></Grid>
                 <Grid item xs={6} md={3}><KV k="Scheduled" v={day(i.scheduledDate)} /></Grid>
                 <Grid item xs={6} md={3}><KV k="Inspector" v={i.completedByName || i.assignedToName} /></Grid>

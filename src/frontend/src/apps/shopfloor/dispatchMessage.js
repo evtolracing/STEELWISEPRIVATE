@@ -9,7 +9,7 @@ export function dispatchMessage(result = {}) {
   const notPlanned = Number(result.notPlannedCount) || 0
   const parts = []
   if (placed === 0 && left === 0) {
-    parts.push('Nothing was waiting to be placed at this branch.')
+    parts.push('Nothing was waiting to be placed at this location.')
   } else {
     parts.push(`Assigned ${placed} step${placed === 1 ? '' : 's'}.`)
     if (left) parts.push(`${left} could not be placed: ${result.unassigned?.[0]?.reason || 'no reason given'}${left > 1 ? ' (and others)' : ''}.`)

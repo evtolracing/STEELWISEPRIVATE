@@ -1,6 +1,6 @@
 # Module dependency map
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 2069eef. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit a20a81d. Do not edit by hand: change the source and rerun.
 
 Two views. The first is the business flow, written by hand in the module map. The second is measured: which tables more than one module touches, and which shared code files the route files import. A change to a shared table or a shared file needs the tests of every module listed beside it.
 
@@ -143,6 +143,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | lib/billingRules.js | intakeOrders.js, onlineOrders.js, quickSale.js | 3 |
 | lib/lineSpecs.js | intakeOrders.js, quotes.js, rfqs.js | 3 |
 | lib/stockChanges.js | inventory.js, returns.js, workOrders.js | 3 |
+| lib/jobCustomer.js | jobs.js, materialTrackingRoutes.js, opsCockpit.js | 3 |
 | lib/roleAccess.js | auth.js, shipments.js | 2 |
 | lib/qualityRoute.js | customerQuality.js, supplierQuality.js | 2 |
 | lib/eightDRules.js | customerQuality.js, supplierQuality.js | 2 |

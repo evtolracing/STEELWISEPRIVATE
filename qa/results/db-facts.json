@@ -1,8 +1,8 @@
 {
- "at": "2026-12-07T20:53:34.246Z",
+ "at": "2026-12-07T23:20:32.694Z",
  "database": "postgresql://localhost:5432/steelwise_qa",
  "tables": 199,
- "totalRows": 79309,
+ "totalRows": 79296,
  "emptyTables": [
   "ApprovalDecision",
   "ApprovalRequest",
@@ -136,7 +136,7 @@
   },
   {
    "table": "AuditLog",
-   "rows": 19437
+   "rows": 19442
   },
   {
    "table": "BomOperation",
@@ -156,7 +156,7 @@
   },
   {
    "table": "Coil",
-   "rows": 2025
+   "rows": 2030
   },
   {
    "table": "CommodityPrice",
@@ -268,7 +268,7 @@
   },
   {
    "table": "Heat",
-   "rows": 18
+   "rows": 19
   },
   {
    "table": "IncomingInspection",
@@ -312,7 +312,7 @@
   },
   {
    "table": "Inventory",
-   "rows": 2025
+   "rows": 2030
   },
   {
    "table": "InventoryAdjustment",
@@ -336,11 +336,11 @@
   },
   {
    "table": "Invoice",
-   "rows": 1464
+   "rows": 1458
   },
   {
    "table": "InvoiceLine",
-   "rows": 1483
+   "rows": 1477
   },
   {
    "table": "Job",
@@ -360,7 +360,7 @@
   },
   {
    "table": "JournalLine",
-   "rows": 12183
+   "rows": 12184
   },
   {
    "table": "LabelTemplate",
@@ -428,7 +428,7 @@
   },
   {
    "table": "MaterialMovement",
-   "rows": 3727
+   "rows": 3736
   },
   {
    "table": "MeterReading",
@@ -460,7 +460,7 @@
   },
   {
    "table": "OrderLineAllocation",
-   "rows": 146
+   "rows": 150
   },
   {
    "table": "Organization",
@@ -524,7 +524,7 @@
   },
   {
    "table": "PrintQueueJob",
-   "rows": 471
+   "rows": 472
   },
   {
    "table": "ProcessingOperation",
@@ -544,7 +544,7 @@
   },
   {
    "table": "QCHold",
-   "rows": 60
+   "rows": 62
   },
   {
    "table": "Quote",
@@ -572,7 +572,7 @@
   },
   {
    "table": "RateWindow",
-   "rows": 1125
+   "rows": 1135
   },
   {
    "table": "RecipeRoutingTemplate",
@@ -584,7 +584,7 @@
   },
   {
    "table": "RequestKey",
-   "rows": 118
+   "rows": 119
   },
   {
    "table": "RfidScanEvent",
@@ -792,11 +792,11 @@
   },
   {
    "table": "StockTransfer",
-   "rows": 214
+   "rows": 215
   },
   {
    "table": "StockTransferLine",
-   "rows": 220
+   "rows": 221
   },
   {
    "table": "StopWorkAudit",
@@ -880,7 +880,7 @@
   },
   {
    "table": "WebhookDelivery",
-   "rows": 4023
+   "rows": 3975
   },
   {
    "table": "WorkCenter",
@@ -896,7 +896,7 @@
   },
   {
    "table": "WorkOrderOutput",
-   "rows": 171
+   "rows": 172
   },
   {
    "table": "_prisma_migrations",

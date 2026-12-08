@@ -1,6 +1,6 @@
 {
  "ledger": "posting",
- "at": "2026-12-07T20:50:44.132Z",
+ "at": "2026-12-07T23:17:49.804Z",
  "base": "http://localhost:3011",
  "settings": {
   "branches": 80,
@@ -17,18 +17,18 @@
   "seconds": 23.6,
   "entriesPosted": 1120,
   "linesPosted": 2240,
-  "entriesPerSecond": 47.4,
+  "entriesPerSecond": 47.5,
   "database": {
    "deadlocks": 0,
-   "rolledBack": 56,
-   "committed": 31099
+   "rolledBack": 47,
+   "committed": 30886
   }
  },
  "stage2": {
   "what": "2000 two-line manual entries, each saved by one finance user and posted by another, 16 at the same moment",
-  "seconds": 15.1,
+  "seconds": 14.8,
   "entriesPosted": 2000,
-  "entriesPerSecond": 132.6,
+  "entriesPerSecond": 135.1,
   "database": {
    "deadlocks": 0,
    "rolledBack": 0
@@ -37,171 +37,171 @@
  "latencyMs": {
   "trial balance while posting": {
    "requests": 23,
-   "p50": 19.3,
-   "p95": 45.8,
-   "p99": 46.5,
-   "max": 46.5,
-   "mean": 21.9
+   "p50": 19.4,
+   "p95": 61.6,
+   "p99": 65.3,
+   "max": 65.3,
+   "mean": 24.5
   },
   "revenue by branch while posting": {
    "requests": 23,
-   "p50": 19.4,
-   "p95": 42.9,
-   "p99": 52.7,
-   "max": 52.7,
-   "mean": 23
+   "p50": 18.5,
+   "p95": 41.6,
+   "p99": 72.1,
+   "max": 72.1,
+   "mean": 23.6
   },
   "receipt": {
    "requests": 160,
-   "p50": 118.7,
-   "p95": 171.3,
-   "p99": 239.7,
-   "max": 239.7,
-   "mean": 124.4
+   "p50": 123.2,
+   "p95": 159.7,
+   "p99": 266,
+   "max": 283.2,
+   "mean": 128.2
   },
   "dispatch (invoice and cost of sale)": {
    "requests": 240,
-   "p50": 998.2,
-   "p95": 1738.7,
-   "p99": 1809.2,
-   "max": 1951,
-   "mean": 1022.2
+   "p50": 960.8,
+   "p95": 1651.3,
+   "p99": 1802.5,
+   "max": 1956,
+   "mean": 1012.7
   },
   "payment": {
    "requests": 240,
-   "p50": 68.2,
-   "p95": 98.8,
-   "p99": 222,
-   "max": 687.4,
-   "mean": 74.7
+   "p50": 64.4,
+   "p95": 99.4,
+   "p99": 116.7,
+   "max": 147.4,
+   "mean": 68.4
   },
   "transfer sent": {
    "requests": 80,
-   "p50": 91.8,
-   "p95": 133,
-   "p99": 140.1,
-   "max": 140.1,
-   "mean": 93.4
+   "p50": 97.1,
+   "p95": 132.3,
+   "p99": 153.3,
+   "max": 153.3,
+   "mean": 96.5
   },
   "transfer received": {
    "requests": 80,
-   "p50": 100.9,
-   "p95": 140.1,
-   "p99": 209.5,
-   "max": 209.5,
-   "mean": 103.5
+   "p50": 107.6,
+   "p95": 140.7,
+   "p99": 155.7,
+   "max": 155.7,
+   "mean": 105.6
   },
   "stock count": {
    "requests": 80,
-   "p50": 84.4,
-   "p95": 123.3,
-   "p99": 151.4,
-   "max": 151.4,
-   "mean": 86.9
+   "p50": 88.9,
+   "p95": 124.4,
+   "p99": 137.8,
+   "max": 137.8,
+   "mean": 89.7
   },
   "manual entry saved": {
    "requests": 2000,
-   "p50": 64.5,
-   "p95": 87.7,
-   "p99": 100.8,
-   "max": 125.5,
-   "mean": 65.8
+   "p50": 63,
+   "p95": 85.9,
+   "p99": 99.4,
+   "max": 121.3,
+   "mean": 64.5
   },
   "manual entry posted": {
    "requests": 2000,
-   "p50": 52.9,
-   "p95": 74.8,
-   "p99": 85.5,
-   "max": 110.2,
-   "mean": 54.6
+   "p50": 52.2,
+   "p95": 75.9,
+   "p99": 92.6,
+   "max": 111.6,
+   "mean": 53.8
   },
   "report: trial balance": {
    "requests": 5,
-   "p50": 14.2,
-   "p95": 18.7,
-   "p99": 18.7,
-   "max": 18.7,
-   "mean": 14.4
+   "p50": 13.9,
+   "p95": 20.6,
+   "p99": 20.6,
+   "max": 20.6,
+   "mean": 15.5
   },
   "report: revenue by branch": {
    "requests": 5,
-   "p50": 8.9,
-   "p95": 10.9,
-   "p99": 10.9,
-   "max": 10.9,
-   "mean": 9.4
+   "p50": 9.4,
+   "p95": 10.3,
+   "p99": 10.3,
+   "max": 10.3,
+   "mean": 9.6
   },
   "report: revenue by customer": {
    "requests": 5,
-   "p50": 7.8,
-   "p95": 9.6,
-   "p99": 9.6,
-   "max": 9.6,
-   "mean": 8.5
+   "p50": 8.5,
+   "p95": 9.7,
+   "p99": 9.7,
+   "max": 9.7,
+   "mean": 8.3
   },
   "report: gross margin by branch": {
    "requests": 5,
-   "p50": 12.1,
-   "p95": 14.5,
-   "p99": 14.5,
-   "max": 14.5,
-   "mean": 12.5
+   "p50": 11.2,
+   "p95": 13.7,
+   "p99": 13.7,
+   "max": 13.7,
+   "mean": 11.8
   },
   "report: receivables": {
    "requests": 5,
-   "p50": 11.5,
-   "p95": 16.1,
-   "p99": 16.1,
-   "max": 16.1,
-   "mean": 12.4
+   "p50": 10.9,
+   "p95": 12.1,
+   "p99": 12.1,
+   "max": 12.1,
+   "mean": 11
   },
   "report: sales tax": {
    "requests": 5,
-   "p50": 6.3,
-   "p95": 8.3,
-   "p99": 8.3,
-   "max": 8.3,
-   "mean": 6.6
+   "p50": 5,
+   "p95": 5.9,
+   "p99": 5.9,
+   "max": 5.9,
+   "mean": 5.2
   },
   "report: inventory value": {
    "requests": 5,
-   "p50": 25.1,
-   "p95": 27,
-   "p99": 27,
-   "max": 27,
-   "mean": 24.1
+   "p50": 21.2,
+   "p95": 24.5,
+   "p99": 24.5,
+   "max": 24.5,
+   "mean": 22.1
   },
   "report: monthly activity": {
    "requests": 5,
-   "p50": 19.8,
-   "p95": 30,
-   "p99": 30,
-   "max": 30,
-   "mean": 22.6
+   "p50": 15.2,
+   "p95": 16.6,
+   "p99": 16.6,
+   "max": 16.6,
+   "mean": 15.6
   },
   "report: journal, first page": {
    "requests": 5,
-   "p50": 13.4,
-   "p95": 19.6,
-   "p99": 19.6,
-   "max": 19.6,
-   "mean": 14.6
+   "p50": 10.6,
+   "p95": 13,
+   "p99": 13,
+   "max": 13,
+   "mean": 11.1
   },
   "report: one account, activity": {
    "requests": 5,
-   "p50": 18.2,
-   "p95": 19.5,
-   "p99": 19.5,
-   "max": 19.5,
-   "mean": 17.5
+   "p50": 14.5,
+   "p95": 15,
+   "p99": 15,
+   "max": 15,
+   "mean": 14.5
   },
   "reconciliation": {
    "requests": 2,
-   "p50": 83.5,
-   "p95": 92.5,
-   "p99": 92.5,
-   "max": 92.5,
-   "mean": 88
+   "p50": 68,
+   "p95": 68.7,
+   "p99": 68.7,
+   "max": 68.7,
+   "mean": 68.3
   }
  },
  "requests": {
@@ -216,11 +216,11 @@
   "samplesWithAWaitingSession": 0,
   "mostSessionsWaitingAtOnce": 0,
   "deadlocks": 0,
-  "transactionsRolledBack": 56
+  "transactionsRolledBack": 47
  },
  "volumeAtEnd": {
   "entries": 3207,
-  "lines": 6692,
+  "lines": 6693,
   "events": 1123
  },
  "expected": {
@@ -272,30 +272,30 @@
   }
  ],
  "reconciliation": {
-  "firstRunMs": 92.5,
-  "secondRunMs": 83.5,
+  "firstRunMs": 68.7,
+  "secondRunMs": 68,
   "status": 201,
   "checks": [
    {
     "check": "BOOKS_BALANCE",
     "status": "MATCH",
-    "ledger": "2278244.00",
-    "records": "2278244.00",
+    "ledger": "2278376.50",
+    "records": "2278376.50",
     "note": "3207 posted entries"
    },
    {
     "check": "RECEIVABLES",
     "status": "MATCH",
-    "ledger": "93004.38",
-    "records": "93004.38",
+    "ledger": "92711.88",
+    "records": "92711.88",
     "note": null
    },
    {
     "check": "INVENTORY",
     "status": "MATCH",
-    "ledger": "811263.67",
-    "records": "811263.67",
-    "note": "0 items disagree by more than 0.05. 0 items differ by cents from valuing a part at a time (0.00 in all); each is cleared to Rounding when the item is used up. 956 items have no cost on file and are in neither figure."
+    "ledger": "811688.67",
+    "records": "811688.67",
+    "note": "0 items disagree by more than 0.05. 0 items differ by cents from valuing a part at a time (0.00 in all); each is cleared to Rounding when the item is used up. 960 items have no cost on file and are in neither figure."
    },
    {
     "check": "IN_TRANSIT",

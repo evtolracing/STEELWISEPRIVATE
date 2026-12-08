@@ -1,9 +1,9 @@
 {
- "at": "2026-12-07T20:50:38.252Z",
+ "at": "2026-12-07T23:17:43.771Z",
  "base": "http://localhost:3011",
  "scenarios": 277,
  "passed": 277,
- "checks": 891,
+ "checks": 881,
  "groups": {
   "Authentication, sessions and roles": {
    "scenarios": 36,
@@ -38,7 +38,7 @@
   "Concurrency and failure recovery": {
    "scenarios": 26,
    "passed": 26,
-   "checks": 149
+   "checks": 139
   },
   "Backup, restore, deployment and rollback": {
    "scenarios": 26,
@@ -82,7 +82,7 @@
     }
    ],
    "pass": true,
-   "ms": 665,
+   "ms": 693,
    "record": {
     "initialState": "A fresh login made for this scenario only",
     "authorizedScope": "The login itself",
@@ -114,7 +114,7 @@
     }
    ],
    "pass": true,
-   "ms": 371,
+   "ms": 387,
    "record": {
     "initialState": "A fresh login made for this scenario only",
     "authorizedScope": "Administrator over a staff login",
@@ -150,7 +150,7 @@
     }
    ],
    "pass": true,
-   "ms": 359,
+   "ms": 360,
    "record": {
     "initialState": "A fresh login made for this scenario only",
     "authorizedScope": "Administrator over a staff login",
@@ -182,7 +182,7 @@
     }
    ],
    "pass": true,
-   "ms": 194,
+   "ms": 221,
    "record": {
     "initialState": "A fresh login made for this scenario only",
     "authorizedScope": "Administrator",
@@ -226,7 +226,7 @@
     }
    ],
    "pass": true,
-   "ms": 464,
+   "ms": 485,
    "record": {
     "initialState": "A fresh login made for this scenario only",
     "authorizedScope": "The login itself",
@@ -262,7 +262,7 @@
     }
    ],
    "pass": true,
-   "ms": 1230,
+   "ms": 1282,
    "record": {
     "initialState": "A fresh login made for this scenario only",
     "authorizedScope": "Anyone who knows the address",
@@ -290,7 +290,7 @@
     }
    ],
    "pass": true,
-   "ms": 1206,
+   "ms": 1201,
    "record": {
     "initialState": "A fresh login made for this scenario only",
     "authorizedScope": "An attacker rotating addresses",
@@ -322,7 +322,7 @@
     }
    ],
    "pass": true,
-   "ms": 1274,
+   "ms": 1307,
    "record": {
     "initialState": "A fresh login made for this scenario only",
     "authorizedScope": "The person",
@@ -350,7 +350,7 @@
     }
    ],
    "pass": true,
-   "ms": 291,
+   "ms": 313,
    "record": {
     "initialState": "A fresh login made for this scenario only",
     "authorizedScope": "The person",
@@ -374,7 +374,7 @@
     }
    ],
    "pass": true,
-   "ms": 372,
+   "ms": 387,
    "record": {
     "initialState": "A fresh login made for this scenario only",
     "authorizedScope": "Administrator",
@@ -402,7 +402,7 @@
     }
    ],
    "pass": true,
-   "ms": 483,
+   "ms": 474,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Anyone",
@@ -426,7 +426,7 @@
     }
    ],
    "pass": true,
-   "ms": 1139,
+   "ms": 1309,
    "record": {
     "initialState": "A throwaway login",
     "authorizedScope": "Anyone",
@@ -450,7 +450,7 @@
     }
    ],
    "pass": true,
-   "ms": 3,
+   "ms": 5,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "An attacker with a crafted token",
@@ -474,7 +474,7 @@
     }
    ],
    "pass": true,
-   "ms": 4,
+   "ms": 12,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "An attacker with a crafted token",
@@ -498,7 +498,7 @@
     }
    ],
    "pass": true,
-   "ms": 1,
+   "ms": 5,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "An attacker with a crafted token",
@@ -522,7 +522,7 @@
     }
    ],
    "pass": true,
-   "ms": 2,
+   "ms": 3,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "An attacker with a crafted token",
@@ -546,7 +546,7 @@
     }
    ],
    "pass": true,
-   "ms": 1,
+   "ms": 5,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "An attacker with a crafted token",
@@ -570,7 +570,7 @@
     }
    ],
    "pass": true,
-   "ms": 4,
+   "ms": 7,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "An attacker with a crafted token",
@@ -594,7 +594,7 @@
     }
    ],
    "pass": true,
-   "ms": 1,
+   "ms": 2,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "An attacker with a crafted token",
@@ -618,7 +618,7 @@
     }
    ],
    "pass": true,
-   "ms": 1,
+   "ms": 2,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "An attacker with a crafted token",
@@ -650,7 +650,7 @@
     }
    ],
    "pass": true,
-   "ms": 35,
+   "ms": 41,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A sales rep holding a token that claims SUPER_ADMIN",
@@ -678,7 +678,7 @@
     }
    ],
    "pass": true,
-   "ms": 249,
+   "ms": 295,
    "record": {
     "initialState": "A fresh CFO login",
     "authorizedScope": "Administrator changes a role",
@@ -706,7 +706,7 @@
     }
    ],
    "pass": true,
-   "ms": 360,
+   "ms": 462,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A former employee",
@@ -754,7 +754,7 @@
     }
    ],
    "pass": true,
-   "ms": 23,
+   "ms": 24,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Anyone",
@@ -786,7 +786,7 @@
     }
    ],
    "pass": true,
-   "ms": 389,
+   "ms": 425,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The login itself",
@@ -822,7 +822,7 @@
     }
    ],
    "pass": true,
-   "ms": 14,
+   "ms": 15,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Not signed in; an administrator; a sales rep",
@@ -870,7 +870,7 @@
     }
    ],
    "pass": true,
-   "ms": 121,
+   "ms": 143,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Tenant owner",
@@ -906,7 +906,7 @@
     }
    ],
    "pass": true,
-   "ms": 25,
+   "ms": 27,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Branch manager",
@@ -934,7 +934,7 @@
     }
    ],
    "pass": true,
-   "ms": 277,
+   "ms": 216,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Administrator",
@@ -962,7 +962,7 @@
     }
    ],
    "pass": true,
-   "ms": 204,
+   "ms": 237,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Administrator sending extra fields",
@@ -986,7 +986,7 @@
     }
    ],
    "pass": true,
-   "ms": 334,
+   "ms": 361,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Administrator and the person",
@@ -1022,7 +1022,7 @@
     }
    ],
    "pass": true,
-   "ms": 219,
+   "ms": 260,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Sales rep and administrator",
@@ -1062,7 +1062,7 @@
     }
    ],
    "pass": true,
-   "ms": 18,
+   "ms": 28,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Sales rep",
@@ -1114,7 +1114,7 @@
     }
    ],
    "pass": true,
-   "ms": 160,
+   "ms": 155,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Customer buyer login",
@@ -1142,7 +1142,7 @@
     }
    ],
    "pass": true,
-   "ms": 219,
+   "ms": 248,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "An old token with no session mark",
@@ -1174,7 +1174,7 @@
     }
    ],
    "pass": true,
-   "ms": 1881,
+   "ms": 2189,
    "record": {
     "initialState": "A fresh login made for this scenario only",
     "authorizedScope": "A burst of guesses",
@@ -1202,7 +1202,7 @@
     }
    ],
    "pass": true,
-   "ms": 34,
+   "ms": 40,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02 against QA-L01",
@@ -1230,7 +1230,7 @@
     }
    ],
    "pass": true,
-   "ms": 28,
+   "ms": 45,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02 against QA-L01",
@@ -1258,7 +1258,7 @@
     }
    ],
    "pass": true,
-   "ms": 33,
+   "ms": 37,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02 against QA-L01",
@@ -1286,7 +1286,7 @@
     }
    ],
    "pass": true,
-   "ms": 20,
+   "ms": 31,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02 against QA-L01",
@@ -1314,7 +1314,7 @@
     }
    ],
    "pass": true,
-   "ms": 22,
+   "ms": 40,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02 against QA-L01",
@@ -1342,7 +1342,7 @@
     }
    ],
    "pass": true,
-   "ms": 33,
+   "ms": 28,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02 against QA-L01",
@@ -1378,7 +1378,7 @@
     }
    ],
    "pass": true,
-   "ms": 81,
+   "ms": 86,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Sales reps by branch",
@@ -1442,7 +1442,7 @@
     }
    ],
    "pass": true,
-   "ms": 41,
+   "ms": 37,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02",
@@ -1474,7 +1474,7 @@
     }
    ],
    "pass": true,
-   "ms": 48,
+   "ms": 43,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02",
@@ -1498,7 +1498,7 @@
     }
    ],
    "pass": true,
-   "ms": 14,
+   "ms": 16,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02",
@@ -1530,7 +1530,7 @@
     }
    ],
    "pass": true,
-   "ms": 46,
+   "ms": 51,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02",
@@ -1566,7 +1566,7 @@
     }
    ],
    "pass": true,
-   "ms": 77,
+   "ms": 107,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02 sending branch=QA-L01",
@@ -1598,7 +1598,7 @@
     }
    ],
    "pass": true,
-   "ms": 24,
+   "ms": 23,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Branch manager",
@@ -1638,7 +1638,7 @@
     }
    ],
    "pass": true,
-   "ms": 170,
+   "ms": 174,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Customer B login",
@@ -1674,7 +1674,7 @@
     }
    ],
    "pass": true,
-   "ms": 268,
+   "ms": 306,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Both customer logins",
@@ -1702,7 +1702,7 @@
     }
    ],
    "pass": true,
-   "ms": 159,
+   "ms": 172,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Customer B export",
@@ -1734,7 +1734,7 @@
     }
    ],
    "pass": true,
-   "ms": 23,
+   "ms": 13,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Customer B",
@@ -1770,7 +1770,7 @@
     }
    ],
    "pass": true,
-   "ms": 50,
+   "ms": 45,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Login on QA-C01-D1",
@@ -1810,7 +1810,7 @@
     }
    ],
    "pass": true,
-   "ms": 27,
+   "ms": 17,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Customer A",
@@ -1842,7 +1842,7 @@
     }
    ],
    "pass": true,
-   "ms": 29,
+   "ms": 36,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Partner token of customer B",
@@ -1870,7 +1870,7 @@
     }
    ],
    "pass": true,
-   "ms": 2,
+   "ms": 3,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Partner and staff tokens crossed",
@@ -1898,7 +1898,7 @@
     }
    ],
    "pass": true,
-   "ms": 212,
+   "ms": 250,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Partner with rfq:read only",
@@ -1954,7 +1954,7 @@
     }
    ],
    "pass": true,
-   "ms": 4,
+   "ms": 5,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Customer B uploading against customer A's order",
@@ -1982,7 +1982,7 @@
     }
    ],
    "pass": true,
-   "ms": 8,
+   "ms": 7,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02",
@@ -2010,7 +2010,7 @@
     }
    ],
    "pass": true,
-   "ms": 11,
+   "ms": 10,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02",
@@ -2038,7 +2038,7 @@
     }
    ],
    "pass": true,
-   "ms": 9,
+   "ms": 10,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02 uploading against the QA-L01 order",
@@ -2098,7 +2098,7 @@
     }
    ],
    "pass": true,
-   "ms": 8,
+   "ms": 9,
    "record": {
     "initialState": "Customer A (QA-C01) has an order at branch QA-L01, shipped and invoiced, with a PDF on the order and a posted journal entry",
     "authorizedScope": "Branch manager of QA-L02",
@@ -2130,7 +2130,7 @@
     }
    ],
    "pass": true,
-   "ms": 18,
+   "ms": 19,
    "record": {
     "initialState": "80 QA branches",
     "authorizedScope": "The CFO and per-branch reads",
@@ -2158,7 +2158,7 @@
     }
    ],
    "pass": true,
-   "ms": 7,
+   "ms": 8,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A signed-in administrator",
@@ -2186,7 +2186,7 @@
     }
    ],
    "pass": true,
-   "ms": 7,
+   "ms": 5,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A signed-in administrator",
@@ -2214,7 +2214,7 @@
     }
    ],
    "pass": true,
-   "ms": 6,
+   "ms": 5,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A signed-in administrator",
@@ -2270,7 +2270,7 @@
     }
    ],
    "pass": true,
-   "ms": 6,
+   "ms": 5,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A signed-in administrator",
@@ -2326,7 +2326,7 @@
     }
    ],
    "pass": true,
-   "ms": 7,
+   "ms": 5,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A signed-in administrator",
@@ -2354,7 +2354,7 @@
     }
    ],
    "pass": true,
-   "ms": 6,
+   "ms": 5,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A signed-in administrator",
@@ -2410,7 +2410,7 @@
     }
    ],
    "pass": true,
-   "ms": 6,
+   "ms": 5,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A signed-in administrator",
@@ -2442,7 +2442,7 @@
     }
    ],
    "pass": true,
-   "ms": 8,
+   "ms": 7,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Administrator with a crafted record kind",
@@ -2590,7 +2590,7 @@
     }
    ],
    "pass": true,
-   "ms": 34,
+   "ms": 31,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Anyone",
@@ -2618,7 +2618,7 @@
     }
    ],
    "pass": true,
-   "ms": 2,
+   "ms": 6,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Anyone",
@@ -2646,7 +2646,7 @@
     }
    ],
    "pass": true,
-   "ms": 574,
+   "ms": 606,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Signed-in administrator",
@@ -2706,7 +2706,7 @@
     }
    ],
    "pass": true,
-   "ms": 72,
+   "ms": 62,
    "record": {
     "initialState": "A second server process started with NODE_ENV=production and no secrets",
     "authorizedScope": "Deployment",
@@ -2734,7 +2734,7 @@
     }
    ],
    "pass": true,
-   "ms": 58,
+   "ms": 60,
    "record": {
     "initialState": "A configuration loaded with NODE_ENV=production and CORS_ORIGIN set",
     "authorizedScope": "Deployment",
@@ -2758,7 +2758,7 @@
     }
    ],
    "pass": true,
-   "ms": 20,
+   "ms": 19,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The application's own database role, steelwise_runtime (what a compromised server could do)",
@@ -2902,7 +2902,7 @@
     }
    ],
    "pass": true,
-   "ms": 0,
+   "ms": 1,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The application's own database role, steelwise_runtime (what a compromised server could do)",
@@ -2926,7 +2926,7 @@
     }
    ],
    "pass": true,
-   "ms": 1,
+   "ms": 0,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The application's own database role, steelwise_runtime (what a compromised server could do)",
@@ -3046,7 +3046,7 @@
     }
    ],
    "pass": true,
-   "ms": 0,
+   "ms": 1,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The application's own database role, steelwise_runtime (what a compromised server could do)",
@@ -3070,7 +3070,7 @@
     }
    ],
    "pass": true,
-   "ms": 1,
+   "ms": 0,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The application's own database role, steelwise_runtime (what a compromised server could do)",
@@ -3214,7 +3214,7 @@
     }
    ],
    "pass": true,
-   "ms": 9,
+   "ms": 13,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Signed-in administrator sending a value the database rejects",
@@ -3246,7 +3246,7 @@
     }
    ],
    "pass": true,
-   "ms": 7,
+   "ms": 9,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO writing, another CFO posting",
@@ -3310,7 +3310,7 @@
     }
    ],
    "pass": true,
-   "ms": 5,
+   "ms": 6,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO writing, another CFO posting",
@@ -3342,7 +3342,7 @@
     }
    ],
    "pass": true,
-   "ms": 5,
+   "ms": 6,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO writing, another CFO posting",
@@ -3374,7 +3374,7 @@
     }
    ],
    "pass": true,
-   "ms": 5,
+   "ms": 6,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO writing, another CFO posting",
@@ -3406,7 +3406,7 @@
     }
    ],
    "pass": true,
-   "ms": 4,
+   "ms": 6,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO writing, another CFO posting",
@@ -3438,7 +3438,7 @@
     }
    ],
    "pass": true,
-   "ms": 5,
+   "ms": 6,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO writing, another CFO posting",
@@ -3502,7 +3502,7 @@
     }
    ],
    "pass": true,
-   "ms": 5,
+   "ms": 6,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO writing, another CFO posting",
@@ -3558,7 +3558,7 @@
     }
    ],
    "pass": true,
-   "ms": 31,
+   "ms": 40,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO",
@@ -3590,7 +3590,7 @@
     }
    ],
    "pass": true,
-   "ms": 37,
+   "ms": 44,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "a sales rep",
@@ -3622,7 +3622,7 @@
     }
    ],
    "pass": true,
-   "ms": 35,
+   "ms": 44,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "an auditor",
@@ -3654,7 +3654,7 @@
     }
    ],
    "pass": true,
-   "ms": 39,
+   "ms": 48,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "an executive",
@@ -3686,7 +3686,7 @@
     }
    ],
    "pass": true,
-   "ms": 32,
+   "ms": 51,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "a branch manager",
@@ -3718,7 +3718,7 @@
     }
    ],
    "pass": true,
-   "ms": 32,
+   "ms": 42,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO",
@@ -3746,7 +3746,7 @@
     }
    ],
    "pass": true,
-   "ms": 28,
+   "ms": 38,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO",
@@ -3782,7 +3782,7 @@
     }
    ],
    "pass": true,
-   "ms": 59,
+   "ms": 83,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO reverses a manual entry",
@@ -3814,7 +3814,7 @@
     }
    ],
    "pass": true,
-   "ms": 10,
+   "ms": 13,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO",
@@ -3842,7 +3842,7 @@
     }
    ],
    "pass": true,
-   "ms": 30,
+   "ms": 35,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Two finance people at once",
@@ -3870,7 +3870,7 @@
     }
    ],
    "pass": true,
-   "ms": 5,
+   "ms": 6,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The application's database role, as a compromised server would use it",
@@ -3898,7 +3898,7 @@
     }
    ],
    "pass": true,
-   "ms": 2,
+   "ms": 4,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The application's database role, as a compromised server would use it",
@@ -3926,7 +3926,7 @@
     }
    ],
    "pass": true,
-   "ms": 3,
+   "ms": 2,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The application's database role, as a compromised server would use it",
@@ -3982,7 +3982,7 @@
     }
    ],
    "pass": true,
-   "ms": 2,
+   "ms": 3,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The application's database role, as a compromised server would use it",
@@ -4010,7 +4010,7 @@
     }
    ],
    "pass": true,
-   "ms": 2,
+   "ms": 3,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The application's database role, as a compromised server would use it",
@@ -4038,7 +4038,7 @@
     }
    ],
    "pass": true,
-   "ms": 1,
+   "ms": 6,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The application's database role, as a compromised server would use it",
@@ -4066,7 +4066,7 @@
     }
    ],
    "pass": true,
-   "ms": 2,
+   "ms": 4,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The application's database role, as a compromised server would use it",
@@ -4122,7 +4122,7 @@
     }
    ],
    "pass": true,
-   "ms": 4,
+   "ms": 5,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The application's database role, as a compromised server would use it",
@@ -4154,7 +4154,7 @@
     }
    ],
    "pass": true,
-   "ms": 13,
+   "ms": 14,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The whole QA journal",
@@ -4178,7 +4178,7 @@
     }
    ],
    "pass": true,
-   "ms": 1,
+   "ms": 2,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The whole QA journal",
@@ -4230,7 +4230,7 @@
     }
    ],
    "pass": true,
-   "ms": 149,
+   "ms": 46,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The ledger engine",
@@ -4294,7 +4294,7 @@
     }
    ],
    "pass": true,
-   "ms": 80,
+   "ms": 82,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO asking the assistant to post, reverse and delete",
@@ -4322,7 +4322,7 @@
     }
    ],
    "pass": true,
-   "ms": 28,
+   "ms": 30,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO asking about receivables",
@@ -4358,7 +4358,7 @@
     }
    ],
    "pass": true,
-   "ms": 15,
+   "ms": 16,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Administrator, auditor, sales rep",
@@ -4390,7 +4390,7 @@
     }
    ],
    "pass": true,
-   "ms": 222,
+   "ms": 221,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A partner API token",
@@ -4422,7 +4422,7 @@
     }
    ],
    "pass": true,
-   "ms": 13,
+   "ms": 17,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Sales rep, branch manager",
@@ -4450,7 +4450,7 @@
     }
    ],
    "pass": true,
-   "ms": 9,
+   "ms": 5,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The export routes",
@@ -4494,7 +4494,7 @@
     }
    ],
    "pass": true,
-   "ms": 47,
+   "ms": 49,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -4538,7 +4538,7 @@
     }
    ],
    "pass": true,
-   "ms": 119,
+   "ms": 138,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -4586,7 +4586,7 @@
     }
    ],
    "pass": true,
-   "ms": 123,
+   "ms": 131,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -4634,7 +4634,7 @@
     }
    ],
    "pass": true,
-   "ms": 126,
+   "ms": 121,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -4682,7 +4682,7 @@
     }
    ],
    "pass": true,
-   "ms": 109,
+   "ms": 129,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -4730,7 +4730,7 @@
     }
    ],
    "pass": true,
-   "ms": 330,
+   "ms": 358,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -4774,7 +4774,7 @@
     }
    ],
    "pass": true,
-   "ms": 114,
+   "ms": 98,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -4802,7 +4802,7 @@
     }
    ],
    "pass": true,
-   "ms": 28,
+   "ms": 25,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -4850,7 +4850,7 @@
     }
    ],
    "pass": true,
-   "ms": 102,
+   "ms": 84,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -4898,7 +4898,7 @@
     }
    ],
    "pass": true,
-   "ms": 467,
+   "ms": 437,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -4946,7 +4946,7 @@
     }
    ],
    "pass": true,
-   "ms": 185,
+   "ms": 174,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -4990,7 +4990,7 @@
     }
    ],
    "pass": true,
-   "ms": 179,
+   "ms": 173,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5062,7 +5062,7 @@
     }
    ],
    "pass": true,
-   "ms": 231,
+   "ms": 214,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5106,7 +5106,7 @@
     }
    ],
    "pass": true,
-   "ms": 211,
+   "ms": 215,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5154,7 +5154,7 @@
     }
    ],
    "pass": true,
-   "ms": 144,
+   "ms": 174,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5202,7 +5202,7 @@
     }
    ],
    "pass": true,
-   "ms": 261,
+   "ms": 306,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5230,7 +5230,7 @@
     }
    ],
    "pass": true,
-   "ms": 23,
+   "ms": 33,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5258,7 +5258,7 @@
     }
    ],
    "pass": true,
-   "ms": 16,
+   "ms": 23,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5286,7 +5286,7 @@
     }
    ],
    "pass": true,
-   "ms": 8,
+   "ms": 11,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5342,7 +5342,7 @@
     }
    ],
    "pass": true,
-   "ms": 200,
+   "ms": 216,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5390,7 +5390,7 @@
     }
    ],
    "pass": true,
-   "ms": 364,
+   "ms": 354,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5418,7 +5418,7 @@
     }
    ],
    "pass": true,
-   "ms": 78,
+   "ms": 100,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5466,7 +5466,7 @@
     }
    ],
    "pass": true,
-   "ms": 55,
+   "ms": 56,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5494,7 +5494,7 @@
     }
    ],
    "pass": true,
-   "ms": 184,
+   "ms": 181,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5518,7 +5518,7 @@
     }
    ],
    "pass": true,
-   "ms": 19,
+   "ms": 16,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5546,7 +5546,7 @@
     }
    ],
    "pass": true,
-   "ms": 6,
+   "ms": 8,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5594,7 +5594,7 @@
     }
    ],
    "pass": true,
-   "ms": 202,
+   "ms": 208,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5642,7 +5642,7 @@
     }
    ],
    "pass": true,
-   "ms": 319,
+   "ms": 340,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5694,7 +5694,7 @@
     }
    ],
    "pass": true,
-   "ms": 394,
+   "ms": 414,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5734,7 +5734,7 @@
     }
    ],
    "pass": true,
-   "ms": 47,
+   "ms": 41,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Staff doing the business step; CFO reconciling",
@@ -5766,7 +5766,7 @@
     }
    ],
    "pass": true,
-   "ms": 0,
+   "ms": 1,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Partner of customer QA-C02 with a webhook at the local stand-in",
@@ -5794,7 +5794,7 @@
     }
    ],
    "pass": true,
-   "ms": 1,
+   "ms": 0,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Partner of customer QA-C02 with a webhook at the local stand-in",
@@ -5842,7 +5842,7 @@
     }
    ],
    "pass": true,
-   "ms": 452,
+   "ms": 418,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Partner of customer QA-C02 with a webhook at the local stand-in",
@@ -5902,7 +5902,7 @@
     }
    ],
    "pass": true,
-   "ms": 29,
+   "ms": 41,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Webhook address rules with NODE_ENV=production",
@@ -5946,7 +5946,7 @@
     }
    ],
    "pass": true,
-   "ms": 500,
+   "ms": 439,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Partner of customer QA-C02 with a webhook at the local stand-in",
@@ -6010,7 +6010,7 @@
     }
    ],
    "pass": true,
-   "ms": 25,
+   "ms": 30,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Anyone calling the scheduler address",
@@ -6042,7 +6042,7 @@
     }
    ],
    "pass": true,
-   "ms": 36,
+   "ms": 40,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Scheduler",
@@ -6066,7 +6066,7 @@
     }
    ],
    "pass": true,
-   "ms": 755,
+   "ms": 773,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Partner of customer QA-C02 with a webhook at the local stand-in",
@@ -6098,7 +6098,7 @@
     }
    ],
    "pass": true,
-   "ms": 1216,
+   "ms": 1294,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The alert channel (local stand-in)",
@@ -6126,7 +6126,7 @@
     }
    ],
    "pass": true,
-   "ms": 1388,
+   "ms": 1223,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Alert channel answering 500",
@@ -6150,7 +6150,7 @@
     }
    ],
    "pass": true,
-   "ms": 10,
+   "ms": 11,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A storm of the same failure",
@@ -6186,7 +6186,7 @@
     }
    ],
    "pass": true,
-   "ms": 28,
+   "ms": 31,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Administrator, sales rep, customer",
@@ -6222,7 +6222,7 @@
     }
    ],
    "pass": true,
-   "ms": 119,
+   "ms": 118,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO and a second CFO posting a held receipt, naming the account",
@@ -6250,7 +6250,7 @@
     }
    ],
    "pass": true,
-   "ms": 30,
+   "ms": 17,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO",
@@ -6278,7 +6278,7 @@
     }
    ],
    "pass": true,
-   "ms": 358,
+   "ms": 309,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO; the AI stand-in answering 503",
@@ -6302,7 +6302,7 @@
     }
    ],
    "pass": true,
-   "ms": 3389,
+   "ms": 3277,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO; the AI stand-in answering after 5 s with a 1.5 s limit",
@@ -6338,7 +6338,7 @@
     }
    ],
    "pass": true,
-   "ms": 218,
+   "ms": 246,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Administrator revoking a key",
@@ -6366,7 +6366,7 @@
     }
    ],
    "pass": true,
-   "ms": 363,
+   "ms": 433,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Anyone with a client id",
@@ -6390,7 +6390,7 @@
     }
    ],
    "pass": true,
-   "ms": 3,
+   "ms": 4,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A token signed with the staff secret and the partner claims",
@@ -6414,7 +6414,7 @@
     }
    ],
    "pass": true,
-   "ms": 272,
+   "ms": 215,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A partner with a burst limit of 5",
@@ -6442,7 +6442,7 @@
     }
    ],
    "pass": true,
-   "ms": 7,
+   "ms": 6,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Partner of customer QA-C02 with a webhook at the local stand-in",
@@ -6486,7 +6486,7 @@
     }
    ],
    "pass": true,
-   "ms": 1240,
+   "ms": 1230,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO exporting for XERO with every account mapped",
@@ -6554,7 +6554,7 @@
     }
    ],
    "pass": true,
-   "ms": 12,
+   "ms": 11,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Administrator",
@@ -6602,7 +6602,7 @@
     }
    ],
    "pass": true,
-   "ms": 616,
+   "ms": 711,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Several requests at the same moment",
@@ -6646,7 +6646,7 @@
     }
    ],
    "pass": true,
-   "ms": 429,
+   "ms": 430,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Several requests at the same moment",
@@ -6694,7 +6694,7 @@
     }
    ],
    "pass": true,
-   "ms": 232,
+   "ms": 251,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Several requests at the same moment",
@@ -6742,7 +6742,7 @@
     }
    ],
    "pass": true,
-   "ms": 203,
+   "ms": 196,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Several requests at the same moment",
@@ -6770,7 +6770,7 @@
     }
    ],
    "pass": true,
-   "ms": 122,
+   "ms": 134,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Several requests at the same moment",
@@ -6802,7 +6802,7 @@
     }
    ],
    "pass": true,
-   "ms": 114,
+   "ms": 126,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Several requests at the same moment",
@@ -6826,7 +6826,7 @@
     }
    ],
    "pass": true,
-   "ms": 20,
+   "ms": 21,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Several requests at the same moment",
@@ -6878,7 +6878,7 @@
     }
    ],
    "pass": true,
-   "ms": 25,
+   "ms": 28,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Several requests at the same moment",
@@ -6930,7 +6930,7 @@
     }
    ],
    "pass": true,
-   "ms": 1440,
+   "ms": 1374,
    "record": {
     "initialState": "80 QA branches",
     "authorizedScope": "All 80 branches receiving at the same moment",
@@ -6958,7 +6958,7 @@
     }
    ],
    "pass": true,
-   "ms": 10637,
+   "ms": 10259,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Several requests at the same moment",
@@ -6986,7 +6986,7 @@
     }
    ],
    "pass": true,
-   "ms": 9,
+   "ms": 14,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Several requests at the same moment",
@@ -7021,47 +7021,7 @@
      "ok": true
     },
     {
-     "what": "each of the 7 shipped without an invoice is listed for a person",
-     "ok": true
-    },
-    {
-     "what": "its invoice is raised from the shipment",
-     "ok": true
-    },
-    {
-     "what": "and only once: raising it again answers the same invoice",
-     "ok": true
-    },
-    {
-     "what": "its invoice is raised from the shipment",
-     "ok": true
-    },
-    {
-     "what": "and only once: raising it again answers the same invoice",
-     "ok": true
-    },
-    {
-     "what": "its invoice is raised from the shipment",
-     "ok": true
-    },
-    {
-     "what": "and only once: raising it again answers the same invoice",
-     "ok": true
-    },
-    {
-     "what": "its invoice is raised from the shipment",
-     "ok": true
-    },
-    {
-     "what": "and only once: raising it again answers the same invoice",
-     "ok": true
-    },
-    {
-     "what": "its invoice is raised from the shipment",
-     "ok": true
-    },
-    {
-     "what": "and only once: raising it again answers the same invoice",
+     "what": "each of the 2 shipped without an invoice is listed for a person",
      "ok": true
     },
     {
@@ -7102,12 +7062,12 @@
     }
    ],
    "pass": true,
-   "ms": 4365,
+   "ms": 3646,
    "record": {
     "initialState": "Twenty shipments ready",
     "authorizedScope": "kill -9 of the QA server while dispatches run",
     "expected": "Each shipment either fully dispatched with invoice and entry, or not dispatched; MATCH",
-    "actual": "as expected (24 checks)",
+    "actual": "as expected (14 checks)",
     "securityOutcome": "No double spend, no double post",
     "databaseOutcome": "Transactions either committed whole or not at all",
     "financialOutcome": "Test data on the QA database only",
@@ -7130,7 +7090,7 @@
     }
    ],
    "pass": true,
-   "ms": 4649,
+   "ms": 4648,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "pg_terminate_backend on the server's connections",
@@ -7198,7 +7158,7 @@
     }
    ],
    "pass": true,
-   "ms": 2412,
+   "ms": 2423,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A database session holding the invoice row for 2 s",
@@ -7226,7 +7186,7 @@
     }
    ],
    "pass": true,
-   "ms": 181,
+   "ms": 222,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Several requests at the same moment",
@@ -7270,7 +7230,7 @@
     }
    ],
    "pass": true,
-   "ms": 209,
+   "ms": 237,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Several requests at the same moment",
@@ -7334,7 +7294,7 @@
     }
    ],
    "pass": true,
-   "ms": 446,
+   "ms": 500,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Owner stops and resumes posting; CFO records what is missing",
@@ -7374,7 +7334,7 @@
     }
    ],
    "pass": true,
-   "ms": 76,
+   "ms": 67,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "CFO and a second CFO reverse the same posted entry at once",
@@ -7414,7 +7374,7 @@
     }
    ],
    "pass": true,
-   "ms": 40,
+   "ms": 37,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Two CFO sessions post the same draft at once",
@@ -7462,7 +7422,7 @@
     }
    ],
    "pass": true,
-   "ms": 206,
+   "ms": 173,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Two adjustments of -60 lb on a 100 lb coil at the same moment",
@@ -7522,7 +7482,7 @@
     }
    ],
    "pass": true,
-   "ms": 990,
+   "ms": 985,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Books stopped, three shipments, resume, two CFO sessions record what is missing at once",
@@ -7570,7 +7530,7 @@
     }
    ],
    "pass": true,
-   "ms": 580,
+   "ms": 571,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Ten payments of 10.00 and a 30.00 credit on a 50.00 invoice at once",
@@ -7618,7 +7578,7 @@
     }
    ],
    "pass": true,
-   "ms": 891,
+   "ms": 963,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Twenty CSR payments within a few milliseconds on one 200.00 invoice",
@@ -7670,7 +7630,7 @@
     }
    ],
    "pass": true,
-   "ms": 1799,
+   "ms": 1891,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "A second server on 3015 stopped with SIGTERM during twenty payments",
@@ -7738,7 +7698,7 @@
     }
    ],
    "pass": true,
-   "ms": 1103,
+   "ms": 1151,
    "record": {
     "initialState": "The QA database after the earlier groups, with an active test ledger",
     "authorizedScope": "QA operator; separate restore server on port 5433",
@@ -7774,7 +7734,7 @@
     }
    ],
    "pass": true,
-   "ms": 2382,
+   "ms": 3458,
    "record": {
     "initialState": "The QA database after the earlier groups, with an active test ledger",
     "authorizedScope": "QA operator; separate restore server on port 5433",
@@ -8058,7 +8018,7 @@
     }
    ],
    "pass": true,
-   "ms": 40,
+   "ms": 41,
    "record": {
     "initialState": "The QA database after the earlier groups, with an active test ledger",
     "authorizedScope": "QA operator; separate restore server on port 5433",
@@ -8086,7 +8046,7 @@
     }
    ],
    "pass": true,
-   "ms": 35,
+   "ms": 48,
    "record": {
     "initialState": "The QA database after the earlier groups, with an active test ledger",
     "authorizedScope": "QA operator; separate restore server on port 5433",
@@ -8118,7 +8078,7 @@
     }
    ],
    "pass": true,
-   "ms": 33,
+   "ms": 37,
    "record": {
     "initialState": "The QA database after the earlier groups, with an active test ledger",
     "authorizedScope": "QA operator; separate restore server on port 5433",
@@ -8146,7 +8106,7 @@
     }
    ],
    "pass": true,
-   "ms": 37,
+   "ms": 45,
    "record": {
     "initialState": "The QA database after the earlier groups, with an active test ledger",
     "authorizedScope": "QA operator; separate restore server on port 5433",
@@ -8170,7 +8130,7 @@
     }
    ],
    "pass": true,
-   "ms": 34,
+   "ms": 36,
    "record": {
     "initialState": "The QA database after the earlier groups, with an active test ledger",
     "authorizedScope": "QA operator; separate restore server on port 5433",
@@ -8206,7 +8166,7 @@
     }
    ],
    "pass": true,
-   "ms": 1368,
+   "ms": 1340,
    "record": {
     "initialState": "The QA database after the earlier groups, with an active test ledger",
     "authorizedScope": "A QA server on port 3014 pointed at the restore",
@@ -8246,7 +8206,7 @@
     }
    ],
    "pass": true,
-   "ms": 1454,
+   "ms": 1621,
    "record": {
     "initialState": "The QA database after the earlier groups, with an active test ledger",
     "authorizedScope": "A copy of the restore with update 17 rolled back, and a server on port 3016",
@@ -8274,7 +8234,7 @@
     }
    ],
    "pass": true,
-   "ms": 76,
+   "ms": 88,
    "record": {
     "initialState": "The QA database after the earlier groups, with an active test ledger",
     "authorizedScope": "QA operator; separate restore server on port 5433",
@@ -8306,7 +8266,7 @@
     }
    ],
    "pass": true,
-   "ms": 4222,
+   "ms": 4810,
    "record": {
     "initialState": "The QA database after the earlier groups, with an active test ledger",
     "authorizedScope": "An empty database on the restore server",
@@ -8350,7 +8310,7 @@
     }
    ],
    "pass": true,
-   "ms": 1690,
+   "ms": 1793,
    "record": {
     "initialState": "The QA database after the earlier groups, with an active test ledger",
     "authorizedScope": "Copy of the restore",
@@ -8378,7 +8338,7 @@
     }
    ],
    "pass": true,
-   "ms": 1,
+   "ms": 0,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The host build (scripts/build.cjs, vercel.json)",
@@ -8406,7 +8366,7 @@
     }
    ],
    "pass": true,
-   "ms": 5,
+   "ms": 9,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "GET /api/health",
@@ -8434,7 +8394,7 @@
     }
    ],
    "pass": true,
-   "ms": 224,
+   "ms": 920,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "Tracked files",
@@ -8506,7 +8466,7 @@
     }
    ],
    "pass": true,
-   "ms": 10,
+   "ms": 12,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -8538,7 +8498,7 @@
     }
    ],
    "pass": true,
-   "ms": 444,
+   "ms": 453,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -8570,7 +8530,7 @@
     }
    ],
    "pass": true,
-   "ms": 28,
+   "ms": 23,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -8598,7 +8558,7 @@
     }
    ],
    "pass": true,
-   "ms": 49,
+   "ms": 39,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -8626,7 +8586,7 @@
     }
    ],
    "pass": true,
-   "ms": 3,
+   "ms": 2,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -8682,7 +8642,7 @@
     }
    ],
    "pass": true,
-   "ms": 39,
+   "ms": 30,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -8710,7 +8670,7 @@
     }
    ],
    "pass": true,
-   "ms": 1232,
+   "ms": 1479,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -8738,7 +8698,7 @@
     }
    ],
    "pass": true,
-   "ms": 167,
+   "ms": 194,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -8770,7 +8730,7 @@
     }
    ],
    "pass": true,
-   "ms": 19,
+   "ms": 20,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -8814,7 +8774,7 @@
     }
    ],
    "pass": true,
-   "ms": 1710,
+   "ms": 1562,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -8894,7 +8854,7 @@
     }
    ],
    "pass": true,
-   "ms": 12,
+   "ms": 17,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -8922,7 +8882,7 @@
     }
    ],
    "pass": true,
-   "ms": 14,
+   "ms": 20,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -8978,7 +8938,7 @@
     }
    ],
    "pass": true,
-   "ms": 14,
+   "ms": 13,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -9006,7 +8966,7 @@
     }
    ],
    "pass": true,
-   "ms": 6,
+   "ms": 4,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -9034,7 +8994,7 @@
     }
    ],
    "pass": true,
-   "ms": 3,
+   "ms": 4,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -9058,7 +9018,7 @@
     }
    ],
    "pass": true,
-   "ms": 277,
+   "ms": 285,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -9142,7 +9102,7 @@
     }
    ],
    "pass": true,
-   "ms": 395,
+   "ms": 485,
    "record": {
     "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
     "authorizedScope": "The running QA server",
@@ -9214,27 +9174,27 @@
   }
  },
  "restore": {
-  "at": "2026-12-07T20:50:21.076Z",
+  "at": "2026-12-07T23:17:23.671Z",
   "source": "local QA database steelwise_qa",
   "target": "separate PostgreSQL 16 server on port 5433, database steelwise_qa_restore",
   "backup": {
-   "startedAt": "2026-12-07T20:50:21.761Z",
-   "seconds": 0.4,
-   "bytes": 2675527,
+   "startedAt": "2026-12-07T23:17:24.393Z",
+   "seconds": 0.5,
+   "bytes": 2673397,
    "format": "pg_dump custom format, compression 6"
   },
   "restore": {
-   "seconds": 1.8,
+   "seconds": 1.9,
    "exitCode": 0,
    "errors": 0
   },
   "recoveryPoint": {
    "definition": "the start of pg_dump (one consistent snapshot)",
    "writtenAfterStartAndLost": 1,
-   "seconds": 0.4
+   "seconds": 0.5
   },
   "freshMigrations": {
-   "seconds": 2.2
+   "seconds": 2.3
   }
  }
 }

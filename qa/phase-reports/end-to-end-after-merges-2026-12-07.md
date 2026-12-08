@@ -42,6 +42,31 @@ Both unit tests were run with the fix taken out and failed, then with it and pas
 
 NOT VERIFIED: the full gate was not run again after the three fixes. The Phase 11 payment scenario depends on timing and was not reproduced on purpose; the unit test stands for it.
 
+## Second pass, the same day: the three open items
+
+The owner read the report and answered "fix it" for the two speed misses and the "Unknown" customer.
+
+| Finding | Before | Now | Check that fails without it |
+|---|---|---|---|
+| D-062 (P3) | Jobs with no order showed the customer "Unknown" on Ops Cockpit and two job lists | The name kept on the job, else "No order (stock job)" | `test/jobCustomer.test.js`; `qa/sim/ai-actions.mjs` (58 of 58) |
+| D-063 (P2) | Executive cockpit p95 1101 ms against 800 ms in the gate | 622 ms in the gate (median 712 to 401 ms). Alone on the full-volume database, three runs each: median 330 to 225 ms, worst 445 to 270 ms. The whole answer is identical before and after | `test/cockpitSpeed.test.js`; Phase 11 "The five dashboards answer within the proposed limit" |
+| D-064 (P2) | Web order accepted into an order p95 960 ms in the gate and 858 ms re-run alone, against 800 ms. Not noise: it had risen in every committed run since 2026-11-23 (355, 432, 578, 605) | Within the limit in the gate: "responseTimesWithinProposedLimits yes" | Phase 11 enterprise cycle |
+
+The first report's "NOT VERIFIED as noise" for the web order is withdrawn: re-run alone it missed again, and the cause was found.
+
+### Evidence, second pass
+
+One more full run of `qa/tools/run-gates.sh` on the fixed code (commit a20a81d plus the two test corrections below), fresh QA database:
+
+- Everything listed as passed above passed again. `ui-inventory` 36 of 36 in gate order. Expedite 12 of 12, now run by the gate. Assistant lookups 35 of 35.
+- Phase 11 enterprise cycle: every condition yes, including the response times. Phase 11 scenarios 320 of 320, including the payment retry scenario of D-059 and the dashboards. Phase 12 certification 68 of 68.
+- Unit tests in that run: 857 of 859. The two that failed (`test/onlineToBoard.test.js`) read the source text of the accept route and looked for the lines D-064 rewrote; the behaviour they guard is unchanged (work orders are made unless the order is on credit hold; the order belongs to the named branch, else the accepting person's). They were updated to the new lines.
+
+- Module walk-throughs 10 of 11 in that run: `ui-supplier-quality` failed at the checkbox of D-058. That was the walk-through looking too soon, not the screen; it is corrected (and a second on-and-off check in the same suite), and passed 128 of 128 nine runs in a row afterwards. The full gate was NOT run a third time after this last correction.
+- Unit tests after all corrections: 859 of 859. Lint 0 errors. Frontend builds.
+
+Gate G (performance) is now PASS on this machine; gates D and F are PASS with the payment scenario run again and passing. Readiness stays **CONDITIONAL** on the owner's review and merge.
+
 ## Live system
 
 - Read on 2026-12-07 through the owner's Supabase session, read-only: 65 updates applied; the five of that day (`20261207150000` to `20261207190000`) were missing while the live site already ran their code (version a61912f, pull request 104). Order lines (`OrderLine.priceBeforeDiscount`) and the SPC tables were not there.

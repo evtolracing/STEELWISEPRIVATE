@@ -1,7 +1,7 @@
 {
   "suite": "ai-actions",
-  "at": "2026-12-07T20:15:09.314Z",
-  "passed": 57,
+  "at": "2026-12-07T22:41:08.387Z",
+  "passed": 58,
   "failed": 0,
   "checks": [
     {
@@ -10,6 +10,10 @@
     },
     {
       "name": "Ops Cockpit recommends moving work off the busy saw to the idle saw",
+      "ok": true
+    },
+    {
+      "name": "Ops Cockpit never names a customer \"Unknown\"",
       "ok": true
     },
     {

@@ -2,7 +2,7 @@
  "phase": 11,
  "cycle": "gate",
  "label": "Gate",
- "at": "2026-12-07T20:51:30.616Z",
+ "at": "2026-12-07T23:18:35.955Z",
  "base": "http://localhost:3110",
  "seed": 11,
  "machine": {
@@ -75,121 +75,121 @@
  "signIn": {
   "people": 818,
   "failed": 0,
-  "seconds": 24.9,
+  "seconds": 23.9,
   "atATime": 24,
   "requests": 818,
-  "p50": 711.8,
-  "p95": 1035.8,
-  "p99": 1354.2,
-  "max": 1710.2,
-  "mean": 719.9
+  "p50": 687.3,
+  "p95": 946.2,
+  "p99": 1094.2,
+  "max": 1473.5,
+  "mean": 690.4
  },
  "openingReceipts": {
   "lots": 320,
   "received": 320,
-  "seconds": 10.8,
+  "seconds": 10.3,
   "atATime": 16
  },
- "seconds": 121.6,
+ "seconds": 114.9,
  "levels": [
   {
    "dispatchMs": {
     "requests": 123,
-    "p50": 344.1,
-    "p95": 884.1,
-    "p99": 1138.7,
-    "max": 1237,
-    "mean": 406.1
+    "p50": 297.1,
+    "p95": 638.9,
+    "p99": 926,
+    "max": 944.6,
+    "mean": 354.4
    },
    "jobsInFlight": 8,
    "workItems": 222,
    "completed": 222,
-   "seconds": 21.1,
-   "requests": 1854,
-   "requestsPerSecond": 87.7,
+   "seconds": 18.2,
+   "requests": 1826,
+   "requestsPerSecond": 100.2,
    "peakRequestsInFlight": 11,
    "latencyMs": {
-    "requests": 1853,
-    "p50": 55.7,
-    "p95": 318,
-    "p99": 573.5,
-    "max": 1237,
-    "mean": 95
+    "requests": 1826,
+    "p50": 49.3,
+    "p95": 266,
+    "p99": 563.2,
+    "max": 944.6,
+    "mean": 82.5
    }
   },
   {
    "dispatchMs": {
     "requests": 117,
-    "p50": 1152.7,
-    "p95": 2585.4,
-    "p99": 2869.7,
-    "max": 3078.1,
-    "mean": 1279.2
+    "p50": 1187.9,
+    "p95": 2309.6,
+    "p99": 2846.2,
+    "max": 2889.9,
+    "mean": 1284.9
    },
    "jobsInFlight": 16,
    "workItems": 222,
    "completed": 222,
-   "seconds": 17.9,
+   "seconds": 17.7,
    "requests": 1773,
-   "requestsPerSecond": 99,
+   "requestsPerSecond": 100.4,
    "peakRequestsInFlight": 19,
    "latencyMs": {
-    "requests": 1773,
-    "p50": 64,
-    "p95": 678.4,
-    "p99": 2171.7,
-    "max": 3078.1,
-    "mean": 162.2
+    "requests": 1772,
+    "p50": 63.9,
+    "p95": 853.9,
+    "p99": 1896,
+    "max": 2889.9,
+    "mean": 160.2
    }
   },
   {
    "dispatchMs": {
     "requests": 118,
-    "p50": 3043.3,
-    "p95": 5525.1,
-    "p99": 5739,
-    "max": 6062.2,
-    "mean": 2927.2
+    "p50": 2815.7,
+    "p95": 6260.4,
+    "p99": 6658,
+    "max": 6891.6,
+    "mean": 3063.9
    },
    "jobsInFlight": 32,
    "workItems": 222,
    "completed": 222,
-   "seconds": 17.1,
-   "requests": 1831,
-   "requestsPerSecond": 106.8,
+   "seconds": 18.5,
+   "requests": 1843,
+   "requestsPerSecond": 99.6,
    "peakRequestsInFlight": 35,
    "latencyMs": {
-    "requests": 1831,
-    "p50": 75.6,
-    "p95": 1412.6,
-    "p99": 4881,
-    "max": 6062.2,
-    "mean": 287.2
+    "requests": 1841,
+    "p50": 81.8,
+    "p95": 1512.2,
+    "p99": 5719.4,
+    "max": 6891.6,
+    "mean": 307.7
    }
   },
   {
    "dispatchMs": {
     "requests": 122,
-    "p50": 4760.5,
-    "p95": 6739.7,
-    "p99": 7253.6,
-    "max": 7280.4,
-    "mean": 4705.4
+    "p50": 4454.9,
+    "p95": 7176.7,
+    "p99": 7472.5,
+    "max": 7611.4,
+    "mean": 4629.6
    },
    "jobsInFlight": 48,
    "workItems": 221,
    "completed": 221,
-   "seconds": 18.1,
-   "requests": 1743,
-   "requestsPerSecond": 96.2,
+   "seconds": 17.4,
+   "requests": 1748,
+   "requestsPerSecond": 100.7,
    "peakRequestsInFlight": 51,
    "latencyMs": {
-    "requests": 1743,
-    "p50": 78.6,
-    "p95": 4140.3,
-    "p99": 6225.6,
-    "max": 7280.4,
-    "mean": 461.8
+    "requests": 1747,
+    "p50": 71.3,
+    "p95": 3760.6,
+    "p99": 6603.5,
+    "max": 7611.4,
+    "mean": 438.3
    }
   }
  ],
@@ -483,8 +483,8 @@
     "completed": 185,
     "traced": 185,
     "failed": 0,
-    "msP50": 2576,
-    "msP95": 6988
+    "msP50": 2775,
+    "msP95": 7105
    },
    "B": {
     "kind": "Processed-material sale",
@@ -492,8 +492,8 @@
     "completed": 115,
     "traced": 115,
     "failed": 0,
-    "msP50": 3560,
-    "msP95": 9687
+    "msP50": 3165,
+    "msP95": 9646
    },
    "C": {
     "kind": "Ecommerce order",
@@ -501,8 +501,8 @@
     "completed": 55,
     "traced": 55,
     "failed": 0,
-    "msP50": 269,
-    "msP95": 1576
+    "msP50": 254,
+    "msP95": 1141
    },
    "D": {
     "kind": "Counter (POS) sale",
@@ -510,8 +510,8 @@
     "completed": 70,
     "traced": 70,
     "failed": 0,
-    "msP50": 294,
-    "msP95": 1278
+    "msP50": 324,
+    "msP95": 1141
    },
    "E": {
     "kind": "Partial shipment",
@@ -519,8 +519,8 @@
     "completed": 60,
     "traced": 60,
     "failed": 0,
-    "msP50": 2496,
-    "msP95": 11242
+    "msP50": 2629,
+    "msP95": 11819
    },
    "F": {
     "kind": "Return and credit",
@@ -528,8 +528,8 @@
     "completed": 60,
     "traced": 60,
     "failed": 0,
-    "msP50": 4592,
-    "msP95": 7462
+    "msP50": 4115,
+    "msP95": 7728
    }
   },
   "byTier": {
@@ -566,17 +566,17 @@
   }
  },
  "requests": {
-  "sent": 8165,
+  "sent": 8154,
   "peakInFlight": 51,
-  "perSecondOverall": 67.2,
+  "perSecondOverall": 71,
   "byStatus": {
-   "200": 4541,
+   "200": 4530,
    "201": 3624
   },
   "byServerCopy": {
-   "1": 2722,
-   "2": 2723,
-   "3": 2720
+   "1": 2718,
+   "2": 2720,
+   "3": 2716
   },
   "failed": 0,
   "failures": [],
@@ -585,561 +585,561 @@
  "latencyMs": {
   "buyer sees the order in the portal": {
    "requests": 55,
-   "p50": 54,
-   "p95": 332.2,
-   "p99": 471.5,
-   "max": 471.5,
-   "mean": 84.2
+   "p50": 48.7,
+   "p95": 292.1,
+   "p99": 457.2,
+   "max": 457.2,
+   "mean": 82.5
   },
   "counter sale paid": {
    "requests": 70,
-   "p50": 293.7,
-   "p95": 1278.3,
-   "p99": 1801.9,
-   "max": 1801.9,
-   "mean": 432.5
+   "p50": 323.7,
+   "p95": 1141.2,
+   "p99": 1558.1,
+   "max": 1558.1,
+   "mean": 414.1
   },
   "goods received": {
    "requests": 416,
-   "p50": 296.4,
-   "p95": 540.9,
-   "p99": 742,
-   "max": 936.4,
-   "mean": 301.6
+   "p50": 275.1,
+   "p95": 479.7,
+   "p99": 618.9,
+   "max": 835.1,
+   "mean": 278.3
   },
   "inspection opened": {
    "requests": 115,
-   "p50": 67.9,
-   "p95": 192.4,
-   "p99": 316.5,
-   "max": 326,
-   "mean": 87.1
+   "p50": 68.2,
+   "p95": 184.7,
+   "p99": 245.2,
+   "max": 265.4,
+   "mean": 82.5
   },
   "inspection passed": {
    "requests": 115,
-   "p50": 113.4,
-   "p95": 267.5,
-   "p99": 360.9,
-   "max": 474.4,
-   "mean": 129
+   "p50": 108.5,
+   "p95": 245.9,
+   "p99": 299.7,
+   "max": 314.7,
+   "mean": 125.6
   },
   "invoice opened": {
    "requests": 480,
-   "p50": 27.3,
-   "p95": 58.8,
-   "p99": 162.3,
-   "max": 223.9,
-   "mean": 31.5
+   "p50": 26.1,
+   "p95": 72.2,
+   "p99": 191.7,
+   "max": 306.2,
+   "mean": 33.6
   },
   "job cost read": {
    "requests": 115,
-   "p50": 36.4,
-   "p95": 67.9,
-   "p99": 157,
-   "max": 255,
-   "mean": 41.3
+   "p50": 38.8,
+   "p95": 72.2,
+   "p99": 145.9,
+   "max": 164.8,
+   "mean": 42
   },
   "job opened": {
    "requests": 115,
-   "p50": 56.3,
-   "p95": 210.4,
-   "p99": 425.6,
-   "max": 450.7,
-   "mean": 75.8
+   "p50": 55.2,
+   "p95": 304.5,
+   "p99": 406.4,
+   "max": 492.1,
+   "mean": 80.8
   },
   "job packed and staged for shipping": {
    "requests": 115,
-   "p50": 79.8,
-   "p95": 161.7,
-   "p99": 195.6,
-   "max": 208.1,
-   "mean": 86.3
+   "p50": 75.8,
+   "p95": 187.4,
+   "p99": 208.9,
+   "max": 302.6,
+   "mean": 89
   },
   "job routed and scheduled": {
    "requests": 115,
-   "p50": 139.9,
-   "p95": 327.5,
-   "p99": 388.1,
-   "max": 614.8,
-   "mean": 163.9
+   "p50": 135,
+   "p95": 327.7,
+   "p99": 611.9,
+   "max": 635.3,
+   "mean": 167.4
   },
   "journal entry posted by a second person": {
    "requests": 200,
-   "p50": 45.5,
-   "p95": 203.3,
-   "p99": 335.7,
-   "max": 417.1,
-   "mean": 71.1
+   "p50": 46.3,
+   "p95": 159.5,
+   "p99": 403.5,
+   "max": 481.4,
+   "mean": 64.5
   },
   "journal entry written": {
    "requests": 200,
-   "p50": 59,
-   "p95": 250.1,
-   "p99": 450.5,
-   "max": 690.4,
-   "mean": 86.2
+   "p50": 55.6,
+   "p95": 235.3,
+   "p99": 391.5,
+   "max": 587.3,
+   "mean": 84.6
   },
   "material issued to a work order": {
    "requests": 40,
-   "p50": 36.1,
-   "p95": 243.6,
-   "p99": 432.5,
-   "max": 432.5,
-   "mean": 62.8
+   "p50": 37.6,
+   "p95": 98.9,
+   "p99": 130.4,
+   "max": 130.4,
+   "mean": 46.7
   },
   "order confirmed": {
    "requests": 305,
-   "p50": 63.7,
-   "p95": 331.5,
-   "p99": 531.5,
-   "max": 818.9,
-   "mean": 104.4
+   "p50": 61.3,
+   "p95": 319.4,
+   "p99": 546.4,
+   "max": 757.8,
+   "mean": 97.6
   },
   "order written": {
    "requests": 305,
-   "p50": 48.1,
-   "p95": 243.1,
-   "p99": 322.3,
-   "max": 465.6,
-   "mean": 79.6
+   "p50": 49.8,
+   "p95": 301.3,
+   "p99": 437.7,
+   "max": 511.7,
+   "mean": 79.8
   },
   "payment taken": {
    "requests": 480,
-   "p50": 80.3,
-   "p95": 193.3,
-   "p99": 324.8,
-   "max": 441.7,
-   "mean": 93.3
+   "p50": 78.5,
+   "p95": 203.2,
+   "p99": 308.6,
+   "max": 488.4,
+   "mean": 92.1
   },
   "purchase order placed": {
    "requests": 416,
-   "p50": 104.7,
-   "p95": 200.4,
-   "p99": 272.8,
-   "max": 328.2,
-   "mean": 108.1
+   "p50": 99,
+   "p95": 184.3,
+   "p99": 309.7,
+   "max": 432.1,
+   "mean": 103.8
   },
   "purchase order written": {
    "requests": 416,
-   "p50": 83.7,
-   "p95": 161,
-   "p99": 225,
-   "max": 443,
-   "mean": 89.8
+   "p50": 88,
+   "p95": 168.9,
+   "p99": 296.1,
+   "max": 391.2,
+   "mean": 91.2
   },
   "quote accepted into an order": {
    "requests": 115,
-   "p50": 100.9,
-   "p95": 446.9,
-   "p99": 814.1,
-   "max": 905.8,
-   "mean": 150.4
+   "p50": 90.3,
+   "p95": 603.4,
+   "p99": 699.4,
+   "max": 709.4,
+   "mean": 143.9
   },
   "quote priced": {
    "requests": 115,
-   "p50": 71,
-   "p95": 400.9,
-   "p99": 522.8,
-   "max": 683.9,
-   "mean": 108.2
+   "p50": 69.1,
+   "p95": 167.1,
+   "p99": 547.9,
+   "max": 646.5,
+   "mean": 88.4
   },
   "quote sent": {
    "requests": 115,
-   "p50": 48,
-   "p95": 193.3,
-   "p99": 446.1,
-   "max": 480.7,
-   "mean": 71.4
+   "p50": 42.8,
+   "p95": 224.5,
+   "p99": 430.8,
+   "max": 515.1,
+   "mean": 68.1
   },
   "reconciliation run": {
    "requests": 12,
-   "p50": 244.8,
-   "p95": 1035.3,
-   "p99": 1035.3,
-   "max": 1035.3,
-   "mean": 361.8
+   "p50": 224.2,
+   "p95": 928.2,
+   "p99": 928.2,
+   "max": 928.2,
+   "mean": 321.8
   },
   "refund paid": {
    "requests": 60,
-   "p50": 79,
-   "p95": 173.2,
-   "p99": 206.9,
-   "max": 206.9,
-   "mean": 88.5
+   "p50": 86,
+   "p95": 223,
+   "p99": 389.1,
+   "max": 389.1,
+   "mean": 102.6
   },
   "request for quote entered": {
    "requests": 115,
    "p50": 43,
-   "p95": 185.1,
-   "p99": 292.1,
-   "max": 406.1,
-   "mean": 63.3
+   "p95": 144.5,
+   "p99": 239.2,
+   "max": 348.9,
+   "mean": 57.9
   },
   "return opened": {
    "requests": 60,
-   "p50": 54.8,
-   "p95": 116.7,
-   "p99": 178.3,
-   "max": 178.3,
-   "mean": 63.5
+   "p50": 47.6,
+   "p95": 92.8,
+   "p99": 248,
+   "max": 248,
+   "mean": 57.3
   },
   "return received and credited": {
    "requests": 60,
-   "p50": 437.3,
-   "p95": 956.2,
-   "p99": 1210,
-   "max": 1210,
-   "mean": 501.2
+   "p50": 453.5,
+   "p95": 1031.5,
+   "p99": 1630.5,
+   "max": 1630.5,
+   "mean": 531.3
   },
   "shipment delivered": {
    "requests": 480,
-   "p50": 39.7,
-   "p95": 85,
-   "p99": 140.6,
-   "max": 237.9,
-   "mean": 44.5
+   "p50": 38.7,
+   "p95": 89.4,
+   "p99": 170.8,
+   "max": 275.7,
+   "mean": 44.7
   },
   "shipment dispatched": {
    "requests": 480,
-   "p50": 1590.4,
-   "p95": 5842.2,
-   "p99": 6803.4,
-   "max": 7280.4,
-   "mean": 2331.4
+   "p50": 1603,
+   "p95": 6452.5,
+   "p99": 7374.6,
+   "max": 7611.4,
+   "mean": 2333.9
   },
   "shipment put together": {
    "requests": 480,
-   "p50": 56.4,
-   "p95": 242.7,
-   "p99": 517.5,
-   "max": 657,
-   "mean": 83.2
+   "p50": 56.2,
+   "p95": 199.6,
+   "p99": 417.9,
+   "max": 519.9,
+   "mean": 76.8
   },
   "step finished": {
    "requests": 230,
-   "p50": 105.9,
-   "p95": 322.4,
-   "p99": 437.7,
-   "max": 461.6,
-   "mean": 133.9
+   "p50": 100.4,
+   "p95": 269.6,
+   "p99": 386.2,
+   "max": 413.2,
+   "mean": 119.7
   },
   "step started": {
    "requests": 230,
-   "p50": 153.2,
-   "p95": 424.4,
-   "p99": 493.5,
-   "max": 620.3,
-   "mean": 189
+   "p50": 152.7,
+   "p95": 444.8,
+   "p99": 610.9,
+   "max": 683.3,
+   "mean": 184.8
   },
   "stock count adjusted": {
    "requests": 40,
-   "p50": 143.7,
-   "p95": 557.3,
-   "p99": 845.1,
-   "max": 845.1,
-   "mean": 219.4
+   "p50": 137,
+   "p95": 555.2,
+   "p99": 580.5,
+   "max": 580.5,
+   "mean": 215.5
   },
   "stock reserved": {
    "requests": 420,
-   "p50": 75.4,
-   "p95": 458.9,
-   "p99": 588.7,
-   "max": 1126.5,
-   "mean": 119.6
+   "p50": 75.2,
+   "p95": 400.7,
+   "p99": 575.9,
+   "max": 624,
+   "mean": 115.5
   },
   "transfer received": {
    "requests": 50,
-   "p50": 148.1,
-   "p95": 620.3,
-   "p99": 807,
-   "max": 807,
-   "mean": 225.9
+   "p50": 132.9,
+   "p95": 501.1,
+   "p99": 656.8,
+   "max": 656.8,
+   "mean": 189.4
   },
   "transfer sent": {
    "requests": 50,
-   "p50": 148.6,
-   "p95": 570.6,
-   "p99": 655.3,
-   "max": 655.3,
-   "mean": 183.9
+   "p50": 120.5,
+   "p95": 534,
+   "p99": 592.4,
+   "max": 592.4,
+   "mean": 168.9
   },
   "web order accepted into an order": {
    "requests": 55,
-   "p50": 146,
-   "p95": 959.8,
-   "p99": 1270.5,
-   "max": 1270.5,
-   "mean": 209.4
+   "p50": 106.1,
+   "p95": 463.2,
+   "p99": 756.7,
+   "max": 756.7,
+   "mean": 146.6
   },
   "web order placed": {
    "requests": 55,
-   "p50": 90.2,
-   "p95": 484.6,
-   "p99": 774.6,
-   "max": 774.6,
-   "mean": 151.9
+   "p50": 93,
+   "p95": 449.5,
+   "p99": 604.4,
+   "max": 604.4,
+   "mean": 136.3
   },
   "work order completed": {
    "requests": 40,
-   "p50": 244,
-   "p95": 609.6,
-   "p99": 1011.1,
-   "max": 1011.1,
-   "mean": 294.5
+   "p50": 231.1,
+   "p95": 646.3,
+   "p99": 790.1,
+   "max": 790.1,
+   "mean": 297.9
   },
   "work order released": {
    "requests": 40,
-   "p50": 37.8,
-   "p95": 204.5,
-   "p99": 409,
-   "max": 409,
-   "mean": 59.3
+   "p50": 36.1,
+   "p95": 231.4,
+   "p99": 418.2,
+   "max": 418.2,
+   "mean": 66.5
   },
   "work order written": {
    "requests": 40,
-   "p50": 64,
-   "p95": 198.3,
-   "p99": 437.7,
-   "max": 437.7,
-   "mean": 91.4
+   "p50": 63.9,
+   "p95": 445.9,
+   "p99": 722.3,
+   "max": 722.3,
+   "mean": 114.7
   }
  },
  "readsWhileWorking": {
   "branch manager: invoices list": {
-   "requests": 86,
-   "p50": 28,
-   "p95": 60,
-   "p99": 256.7,
-   "max": 256.7,
-   "mean": 35.6
+   "requests": 84,
+   "p50": 27.1,
+   "p95": 74.9,
+   "p99": 237.9,
+   "max": 237.9,
+   "mean": 34.4
   },
   "branch manager: orders list": {
-   "requests": 86,
-   "p50": 32.4,
-   "p95": 94.1,
-   "p99": 261.7,
-   "max": 261.7,
-   "mean": 43.2
+   "requests": 84,
+   "p50": 32.1,
+   "p95": 103.2,
+   "p99": 232.4,
+   "max": 232.4,
+   "mean": 42.6
   },
   "branch manager: shipments list": {
-   "requests": 86,
-   "p50": 33.4,
-   "p95": 74,
-   "p99": 223.1,
-   "max": 223.1,
-   "mean": 41.7
+   "requests": 84,
+   "p50": 30.9,
+   "p95": 78.7,
+   "p99": 316.1,
+   "max": 316.1,
+   "mean": 40.5
   },
   "branch manager: stock list": {
-   "requests": 86,
-   "p50": 35.2,
-   "p95": 92.9,
-   "p99": 302.5,
-   "max": 302.5,
-   "mean": 44.6
+   "requests": 84,
+   "p50": 34.2,
+   "p95": 94.6,
+   "p99": 232.6,
+   "max": 232.6,
+   "mean": 40.9
   },
   "executive: KPIs": {
    "requests": 35,
-   "p50": 18.1,
-   "p95": 41.6,
-   "p99": 100,
-   "max": 100,
-   "mean": 22.3
+   "p50": 17.5,
+   "p95": 91.4,
+   "p99": 186,
+   "max": 186,
+   "mean": 26.6
   },
   "executive: cockpit": {
    "requests": 35,
-   "p50": 294.5,
-   "p95": 458.7,
-   "p99": 617.6,
-   "max": 617.6,
-   "mean": 301.5
+   "p50": 214.7,
+   "p95": 372.2,
+   "p99": 520.5,
+   "max": 520.5,
+   "mean": 234.5
   },
   "executive: company dashboard": {
    "requests": 35,
-   "p50": 32.5,
-   "p95": 76.1,
-   "p99": 80.6,
-   "max": 80.6,
-   "mean": 35.3
+   "p50": 29.1,
+   "p95": 66,
+   "p99": 117.5,
+   "max": 117.5,
+   "mean": 33.6
   },
   "executive: inventory value": {
    "requests": 35,
-   "p50": 75.7,
-   "p95": 148.8,
-   "p99": 352.7,
-   "max": 352.7,
-   "mean": 81.2
+   "p50": 77.8,
+   "p95": 158.9,
+   "p99": 160,
+   "max": 160,
+   "mean": 80.9
   },
   "finance: receivables": {
-   "requests": 65,
-   "p50": 48.1,
-   "p95": 127.7,
-   "p99": 296,
-   "max": 296,
-   "mean": 60.9
+   "requests": 64,
+   "p50": 41.9,
+   "p95": 114.2,
+   "p99": 155.8,
+   "max": 155.8,
+   "mean": 50.3
   },
   "finance: revenue by branch": {
-   "requests": 65,
-   "p50": 33.6,
-   "p95": 90.7,
-   "p99": 237,
-   "max": 237,
-   "mean": 41.7
+   "requests": 64,
+   "p50": 29.5,
+   "p95": 136.9,
+   "p99": 325.3,
+   "max": 325.3,
+   "mean": 45.6
   },
   "finance: trial balance (end of day)": {
    "requests": 1,
-   "p50": 29,
-   "p95": 29,
-   "p99": 29,
-   "max": 29,
-   "mean": 29
+   "p50": 18.8,
+   "p95": 18.8,
+   "p99": 18.8,
+   "max": 18.8,
+   "mean": 18.8
   },
   "finance: trial balance": {
-   "requests": 65,
-   "p50": 38.6,
-   "p95": 128.7,
-   "p99": 435.7,
-   "max": 435.7,
-   "mean": 54.6
+   "requests": 64,
+   "p50": 36.4,
+   "p95": 63.2,
+   "p99": 103,
+   "max": 103,
+   "mean": 39.6
   },
   "operations: cockpit": {
    "requests": 35,
-   "p50": 146.8,
-   "p95": 240,
-   "p99": 424.4,
-   "max": 424.4,
-   "mean": 154.8
+   "p50": 143.8,
+   "p95": 245.1,
+   "p99": 399.9,
+   "max": 399.9,
+   "mean": 154
   },
   "sales: dashboard": {
    "requests": 35,
-   "p50": 37.5,
-   "p95": 56,
-   "p99": 378.2,
-   "max": 378.2,
-   "mean": 47.5
+   "p50": 35.2,
+   "p95": 112.8,
+   "p99": 272.2,
+   "max": 272.2,
+   "mean": 45.9
   }
  },
  "backgroundTasks": {
-  "runs": 15,
+  "runs": 14,
   "failed": 0,
   "lastStatus": 200
  },
  "databaseDuringRun": {
   "deadlocks": 0,
-  "rolledBack": 105,
-  "committed": 131631,
+  "rolledBack": 88,
+  "committed": 130685,
   "cacheHitRatio": 0.9999,
   "tempFiles": 0,
   "sessionsWaitingForALock": {
-   "samples": 458,
+   "samples": 434,
    "max": 5,
-   "mean": 1.08,
-   "samplesWithAWaiter": 229
+   "mean": 1.16,
+   "samplesWithAWaiter": 223
   },
   "activeSessions": {
-   "max": 8,
-   "mean": 2.7
+   "max": 11,
+   "mean": 2.8
   },
   "sessionsOpen": {
-   "max": 39
+   "max": 41
   },
   "largestTables": [
    {
     "table": "AuditLog",
-    "rows": 19458,
-    "bytes": 11919360,
-    "seqScans": 44,
-    "indexScans": 5208
+    "rows": 19444,
+    "bytes": 12050432,
+    "seqScans": 71,
+    "indexScans": 5113
    },
    {
     "table": "JournalLine",
-    "rows": 12201,
+    "rows": 12176,
     "bytes": 6201344,
-    "seqScans": 974,
-    "indexScans": 23965
+    "seqScans": 905,
+    "indexScans": 115846
    },
    {
     "table": "JournalEntry",
-    "rows": 5905,
-    "bytes": 4743168,
-    "seqScans": 1860,
-    "indexScans": 430361
+    "rows": 5889,
+    "bytes": 4841472,
+    "seqScans": 4330,
+    "indexScans": 416289
    },
    {
     "table": "WebhookDelivery",
-    "rows": 4023,
-    "bytes": 7536640,
-    "seqScans": 2740,
-    "indexScans": 83532
+    "rows": 3975,
+    "bytes": 7438336,
+    "seqScans": 2410,
+    "indexScans": 86326
    },
    {
     "table": "MaterialMovement",
-    "rows": 3733,
-    "bytes": 2646016,
-    "seqScans": 508,
-    "indexScans": 15419
+    "rows": 3745,
+    "bytes": 2629632,
+    "seqScans": 512,
+    "indexScans": 15877
    },
    {
     "table": "LedgerEvent",
-    "rows": 3613,
-    "bytes": 2334720,
-    "seqScans": 1188,
-    "indexScans": 21842
+    "rows": 3602,
+    "bytes": 2375680,
+    "seqScans": 1631,
+    "indexScans": 21346
    },
    {
     "table": "OrderLine",
-    "rows": 2947,
-    "bytes": 1695744,
-    "seqScans": 1045,
-    "indexScans": 71442
+    "rows": 2945,
+    "bytes": 1597440,
+    "seqScans": 2313,
+    "indexScans": 71175
    },
    {
     "table": "Order",
-    "rows": 2917,
-    "bytes": 1933312,
-    "seqScans": 5272,
-    "indexScans": 104224
-   },
-   {
-    "table": "Inventory",
-    "rows": 2026,
-    "bytes": 1908736,
-    "seqScans": 1170,
-    "indexScans": 19785
+    "rows": 2915,
+    "bytes": 1728512,
+    "seqScans": 8683,
+    "indexScans": 103918
    },
    {
     "table": "Coil",
-    "rows": 2026,
-    "bytes": 3334144,
-    "seqScans": 2266,
-    "indexScans": 59681
+    "rows": 2030,
+    "bytes": 3457024,
+    "seqScans": 2306,
+    "indexScans": 61219
+   },
+   {
+    "table": "Inventory",
+    "rows": 2030,
+    "bytes": 2039808,
+    "seqScans": 1155,
+    "indexScans": 19390
    },
    {
     "table": "InvoiceLine",
-    "rows": 1484,
+    "rows": 1474,
     "bytes": 1015808,
-    "seqScans": 431,
-    "indexScans": 21794
+    "seqScans": 591,
+    "indexScans": 22253
    },
    {
     "table": "Invoice",
-    "rows": 1465,
-    "bytes": 950272,
-    "seqScans": 2691,
-    "indexScans": 69199
+    "rows": 1456,
+    "bytes": 942080,
+    "seqScans": 3615,
+    "indexScans": 71644
    },
    {
     "table": "Product",
     "rows": 1415,
-    "bytes": 761856,
-    "seqScans": 682,
-    "indexScans": 8603
+    "bytes": 753664,
+    "seqScans": 695,
+    "indexScans": 8772
    },
    {
     "table": "StoreListing",
     "rows": 1408,
-    "bytes": 507904,
-    "seqScans": 951,
-    "indexScans": 20197
+    "bytes": 499712,
+    "seqScans": 981,
+    "indexScans": 3482
    }
   ]
  },
@@ -1147,7 +1147,7 @@
   "postedEntries": 2686,
   "ledgerEvents": 2486,
   "orders": 1021,
-  "auditRows": 5892,
+  "auditRows": 5889,
   "stockMovements": 1336
  },
  "invariants": {
@@ -1170,32 +1170,32 @@
  "books": {
   "trialBalanceBalanced": true,
   "totals": {
-   "debit": "14397633.85",
-   "credit": "14397633.85"
+   "debit": "14339400.27",
+   "credit": "14339400.27"
   },
   "reconciliation": {
    "status": 201,
-   "ms": 169,
+   "ms": 145.1,
    "clean": true,
    "checks": [
     {
      "key": "BOOKS_BALANCE",
-     "books": "14397633.85",
-     "records": "14397633.85",
+     "books": "14339400.27",
+     "records": "14339400.27",
      "difference": "0.00",
      "items": null
     },
     {
      "key": "RECEIVABLES",
-     "books": "180394.07",
-     "records": "180394.07",
+     "books": "177700.84",
+     "records": "177700.84",
      "difference": "0.00",
      "items": null
     },
     {
      "key": "INVENTORY",
-     "books": "9390017.52",
-     "records": "9390017.52",
+     "books": "9395554.37",
+     "records": "9395554.37",
      "difference": "0.00",
      "items": null
     },
@@ -1208,22 +1208,22 @@
     },
     {
      "key": "REVENUE",
-     "books": "1117417.84",
-     "records": "1117417.84",
+     "books": "1100725.34",
+     "records": "1100725.34",
      "difference": "0.00",
      "items": null
     },
     {
      "key": "SALES_TAX",
-     "books": "3058.63",
-     "records": "3058.63",
+     "books": "3506.65",
+     "records": "3506.65",
      "difference": "0.00",
      "items": null
     },
     {
      "key": "PAYMENTS",
-     "books": "1033086.78",
-     "records": "1033086.78",
+     "books": "1019243.03",
+     "records": "1019243.03",
      "difference": "0.00",
      "items": null
     },
@@ -1413,9 +1413,9 @@
     "kind": "sign-in",
     "class": "sign-in",
     "requests": 818,
-    "p50": 711.8,
-    "p95": 1035.8,
-    "p99": 1354.2,
+    "p50": 687.3,
+    "p95": 946.2,
+    "p99": 1094.2,
     "limitP95": 1500,
     "limitP99": 2500,
     "pass": true
@@ -1424,9 +1424,9 @@
     "kind": "buyer sees the order in the portal",
     "class": "screen read (lists, dashboards, reports)",
     "requests": 55,
-    "p50": 54,
-    "p95": 332.2,
-    "p99": 471.5,
+    "p50": 48.7,
+    "p95": 292.1,
+    "p99": 457.2,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1435,9 +1435,9 @@
     "kind": "counter sale paid",
     "class": "sale or credit with its numbered document",
     "requests": 70,
-    "p50": 293.7,
-    "p95": 1278.3,
-    "p99": 1801.9,
+    "p50": 323.7,
+    "p95": 1141.2,
+    "p99": 1558.1,
     "limitP95": 2000,
     "limitP99": 4000,
     "pass": true
@@ -1446,9 +1446,9 @@
     "kind": "goods received",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 416,
-    "p50": 296.4,
-    "p95": 540.9,
-    "p99": 742,
+    "p50": 275.1,
+    "p95": 479.7,
+    "p99": 618.9,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1457,9 +1457,9 @@
     "kind": "inspection opened",
     "class": "screen read (lists, dashboards, reports)",
     "requests": 115,
-    "p50": 67.9,
-    "p95": 192.4,
-    "p99": 316.5,
+    "p50": 68.2,
+    "p95": 184.7,
+    "p99": 245.2,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1468,9 +1468,9 @@
     "kind": "inspection passed",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 115,
-    "p50": 113.4,
-    "p95": 267.5,
-    "p99": 360.9,
+    "p50": 108.5,
+    "p95": 245.9,
+    "p99": 299.7,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1479,9 +1479,9 @@
     "kind": "invoice opened",
     "class": "screen read (lists, dashboards, reports)",
     "requests": 480,
-    "p50": 27.3,
-    "p95": 58.8,
-    "p99": 162.3,
+    "p50": 26.1,
+    "p95": 72.2,
+    "p99": 191.7,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1490,9 +1490,9 @@
     "kind": "job cost read",
     "class": "screen read (lists, dashboards, reports)",
     "requests": 115,
-    "p50": 36.4,
-    "p95": 67.9,
-    "p99": 157,
+    "p50": 38.8,
+    "p95": 72.2,
+    "p99": 145.9,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1501,9 +1501,9 @@
     "kind": "job opened",
     "class": "screen read (lists, dashboards, reports)",
     "requests": 115,
-    "p50": 56.3,
-    "p95": 210.4,
-    "p99": 425.6,
+    "p50": 55.2,
+    "p95": 304.5,
+    "p99": 406.4,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1512,9 +1512,9 @@
     "kind": "job packed and staged for shipping",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 115,
-    "p50": 79.8,
-    "p95": 161.7,
-    "p99": 195.6,
+    "p50": 75.8,
+    "p95": 187.4,
+    "p99": 208.9,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1523,9 +1523,9 @@
     "kind": "job routed and scheduled",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 115,
-    "p50": 139.9,
-    "p95": 327.5,
-    "p99": 388.1,
+    "p50": 135,
+    "p95": 327.7,
+    "p99": 611.9,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1534,9 +1534,9 @@
     "kind": "journal entry posted by a second person",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 200,
-    "p50": 45.5,
-    "p95": 203.3,
-    "p99": 335.7,
+    "p50": 46.3,
+    "p95": 159.5,
+    "p99": 403.5,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1545,9 +1545,9 @@
     "kind": "journal entry written",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 200,
-    "p50": 59,
-    "p95": 250.1,
-    "p99": 450.5,
+    "p50": 55.6,
+    "p95": 235.3,
+    "p99": 391.5,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1556,9 +1556,9 @@
     "kind": "material issued to a work order",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 40,
-    "p50": 36.1,
-    "p95": 243.6,
-    "p99": 432.5,
+    "p50": 37.6,
+    "p95": 98.9,
+    "p99": 130.4,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1567,9 +1567,9 @@
     "kind": "order confirmed",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 305,
-    "p50": 63.7,
-    "p95": 331.5,
-    "p99": 531.5,
+    "p50": 61.3,
+    "p95": 319.4,
+    "p99": 546.4,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1578,9 +1578,9 @@
     "kind": "order written",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 305,
-    "p50": 48.1,
-    "p95": 243.1,
-    "p99": 322.3,
+    "p50": 49.8,
+    "p95": 301.3,
+    "p99": 437.7,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1589,9 +1589,9 @@
     "kind": "payment taken",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 480,
-    "p50": 80.3,
-    "p95": 193.3,
-    "p99": 324.8,
+    "p50": 78.5,
+    "p95": 203.2,
+    "p99": 308.6,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1600,9 +1600,9 @@
     "kind": "purchase order placed",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 416,
-    "p50": 104.7,
-    "p95": 200.4,
-    "p99": 272.8,
+    "p50": 99,
+    "p95": 184.3,
+    "p99": 309.7,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1611,9 +1611,9 @@
     "kind": "purchase order written",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 416,
-    "p50": 83.7,
-    "p95": 161,
-    "p99": 225,
+    "p50": 88,
+    "p95": 168.9,
+    "p99": 296.1,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1622,9 +1622,9 @@
     "kind": "quote accepted into an order",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 115,
-    "p50": 100.9,
-    "p95": 446.9,
-    "p99": 814.1,
+    "p50": 90.3,
+    "p95": 603.4,
+    "p99": 699.4,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1633,9 +1633,9 @@
     "kind": "quote priced",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 115,
-    "p50": 71,
-    "p95": 400.9,
-    "p99": 522.8,
+    "p50": 69.1,
+    "p95": 167.1,
+    "p99": 547.9,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1644,9 +1644,9 @@
     "kind": "quote sent",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 115,
-    "p50": 48,
-    "p95": 193.3,
-    "p99": 446.1,
+    "p50": 42.8,
+    "p95": 224.5,
+    "p99": 430.8,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1655,9 +1655,9 @@
     "kind": "reconciliation run",
     "class": "reconciliation of the books",
     "requests": 12,
-    "p50": 244.8,
-    "p95": 1035.3,
-    "p99": 1035.3,
+    "p50": 224.2,
+    "p95": 928.2,
+    "p99": 928.2,
     "limitP95": 5000,
     "limitP99": 10000,
     "pass": true
@@ -1666,9 +1666,9 @@
     "kind": "refund paid",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 60,
-    "p50": 79,
-    "p95": 173.2,
-    "p99": 206.9,
+    "p50": 86,
+    "p95": 223,
+    "p99": 389.1,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1678,8 +1678,8 @@
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 115,
     "p50": 43,
-    "p95": 185.1,
-    "p99": 292.1,
+    "p95": 144.5,
+    "p99": 239.2,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1688,9 +1688,9 @@
     "kind": "return opened",
     "class": "screen read (lists, dashboards, reports)",
     "requests": 60,
-    "p50": 54.8,
-    "p95": 116.7,
-    "p99": 178.3,
+    "p50": 47.6,
+    "p95": 92.8,
+    "p99": 248,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1699,9 +1699,9 @@
     "kind": "return received and credited",
     "class": "sale or credit with its numbered document",
     "requests": 60,
-    "p50": 437.3,
-    "p95": 956.2,
-    "p99": 1210,
+    "p50": 453.5,
+    "p95": 1031.5,
+    "p99": 1630.5,
     "limitP95": 2000,
     "limitP99": 4000,
     "pass": true
@@ -1710,9 +1710,9 @@
     "kind": "shipment delivered",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 480,
-    "p50": 39.7,
-    "p95": 85,
-    "p99": 140.6,
+    "p50": 38.7,
+    "p95": 89.4,
+    "p99": 170.8,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1721,9 +1721,9 @@
     "kind": "shipment dispatched",
     "class": "dispatch with its invoice",
     "requests": 480,
-    "p50": 1590.4,
-    "p95": 5842.2,
-    "p99": 6803.4,
+    "p50": 1603,
+    "p95": 6452.5,
+    "p99": 7374.6,
     "limitP95": 6500,
     "limitP99": 8000,
     "pass": true
@@ -1732,9 +1732,9 @@
     "kind": "shipment put together",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 480,
-    "p50": 56.4,
-    "p95": 242.7,
-    "p99": 517.5,
+    "p50": 56.2,
+    "p95": 199.6,
+    "p99": 417.9,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1743,9 +1743,9 @@
     "kind": "step finished",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 230,
-    "p50": 105.9,
-    "p95": 322.4,
-    "p99": 437.7,
+    "p50": 100.4,
+    "p95": 269.6,
+    "p99": 386.2,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1754,9 +1754,9 @@
     "kind": "step started",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 230,
-    "p50": 153.2,
-    "p95": 424.4,
-    "p99": 493.5,
+    "p50": 152.7,
+    "p95": 444.8,
+    "p99": 610.9,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1765,9 +1765,9 @@
     "kind": "stock count adjusted",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 40,
-    "p50": 143.7,
-    "p95": 557.3,
-    "p99": 845.1,
+    "p50": 137,
+    "p95": 555.2,
+    "p99": 580.5,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1776,9 +1776,9 @@
     "kind": "stock reserved",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 420,
-    "p50": 75.4,
-    "p95": 458.9,
-    "p99": 588.7,
+    "p50": 75.2,
+    "p95": 400.7,
+    "p99": 575.9,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1787,9 +1787,9 @@
     "kind": "transfer received",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 50,
-    "p50": 148.1,
-    "p95": 620.3,
-    "p99": 807,
+    "p50": 132.9,
+    "p95": 501.1,
+    "p99": 656.8,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1798,9 +1798,9 @@
     "kind": "transfer sent",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 50,
-    "p50": 148.6,
-    "p95": 570.6,
-    "p99": 655.3,
+    "p50": 120.5,
+    "p95": 534,
+    "p99": 592.4,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1809,20 +1809,20 @@
     "kind": "web order accepted into an order",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 55,
-    "p50": 146,
-    "p95": 959.8,
-    "p99": 1270.5,
+    "p50": 106.1,
+    "p95": 463.2,
+    "p99": 756.7,
     "limitP95": 800,
     "limitP99": 1500,
-    "pass": false
+    "pass": true
    },
    {
     "kind": "web order placed",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 55,
-    "p50": 90.2,
-    "p95": 484.6,
-    "p99": 774.6,
+    "p50": 93,
+    "p95": 449.5,
+    "p99": 604.4,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1831,9 +1831,9 @@
     "kind": "work order completed",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 40,
-    "p50": 244,
-    "p95": 609.6,
-    "p99": 1011.1,
+    "p50": 231.1,
+    "p95": 646.3,
+    "p99": 790.1,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1842,9 +1842,9 @@
     "kind": "work order released",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 40,
-    "p50": 37.8,
-    "p95": 204.5,
-    "p99": 409,
+    "p50": 36.1,
+    "p95": 231.4,
+    "p99": 418.2,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1853,9 +1853,9 @@
     "kind": "work order written",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 40,
-    "p50": 64,
-    "p95": 198.3,
-    "p99": 437.7,
+    "p50": 63.9,
+    "p95": 445.9,
+    "p99": 722.3,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1863,10 +1863,10 @@
    {
     "kind": "branch manager: invoices list",
     "class": "screen read (lists, dashboards, reports)",
-    "requests": 86,
-    "p50": 28,
-    "p95": 60,
-    "p99": 256.7,
+    "requests": 84,
+    "p50": 27.1,
+    "p95": 74.9,
+    "p99": 237.9,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1874,10 +1874,10 @@
    {
     "kind": "branch manager: orders list",
     "class": "screen read (lists, dashboards, reports)",
-    "requests": 86,
-    "p50": 32.4,
-    "p95": 94.1,
-    "p99": 261.7,
+    "requests": 84,
+    "p50": 32.1,
+    "p95": 103.2,
+    "p99": 232.4,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1885,10 +1885,10 @@
    {
     "kind": "branch manager: shipments list",
     "class": "screen read (lists, dashboards, reports)",
-    "requests": 86,
-    "p50": 33.4,
-    "p95": 74,
-    "p99": 223.1,
+    "requests": 84,
+    "p50": 30.9,
+    "p95": 78.7,
+    "p99": 316.1,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1896,10 +1896,10 @@
    {
     "kind": "branch manager: stock list",
     "class": "screen read (lists, dashboards, reports)",
-    "requests": 86,
-    "p50": 35.2,
-    "p95": 92.9,
-    "p99": 302.5,
+    "requests": 84,
+    "p50": 34.2,
+    "p95": 94.6,
+    "p99": 232.6,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1908,9 +1908,9 @@
     "kind": "executive: KPIs",
     "class": "screen read (lists, dashboards, reports)",
     "requests": 35,
-    "p50": 18.1,
-    "p95": 41.6,
-    "p99": 100,
+    "p50": 17.5,
+    "p95": 91.4,
+    "p99": 186,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1919,9 +1919,9 @@
     "kind": "executive: cockpit",
     "class": "screen read (lists, dashboards, reports)",
     "requests": 35,
-    "p50": 294.5,
-    "p95": 458.7,
-    "p99": 617.6,
+    "p50": 214.7,
+    "p95": 372.2,
+    "p99": 520.5,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1930,9 +1930,9 @@
     "kind": "executive: company dashboard",
     "class": "screen read (lists, dashboards, reports)",
     "requests": 35,
-    "p50": 32.5,
-    "p95": 76.1,
-    "p99": 80.6,
+    "p50": 29.1,
+    "p95": 66,
+    "p99": 117.5,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1941,9 +1941,9 @@
     "kind": "executive: inventory value",
     "class": "screen read (lists, dashboards, reports)",
     "requests": 35,
-    "p50": 75.7,
-    "p95": 148.8,
-    "p99": 352.7,
+    "p50": 77.8,
+    "p95": 158.9,
+    "p99": 160,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1951,10 +1951,10 @@
    {
     "kind": "finance: receivables",
     "class": "screen read (lists, dashboards, reports)",
-    "requests": 65,
-    "p50": 48.1,
-    "p95": 127.7,
-    "p99": 296,
+    "requests": 64,
+    "p50": 41.9,
+    "p95": 114.2,
+    "p99": 155.8,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1962,10 +1962,10 @@
    {
     "kind": "finance: revenue by branch",
     "class": "screen read (lists, dashboards, reports)",
-    "requests": 65,
-    "p50": 33.6,
-    "p95": 90.7,
-    "p99": 237,
+    "requests": 64,
+    "p50": 29.5,
+    "p95": 136.9,
+    "p99": 325.3,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1974,9 +1974,9 @@
     "kind": "finance: trial balance (end of day)",
     "class": "screen read (lists, dashboards, reports)",
     "requests": 1,
-    "p50": 29,
-    "p95": 29,
-    "p99": 29,
+    "p50": 18.8,
+    "p95": 18.8,
+    "p99": 18.8,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1984,10 +1984,10 @@
    {
     "kind": "finance: trial balance",
     "class": "screen read (lists, dashboards, reports)",
-    "requests": 65,
-    "p50": 38.6,
-    "p95": 128.7,
-    "p99": 435.7,
+    "requests": 64,
+    "p50": 36.4,
+    "p95": 63.2,
+    "p99": 103,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -1996,9 +1996,9 @@
     "kind": "operations: cockpit",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 35,
-    "p50": 146.8,
-    "p95": 240,
-    "p99": 424.4,
+    "p50": 143.8,
+    "p95": 245.1,
+    "p99": 399.9,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
@@ -2007,39 +2007,27 @@
     "kind": "sales: dashboard",
     "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
     "requests": 35,
-    "p50": 37.5,
-    "p95": 56,
-    "p99": 378.2,
+    "p50": 35.2,
+    "p95": 112.8,
+    "p99": 272.2,
     "limitP95": 800,
     "limitP99": 1500,
     "pass": true
    }
   ],
-  "latencyMisses": [
-   {
-    "kind": "web order accepted into an order",
-    "class": "simple change (order, reservation, receipt, shipment, payment, shop step)",
-    "requests": 55,
-    "p50": 146,
-    "p95": 959.8,
-    "p99": 1270.5,
-    "limitP95": 800,
-    "limitP99": 1500,
-    "pass": false
-   }
-  ],
+  "latencyMisses": [],
   "dispatchAtOrdinaryLoad": [
    {
     "jobsInFlight": 8,
     "requests": 123,
-    "p95": 884.1,
+    "p95": 638.9,
     "limitP95": 2000,
     "pass": true
    }
   ],
   "serverErrors": 0,
   "failedTransactionsPercent": 0,
-  "peakLevelRequestsPerSecond": 106.8
+  "peakLevelRequestsPerSecond": 100.7
  },
  "verdict": {
   "jobs500": true,
@@ -2051,7 +2039,7 @@
   "noServerError": true,
   "noDeadlock": true,
   "failedTransactionsWithinLimit": true,
-  "responseTimesWithinProposedLimits": false,
+  "responseTimesWithinProposedLimits": true,
   "dispatchWithinLimitAtOrdinaryLoad": true
  }
 }

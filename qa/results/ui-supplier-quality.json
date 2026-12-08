@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-12-07T21:11:51.144Z",
+  "ranAt": "2026-12-08T00:09:53.185Z",
   "app": "http://localhost:5199",
   "api": "http://localhost:3001",
-  "passed": 127,
+  "passed": 128,
   "failed": 0,
   "checks": [
     {
@@ -582,6 +582,11 @@
     },
     {
       "what": "CARs: the SCAR on the supplier quality side names the CAR",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "what": "CARs: an action ticked done shows as done once it is saved",
       "ok": true,
       "detail": ""
     },

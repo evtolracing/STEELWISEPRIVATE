@@ -1,6 +1,6 @@
 # System inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit 2069eef. Do not edit by hand: change the source and rerun.
+Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit a20a81d. Do not edit by hand: change the source and rerun.
 
 Every figure here is counted from the code or measured in a test run. The module map itself (which files make a module, and its classification) is written by hand in `qa/tools/excellence-modules.mjs`.
 
@@ -17,7 +17,7 @@ Every figure here is counted from the code or measured in a test run. The module
 | Migrations | 70 |
 | Screens (routes in the browser) | 139 |
 | Frontend source files | 362 (82,655 lines) |
-| Server route code | 30,417 lines |
+| Server route code | 30,429 lines |
 | Background jobs, queues, schedules, event bus | 0 |
 | Email or text providers | 0 |
 | Outside services called | 4 (three AI providers, one voice provider) plus partner webhooks |
@@ -452,7 +452,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Shop jobs: create, plan, move through the shop, every move recorded against a person and passed through one quality and open-steps gate
 - **Screens:** 4 (4 real): /production/shipping, /order-board, /schedule, /jobs/:id
 - **Server:** `src/backend/src/routes/jobs.js`, `src/backend/src/lib/jobGates.js`, `src/backend/src/lib/costing.js`; served at /api/jobs, /api/v1/jobs
-- **Routes:** 48, of which 26 change data. Returned a success in a test this session: 34 of 48; of the changing routes, 19 of 26
+- **Routes:** 48, of which 26 change data. Returned a success in a test this session: 35 of 48; of the changing routes, 20 of 26
 - **Tables:** Job, JobBoardPosition, WorkCenter, DispatchOperation, OrderLine, Order, WorkOrder, DispatchJob, WorkCenterType, DispatchTimeLog, AuditLog, User
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Sales orders, routings
@@ -876,15 +876,15 @@ Finding B-014.
 | src/frontend/src/components/layout/PrintQueueDrawer.jsx | 690 | 12 |
 | src/frontend/src/components/MapComponent.jsx | 679 | 4 |
 | src/frontend/src/pages/Maintenance/AssetRegistry.jsx | 654 | 19 |
-| src/backend/src/routes/jobs.js | 1382 | |
+| src/backend/src/routes/jobs.js | 1383 | |
 | src/backend/src/routes/safety.js | 1222 | |
 | src/backend/src/routes/productionQuality.js | 1190 | |
 | src/backend/src/routes/stopWork.js | 991 | |
 | src/backend/src/routes/supplierQuality.js | 960 | |
 | src/backend/src/routes/dispatchRoutes.js | 872 | |
-| src/backend/src/routes/opsCockpit.js | 824 | |
+| src/backend/src/routes/opsCockpit.js | 825 | |
 | src/backend/src/routes/staff.js | 787 | |
-| src/backend/src/routes/intakeOrders.js | 755 | |
+| src/backend/src/routes/intakeOrders.js | 761 | |
 | src/backend/src/routes/bomV1.js | 734 | |
 | src/backend/src/routes/operationsRoutes.js | 708 | |
 | src/backend/src/routes/shipments.js | 671 | |

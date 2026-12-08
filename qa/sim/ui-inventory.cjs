@@ -165,12 +165,17 @@ const OUT = arg('out', 'qa/results/ui-inventory.json');
     check('receiving: a heat on file fills in its grade', /Set by the heat/.test(await body(page)), await body(page));
     await page.getByRole('dialog').getByLabel(/^Location/).click().catch(() => {});
     await page.getByRole('option').first().click().catch(() => {});
+    // No form is assumed (owner, 2026-12-08: material was being recorded as coil): the receiver picks it.
+    check('receiving: no form is chosen for the receiver, and nothing is received until one is', await page.getByRole('button', { name: 'Receive item', exact: true }).last().isDisabled() && /Coil only for material wound on a coil/.test(await body(page)), await body(page));
+    await page.getByRole('dialog').getByLabel(/^Form/).click().catch(() => {});
+    await page.getByRole('option', { name: 'Plate', exact: true }).click().catch(() => {});
     await page.getByRole('button', { name: 'Receive item', exact: true }).last().click({ timeout: 5000 }).catch(() => {});
     await page.getByText(`${number} received`).first().waitFor({ timeout: 10000 }).catch(() => {});
     await page.getByRole('button', { name: number }).waitFor({ timeout: 10000 }).catch(() => {});
     const after = await body(page);
     const stock = (await api(`/api/coils?search=${number}`, boss)).find((c) => c.coilNumber === number);
     check('receiving: the form receives a real stock item and lists it', Boolean(stock) && after.includes(number) && /1,234 lb/.test(after), after.slice(0, 500));
+    check('receiving: the item is saved in the form chosen, not as a coil', stock?.form === 'PLATE', stock?.form);
     await page.getByLabel('Search receipts').fill('zz-no-such-receipt');
     check('receiving: search filters the list and says when nothing matches', /No receipts match your search/.test(await body(page)), await body(page));
     check('receiving: no script errors', page.errors.length === 0, page.errors.join(' | '));

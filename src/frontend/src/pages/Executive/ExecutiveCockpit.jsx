@@ -213,7 +213,7 @@ export default function ExecutiveCockpit() {
             <Line label="Oldest open order" value={backlog.oldestOpenDays == null ? 'none' : `${backlog.oldestOpenDays} days`} />
             <Line label="Jobs in progress" value={backlog.wipJobs} />
             {Object.entries(backlog.jobsByStatus).filter(([, n]) => n).map(([s, n]) => <Line key={s} label={`· ${s.replace(/_/g, ' ').toLowerCase()}`} value={n} />)}
-            <Line label="Coil work orders open" value={backlog.wipWorkOrders} />
+            <Line label="Processing work orders open" value={backlog.wipWorkOrders} />
             {backlog.ordersOnHold > 0 && <Line label="Orders on hold" value={backlog.ordersOnHold} color="warning.main" />}
           </Tile>
         </Grid>

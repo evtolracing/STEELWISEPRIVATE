@@ -161,7 +161,8 @@ router.get('/', async (req, res) => {
     // Without it the answer is unchanged: every line and both organisations in full.
     const shape = view === 'summary'
       ? { include: { buyer: { select: { id: true, code: true, name: true } } } }
-      : { include: { buyer: true, seller: true, lines: true } };
+      // A purchase order line names its product's form, so receiving starts the item in the form that was ordered.
+      : { include: { buyer: true, seller: true, lines: orderType === 'PO' ? { include: { product: { select: { sku: true, name: true, form: true } } } } : true } };
     const [orders, total] = await Promise.all([
       prisma.order.findMany({ where, ...shape, orderBy: { createdAt: 'desc' }, take: window.take, skip: window.skip }),
       window.windowed || view ? prisma.order.count({ where }) : null,

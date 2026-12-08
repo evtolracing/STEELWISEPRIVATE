@@ -236,7 +236,7 @@ export default function JobDetailPage() {
             </Box>
             {!material || material.workOrders.length === 0 ? (
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                No coil work order has been raised for this job, so no material, scrap or yield is recorded against it.
+                No processing work order has been raised for this job, so no material, scrap or yield is recorded against it.
               </Typography>
             ) : (
               <>
@@ -246,7 +246,7 @@ export default function JobDetailPage() {
                   <Grid item xs={6}><Fact name="Scrap">{pounds(material.totals.scrapLb)}</Fact></Grid>
                   <Grid item xs={6}><Fact name="Yield">{material.totals.yieldPct == null ? '' : `${material.totals.yieldPct}%`}</Fact></Grid>
                 </Grid>
-                <Table size="small" aria-label="Coil work orders for this job">
+                <Table size="small" aria-label="Processing work orders for this job">
                   <TableHead><TableRow><TableCell>Work order</TableCell><TableCell>Cut from</TableCell><TableCell>Status</TableCell></TableRow></TableHead>
                   <TableBody>
                     {material.workOrders.map((w) => (

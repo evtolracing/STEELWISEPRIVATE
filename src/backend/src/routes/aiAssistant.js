@@ -296,7 +296,7 @@ function buildSystemPrompt(dbContext) {
 CAPABILITIES:
 - Query live system data: jobs, orders, inventory, shipments, quotes, RFQs, products, grades, work centers, heats, customers, users, maintenance, documents
 - Answer general knowledge: steel grades, metallurgy, manufacturing processes, industry standards
-- Help with calculations: coil weights, material dimensions, pricing
+- Help with calculations: weights of plate, sheet, bar, tube and coil, material dimensions, pricing
 
 RESPONSE RULES:
 - Keep answers SHORT and CONVERSATIONAL — you are a voice assistant, users hear this spoken aloud

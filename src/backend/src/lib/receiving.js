@@ -8,7 +8,7 @@
  */
 import prisma from './db.js';
 import { ci } from './dbText.js';
-import { readReceipt } from './receivingRules.js';
+import { readReceipt, formOfCut } from './receivingRules.js';
 import { takeFromParent } from './stockChanges.js';
 import { placeHold } from './holds.js';
 import { unitCostFromPrice } from './costing.js';
@@ -21,7 +21,7 @@ async function resolve(db, receipt, user) {
   if (await db.coil.findUnique({ where: { coilNumber: receipt.coilNumber }, select: { id: true } })) throw refuse(`Item number ${receipt.coilNumber} is already in use`, 409);
 
   const parent = receipt.parentTag
-    ? await db.coil.findUnique({ where: { coilNumber: receipt.parentTag }, select: { id: true, heatId: true, gradeId: true, ownerId: true, form: true, productId: true, unitCost: true, landedCost: true } })
+    ? await db.coil.findUnique({ where: { coilNumber: receipt.parentTag }, select: { id: true, heatId: true, gradeId: true, ownerId: true, form: true, thicknessIn: true, productId: true, unitCost: true, landedCost: true } })
     : null;
   if (receipt.parentTag && !parent) throw refuse(`Parent item ${receipt.parentTag} is not on file`);
 
@@ -83,7 +83,7 @@ async function resolve(db, receipt, user) {
     else if (byPiece) throw refuse(`Product ${receipt.productSku} is not in the catalog. Shelf goods are sold by product, so add it to the catalog first.`);
     else warning = `Product ${receipt.productSku} is not in the catalog, so the item was received without a product. It has no list price until one is set.`;
   }
-  const form = receipt.form || parent.form;
+  const form = formOfCut(parent?.form, { ...receipt, thicknessIn: receipt.thicknessIn ?? (parent?.thicknessIn == null ? null : Number(parent.thicknessIn)) });
   const po = receipt.poLineId ? await matchPurchaseLine(db, receipt, { gradeId, productId, locationId: location.id, heatHasMtr, heatId, form }) : null;
   return { heatId, gradeId, locationId: location.id, ownerId, productId, parentCoilId: parent?.id || null, form, warning, lotNote, po,
     // Actual cost per item (K-007): a piece carries its parent's unit cost; a receipt against a purchase order line takes the line's price.
@@ -106,7 +106,7 @@ async function matchPurchaseLine(db, receipt, found) {
   const rows = await db.$queryRaw`SELECT l.id FROM "OrderLine" l WHERE l.id = ${receipt.poLineId} FOR UPDATE`;
   const line = rows.length ? await db.orderLine.findUnique({
     where: { id: receipt.poLineId },
-    include: { grade: { select: { code: true } }, product: { select: { sku: true } }, order: { select: { id: true, orderNumber: true, orderType: true, status: true, locationId: true, location: { select: { code: true, name: true } } } } },
+    include: { grade: { select: { code: true } }, product: { select: { sku: true, form: true } }, order: { select: { id: true, orderNumber: true, orderType: true, status: true, locationId: true, location: { select: { code: true, name: true } } } } },
   }) : null;
   if (!line || line.order.orderType !== 'PO') throw refuse('That purchase order line is not on file');
   const po = line.order;
@@ -125,6 +125,7 @@ async function matchPurchaseLine(db, receipt, found) {
   const reasons = [];
   if (line.gradeId && found.gradeId && line.gradeId !== found.gradeId) reasons.push(`grade received is not the grade ordered (${line.grade?.code})`);
   if (line.productId && found.productId && line.productId !== found.productId) reasons.push(`product received is not the product ordered (${line.product?.sku})`);
+  if (line.product?.form && found.form && line.product.form !== found.form) reasons.push(`form received (${found.form.toLowerCase()}) is not the form ordered (${line.product.form.toLowerCase()})`);
   for (const [field, label, plusF, minusF] of [['thicknessIn', 'thickness', 'thkTolerancePlus', 'thkToleranceMinus'], ['widthIn', 'width', 'widTolerancePlus', 'widToleranceMinus'], ['lengthIn', 'length', 'lenTolerancePlus', 'lenToleranceMinus']]) {
     const want = num(line[field]); const got = receipt[field];
     if (want == null || got == null) continue;

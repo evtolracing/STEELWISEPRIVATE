@@ -12,8 +12,13 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const require = createRequire(path.join(root, 'package.json'));
-const espree = require('espree');
+// espree comes with eslint: from the repository root, or from src/frontend where CI installs only that.
+const espree = (() => {
+  for (const at of ['package.json', 'src/frontend/package.json']) {
+    try { return createRequire(path.join(root, at))('espree'); } catch { /* try the next */ }
+  }
+  throw new Error('espree is not installed: run npm ci in the repository root or in src/frontend');
+})();
 const DIRS = ['src/frontend/src', 'src/backend/src'];
 const WORD = /\bbranch(es)?\b/i;
 const ALLOWED = [/\bBranch County\b/]; // a real county in Michigan, part of a customer's name

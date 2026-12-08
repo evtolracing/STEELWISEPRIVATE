@@ -15,6 +15,7 @@
 import { STAFF_GROUPS } from './roleAccess.js';
 import { recordMovement, record as recordLedger } from '../services/ledger.js';
 import { reservationProblem } from './reservationRules.js';
+import { formOfCut } from './receivingRules.js';
 
 export const ADJUST_REASONS = ['COUNT', 'DAMAGE', 'SCRAP', 'FOUND', 'CORRECTION'];
 /** Who may correct a stock balance: branch and company managers, and the inventory manager. */
@@ -180,7 +181,7 @@ export async function completeWorkOrder(tx, wo, { out, scrap, pieces }, userId) 
     const reserved = round4(carried + extra);
     const piece = await tx.coil.create({
       data: {
-        coilNumber, form: p.form || source.form, heatId: source.heatId, gradeId: source.gradeId, ownerId: source.ownerId, productId: source.productId,
+        coilNumber, form: formOfCut(source.form, { form: p.form || null, lengthIn: p.lengthIn ?? source.lengthIn, thicknessIn: p.thicknessIn ?? source.thicknessIn }), heatId: source.heatId, gradeId: source.gradeId, ownerId: source.ownerId, productId: source.productId,
         parentCoilId: source.id, locationId: bal.locationId, thicknessIn: p.thicknessIn ?? source.thicknessIn, widthIn: p.widthIn ?? source.widthIn,
         lengthIn: p.lengthIn ?? source.lengthIn, temper: source.temper, finish: source.finish, coating: source.coating,
         netWeightLb: p.weightLb, grossWeightLb: p.weightLb, qcStatus: source.qcStatus, status: reserved > EPS ? 'ALLOCATED' : 'AVAILABLE',

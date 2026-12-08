@@ -23,12 +23,15 @@ import { bulkUploadInventory } from '../api/inventory'
 import { StatusChip } from '../components/common'
 import { unitSize } from './Units/UnitListPage'
 import { SearchableTextField } from '../components/common/SearchableSelect'
+import { receiveFormFor, FORM_HINTS } from '../constants/stockForms'
 
 // A list answer is the rows themselves, or { data } when a page of them was asked for.
 const listOf = (b) => (Array.isArray(b) ? b : b?.data || [])
 
 const FORMS = [['COIL', 'Coil'], ['SHEET', 'Sheet'], ['PLATE', 'Plate'], ['BAR', 'Bar'], ['TUBE', 'Tube'], ['BEAM', 'Beam'], ['REBAR', 'Rebar'], ['WIRE', 'Wire'], ['ROD', 'Rod'], ['SUPPLY', 'Supply']]
-const BLANK = { coilNumber: '', form: 'COIL', heatNumber: '', gradeCode: '', thicknessIn: '', widthIn: '', lengthIn: '', weightLb: '', pieces: '', locationId: '', binLocation: '', ownership: 'HOUSE_OWNED', customerName: '', productSku: '', poReference: '', poLineId: '', notes: '' }
+// No form is chosen for the person (owner, 2026-12-08: material was being recorded as coil when it was not).
+// The form comes from the ordered product when there is one; otherwise the receiver picks it.
+const BLANK = { coilNumber: '', form: '', heatNumber: '', gradeCode: '', thicknessIn: '', widthIn: '', lengthIn: '', weightLb: '', pieces: '', locationId: '', binLocation: '', ownership: 'HOUSE_OWNED', customerName: '', productSku: '', poReference: '', poLineId: '', notes: '' }
 const OPEN_PO = ['PENDING', 'CONFIRMED', 'PARTIAL']
 const when = (d) => (d ? new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '')
 const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString()
@@ -52,7 +55,7 @@ function ReceiveDialog({ open, onClose, onReceived, poLine }) {
     if (!open) return
     setForm(poLine ? {
       ...BLANK, poLineId: poLine.id, poReference: poLine.orderNumber, gradeCode: poLine.grade?.code || '', locationId: poLine.locationId || '',
-      thicknessIn: poLine.thicknessIn ?? '', widthIn: poLine.widthIn ?? '', lengthIn: poLine.lengthIn ?? '', form: poLine.unit === 'EA' ? 'SUPPLY' : 'COIL',
+      thicknessIn: poLine.thicknessIn ?? '', widthIn: poLine.widthIn ?? '', lengthIn: poLine.lengthIn ?? '', form: receiveFormFor(poLine),
     } : BLANK); setHeat(null); setError('')
     Promise.all([getJson('/api/inventory/locations'), getJson('/api/grades?isActive=true')])
       .then(([l, g]) => {
@@ -75,7 +78,7 @@ function ReceiveDialog({ open, onClose, onReceived, poLine }) {
     } catch { setHeat(null) }
   }
   const byPiece = form.form === 'SUPPLY'
-  const ready = form.coilNumber.trim() && form.locationId && (form.ownership === 'HOUSE_OWNED' || form.customerName.trim())
+  const ready = form.coilNumber.trim() && form.form && form.locationId && (form.ownership === 'HOUSE_OWNED' || form.customerName.trim())
     && (byPiece ? Number.isInteger(Number(form.pieces)) && Number(form.pieces) > 0 && form.productSku.trim() : form.heatNumber.trim() && form.gradeCode && Number(form.weightLb) > 0)
 
   const save = async () => {
@@ -100,7 +103,7 @@ function ReceiveDialog({ open, onClose, onReceived, poLine }) {
         <Grid container spacing={2} sx={{ mt: 0 }}>
           <Grid item xs={12} sm={4}><TextField label="Item number (tag)" value={form.coilNumber} onChange={set('coilNumber')} fullWidth required autoFocus inputProps={{ maxLength: 60 }} /></Grid>
           <Grid item xs={12} sm={4}>
-            <TextField select label="Form" value={form.form} onChange={set('form')} fullWidth required>
+            <TextField select label="Form" value={form.form} onChange={set('form')} fullWidth required helperText={form.form ? FORM_HINTS[form.form] : 'Coil only for material wound on a coil'}>
               {FORMS.map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
             </TextField>
           </Grid>

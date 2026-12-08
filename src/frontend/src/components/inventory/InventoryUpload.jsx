@@ -55,13 +55,14 @@ import { activateOnKey } from '../../utils/activateOnKey'
 // Template definitions for different inventory types
 export const INVENTORY_TEMPLATES = {
   coils: {
-    name: 'Coils / Master Stock',
-    description: 'For receiving coils, master stock, and bulk inventory',
+    name: 'Coils (master and slit)',
+    description: 'Only for flat-rolled material wound on a coil. A row with a cut length is a sheet, plate or bar and is refused here.',
     filename: 'inventory_coils_template.csv',
     headers: [
       'tag_number',
       'heat_number',
       'material_code',
+      'form',
       'grade',
       'thickness',
       'width',
@@ -81,6 +82,7 @@ export const INVENTORY_TEMPLATES = {
       'TAG-001',
       'HT-2024-001',
       'HR-COIL-125-48',
+      'COIL',
       'A36',
       '0.125',
       '48',
@@ -98,12 +100,13 @@ export const INVENTORY_TEMPLATES = {
   },
   sheets: {
     name: 'Sheets / Plates',
-    description: 'For sheet, plate, and cut-to-length inventory',
+    description: 'For sheet, plate and cut-to-length stock. With the form column blank: under 3/16" thick is a sheet, 3/16" and over a plate.',
     filename: 'inventory_sheets_template.csv',
     headers: [
       'tag_number',
       'heat_number',
       'material_code',
+      'form',
       'grade',
       'thickness',
       'width',
@@ -122,6 +125,7 @@ export const INVENTORY_TEMPLATES = {
       'SHT-001',
       'HT-2024-002',
       'CR-SHT-16GA-48-96',
+      'SHEET',
       'CQ',
       '0.060',
       '48',
@@ -138,12 +142,13 @@ export const INVENTORY_TEMPLATES = {
   },
   bars: {
     name: 'Bars / Structural',
-    description: 'For bars, beams, tubes, and structural shapes',
+    description: 'For bars, tubes, beams and structural shapes. Put TUBE, BEAM, ROD or REBAR in the form column; blank is BAR.',
     filename: 'inventory_bars_template.csv',
     headers: [
       'tag_number',
       'heat_number',
       'material_code',
+      'form',
       'grade',
       'size_description',
       'length_ft',
@@ -162,6 +167,7 @@ export const INVENTORY_TEMPLATES = {
       'BAR-001',
       'HT-2024-003',
       'RND-1018-1.5',
+      'BAR',
       '1018',
       '1.5" Round',
       '20',
@@ -178,12 +184,13 @@ export const INVENTORY_TEMPLATES = {
   },
   remnants: {
     name: 'Remnants',
-    description: 'For remnant and partial inventory',
+    description: 'For drops and remnants cut from an item on file. A piece cut from a coil is a sheet or plate, never a coil.',
     filename: 'inventory_remnants_template.csv',
     headers: [
       'tag_number',
       'parent_tag',
       'material_code',
+      'form',
       'grade',
       'thickness',
       'width',
@@ -200,6 +207,7 @@ export const INVENTORY_TEMPLATES = {
       'REM-001',
       'TAG-001',
       'HR-COIL-125-48',
+      '',
       'A36',
       '0.125',
       '36',
@@ -214,12 +222,13 @@ export const INVENTORY_TEMPLATES = {
   },
   plastics: {
     name: 'Plastics',
-    description: 'For plastic sheets, rods, and tubes',
+    description: 'For plastic sheet, rod and tube. Put ROD or TUBE in the form column; blank is SHEET.',
     filename: 'inventory_plastics_template.csv',
     headers: [
       'tag_number',
       'lot_number',
       'material_code',
+      'form',
       'material_type',
       'color',
       'thickness',
@@ -238,6 +247,7 @@ export const INVENTORY_TEMPLATES = {
       'PLS-001',
       'LOT-2024-001',
       'HDPE-SHT-0.5-48-96',
+      'SHEET',
       'HDPE',
       'Natural',
       '0.500',
@@ -340,7 +350,8 @@ export default function InventoryUpload({
   open, 
   onClose, 
   onUpload,
-  defaultTemplate = 'coils',
+  // No kind of stock is picked for the person: an upload on the wrong template recorded sheet and plate as coil.
+  defaultTemplate = null,
   locationCode = null,
   title = 'Upload Inventory',
 }) {
@@ -537,6 +548,7 @@ export default function InventoryUpload({
                 <AlertTitle>Template Tips</AlertTitle>
                 <ul style={{ margin: 0, paddingLeft: 20 }}>
                   <li>Required fields are marked with * in the template</li>
+                  <li>The form column says what each item is (SHEET, PLATE, BAR, TUBE, BEAM, ROD, COIL and so on). Use COIL only for material wound on a coil.</li>
                   <li>Use ownership values: HOUSE_OWNED, CUSTOMER_OWNED, or CONSIGNMENT</li>
                   <li>Location codes must match existing locations in the system</li>
                   <li>Weights should be in pounds (lbs)</li>

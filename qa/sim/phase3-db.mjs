@@ -446,6 +446,42 @@ await scenario(G3, 'completing a work order takes output and scrap off the sourc
   const again = await A.put(`/api/work-orders/${wo.id}/complete`, { outputWeightLb: 10 });
   ok('completing it again is refused and takes nothing more', again.status === 409 && num((await invOf(id)).qtyOnHand) === 500);
 });
+// Owner, 2026-12-08: material was being called coil when it was not. A coil has no cut length: slitting a coil makes
+// slit coils, cutting it to length makes sheet (under 3/16") or plate, and the upload and Receive form assume nothing.
+await scenario(G3, 'a coil cut to length makes sheets or plates, slitting keeps coils, and nothing else is recorded as a coil', async (ok) => {
+  const coilBody = { form: 'COIL', thicknessIn: 0.06, widthIn: 48, lengthIn: undefined };
+  const thin = await received({ ...coilBody, weightLb: 6000 });
+  const slit = (await workOrder(thin, { inputWeightLb: 2000 })).body;
+  for (const step of ['release', 'start']) await A.put(`/api/work-orders/${slit.id}/${step}`, {});
+  const slitDone = await A.put(`/api/work-orders/${slit.id}/complete`, { scrapWeightLb: 20, outputs: [{ weightLb: 990, widthIn: 24 }, { weightLb: 990, widthIn: 24 }] });
+  ok('slitting completed', ok2(slitDone), `${slitDone.status} ${JSON.stringify(slitDone.body).slice(0, 200)}`);
+  const slitOut = await prisma.workOrderOutput.findMany({ where: { workOrderId: slit.id }, include: { outputCoil: true } });
+  ok('slit pieces are coils (no length)', slitOut.length === 2 && slitOut.every((o) => o.outputCoil.form === 'COIL' && o.outputCoil.lengthIn === null), slitOut.map((o) => `${o.outputCoil.form} ${o.outputCoil.lengthIn}`).join(', '));
+  const ctl = (await workOrder(thin, { woType: 'CTL', inputWeightLb: 2000 })).body;
+  for (const step of ['release', 'start']) await A.put(`/api/work-orders/${ctl.id}/${step}`, {});
+  const ctlDone = await A.put(`/api/work-orders/${ctl.id}/complete`, { scrapWeightLb: 20, outputs: [{ weightLb: 990, lengthIn: 96 }, { weightLb: 990, lengthIn: 120 }] });
+  ok('cut to length completed', ok2(ctlDone), `${ctlDone.status} ${JSON.stringify(ctlDone.body).slice(0, 200)}`);
+  const ctlOut = await prisma.workOrderOutput.findMany({ where: { workOrderId: ctl.id }, include: { outputCoil: true } });
+  ok('0.06" pieces cut to length from a coil are sheets', ctlOut.length === 2 && ctlOut.every((o) => o.outputCoil.form === 'SHEET'), ctlOut.map((o) => o.outputCoil.form).join(', '));
+  const thick = await received({ ...coilBody, thicknessIn: 0.25, weightLb: 3000 });
+  const ctl2 = (await workOrder(thick, { woType: 'CTL', inputWeightLb: 1000 })).body;
+  for (const step of ['release', 'start']) await A.put(`/api/work-orders/${ctl2.id}/${step}`, {});
+  await A.put(`/api/work-orders/${ctl2.id}/complete`, { scrapWeightLb: 0, outputs: [{ weightLb: 1000, lengthIn: 96 }] });
+  const plate = await prisma.workOrderOutput.findFirst({ where: { workOrderId: ctl2.id }, include: { outputCoil: true } });
+  ok('a 1/4" piece cut to length from a coil is a plate', plate?.outputCoil.form === 'PLATE', plate?.outputCoil.form);
+  const parentNo = (await coilOf(thin)).coilNumber;
+  const drop = tag('DROP');
+  const up = await A.post('/api/inventory/bulk-upload', { templateType: 'remnants', items: [{ tag_number: drop, parent_tag: parentNo, width: 24, length: 30, weight_lbs: 40, location_code: L1.code }] });
+  ok('a drop cut to length from a coil is received as a sheet', up.status === 201 && (await prisma.coil.findUnique({ where: { coilNumber: drop } }))?.form === 'SHEET', `${up.status} ${JSON.stringify(up.body).slice(0, 200)}`);
+  const n0 = await prisma.coil.count();
+  const bad = await A.post('/api/inventory/bulk-upload', { templateType: 'coils', items: [{ tag_number: tag('UPC'), heat_number: heat.heatNumber, grade: heat.grade.code, thickness: 0.25, width: 48, length: 96, weight_lbs: 1500, location_code: L1.code }] });
+  ok('a row with a cut length is refused on the coils upload', bad.status === 400 && /A coil has no cut length/.test(JSON.stringify(bad.body)) && (await prisma.coil.count()) === n0, `${bad.status} ${JSON.stringify(bad.body).slice(0, 200)}`);
+  const plateNo = tag('UPS');
+  const sheets = await A.post('/api/inventory/bulk-upload', { templateType: 'sheets', items: [{ tag_number: plateNo, heat_number: heat.heatNumber, grade: heat.grade.code, thickness: 0.25, width: 48, length: 96, weight_lbs: 1500, location_code: L1.code }] });
+  ok('a 1/4" row on the sheets upload is saved as a plate', sheets.status === 201 && (await prisma.coil.findUnique({ where: { coilNumber: plateNo } }))?.form === 'PLATE', `${sheets.status} ${JSON.stringify(sheets.body).slice(0, 200)}`);
+  const noForm = await A.post('/api/inventory/receipts', receiptBody({ form: '' }));
+  ok('the Receive form with no form chosen is refused, not saved as a coil', noForm.status === 400 && /form/i.test(noForm.body?.error || ''), `${noForm.status} ${JSON.stringify(noForm.body).slice(0, 200)}`);
+});
 await scenario(G3, 'a work order takes its input from what the item holds now, not from what it weighed when received', async (ok) => {
   const id = await received({ weightLb: 900 });
   await A.post('/api/inventory/adjust', { coilId: id, countedQty: 650, reason: 'COUNT', notes: 'Count before cutting' });

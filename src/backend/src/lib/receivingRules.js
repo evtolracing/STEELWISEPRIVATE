@@ -6,7 +6,21 @@
  * turned into one shape here, so the two ways of receiving follow one rule.
  */
 export const FORMS = ['COIL', 'SHEET', 'PLATE', 'BAR', 'TUBE', 'BEAM', 'REBAR', 'WIRE', 'ROD', 'SUPPLY'];
+// The form an upload row gets when its own `form` column is blank. Coil is only for material on a coil: a row on the
+// coils template that has a cut length is not a coil and is refused unless its form is given. A flat metal row on the
+// sheets template is a sheet under 3/16" thick and a plate from 3/16" up, the industry dividing line (PLATE_MIN_IN).
 export const TEMPLATE_FORMS = { coils: 'COIL', sheets: 'SHEET', plates: 'PLATE', bars: 'BAR', plastics: 'SHEET', remnants: null };
+export const PLATE_MIN_IN = 0.1875;
+
+/**
+ * The form of a piece received against a parent item (a drop or remnant). It keeps the parent's form, except that a
+ * piece cut to a length from a coil is no longer a coil: it is a sheet, or a plate from 3/16" thick.
+ */
+export function formOfCut(parentForm, { form = null, lengthIn = null, thicknessIn = null } = {}) {
+  if (form) return form;
+  if (parentForm === 'COIL' && lengthIn !== null && lengthIn !== undefined) return Number(thicknessIn) >= PLATE_MIN_IN - 1e-9 ? 'PLATE' : 'SHEET';
+  return parentForm || null;
+}
 export const OWNERSHIPS = ['HOUSE_OWNED', 'CUSTOMER_OWNED'];
 export const MAX_UPLOAD_ROWS = 2000;
 
@@ -38,10 +52,11 @@ export function readReceipt(input, templateType = null) {
   if (!/^[A-Za-z0-9][A-Za-z0-9 ._\/#-]*$/.test(coilNumber)) return fail('The item number may use letters, numbers, spaces and . _ / # - only');
 
   const parentTag = text(pick(row, 'parentTag', 'parent_tag'), 60) || null;
-  let form = text(pick(row, 'form')).toUpperCase() || (templateType ? TEMPLATE_FORMS[templateType] : null) || null;
+  const givenForm = text(pick(row, 'form')).toUpperCase();
+  let form = givenForm || (templateType ? TEMPLATE_FORMS[templateType] : null) || null;
   if (templateType && !(templateType in TEMPLATE_FORMS)) return fail(`Unknown upload type "${templateType}"`);
   if (form && !FORMS.includes(form)) return fail(`Unknown form "${form}"`);
-  if (!form && !parentTag) return fail('The form (coil, sheet, plate, bar) is required');
+  if (!form && !parentTag) return fail('The form (sheet, plate, bar, tube, coil and so on) is required');
 
   // Plastics carry a lot number where metals carry a heat number: it is the same traceability key.
   const heatNumber = text(pick(row, 'heatNumber', 'heat_number', 'lot_number'), 60) || null;
@@ -65,6 +80,10 @@ export function readReceipt(input, templateType = null) {
     if (feet.error) return fail(feet.error);
     sizes.lengthIn = Math.round(feet.value * 12 * 10000) / 10000;
   }
+  if (!givenForm && templateType === 'coils' && sizes.lengthIn !== null) {
+    return fail('A coil has no cut length. This row has a length, so it is a sheet, plate or bar: put its form in the form column, or use the Sheets / Plates or Bars / Structural template');
+  }
+  if (!givenForm && templateType === 'sheets' && sizes.thicknessIn !== null && sizes.thicknessIn >= PLATE_MIN_IN - 1e-9) form = 'PLATE';
   if (sizes.odIn !== null && sizes.idIn !== null && sizes.idIn >= sizes.odIn) return fail('The inside diameter must be smaller than the outside diameter');
 
   const weight = measure('Weight', pick(row, 'weightLb', 'weight_lbs', 'netWeightLb'), { required: !byPiece });

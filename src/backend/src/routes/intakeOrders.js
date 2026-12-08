@@ -405,8 +405,8 @@ router.get('/branches', async (req, res) => {
     const home = req.user?.homeLocationId && rows.some((r) => r.id === req.user.homeLocationId) ? req.user.homeLocationId : rows[0]?.id || null;
     res.json({ data: rows, homeLocationId: home, allBranches: allowed === null });
   } catch (error) {
-    console.error('Intake branches failed:', error);
-    res.status(500).json({ error: 'The branches could not be loaded' });
+    console.error('Intake locations failed:', error);
+    res.status(500).json({ error: 'The locations could not be loaded' });
   }
 });
 
@@ -628,7 +628,7 @@ router.post('/:id/submit', async (req, res) => {
     // (New Orders) as soon as it is submitted. An order on credit hold waits for a manager first.
     let made = null;
     if (req.body?.createWorkOrders === true && !gate.creditHold) {
-      try { made = await workOrdersFor(order.id, req.user); } catch (error) {
+      try { made = await workOrdersFor(order.id, req.user, { creditChecked: true }); } catch (error) {
         console.error('Error creating work orders after submit:', error);
         made = { status: 500, body: { error: 'The work orders could not be created' } };
       }
@@ -653,8 +653,11 @@ router.post('/:id/submit', async (req, res) => {
  * Makes the work orders of a sales order: confirms the order, then one job per line that has none.
  * Returns { status, body } for a refusal, or { jobs }. Used by the Create Work Orders button and by
  * a submit that asks for them in the same step.
+ * creditChecked: the caller ran the credit check for this order in the same request and it passed, so it
+ * is not run a second time (it reads every invoice of the account; twice per order was the slow part of
+ * accepting a web order).
  */
-export async function workOrdersFor(orderId, user) {
+export async function workOrdersFor(orderId, user, { creditChecked = false } = {}) {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       include: { lines: { orderBy: { lineNumber: 'asc' } }, buyer: true },
@@ -677,7 +680,9 @@ export async function workOrdersFor(orderId, user) {
     // Confirm the order first. Only one request can make this move, so pressing
     // the button twice cannot start two sets of work orders.
     if (order.status !== 'CONFIRMED') {
-      const gate = await statusAfterCreditCheck(prisma, { customerId: order.buyerId, orderId: order.id, orderTotal: order.totalAmount, wanted: 'CONFIRMED' });
+      const gate = creditChecked
+        ? { status: 'CONFIRMED', creditHold: null }
+        : await statusAfterCreditCheck(prisma, { customerId: order.buyerId, orderId: order.id, orderTotal: order.totalAmount, wanted: 'CONFIRMED' });
       const moved = await prisma.order.updateMany({ where: { id: order.id, status: order.status }, data: { status: gate.status } });
       if (!moved.count) return { status: 409, body: { error: 'This order was just changed by someone else. Reload and try again.' } };
       if (gate.creditHold) {
@@ -687,9 +692,10 @@ export async function workOrdersFor(orderId, user) {
     }
 
     const jobs = [];
+    // A line that already has a work order keeps it. One read for all the lines.
+    const existing = await prisma.job.findMany({ where: { orderLineId: { in: order.lines.map((l) => l.id) }, status: { not: 'CANCELLED' } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
     for (const line of order.lines) {
-      // A line that already has a work order keeps it.
-      const already = await prisma.job.findFirst({ where: { orderLineId: line.id, status: { not: 'CANCELLED' } } });
+      const already = existing.find((j) => j.orderLineId === line.id) || null;
       // Parse processes from line notes
       let processes = [];
       try { processes = JSON.parse(line.notes || '[]'); } catch { processes = []; }

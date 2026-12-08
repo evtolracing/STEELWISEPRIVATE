@@ -212,7 +212,7 @@ export default async function books(ctx, state) {
   await S('Every report is cut from the same posted lines: revenue, margin, tax, stock and scrap agree with the trial balance', async (ok) => {
     const t = await ctx.balances();
     const net = -(t.of('4000') + t.of('4100') + t.of('4200')) - t.of('4300');
-    for (const by of ['branch', 'division', 'customer', 'product']) ok(`revenue by ${by} totals the trial balance's net sales`, near((await cfo.get(`/api/ledger/reports/revenue?by=${by}`)).body.total, net, 0.01), `${net}`);
+    for (const by of ['location', 'branch', 'division', 'customer', 'product']) ok(`revenue by ${by} totals the trial balance's net sales`, near((await cfo.get(`/api/ledger/reports/revenue?by=${by}`)).body.total, net, 0.01), `${net}`);
     const gm = (await cfo.get('/api/ledger/reports/gross-margin?by=branch')).body;
     ok('the margin report\'s sales are the same net sales', near(gm.rows.reduce((s, r) => s + Number(r.netSales), 0), net, 0.01));
     ok('its material cost is account 5000', near(gm.rows.reduce((s, r) => s + Number(r.materialCost), 0), t.of('5000'), 0.01));

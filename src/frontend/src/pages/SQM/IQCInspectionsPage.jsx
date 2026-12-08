@@ -142,7 +142,7 @@ function InspectionDialog({ id, plans, onClose, onChanged, say }) {
               <Field label="Heat">{row.heat?.heatNumber}</Field>
               <Field label="Lot">{fmtQty(row.lotQty, row.unit)}</Field>
               <Field label="Purchase order">{row.purchaseOrder?.orderNumber}</Field>
-              <Field label="Branch">{row.location?.name}</Field>
+              <Field label="Location">{row.location?.name}</Field>
               {!live && <Field label="Inspected">{fmtDateTime(row.inspectedAt)}{row.inspectedBy ? ` by ${row.inspectedBy}` : ''}</Field>}
             </Stack>
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 2 }}>

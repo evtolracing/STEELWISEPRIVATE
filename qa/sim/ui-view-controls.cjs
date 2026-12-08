@@ -32,7 +32,7 @@ const hintCoversChoice = (page) => page.evaluate(() => {
   page.on('pageerror', (e) => errors.push(String(e.message)));
   await page.goto(`${APP}/`, { waitUntil: 'networkidle' }).catch(() => {});
 
-  for (const [name, testId] of [['Branch', 'branch-picker'], ['View as', 'view-as-picker']]) {
+  for (const [name, testId] of [['Location', 'branch-picker'], ['View as', 'view-as-picker']]) {
     const input = page.locator(`[data-testid="${testId}"]`);
     check(`${name}: the picker is on the top bar`, (await input.count()) === 1);
     if (!(await input.count())) continue;

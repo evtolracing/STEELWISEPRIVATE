@@ -100,13 +100,13 @@ export async function shipmentDocuments(id) {
     };
     const from = shipment.fromLocation;
     const missing = [];
-    if (!from?.addressLine1 || !from?.city) missing.push('The branch this ships from has no street address on file.');
+    if (!from?.addressLine1 || !from?.city) missing.push('The location this ships from has no street address on file.');
     if (!shipTo.address || !shipTo.city) missing.push('The order has no ship-to address.');
     if (!shipment.carrierName && !shipment.carrier?.name) missing.push('No carrier is named.');
     if (!shipment.bolNumber) missing.push('No bill of lading number has been entered.');
     if (num(shipment.totalWeightLb) == null && lineWeight == null) missing.push('No weight is recorded for this shipment.');
     if (lines.some((l) => l.shortOfReserved > 0)) missing.push('Less stock is reserved than this shipment carries, so the pick list is incomplete.');
-    if (lines.some((l) => l.stock.some((x) => x.atThisDock === false))) missing.push('Some reserved stock stands at another branch and cannot leave from this dock.');
+    if (lines.some((l) => l.stock.some((x) => x.atThisDock === false))) missing.push('Some reserved stock stands at another location and cannot leave from this dock.');
     return {
       stage: left ? 'BEFORE_DISPATCH' : 'AFTER_DISPATCH',
       shipment: {

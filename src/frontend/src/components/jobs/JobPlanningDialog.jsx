@@ -201,7 +201,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
     let current = true
     getWorkCenters(locationId || undefined)
       .then((wcs) => { if (current) setWorkCenters(wcs || []) })
-      .catch(() => { if (current) { setWorkCenters([]); setError('The machines of this branch could not be loaded. Refresh and try again.') } })
+      .catch(() => { if (current) { setWorkCenters([]); setError('The machines of this location could not be loaded. Refresh and try again.') } })
     return () => { current = false }
   }, [locationId, open])
 
@@ -672,7 +672,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
                         size="small"
                         sx={{ minWidth: 180 }}
                         disabled={!op.workCenterType}
-                        helperText={op.workCenterType && getWorkCentersForType(op.workCenterType).length === 0 ? 'No machine of this type at this branch' : ''}
+                        helperText={op.workCenterType && getWorkCentersForType(op.workCenterType).length === 0 ? 'No machine of this type at this location' : ''}
                       >
                         <MenuItem value="">
                           <em>Auto-assign</em>

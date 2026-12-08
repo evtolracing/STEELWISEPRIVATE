@@ -110,7 +110,7 @@ const run = Date.now().toString(36);
   await sc('Forecast by branch in pounds shows its method, and a saved forecast survives a reload', async (t) => {
     const page = await open(admin, '/executive/forecast');
     t.check('the method rules are explained', await page.getByText(/moving average/i).first().isVisible().catch(() => false));
-    await choose(page, page.locator('main'), 'Forecast by', 'Branch');
+    await choose(page, page.locator('main'), 'Forecast by', 'Location');
     await page.getByRole('button', { name: 'Pounds' }).click();
     await page.getByRole('button', { name: '26 weeks' }).click();
     await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});

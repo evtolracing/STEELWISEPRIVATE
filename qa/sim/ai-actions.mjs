@@ -89,6 +89,8 @@ try {
   const rebalance = recs.find((r) => r.title === `Rebalance ${busy.code} bottleneck`);
   check('Ops Cockpit answers the scheduler', cockpit.status === 200, cockpit.status);
   check('Ops Cockpit recommends moving work off the busy saw to the idle saw', rebalance && rebalance.action.startsWith(`Move jobs to ${idle.code}`), JSON.stringify(recs.map((r) => r.title)));
+  // D-062: a job with no order used to show its customer as "Unknown" on the risk list and in the recommendations.
+  check('Ops Cockpit never names a customer "Unknown"', !/Unknown/.test(JSON.stringify([cockpit.body?.promiseRisk, recs.map((r) => r.title), cockpit.body?.exceptions])), JSON.stringify(cockpit.body?.promiseRisk || {}).match(/.{0,40}Unknown.{0,20}/)?.[0]);
   const runRow = (cockpit.body?.workCenterUtilization || []).find((w) => w.id === running.code);
   check('a saw with a step being cut shows one step running', runRow && runRow.stepsRunning === 1, JSON.stringify(runRow));
   const busyRow = (cockpit.body?.workCenterUtilization || []).find((w) => w.id === busy.code);
@@ -123,7 +125,7 @@ try {
   const accAudit = await latestAudit('AI_RECOMMENDATION_ACCEPTED', t1);
   check('the accept is in the audit log with who did it and what moved', accAudit && accAudit.userId === scheduler.id && (accAudit.details?.results || []).length === moved.length, JSON.stringify(accAudit && { userId: accAudit.userId, n: accAudit.details?.results?.length }));
 
-  for (const [what, target, why] of [['offline', off, /offline/], ['another branch\'s', far, /another branch|not on file|not found/]]) {
+  for (const [what, target, why] of [['offline', off, /offline/], ['another location\'s', far, /another location|not on file|not found/]]) {
     const pre = await snapshot();
     const r = await send('POST', '/api/ops-cockpit/recommendations/accept', scheduler.token, { recommendation: { id: 9, title: `Rebalance ${busy.code} bottleneck`, action: `Move jobs to ${target.code} (same type, lower utilization)` } });
     const said = JSON.stringify(r.body?.results || r.body);

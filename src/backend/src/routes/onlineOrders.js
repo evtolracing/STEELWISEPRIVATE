@@ -116,20 +116,24 @@ router.post('/:id/accept', async (req, res) => {
     // A sales order needs the account it bills, checks credit for and taxes (J-010). A web order
     // placed without one is matched to a customer by the CSR first.
     if (!buyerId) return res.status(400).json({ error: 'This web order has no customer account. Choose the customer before accepting it.', code: 'CUSTOMER_REQUIRED' });
-    const buyer = buyerId ? await prisma.organization.findUnique({ where: { id: buyerId }, select: { id: true, isActive: true } }) : null;
-    if (buyerId && !buyer) return res.status(400).json({ error: 'Customer not found' });
-    if (buyer && buyer.isActive === false) return res.status(409).json({ error: 'This customer account is inactive. Reactivate it before accepting the order.', code: 'CUSTOMER_INACTIVE' });
-    if (locationId && !(await prisma.location.findUnique({ where: { id: String(locationId) }, select: { id: true } }))) return res.status(400).json({ error: 'Branch not found' });
+    // These reads do not depend on each other, so they are asked together (the accept step had crept past its
+    // response-time limit one read at a time). The refusals below keep their order.
+    const items = Array.isArray(online.items) ? online.items : [];
+    const [buyer, namedBranch, homeBranch, products, branchState] = await Promise.all([
+      prisma.organization.findUnique({ where: { id: buyerId }, select: { id: true, isActive: true } }),
+      locationId ? prisma.location.findUnique({ where: { id: String(locationId) }, select: { id: true } }) : null,
+      locationId ? null : sellingBranch(req.user, null),
+      prisma.product.findMany({ where: { sku: { in: items.map((i) => i.sku).filter(Boolean) } }, select: { id: true, sku: true, gradeId: true } }),
+      branchStateFor(req.user, locationId),
+    ]);
+    if (!buyer) return res.status(400).json({ error: 'Customer not found' });
+    if (buyer.isActive === false) return res.status(409).json({ error: 'This customer account is inactive. Reactivate it before accepting the order.', code: 'CUSTOMER_INACTIVE' });
+    if (locationId && !namedBranch) return res.status(400).json({ error: 'Location not found' });
 
     // The order belongs to a branch: the one named, else the home branch of the person accepting it (whose tax it
     // already paid). Without one its work orders were counted at no branch on the shop floor (owner, 2026-12-02).
-    const branchId = locationId ? String(locationId) : (await sellingBranch(req.user, null))?.id || null;
+    const branchId = locationId ? String(locationId) : homeBranch?.id || null;
 
-    const items = Array.isArray(online.items) ? online.items : [];
-    const products = await prisma.product.findMany({
-      where: { sku: { in: items.map((i) => i.sku).filter(Boolean) } },
-      select: { id: true, sku: true, gradeId: true },
-    });
     const bySku = new Map(products.map((p) => [p.sku, p]));
 
     const lines = items.map((item, idx) => {
@@ -154,7 +158,7 @@ router.post('/:id/accept', async (req, res) => {
     // The order carries what is owed: the lines, plus tax by rule 27 (the selling
     // branch's state; a tax-exempt customer pays none). Invoices take their tax from here.
     const subtotal = money(lines.reduce((sum, l) => sum + l.extendedPrice, 0));
-    const tax = await orderTax({ subtotal, customerId: buyerId, branchState: await branchStateFor(req.user, locationId) });
+    const tax = await orderTax({ subtotal, customerId: buyerId, branchState });
     const totalAmount = money(subtotal + tax.taxAmount);
 
     // Rule 32: an accepted web order waits on hold when it would pass the credit limit.
@@ -183,11 +187,11 @@ router.post('/:id/accept', async (req, res) => {
         select: { id: true, orderNumber: true },
       });
       if (gate.creditHold) await recordCreditHold(tx, { orderId: created.id, orderNumber: created.orderNumber, creditHold: gate.creditHold, user: req.user });
-      await tx.onlineOrder.update({
+      const accepted = await tx.onlineOrder.update({
         where: { id: online.id },
         data: { status: 'ACCEPTED', customerId: buyerId, internalOrderId: created.id, decidedAt: new Date() },
       });
-      return created;
+      return { ...created, accepted };
     }));
 
     // The order goes on the Order Board (New Orders) now, as an order submitted at the order desk does.
@@ -195,14 +199,13 @@ router.post('/:id/accept', async (req, res) => {
     // inbox and the order page then offer it again.
     let made = null;
     if (!gate.creditHold) {
-      try { made = await workOrdersFor(order.id, req.user); } catch (error) {
+      try { made = await workOrdersFor(order.id, req.user, { creditChecked: true }); } catch (error) {
         console.error('Failed to make work orders for an accepted online order:', error);
         made = { body: { error: 'The work orders could not be created' } };
       }
     }
 
-    const updated = await prisma.onlineOrder.findUnique({ where: { id: online.id } });
-    res.json({ ...toApi(updated), internalOrderNumber: order.orderNumber,
+    res.json({ ...toApi(order.accepted), internalOrderNumber: order.orderNumber,
       ...(made?.jobs && { workOrders: made.jobs, board: 'on-board' }),
       ...(made && !made.jobs && { workOrdersError: made.body?.error || 'The work orders could not be created', board: 'needs-work-orders' }),
       ...(gate.creditHold && { board: 'credit-hold' }), totals: { subtotal, taxAmount: tax.taxAmount, totalAmount, taxState: tax.taxState, taxRate: tax.taxRate, exempt: tax.exempt, rateFound: tax.rateFound }, ...(gate.creditHold && { creditHold: gate.creditHold, warning: gate.creditHold.message }) });

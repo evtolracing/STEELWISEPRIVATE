@@ -19,10 +19,10 @@ export function buildInventoryV1DemoData() {
 // Locations (including work centers, docks, racks)
   const locations = [
   { id: 'LOC-JACKSON', name: 'Jackson Main', code: 'JAX', address: 'Jackson, MI', type: 'WAREHOUSE' },
-  { id: 'LOC-DETROIT', name: 'Detroit Branch', code: 'DET', address: 'Detroit, MI', type: 'BRANCH' },
+  { id: 'LOC-DETROIT', name: 'Detroit Location', code: 'DET', address: 'Detroit, MI', type: 'BRANCH' },
   { id: 'LOC-CHICAGO', name: 'Chicago Hub', code: 'CHI', address: 'Chicago, IL', type: 'HUB' },
-  { id: 'LOC-CLEVELAND', name: 'Cleveland Branch', code: 'CLE', address: 'Cleveland, OH', type: 'BRANCH' },
-  { id: 'LOC-INDIANAPOLIS', name: 'Indianapolis Branch', code: 'IND', address: 'Indianapolis, IN', type: 'BRANCH' },
+  { id: 'LOC-CLEVELAND', name: 'Cleveland Location', code: 'CLE', address: 'Cleveland, OH', type: 'BRANCH' },
+  { id: 'LOC-INDIANAPOLIS', name: 'Indianapolis Location', code: 'IND', address: 'Indianapolis, IN', type: 'BRANCH' },
   // Work Centers / Racks / Docks within Jackson
   { id: 'WC-SAW-01', name: 'Saw Station 1', code: 'SAW1', address: 'Jackson, MI', type: 'WORK_CENTER', parentId: 'LOC-JACKSON' },
   { id: 'WC-SHEAR-02', name: 'Shear Station 2', code: 'SHR2', address: 'Jackson, MI', type: 'WORK_CENTER', parentId: 'LOC-JACKSON' },

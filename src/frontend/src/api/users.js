@@ -137,7 +137,7 @@ export const getRoleDisplayName = (role) => {
     COO: 'COO',
     CIO: 'CIO',
     DIVISION_DIRECTOR: 'Division Director',
-    BRANCH_MANAGER: 'Branch Manager',
+    BRANCH_MANAGER: 'Location Manager',
     SALES_DIRECTOR: 'Sales Director',
     SALES_REP: 'Sales Representative',
     CSR: 'Customer Service Rep',

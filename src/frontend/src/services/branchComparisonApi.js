@@ -28,7 +28,7 @@ export async function compareBranches({ division, requiredProcessing, shipTo, ex
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ division, requiredProcessing, shipTo, excludeLocationId }),
   })
-  if (!res.ok) throw new Error('The branches could not be compared')
+  if (!res.ok) throw new Error('The locations could not be compared')
   return res.json()
 }
 

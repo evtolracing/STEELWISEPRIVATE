@@ -195,7 +195,7 @@ const run = Date.now().toString(36).slice(-5).toUpperCase();
     for (const name of [visitor, `Felix Brandt ${run}`]) {
       await page.getByRole('button', { name: 'Announce a visit' }).click();
       const d = dialog(page);
-      if (!(await d.getByRole('combobox', { name: /^Branch/ }).innerText()).trim()) await choose(page, d, 'Branch');
+      if (!(await d.getByRole('combobox', { name: /^Location/ }).innerText()).trim()) await choose(page, d, 'Location');
       await choose(page, d, 'Visitor type', 'Visitor');
       await d.getByLabel('Visitor name').fill(name);
       await d.getByLabel('Company', { exact: true }).fill('Harbor Freight Audit');

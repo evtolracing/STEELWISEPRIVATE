@@ -31,7 +31,7 @@ function VisitLog({ locationId }) {
       </Stack>
       <Loading on={loading} /><ErrorLine error={error} />
       <Table size="small">
-        <TableHead><TableRow><TableCell>Badge</TableCell><TableCell>Name</TableCell><TableCell>Company</TableCell><TableCell>Type</TableCell><TableCell>Host</TableCell><TableCell>Branch</TableCell><TableCell>In</TableCell><TableCell>Out</TableCell><TableCell align="right">Hours</TableCell></TableRow></TableHead>
+        <TableHead><TableRow><TableCell>Badge</TableCell><TableCell>Name</TableCell><TableCell>Company</TableCell><TableCell>Type</TableCell><TableCell>Host</TableCell><TableCell>Location</TableCell><TableCell>In</TableCell><TableCell>Out</TableCell><TableCell align="right">Hours</TableCell></TableRow></TableHead>
         <TableBody>
           {data && data.length === 0 && <EmptyRow cols={9}>No visits in this range.</EmptyRow>}
           {(data || []).map((v) => (
@@ -77,8 +77,8 @@ export default function ActiveVisitorsDashboard() {
     <Box sx={{ p: 3 }}>
       <PageHeader title="Visitors and Contractors on Site" subtitle="Who is in the building right now, and who is expected"
         actions={<>
-          <SearchableTextField size="small" label="Branch" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
-            <MenuItem value="">All my branches</MenuItem>
+          <SearchableTextField size="small" label="Location" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
+            <MenuItem value="">All my locations</MenuItem>
             {(locations.data || []).map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
           </SearchableTextField>
           <Button startIcon={<Refresh />} onClick={reload}>Refresh</Button>
@@ -105,7 +105,7 @@ export default function ActiveVisitorsDashboard() {
           {tab === 'now' && (
             <TableContainer>
               <Table size="small">
-                <TableHead><TableRow><TableCell>Badge</TableCell><TableCell>Name</TableCell><TableCell>Company</TableCell><TableCell>Type</TableCell><TableCell>Host</TableCell><TableCell>Purpose</TableCell><TableCell>Branch</TableCell><TableCell>Since</TableCell><TableCell align="right" /></TableRow></TableHead>
+                <TableHead><TableRow><TableCell>Badge</TableCell><TableCell>Name</TableCell><TableCell>Company</TableCell><TableCell>Type</TableCell><TableCell>Host</TableCell><TableCell>Purpose</TableCell><TableCell>Location</TableCell><TableCell>Since</TableCell><TableCell align="right" /></TableRow></TableHead>
                 <TableBody>
                   {data.onSite.length === 0 && <EmptyRow cols={9}>Nobody is signed in.</EmptyRow>}
                   {data.onSite.map((v) => (

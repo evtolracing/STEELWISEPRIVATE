@@ -70,7 +70,7 @@ export async function loadBaseline({ locationId = null, horizonDays = 30, now = 
   if (!HORIZONS.includes(Number(horizonDays))) throw new SimulationError(400, `The horizon is one of: ${HORIZONS.join(', ')} days`);
   const since = new Date(now.getTime() - DEMAND_DAYS * DAY);
   const location = locationId ? await db.location.findUnique({ where: { id: String(locationId) }, select: { id: true, code: true, name: true } }) : null;
-  if (locationId && !location) throw new SimulationError(404, 'That branch is not on file');
+  if (locationId && !location) throw new SimulationError(404, 'That location is not on file');
   const at = location?.id || null;
   const orderAt = at ? { locationId: at } : {};
 
@@ -342,7 +342,7 @@ function scenarioFields(body, { partial = false } = {}) {
 async function checkLocation(locationId) {
   if (!locationId) return;
   const found = await requireDb().location.findUnique({ where: { id: locationId }, select: { id: true } });
-  if (!found) throw new SimulationError(400, 'That branch is not on file');
+  if (!found) throw new SimulationError(400, 'That location is not on file');
 }
 
 export async function createScenario(userId, body = {}) {

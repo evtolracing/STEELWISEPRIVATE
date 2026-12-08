@@ -128,14 +128,14 @@ export function SupplyPosition() {
     <Paper>
       {loading && <LinearProgress />}
       <Stack direction="row" spacing={2} alignItems="center" sx={{ p: 2 }}>
-        <TextField size="small" label="Branch or grade" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <TextField size="small" label="Location or grade" value={filter} onChange={(e) => setFilter(e.target.value)} />
         <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>{note}</Typography>
       </Stack>
       {error && <Alert severity="error" sx={{ m: 2 }}>{error}</Alert>}
       <TableContainer>
         <Table size="small" aria-label="Supply position">
           <TableHead><TableRow>
-            <TableCell>Branch</TableCell><TableCell>Grade</TableCell><TableCell align="right">On hand lb</TableCell><TableCell align="right">Free</TableCell><TableCell align="right">Reserved</TableCell>
+            <TableCell>Location</TableCell><TableCell>Grade</TableCell><TableCell align="right">On hand lb</TableCell><TableCell align="right">Free</TableCell><TableCell align="right">Reserved</TableCell>
             <TableCell align="right">On hold</TableCell><TableCell align="right">Sent, in transit</TableCell><TableCell align="right">On order</TableCell><TableCell align="right">Coming by transfer</TableCell>
             <TableCell align="right">Open sales not reserved</TableCell><TableCell align="right">Projected free</TableCell>
           </TableRow></TableHead>
@@ -224,7 +224,7 @@ export default function PurchaseOrdersPage() {
       <Dialog open={Boolean(open)} onClose={() => setOpen(null)} maxWidth="md" fullWidth>
         <DialogTitle>Purchase order {open?.orderNumber}: {open?.seller?.name}</DialogTitle>
         <DialogContent>
-          <Typography variant="body2" sx={{ mb: 1 }}>{LABEL[open?.status] || open?.status}. For {open?.location?.name || open?.location?.code || 'no branch'}. Total {money(open?.totalAmount)}.</Typography>
+          <Typography variant="body2" sx={{ mb: 1 }}>{LABEL[open?.status] || open?.status}. For {open?.location?.name || open?.location?.code || 'no location'}. Total {money(open?.totalAmount)}.</Typography>
           <Table size="small" aria-label="Purchase order lines">
             <TableHead><TableRow><TableCell>#</TableCell><TableCell>Material</TableCell><TableCell align="right">Ordered</TableCell><TableCell align="right">Received</TableCell><TableCell>Items received</TableCell></TableRow></TableHead>
             <TableBody>

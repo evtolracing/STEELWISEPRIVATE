@@ -329,7 +329,7 @@ export async function generate({ base, seed = 20261130, log = console.log }) {
         const carrier = own ? null : R.pick(carriers);
         const weight = money(group.reduce((s, j) => s + j.line.qty, 0));
         const sh = (await A.post(who(b, 'shipping'), '/api/shipments', {
-          orderId: o.id, fromLocationId: locs[b].id, ...(carrier ? { carrierId: carrier.id, carrierName: carrier.name } : { carrierName: 'Branch truck', truckNumber: R.pick(TRUCKS[b]), driverName: R.pick(DRIVERS[b]) }),
+          orderId: o.id, fromLocationId: locs[b].id, ...(carrier ? { carrierId: carrier.id, carrierName: carrier.name } : { carrierName: 'Location truck', truckNumber: R.pick(TRUCKS[b]), driverName: R.pick(DRIVERS[b]) }),
           scheduledDate: new Date(Date.now() + d.toDispatch * 3_600_000).toISOString(), totalWeightLb: weight, notes: cust.window ? `Receiving ${cust.window}` : undefined,
           items: group.map((j) => ({ orderLineId: j.lineId, qtyShipped: j.line.qty, weightLb: j.line.qty })),
         })).body;
@@ -513,7 +513,7 @@ export async function generate({ base, seed = 20261130, log = console.log }) {
     { reason: 'Cut 1/4" short of the print', disposition: 'SCRAP', share: 0.25, notes: 'Customer measured 47-3/4". Recut and reship on a new order.' },
     { reason: 'Wrong grade pulled for one bundle', disposition: 'RESTOCK', share: 0.5, notes: 'Tags read correctly; material goes back to stock.' },
     { reason: 'Surface rust on arrival', disposition: 'SCRAP', share: 0.2, notes: 'Photos on file. Credit for the affected pieces.' },
-    { reason: 'Customer ordered too many pieces', disposition: 'RESTOCK', share: 0.3, notes: '15% restocking fee waived by the branch manager.' },
+    { reason: 'Customer ordered too many pieces', disposition: 'RESTOCK', share: 0.3, notes: '15% restocking fee waived by the location manager.' },
     { reason: 'Damaged in transit, bent corners', disposition: 'SCRAP', share: 0.15, notes: 'Noted on the bill of lading at delivery.', open: true },
   ];
   let n = 0;
@@ -530,7 +530,7 @@ export async function generate({ base, seed = 20261130, log = console.log }) {
       n += 1;
     }
   }
-  // The last two weeks: one order standing at every stage of the flow, at every branch in turn.
+  // The last two weeks: one order standing at every stage of the flow, at every location in turn.
   const recent = [
     ['entered', 2], ['creditHold', 3], ['released', 2], ['allocated', 4], ['scheduled', 5], ['inProcess', 5], ['waitingQc', 2], ['packaging', 3], ['staged', 4], ['shipPlanned', 3], ['inTransit', 4],
   ];

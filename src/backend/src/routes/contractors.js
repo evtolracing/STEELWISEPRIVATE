@@ -46,12 +46,12 @@ function branchIds(req) {
 }
 function mustSeeBranch(req, locationId) {
   const ids = branchIds(req);
-  if (ids && !ids.includes(locationId)) refuse(403, 'That branch is not one of yours.');
+  if (ids && !ids.includes(locationId)) refuse(403, 'That location is not one of yours.');
 }
 const day = (d) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
 
 // ── Look-ups ───────────────────────────────────────────────────────────────────────────────────
-router.get('/locations', h('list branches', async (req, res) => {
+router.get('/locations', h('list locations', async (req, res) => {
   const ids = branchIds(req);
   const rows = await prisma.location.findMany({ where: { isActive: true, ...(ids && { id: { in: ids } }) }, select: { id: true, code: true, name: true, isBranch: true }, orderBy: { name: 'asc' } });
   const branches = rows.filter((l) => l.isBranch);
@@ -323,7 +323,7 @@ router.post('/sign-ins', h('check a visitor in', async (req, res) => {
     invite = await prisma.contractorInvitation.findUnique({ where: { id: data.invitationId } });
     if (!invite) refuse(404, 'Visit not found');
     if (invite.status !== 'PENDING') refuse(409, `This visit is already ${invite.status.toLowerCase().replace('_', ' ')}.`);
-    if (invite.locationId !== data.locationId) refuse(409, 'This visit is announced for another branch.');
+    if (invite.locationId !== data.locationId) refuse(409, 'This visit is announced for another location.');
   }
   const workerId = data.workerId || invite?.workerId || null;
   let worker = null;

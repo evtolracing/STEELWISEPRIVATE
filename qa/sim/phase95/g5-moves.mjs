@@ -199,7 +199,7 @@ export default async function moves(ctx, state) {
     const entry = (await posted('INVOICE_ISSUED', 'Invoice', state.l2Sale.invoice.id)).entry;
     ok('the first branch\'s manager cannot open the second branch\'s entry', (await bm1.get(`/api/ledger/entries/${entry.id}`)).status === 404);
     ok('its own manager can', (await bm2.get(`/api/ledger/entries/${entry.id}`)).status === 200);
-    ok('a branch trial balance says it is limited and need not balance', /Limited to lines of your branches/.test((await bm1.get('/api/ledger/reports/trial-balance')).body.note || ''));
+    ok('a location trial balance says it is limited and need not balance', /Limited to lines of your locations/.test((await bm1.get('/api/ledger/reports/trial-balance')).body.note || ''));
     void buyer;
   });
 

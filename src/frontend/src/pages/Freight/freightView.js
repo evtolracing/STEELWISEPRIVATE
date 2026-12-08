@@ -22,7 +22,7 @@ export function routeLine(shipment) {
   const from = [shipment.fromLocation?.code, shipment.fromLocation?.name].filter(Boolean).join(' ')
   const buyer = shipment.order?.buyer
   const to = [buyer?.city, buyer?.state].filter(Boolean).join(', ')
-  return [from || 'No branch on file', to || 'no delivery town on file'].join(' to ')
+  return [from || 'No location on file', to || 'no delivery town on file'].join(' to ')
 }
 
 /** The board: each open shipment under its status, and deliveries of the last seven days. */

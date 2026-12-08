@@ -27,7 +27,7 @@ const manualOperations = [
         { type: 'text', value: 'Until the books are started the Overview says they are not running and lists what is still needed under "Before the books can start". Business carries on exactly as before while the books are off.' },
         { type: 'table', headers: ['Tab', 'What it shows', 'Who sees it'], rows: [
           ['Overview', 'Whether the books are running, and the last check of the books beside the business records', 'Everyone with Finance'],
-          ['Trial balance', 'Every account with its debits, credits and balance', 'Everyone with Finance (a branch sees its own branch)'],
+          ['Trial balance', 'Every account with its debits, credits and balance', 'Everyone with Finance (a location sees its own location)'],
           ['Reports', 'Income statement and balance sheet (company finance roles), revenue, gross margin on material, what customers owe, sales tax, inventory value, scrap, monthly statement', 'Everyone with Finance'],
           ['Journal', 'Every entry, with the record it came from', 'Everyone with Finance'],
           ['Not posted', 'Business events that could not post, each with its reason', 'Company finance roles'],
@@ -104,7 +104,7 @@ const manualOperations = [
       { id: 'trouble', title: 'Troubleshooting', blocks: [
         { type: 'troubleshoot', items: [
           { problem: 'The Overview says the books are not running', solution: 'That is the normal state until the owner or CFO starts them. Read "Before the books can start" for what is missing.' },
-          { problem: 'A branch trial balance does not balance', solution: 'It need not: the other side of an entry can sit at another branch. The company trial balance always balances.' },
+          { problem: 'A location trial balance does not balance', solution: 'It need not: the other side of an entry can sit at another location. The company trial balance always balances.' },
           { problem: 'I cannot post the entry I wrote', solution: 'By design. A second finance person posts it.' },
           { problem: 'An invoice is missing from the journal', solution: 'Look on "Not posted". If it is not there either, press "Find records with no entry and post them".' },
           { problem: 'Gross margin looks too high', solution: 'The report is gross margin on material only. Labor, machine time, freight cost and overhead are not in it.' },
@@ -115,7 +115,7 @@ const manualOperations = [
   {
     moduleId: 'purchasing',
     title: 'Purchasing',
-    shortDescription: 'Purchase orders to suppliers, what has arrived against them, and the supply position by branch and grade.',
+    shortDescription: 'Purchase orders to suppliers, what has arrived against them, and the supply position by location and grade.',
     icon: 'CallReceived',
     roles: ['PURCHASING', 'BUYER', ...STOCK],
     divisions: ALL,
@@ -150,8 +150,8 @@ const manualOperations = [
           ['On hold', 'Held by quality or waiting for a certificate'],
           ['Free', 'On hand less reserved and held'],
           ['On order', 'On open purchase orders and not yet received'],
-          ['Coming by transfer', 'On its way from another branch'],
-          ['Sent, in transit', 'Sent to another branch and not yet received there'],
+          ['Coming by transfer', 'On its way from another location'],
+          ['Sent, in transit', 'Sent to another location and not yet received there'],
           ['Open sales not reserved', 'Ordered by customers with no stock set aside yet'],
           ['Projected free', 'Free plus what is coming, less open sales not reserved'],
         ] },
@@ -161,21 +161,21 @@ const manualOperations = [
   },
   {
     moduleId: 'transfers',
-    title: 'Transfers Between Branches',
-    shortDescription: 'Send stock to another branch and receive it there, with shortages and damage recorded at receipt.',
+    title: 'Transfers Between Locations',
+    shortDescription: 'Send stock to another location and receive it there, with shortages and damage recorded at receipt.',
     icon: 'LocalShipping',
     roles: STOCK,
     divisions: ALL,
     routes: ['/transfers'],
     sections: [
       { id: 'how', title: 'How a Transfer Works', blocks: [
-        { type: 'text', value: 'Stock moves from one branch to another only by a transfer. The sending branch sends it; the receiving branch receives it. Between the two it is in transit: it belongs to neither branch\'s free stock and can be sold by neither.' },
+        { type: 'text', value: 'Stock moves from one location to another only by a transfer. The sending location sends it; the receiving location receives it. Between the two it is in transit: it belongs to neither location\'s free stock and can be sold by neither.' },
         { type: 'steps', items: [
-          'Sending branch: open the stock item and send it to the other branch from its page.',
-          'Receiving branch: open Transfers, choose "Coming in", open the transfer and press "Receive".',
+          'Sending location: open the stock item and send it to the other location from its page.',
+          'Receiving location: open Transfers, choose "Coming in", open the transfer and press "Receive".',
           'For each item say what was found at receipt: all of it, less than was sent, or damaged.',
         ] },
-        { type: 'text', value: 'Only the sending branch can send and only the receiving branch can receive. The tabs "Coming in", "Sent by my branch" and "All I can see" choose which transfers are listed.' },
+        { type: 'text', value: 'Only the sending location can send and only the receiving location can receive. The tabs "Coming in", "Sent by my location" and "All I can see" choose which transfers are listed.' },
       ] },
       { id: 'short', title: 'When Less Arrives Than Was Sent', blocks: [
         { type: 'text', value: 'A shortage found at receipt stays on the transfer as a difference until someone decides it.' },
@@ -183,7 +183,7 @@ const manualOperations = [
           '"It turned up: keep the full quantity" when the material is found.',
           '"It is really missing: take it off the books" when it is lost. This reduces stock and is recorded under your name.',
         ] },
-        { type: 'warning', value: 'Do not correct a transfer shortage with a stock adjustment. Decide it on the transfer, so that both branches and the books agree.' },
+        { type: 'warning', value: 'Do not correct a transfer shortage with a stock adjustment. Decide it on the transfer, so that both locations and the books agree.' },
       ] },
     ],
   },
@@ -208,7 +208,7 @@ const manualOperations = [
           'A work order opened from a job ("Create work order" on the job) belongs to that job and makes no other.',
         ] },
         { type: 'text', value: 'The work order names its job at the top and in the list, and the job shows the work order under what it used, made and scrapped. The work order still has its own Release, Start and Complete, because completing it is what changes stock.' },
-        { type: 'text', value: 'On the boards: the job\'s card on the Order Board and the Production Workflow board names its work order and the stock item it cuts, and both boards can be searched by the work order number. Stock work with no order is shown at the branch that holds the stock, so it stays on the board when a branch is picked.' },
+        { type: 'text', value: 'On the boards: the job\'s card on the Order Board and the Production Workflow board names its work order and the stock item it cuts, and both boards can be searched by the work order number. Stock work with no order is shown at the location that holds the stock, so it stays on the board when a location is picked.' },
         { type: 'tip', value: 'A work order opened before work orders had jobs has none, so it is on no board. The Work Orders page says how many there are and has a button, Put them on the boards, that gives each one its job. Finished and cancelled work orders are left as they are.' },
         { type: 'warning', value: 'Cancelling a work order also cancels the job it made, as long as nobody has started the job and no other work order is cutting for it. A job that came from an order is left alone.' },
       ] },
@@ -292,7 +292,7 @@ const manualOperations = [
         { type: 'warning', value: 'A sale in a state with no rate on file charges no tax, and the sale screen says so. Rates are by state only: counties and cities are not on record. Ask your accountant which rates apply before the first live sale.' },
       ] },
       { id: 'staff', title: 'Shop-Floor Staff', blocks: [
-        { type: 'text', value: 'Staff lists operators with their home branch, home work center, skill level and certifications, and their shifts. It is the list the shop-floor screens choose an operator from. It is not the list of people who can sign in: logins are under Admin, Users.' },
+        { type: 'text', value: 'Staff lists operators with their home location, home work center, skill level and certifications, and their shifts. It is the list the shop-floor screens choose an operator from. It is not the list of people who can sign in: logins are under Admin, Users.' },
       ] },
     ],
   },
@@ -373,7 +373,7 @@ const manualOperations = [
         { type: 'troubleshoot', items: [
           { problem: '"Busy, try again" or "try again in a moment"', solution: 'The system was doing the same kind of work for someone else, or the database was briefly unavailable. Nothing was half saved. Press the button again.' },
           { problem: '"Still being processed"', solution: 'Your first press is still running. Wait a few seconds and look at the record before pressing again.' },
-          { problem: '"That record belongs to another branch" or the record is "not found"', solution: 'You are signed in to a different branch from the record. Staff see and change only their own branch. Ask that branch or a manager who sees all branches.' },
+          { problem: '"That record belongs to another location" or the record is "not found"', solution: 'You are signed in to a different location from the record. Staff see and change only their own location. Ask that location or a manager who sees all locations.' },
           { problem: '"You do not have permission"', solution: 'Your role does not include that step. Ask your manager; do not borrow a login.' },
           { problem: '"This was changed by someone else"', solution: 'Another person saved the record after you opened it. Reload, check their change, and make yours again.' },
           { problem: 'You are sent back to the sign-in page', solution: 'Your session ended, or your login was switched off. Sign in again. If it is refused, ask an administrator.' },
@@ -392,12 +392,12 @@ const manualOperations = [
         { type: 'tip', value: 'If you are not sure whether something saved, open the record and look before doing it again.' },
       ] },
       { id: 'report', title: 'Reporting a Problem', blocks: [
-        { type: 'text', value: 'Tell your branch manager or administrator. Give them enough to find it:' },
+        { type: 'text', value: 'Tell your location manager or administrator. Give them enough to find it:' },
         { type: 'bullets', items: [
           'The screen you were on and what you pressed.',
           'The order, shipment, invoice or stock item number.',
           'The exact words of the message, and the reference if one was shown.',
-          'The time, and your branch.',
+          'The time, and your location.',
         ] },
         { type: 'warning', value: 'Never work around a refusal by using another person\'s login, by changing a quantity to make a figure fit, or by entering the same thing a second time under a new number. A refusal is the system protecting stock or money: report it.' },
       ] },

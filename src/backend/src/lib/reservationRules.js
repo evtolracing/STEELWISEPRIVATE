@@ -19,7 +19,7 @@ const EPS = 1e-6;
 const fail = (code, error, status = 409) => ({ status, code, error });
 
 export function reservationProblem({ line, order, coil, inventory, houseOrgIds = [] }) {
-  if (inventory?.status === 'IN_TRANSIT') return fail('IN_TRANSIT', `Stock item ${coil.coilNumber} is on its way to another branch. Reserve it after the receiving branch has received it.`);
+  if (inventory?.status === 'IN_TRANSIT') return fail('IN_TRANSIT', `Stock item ${coil.coilNumber} is on its way to another location. Reserve it after the receiving location has received it.`);
   if (unitKey(line.unit) !== unitKey(inventory?.unit)) {
     return fail('UNIT_MISMATCH', `Line ${line.lineNumber} is counted in ${line.unit} and stock item ${coil.coilNumber} in ${inventory?.unit}. Reserve stock counted in the line's unit.`);
   }

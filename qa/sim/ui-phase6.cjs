@@ -66,15 +66,15 @@ const PASSWORD = 'qa-password-1';
     const item = await receive(boss, L1);
     const page = await open(`/units/${item.id}`);
     await page.getByRole('button', { name: 'Move' }).click();
-    await page.getByText('Send to another branch').first().waitFor({ timeout: 8000 }).catch(() => {});
+    await page.getByText('Send to another location').first().waitFor({ timeout: 8000 }).catch(() => {});
     const dialog = page.getByRole('dialog');
     await dialog.locator('[role="combobox"]').first().click();
     await page.getByRole('option').filter({ hasText: L2.code }).first().click();
     await dialog.getByRole('button', { name: 'Send item' }).click();
-    await page.getByText('This item is on its way to another branch').first().waitFor({ timeout: 10000 }).catch(() => {});
+    await page.getByText('This item is on its way to another location').first().waitFor({ timeout: 10000 }).catch(() => {});
     const inv = (await call(boss, 'GET', `/api/coils/${item.id}`)).body?.inventory;
     check('stock item: sending it from its page puts it in transit', inv?.status === 'IN_TRANSIT' && Number(inv?.qtyInTransit) === 1500, JSON.stringify(inv));
-    check('stock item: the page says it is in transit and Move is switched off', /on its way to another branch/.test(await body(page)) && (await page.getByRole('button', { name: 'Move' }).isDisabled()), (await body(page)).slice(0, 300));
+    check('stock item: the page says it is in transit and Move is switched off', /on its way to another location/.test(await body(page)) && (await page.getByRole('button', { name: 'Move' }).isDisabled()), (await body(page)).slice(0, 300));
     check('stock item: no script errors', page.errors.length === 0, page.errors.join(' | '));
     await page.close();
   }

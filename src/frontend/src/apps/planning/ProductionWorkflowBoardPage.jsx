@@ -81,7 +81,7 @@ function ProductionWorkflowBoardPage() {
   const openJob = allJobs.find((j) => j.id === openId) || null;
   const canArrange = Boolean(data?.canArrange && data?.mayArrange && !search.trim());
   const whyNoArrange = !data?.canArrange ? 'The cards cannot be arranged yet: the database update for it has not been run.'
-    : !data?.mayArrange ? 'A work center lead, production manager, scheduler, branch manager or administrator can arrange the board.'
+    : !data?.mayArrange ? 'A work center lead, production manager, scheduler, location manager or administrator can arrange the board.'
       : search.trim() ? 'Clear the search to arrange the cards.' : '';
 
   // Fresh figures from the server replace the order shown while it was saving.
@@ -194,7 +194,7 @@ function ProductionWorkflowBoardPage() {
       </Stack>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>The jobs could not be loaded, so none are shown. {error}</Alert>}
-      {data?.limited && <Alert severity="info" sx={{ mb: 2 }}>Only the first 5,000 open jobs are shown. Pick a branch to see all of one branch.</Alert>}
+      {data?.limited && <Alert severity="info" sx={{ mb: 2 }}>Only the first 5,000 open jobs are shown. Pick a location to see all of one location.</Alert>}
       {data && whyNoArrange && !search.trim() && <Alert severity="info" sx={{ mb: 2 }} data-testid="board-no-arrange">{whyNoArrange}</Alert>}
       {loading && !data && (
         <Box display="flex" justifyContent="center" alignItems="center" minHeight="300px"><CircularProgress /></Box>

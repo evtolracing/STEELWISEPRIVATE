@@ -34,16 +34,16 @@ export function userChangeDenial(actor, target, change = {}) {
   const inMine = (id) => id === null || id === undefined || mine.includes(id);
   if (target) {
     if (target.id === actor.id && (change.role !== undefined || change.homeLocationId !== undefined || change.locationIds !== undefined || change.roleIds !== undefined)) {
-      return 'You cannot change your own role or branches.';
+      return 'You cannot change your own role or locations.';
     }
-    if (ABOVE_BRANCH.has(target.role) && target.id !== actor.id) return 'You can manage only the staff of your own branches.';
+    if (ABOVE_BRANCH.has(target.role) && target.id !== actor.id) return 'You can manage only the staff of your own locations.';
     const theirs = branchesOf({ ...target, role: 'CSR' }) || [];
-    if (!theirs.length || !theirs.every((b) => mine.includes(b))) return 'You can manage only the staff of your own branches.';
+    if (!theirs.length || !theirs.every((b) => mine.includes(b))) return 'You can manage only the staff of your own locations.';
   }
-  if (change.role !== undefined && ABOVE_BRANCH.has(change.role)) return 'A branch manager cannot grant that role.';
-  if (change.roleIds !== undefined && change.roleIds.length) return 'A branch manager cannot grant extra roles.';
-  if (!target && !change.homeLocationId) return 'Choose a home branch for the new login.';
-  if (!inMine(change.homeLocationId) || (change.locationIds || []).some((b) => !mine.includes(b))) return 'You can assign only your own branches.';
+  if (change.role !== undefined && ABOVE_BRANCH.has(change.role)) return 'A location manager cannot grant that role.';
+  if (change.roleIds !== undefined && change.roleIds.length) return 'A location manager cannot grant extra roles.';
+  if (!target && !change.homeLocationId) return 'Choose a home location for the new login.';
+  if (!inMine(change.homeLocationId) || (change.locationIds || []).some((b) => !mine.includes(b))) return 'You can assign only your own locations.';
   return null;
 }
 

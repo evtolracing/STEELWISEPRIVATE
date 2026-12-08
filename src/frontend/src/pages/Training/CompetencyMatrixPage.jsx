@@ -80,8 +80,8 @@ export default function CompetencyMatrixPage() {
             <ToggleButton value="courses">Safety courses</ToggleButton>
             <ToggleButton value="skills">Machine skills</ToggleButton>
           </ToggleButtonGroup>
-          <SearchableTextField size="small" label="Branch" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
-            <MenuItem value="">All branches</MenuItem>
+          <SearchableTextField size="small" label="Location" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
+            <MenuItem value="">All locations</MenuItem>
             {(data?.locations || []).map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
           </SearchableTextField>
           {view === 'courses' && (
@@ -114,7 +114,7 @@ export default function CompetencyMatrixPage() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {rows.length === 0 && <EmptyRow cols={cols.length + 2}>{data.rows.length ? 'Nobody has a gap.' : 'No operators on file for this branch. Operators are added under Admin, Staff.'}</EmptyRow>}
+              {rows.length === 0 && <EmptyRow cols={cols.length + 2}>{data.rows.length ? 'Nobody has a gap.' : 'No operators on file for this location. Operators are added under Admin, Staff.'}</EmptyRow>}
               {rows.map((r) => (
                 <TableRow key={r.operatorId} hover>
                   <TableCell>

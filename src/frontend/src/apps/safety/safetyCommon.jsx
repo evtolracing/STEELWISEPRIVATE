@@ -29,7 +29,7 @@ let lookupCache = null
 export function useLookups() {
   const [data, setData] = useState(lookupCache)
   const [error, setError] = useState(null)
-  const reload = useCallback(() => safetyApi.get('/lookups').then((d) => { lookupCache = d; setData(d) }).catch((e) => setError(errorText(e, 'Could not load the branches and people'))), [])
+  const reload = useCallback(() => safetyApi.get('/lookups').then((d) => { lookupCache = d; setData(d) }).catch((e) => setError(errorText(e, 'Could not load the locations and people'))), [])
   useEffect(() => { if (!lookupCache) reload() }, [reload])
   return { lookups: data, lookupError: error, reloadLookups: reload }
 }
@@ -118,7 +118,7 @@ export function Notice({ error, notice, onClose }) {
 }
 
 // ── Fields ──────────────────────────────────────────────────────────────────────────────────────
-export function BranchField({ lookups, value, onChange, label: l = 'Branch', allowAll, allLabel = 'All my branches', ...rest }) {
+export function BranchField({ lookups, value, onChange, label: l = 'Location', allowAll, allLabel = 'All my locations', ...rest }) {
   return (
     <SearchableTextField size="small" label={l} value={value || ''} onChange={(e) => onChange(e.target.value)} {...rest}>
       {allowAll && <MenuItem value="">{allLabel}</MenuItem>}
@@ -222,7 +222,7 @@ export function CapaDialog({ open, title = 'New corrective action', lookups, def
             <EnumField label="Kind" options={[['CORRECTIVE', 'Corrective'], ['PREVENTIVE', 'Preventive']]} value={f.type} onChange={set('type')} sx={{ minWidth: 140 }} />
           </Stack>
           <PersonField lookups={lookups} label="Owner" value={f.assignedToId} onChange={set('assignedToId')} branchId={branchId} required />
-          {showBranch && <BranchField lookups={lookups} label="Branch" value={f.locationId} onChange={set('locationId')} allowAll allLabel="Company-wide" />}
+          {showBranch && <BranchField lookups={lookups} label="Location" value={f.locationId} onChange={set('locationId')} allowAll allLabel="Company-wide" />}
           {showBranch && (
             <EnumField label="Raised from" options={[['MANAGEMENT_REVIEW', 'Management review'], ['AUDIT', 'Audit'], ['REGULATORY', 'Regulatory'], ['OTHER', 'Other']]} value={f.sourceType || 'MANAGEMENT_REVIEW'} onChange={set('sourceType')} />
           )}

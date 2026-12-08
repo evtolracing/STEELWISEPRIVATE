@@ -19,8 +19,22 @@ import db from '../lib/db.js';
 import { BUSY_DATABASE } from './safeErrors.js';
 
 let prisma = db;
+let saveWaitMs = 150;
 /** For tests: the keys are kept in the given store instead of the database (null puts the database back). */
-export const useKeyStore = (store) => { prisma = store || db; };
+export const useKeyStore = (store, { saveWait } = {}) => { prisma = store || db; saveWaitMs = store && saveWait !== undefined ? saveWait : 150; };
+
+// The work is done and its answer must be kept, or the caller's retry runs the work a second time once the
+// claim runs out. A save that fails (a dropped database connection, most often) is tried again a few times,
+// waiting a little longer each time, before it is given up (D-059: one payment was taken twice this way).
+const SAVE_TRIES = 5;
+async function keep(save) {
+  for (let attempt = 1; ; attempt++) {
+    try { return await save(); } catch (error) {
+      if (attempt >= SAVE_TRIES) throw error;
+      await new Promise((r) => setTimeout(r, saveWaitMs * 2 ** (attempt - 1)));
+    }
+  }
+}
 
 const CHANGING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const STALE_MS = 60_000; // a claim older than this with no answer was abandoned (the instance died)
@@ -78,9 +92,10 @@ export async function requestKeys(req, res, next) {
     if (settled) return send(body);
     settled = true;
     const ok = res.statusCode >= 200 && res.statusCode < 300;
-    const save = ok
-      ? prisma.requestKey.update({ where: { id: row.id }, data: { status: 'DONE', responseStatus: res.statusCode, responseBody: body ?? null } })
-      : prisma.requestKey.deleteMany({ where: { id: row.id } });
+    const status = res.statusCode;
+    const save = keep(() => (ok
+      ? prisma.requestKey.update({ where: { id: row.id }, data: { status: 'DONE', responseStatus: status, responseBody: body ?? null } })
+      : prisma.requestKey.deleteMany({ where: { id: row.id } })));
     save.catch((error) => console.error(`[requestKeys] ${req.id || '-'} could not save the answer: ${error?.message}`)).finally(() => send(body));
     return res;
   };

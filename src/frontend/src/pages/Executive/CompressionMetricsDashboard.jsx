@@ -264,9 +264,9 @@ const CompressionMetricsDashboard = () => {
         <Box sx={{ display: 'flex', gap: 2, mt: 2, flexWrap: 'wrap', alignItems: 'center' }}>
           <FilterList color="action" />
           <FormControl size="small" sx={{ minWidth: 130 }}>
-            <InputLabel>Branch</InputLabel>
-            <SearchableSelect value={branchId} label="Branch" onChange={e => setBranchId(e.target.value)}>
-              <MenuItem value="">All Branches</MenuItem>
+            <InputLabel>Location</InputLabel>
+            <SearchableSelect value={branchId} label="Location" onChange={e => setBranchId(e.target.value)}>
+              <MenuItem value="">All Locations</MenuItem>
               {filterOptions.branches.map(b => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
             </SearchableSelect>
           </FormControl>
@@ -498,13 +498,13 @@ const CompressionMetricsDashboard = () => {
           <Paper sx={{ p: 2, height: '100%' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <LocationOn color="action" />
-              <Typography variant="subtitle1" fontWeight={700}>Branch Comparison</Typography>
+              <Typography variant="subtitle1" fontWeight={700}>Location Comparison</Typography>
             </Box>
             <TableContainer>
               <Table size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 700 }}>Branch</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>Location</TableCell>
                     <TableCell align="center" sx={{ fontWeight: 700 }}>#</TableCell>
                     {Object.values(METRIC_STAGE).map(stage => (
                       <TableCell key={stage} align="center" sx={{ fontWeight: 700, fontSize: '0.7rem' }}>
@@ -646,7 +646,7 @@ const CompressionMetricsDashboard = () => {
                     <TableCell sx={{ fontWeight: 700 }}>Stage</TableCell>
                     <TableCell align="center" sx={{ fontWeight: 700 }}>Actual</TableCell>
                     <TableCell align="center" sx={{ fontWeight: 700 }}>SLA</TableCell>
-                    <TableCell sx={{ fontWeight: 700 }}>Branch</TableCell>
+                    <TableCell sx={{ fontWeight: 700 }}>Location</TableCell>
                     <TableCell sx={{ fontWeight: 700 }}>CSR</TableCell>
                     <TableCell sx={{ fontWeight: 700 }}>Date</TableCell>
                   </TableRow>

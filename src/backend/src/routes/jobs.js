@@ -16,6 +16,7 @@ import { placeStartedJob } from '../lib/dispatchRun.js';
 import { planChange, mayChangePlan, hasWork, PLAN_CHANGED, PLAN_OPEN_JOB_STATUSES } from '../lib/planChange.js';
 import { arrangeRows, boardOrderError, positionsFor } from '../lib/boardOrder.js';
 import { workOrderLines, jobFacility, productionRow, filterRows, unplacedRows, stageCounts, machineCounts, bookedMachineId, planLights, STAGES, CLOSED as PRODUCTION_CLOSED } from '../lib/productionView.js';
+import { jobCustomerName } from '../lib/jobCustomer.js';
 
 const router = Router();
 const STALE = 'This job was changed by someone else a moment ago. Reload it and try again.';
@@ -102,7 +103,7 @@ async function editJob(req, res) {
       // A job with steps planned at one branch is not moved to a work center at another.
       const plan = await prisma.dispatchJob.findUnique({ where: { jobId: job.id }, select: { locationId: true } });
       const at = await prisma.workCenter.findUnique({ where: { id: data.workCenterId }, select: { locationId: true } });
-      if (plan && at && plan.locationId !== at.locationId) return res.status(409).json({ error: 'This job has steps planned at another branch. Re-plan it there before moving it.' });
+      if (plan && at && plan.locationId !== at.locationId) return res.status(409).json({ error: 'This job has steps planned at another location. Re-plan it there before moving it.' });
     }
     // Once work has started, the job stays tied to the order it was cut for.
     const relinking = ['orderId', 'orderLineId'].some((f) => data[f] !== undefined && data[f] !== job[f]);
@@ -338,7 +339,7 @@ router.get('/overview', async (req, res) => {
 // and that are in that stage now are placed; the rules are in lib/boardOrder.js.
 router.put('/board-order', async (req, res) => {
   try {
-    if (!mayChangePlan(req.user?.role)) return res.status(403).json({ error: 'A work center lead, production manager, scheduler, branch manager or administrator can arrange the board.' });
+    if (!mayChangePlan(req.user?.role)) return res.status(403).json({ error: 'A work center lead, production manager, scheduler, location manager or administrator can arrange the board.' });
     const { stage, jobIds } = req.body || {};
     const why = boardOrderError(stage, jobIds, STAGES.map((s) => s.key));
     if (why) return res.status(400).json({ error: why });
@@ -419,7 +420,7 @@ router.get('/sla-risk', async (req, res) => {
         dueDate: job.scheduledEnd,
         hoursRemaining,
         riskLevel,
-        customerName: job.order?.buyer?.name || 'Unknown',
+        customerName: jobCustomerName(job),
         orderNumber: job.order?.orderNumber || 'N/A',
         workCenter: job.workCenter?.name || 'Unassigned',
       };
@@ -745,7 +746,7 @@ router.get('/:id/plan/change', async (req, res) => {
       machines: machines.map((m) => ({ ...m, stepsWaiting: waiting[m.id] || 0 })),
       kinds,
       mayChange: open && allowed,
-      whyNot: !open ? 'This job is through production, so its plan is closed.' : !allowed ? 'A work center lead, production manager, scheduler, branch manager or administrator can change a plan in production.' : null,
+      whyNot: !open ? 'This job is through production, so its plan is closed.' : !allowed ? 'A work center lead, production manager, scheduler, location manager or administrator can change a plan in production.' : null,
     });
   } catch (error) {
     console.error('Error reading the plan to change:', error);
@@ -757,7 +758,7 @@ router.get('/:id/plan/change', async (req, res) => {
 // with the steps still to do, in order. The rules are in lib/planChange.js.
 router.put('/:id/plan/change', async (req, res) => {
   try {
-    if (!mayChangePlan(req.user?.role)) return res.status(403).json({ error: 'A work center lead, production manager, scheduler, branch manager or administrator can change a plan in production.' });
+    if (!mayChangePlan(req.user?.role)) return res.status(403).json({ error: 'A work center lead, production manager, scheduler, location manager or administrator can change a plan in production.' });
     const { reason, steps: wanted } = req.body || {};
     const out = await prisma.$transaction(async (tx) => {
       // The job is locked for the change, so two people changing one plan take turns, and the second works from what the first left.
@@ -926,13 +927,13 @@ router.post('/:id/plan', async (req, res) => {
     };
     if (thickness != null && thickness !== '' && !(Number(thickness) > 0)) return res.status(400).json({ error: 'thickness must be more than zero' });
     if (planned?.workCenter?.locationId && locationId && locationId !== planned.workCenter.locationId) {
-      return res.status(400).json({ error: "This job is assigned to a work center at another branch. Plan it at that branch, or change the job's work center first." });
+      return res.status(400).json({ error: "This job is assigned to a work center at another location. Plan it at that location, or change the job's work center first." });
     }
     // A plan is replaced only while none of its steps has been worked: recorded time is never deleted.
     const worked = await prisma.dispatchOperation.count({ where: { dispatchJob: { jobId: id }, OR: [{ status: { in: ['IN_PROCESS', 'COMPLETE'] } }, { timeLogs: { some: {} } }] } });
     if (worked) return res.status(409).json({ error: 'Work has been recorded against this plan, so it cannot be replaced. Finish the open steps instead.' });
     const branchId = locationId || planned?.workCenter?.locationId || planned?.order?.locationId || req.user?.homeLocationId;
-    if (!branchId) return res.status(400).json({ error: 'Choose the branch this job will be worked at' });
+    if (!branchId) return res.status(400).json({ error: 'Choose the location this job will be worked at' });
     // A machine the planner picked for a step is kept: the step goes into that machine's queue. Until 2026-12-05
     // the pick was thrown away and every step waited for Run Dispatch, so a started job never reached the floor.
     const chosenIds = [...new Set(operations.map((op) => (op.workCenterId ? String(op.workCenterId) : null)).filter(Boolean))];

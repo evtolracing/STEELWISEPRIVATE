@@ -173,7 +173,7 @@ export const TOOLS = [
           params: { type: 'object', description: 'Query parameters for the address, e.g. {"search":"Acme","limit":"50"}', additionalProperties: { type: 'string' } },
           match: { type: 'string', description: 'Optional: keep only records whose text contains this (e.g. an order number, a customer name, a grade)' },
           limit: { type: 'integer', description: `How many records to show you, 1 to ${MAX_ROWS}. Default ${DEFAULT_ROWS}.` },
-          group_by: { type: 'string', description: `Optional, for lists: count ALL matching records (up to ${MAX_AGGREGATE} across pages) by this field, e.g. "buyer.name", "status", "grade", "locationName". Use it for top-N, "by customer", "by branch" and similar questions instead of counting rows yourself.` },
+          group_by: { type: 'string', description: `Optional, for lists: count ALL matching records (up to ${MAX_AGGREGATE} across pages) by this field, e.g. "buyer.name", "status", "grade", "locationName". Use it for top-N, "by customer", "by location" and similar questions instead of counting rows yourself.` },
           sum: { type: 'string', description: 'Optional, with or without group_by: add up this numeric field over ALL matching records, e.g. "totalAmount", "weightLb", "qtyOnHand".' },
           from: { type: 'string', description: 'Optional, for lists: keep records dated on or after this day (YYYY-MM-DD). Reads every page. Use for "this month", "last week" and similar.' },
           to: { type: 'string', description: 'Optional: keep records dated on or before this day (YYYY-MM-DD).' },
@@ -300,6 +300,17 @@ export function fieldsOf(record) {
     } else out.push(k);
   }
   return out.slice(0, 80);
+}
+
+/**
+ * The fields of a list of records: every field any of the first records has. One record alone is not enough,
+ * because a record with an empty link (an order with no customer) has none of that link's fields (D-060).
+ */
+export function fieldsOfAll(records, sample = 50) {
+  const seen = new Set();
+  for (const r of (records || []).slice(0, sample)) for (const f of fieldsOf(r)) seen.add(f);
+  // An empty link shows as a bare name ("buyer"); where another record has its fields, only those are offered.
+  return [...seen].filter((f) => f.includes('.') || ![...seen].some((g) => g.startsWith(`${f}.`))).slice(0, 80);
 }
 
 /** The record area a lookup belongs to, for the audit line: "/api/orders/123" → "orders". */
@@ -434,7 +445,7 @@ export async function runTool(call, { app, req }, { part = false } = {}) {
     const dateAsked = typeof args.date_field === 'string' && args.date_field.trim() ? args.date_field.trim() : null;
     const missing = rows.length ? [groupBy, sum, dateAsked].filter((f) => f && !rows.some((r) => { const v = valueAt(r, f); return v !== undefined && v !== null && v !== ''; })) : [];
     if (missing.length) {
-      return { text: JSON.stringify({ error: `No record here has the field ${missing.map((f) => `"${f}"`).join(' or ')}. Ask again with one of fieldsAvailable.`, fieldsAvailable: fieldsOf(rows[0]) }).slice(0, MAX_CHARS), area };
+      return { text: JSON.stringify({ error: `No record here has the field ${missing.map((f) => `"${f}"`).join(' or ')}. Ask again with one of fieldsAvailable.`, fieldsAvailable: fieldsOfAll(rows) }).slice(0, MAX_CHARS), area };
     }
     const needle = matchText ? matchText.toLowerCase() : null;
     if (needle) {

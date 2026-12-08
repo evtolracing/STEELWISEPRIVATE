@@ -24,7 +24,7 @@ export async function placeHold(tx, { coilId, holdType, reason, userId }) {
   const coil = await tx.coil.findUnique({ where: { id: coilId }, select: { id: true, status: true, inventory: { select: { qtyAvailable: true, status: true } } } });
   if (!coil) refuse(404, 'Stock item not found');
   if (['SHIPPED', 'CONSUMED'].includes(coil.status)) refuse(409, `This item is ${coil.status.toLowerCase()} and cannot be put on hold`);
-  if (coil.inventory?.status === 'IN_TRANSIT') refuse(409, 'This item is on its way to another branch. The receiving branch can hold it when it arrives.');
+  if (coil.inventory?.status === 'IN_TRANSIT') refuse(409, 'This item is on its way to another location. The receiving location can hold it when it arrives.');
   const claimed = await tx.coil.updateMany({ where: { id: coil.id, status: { notIn: ['HOLD', 'SHIPPED', 'CONSUMED'] } }, data: { status: 'HOLD', qcStatus: 'HOLD', holdCode: holdType } });
   if (!claimed.count) refuse(409, 'This item is already on hold');
   const available = num(coil.inventory?.qtyAvailable);
@@ -40,7 +40,7 @@ export async function releaseHold(tx, { coilId, notes, userId }) {
   await lockBalance(tx, coilId);
   const coil = await tx.coil.findUnique({ where: { id: coilId }, select: { id: true, status: true, inventory: { select: { qtyOnHold: true, status: true } } } });
   if (!coil) refuse(404, 'Stock item not found');
-  if (coil.inventory?.status === 'IN_TRANSIT') refuse(409, 'This item is on its way to another branch. Release it after it is received.');
+  if (coil.inventory?.status === 'IN_TRANSIT') refuse(409, 'This item is on its way to another location. Release it after it is received.');
   const reserved = await tx.orderLineAllocation.count({ where: { coilId: coil.id } });
   const claimed = await tx.coil.updateMany({ where: { id: coil.id, status: 'HOLD' }, data: { status: reserved ? 'ALLOCATED' : 'AVAILABLE', qcStatus: 'PASSED', holdCode: null } });
   if (!claimed.count) refuse(409, 'This item is not on hold');

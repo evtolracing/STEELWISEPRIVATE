@@ -104,8 +104,8 @@ const OUT = arg('out', 'qa/results/ui-plan-then-start.json');
     check('the branch overview has the job where its step is', ov?.jobs?.some((r) => r.id === J.planned.id && r.stage === stage), branchId);
     await page.goto(`${APP}/shopfloor`);
     await page.getByTestId('shopfloor-summary').waitFor({ timeout: 15000 }).catch(() => {});
-    if (branch && !(await page.getByLabel('Location').first().innerText().catch(() => '')).includes(branch.name)) {
-      await page.getByLabel('Location').first().click();
+    if (branch && !(await page.locator('main').getByLabel('Location', { exact: true }).first().innerText().catch(() => '')).includes(branch.name)) {
+      await page.locator('main').getByLabel('Location', { exact: true }).first().click();
       await page.getByRole('option', { name: branch.name, exact: true }).click();
       await page.waitForTimeout(1500);
     }

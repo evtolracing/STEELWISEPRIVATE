@@ -31,7 +31,7 @@ const DROPDOWNS = [
   { name: 'Receiving grade', path: '/receiving', open: async (p) => { const b = p.getByRole('button', { name: /receive/i }).first(); if (await b.count()) await b.click(); }, label: 'Grade' },
   { name: 'Receiving location', path: '/receiving', open: async (p) => { const b = p.getByRole('button', { name: /receive/i }).first(); if (await b.count()) await b.click(); }, label: 'Location' },
   { name: 'Staff location filter (Select inside a form control)', path: '/admin/staff', open: async () => {}, label: 'Location',
-    locate: (scope) => scope.locator('.MuiFormControl-root', { has: scope.locator('label', { hasText: /^Location$/ }) }).first().getByRole('combobox') },
+    locate: (scope) => scope.locator('main .MuiFormControl-root', { has: scope.locator('label', { hasText: /^Location$/ }) }).first().getByRole('combobox') },
 ];
 
 async function signIn(context) {
@@ -121,11 +121,11 @@ async function checkCustomerLookup(page) {
 // Filters that offer only the values found in the rows the screen shows. On a database with none of those rows they
 // open empty, and that is right: there is nothing to filter. Reviewed 2026-12-05 (D-050).
 const EMPTY_WHEN_NO_ROWS = {
-  '/training/matrix Branch': 'branches where operators are based',
+  '/training/matrix Location': 'locations where operators are based',
   '/maintenance/assets Type': 'kinds of the machines listed',
   '/maintenance/parts Category': 'categories of the parts listed',
-  '/freight/planner Selling branch': 'branches the listed orders were sold at',
-  '/time-tracking Location': 'branches in the time entries listed',
+  '/freight/planner Selling location': 'locations the listed orders were sold at',
+  '/time-tracking Location': 'locations in the time entries listed',
   '/time-tracking Work Center': 'machines in the time entries listed',
   '/time-tracking Operator': 'people in the time entries listed',
 };

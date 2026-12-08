@@ -116,7 +116,7 @@ export default function IncidentsPage() {
       <Paper variant="outlined">
         <Table size="small">
           <TableHead>
-            <TableRow><TableCell>Number</TableCell><TableCell>When</TableCell><TableCell>What happened</TableCell><TableCell>Kind</TableCell><TableCell>Severity</TableCell><TableCell>Branch</TableCell><TableCell>Status</TableCell><TableCell align="right">Actions</TableCell></TableRow>
+            <TableRow><TableCell>Number</TableCell><TableCell>When</TableCell><TableCell>What happened</TableCell><TableCell>Kind</TableCell><TableCell>Severity</TableCell><TableCell>Location</TableCell><TableCell>Status</TableCell><TableCell align="right">Actions</TableCell></TableRow>
           </TableHead>
           <TableBody>
             {(rows || []).map((i) => (

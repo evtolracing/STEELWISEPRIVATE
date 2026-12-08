@@ -434,7 +434,7 @@ export function TransfersWidget({ title = 'Transfers', data, loading, error, onR
       <Card sx={{ height: '100%' }}>
         <CardHeader title={title} titleTypographyProps={{ variant: 'h6' }} />
         <CardContent sx={{ pt: 0 }}>
-          {transfers.length === 0 && <EmptyNote>No transfers between branches.</EmptyNote>}
+          {transfers.length === 0 && <EmptyNote>No transfers between locations.</EmptyNote>}
           <List dense>
             {transfers.map((transfer) => (
               <ListItem key={transfer.id} sx={{ px: 0 }}>

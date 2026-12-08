@@ -384,7 +384,8 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     check('claims: a claim gets one return', !(await act('open-return', qdlg).count()));
     await qdlg.getByRole('button', { name: 'Close window' }).click();
     await f('search').fill(claim.claimNumber); await settle();
-    check('claims: the search finds the claim by its number', (await rowsIn('claims').count()) === 1 && /Accepted/.test(await rowsIn('claims').first().innerText()));
+    // The list narrows a moment after typing; looking at once failed about one run in ten.
+    check('claims: the search finds the claim by its number', await soon(async () => (await rowsIn('claims').count()) === 1 && /Accepted/.test(await rowsIn('claims').first().innerText())));
     await clean('claims');
 
     // ── Corrective action requests ─────────────────────────────────────────────────────────────
@@ -414,7 +415,10 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     check('CARs: a supplier SCAR is raised from the CAR and stays linked', await soon(async () => /SCAR-\d+ with /.test(await kdlg.locator('[data-alert="scar"]').innerText())), await kdlg.innerText().catch(() => ''));
     const linkedScar = (await api(`${CQ}/cars/${carId}`)).scar;
     check('CARs: the SCAR on the supplier quality side names the CAR', linkedScar && (await api(`${SQ}/scars/${linkedScar.id}`)).cars?.[0]?.id === carId);
-    await actionRow.getByRole('checkbox').check(); await settle();
+    // The box shows the saved state, so it is ticked only when the server has answered. check() expects the tick
+    // at once and failed whenever the save took longer (D-058); click, wait for the save, then look.
+    await actionRow.getByRole('checkbox').click(); await settle();
+    check('CARs: an action ticked done shows as done once it is saved', await soon(async () => actionRow.getByRole('checkbox').isChecked()));
     check('CARs: the action is marked done', await soon(async () => /Done /.test(await actionRow.innerText())));
     await page.reload({ waitUntil: 'domcontentloaded' }); await kdlg.getByText(car.carNumber).first().waitFor(); await settle();
     check('CARs: after a reload the root cause, the action, the step and the SCAR are still there', (await f('car-root-cause', kdlg).inputValue()).includes('rolled under gauge') && /1 of 1 done/.test(await kdlg.innerText()) && /1 of 8 signed off/.test(await kdlg.innerText()) && (await kdlg.innerText()).includes(linkedScar.scarNumber), await kdlg.innerText());

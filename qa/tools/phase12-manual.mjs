@@ -49,7 +49,7 @@ ok('freight: no carrier scan events, live rates or customer emails are promised'
 ok('demand shaping: how busy a branch is, is explained', /active machines times 10 hours/.test(JSON.stringify(manual)));
 // 2026-12-06 (M-018, S-024): the Shop Floor chapter is written from the screens (START, PAUSE, COMPLETE, the Operator
 // list, Run Dispatch), and no chapter describes controls that were never built.
-ok('shop floor: the chapter describes the real buttons and the operator list', says('shop-floor', 'start-a-job', /Press START/) && says('shop-floor', 'start-a-job', /people of this branch/) && says('shop-floor', 'complete-operations', /PAUSE/) && says('shop-floor', 'the-floor', /Run Dispatch/));
+ok('shop floor: the chapter describes the real buttons and the operator list', says('shop-floor', 'start-a-job', /Press START/) && says('shop-floor', 'start-a-job', /people of this location/) && says('shop-floor', 'complete-operations', /PAUSE/) && says('shop-floor', 'the-floor', /Run Dispatch/));
 ok('stock items: finding and entering a missing cost is described', says('inventory', 'cost', /On hand with no cost on file/) && says('inventory', 'cost', /Set cost/));
 { const never = /Clock In|[Cc]lock(ed)? (in|out) (to|of|before|and)|Edit Time|Report Issue|Submit Issue|Complete Job|timesheet approval is|signature capture|works offline/;
   const hits = manual.filter((m) => never.test(JSON.stringify(m))).map((m) => `${m.moduleId}: ${(JSON.stringify(m).match(never) || [''])[0]}`);

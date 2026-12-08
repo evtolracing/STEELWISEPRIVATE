@@ -34,7 +34,7 @@ export function workCenterMismatch(wc, op) {
 /** Why this operator cannot take this step at this branch; null when they can. */
 export function operatorMismatch(person, op, branchId, now = new Date()) {
   if (person.isActive === false || (person.status && person.status !== 'ACTIVE')) return 'not active';
-  if (person.homeLocationId !== branchId) return 'another branch';
+  if (person.homeLocationId !== branchId) return 'another location';
   const skill = (person.skills || []).find((s) => s.workCenterTypeId === op.requiredWorkCenterType && s.isActive !== false);
   if (!skill) return 'not certified for this type';
   if (skillExpired(skill, now)) return 'certification expired';
@@ -73,7 +73,7 @@ export function planAssignments({ jobs, workCenters, operators, loads = {}, bran
     const fits = workCenters.filter((wc) => !workCenterMismatch(wc, op));
     if (!fits.length) {
       const ofType = workCenters.filter((wc) => wc.type === op.requiredWorkCenterType);
-      say(ofType.length ? `No ${op.requiredWorkCenterType} at this branch can take it: ${[...new Set(ofType.map((wc) => workCenterMismatch(wc, op)))].join(', ')}` : `This branch has no ${op.requiredWorkCenterType} work center`);
+      say(ofType.length ? `No ${op.requiredWorkCenterType} at this location can take it: ${[...new Set(ofType.map((wc) => workCenterMismatch(wc, op)))].join(', ')}` : `This location has no ${op.requiredWorkCenterType} work center`);
       continue;
     }
     fits.sort((a, b) => (load[a.id] || 0) - (load[b.id] || 0) || String(a.code || a.id).localeCompare(String(b.code || b.id)));
@@ -93,7 +93,7 @@ export function planAssignments({ jobs, workCenters, operators, loads = {}, bran
   const noType = workCenters.filter((wc) => !wc.type).length;
   if (noType) notChecked.push(`${noType} work center${noType === 1 ? ' has' : 's have'} no type on file and cannot be given work`);
   const noPerson = assignments.filter((a) => !a.operatorId).length;
-  if (noPerson) notChecked.push(`${noPerson} step${noPerson === 1 ? ' was' : 's were'} given a work center but no operator: nobody at this branch holds a current certification for the type`);
+  if (noPerson) notChecked.push(`${noPerson} step${noPerson === 1 ? ' was' : 's were'} given a work center but no operator: nobody at this location holds a current certification for the type`);
   return { assignments, unassigned, notChecked };
 }
 
@@ -103,7 +103,7 @@ export function planAssignments({ jobs, workCenters, operators, loads = {}, bran
  * lockedReason: the machine's lockout, from workCenterGuard.lockedOut, when it has one.
  */
 export function chosenMachineError({ machine, kind, at, lockedReason = null }) {
-  if (!machine) return `${at}: that machine is not at the branch this job is planned at`;
+  if (!machine) return `${at}: that machine is not at the location this job is planned at`;
   if (machine.isActive === false) return `${at}: ${machine.name} is offline`;
   if (machine.type !== kind) return `${at}: ${machine.name} does not do ${kind}`;
   if (lockedReason) return `${at}: ${lockedReason}`;

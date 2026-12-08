@@ -98,10 +98,10 @@ export default function ShipmentPlanner() {
           <Typography variant="body2" color="text.secondary">Confirmed orders with work ready to ship and no shipment on the dock yet. A job is marked shipped when its shipment is dispatched on the Shipping screen.</Typography>
         </Box>
         <Stack direction="row" spacing={1} alignItems="center">
-          <SearchableTextField size="small" label="Selling branch" value={branch} onChange={(e) => setBranch(e.target.value)} sx={{ minWidth: 220 }}>
-            <MenuItem value="ALL">All branches</MenuItem>
+          <SearchableTextField size="small" label="Selling location" value={branch} onChange={(e) => setBranch(e.target.value)} sx={{ minWidth: 220 }}>
+            <MenuItem value="ALL">All locations</MenuItem>
             {branches.map((b) => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
-            {orders.some((o) => !o.location) && <MenuItem value="NONE">No branch on file</MenuItem>}
+            {orders.some((o) => !o.location) && <MenuItem value="NONE">No location on file</MenuItem>}
           </SearchableTextField>
           <Button variant="outlined" startIcon={<RefreshIcon />} onClick={load} disabled={loading}>Refresh</Button>
         </Stack>
@@ -117,7 +117,7 @@ export default function ShipmentPlanner() {
           <Table size="small" data-testid="freight-planner-table">
             <TableHead>
               <TableRow>
-                <TableCell>Order</TableCell><TableCell>Customer</TableCell><TableCell>Deliver to</TableCell><TableCell>Selling branch</TableCell>
+                <TableCell>Order</TableCell><TableCell>Customer</TableCell><TableCell>Deliver to</TableCell><TableCell>Selling location</TableCell>
                 <TableCell>Promised</TableCell><TableCell>Work</TableCell><TableCell align="right" />
               </TableRow>
             </TableHead>

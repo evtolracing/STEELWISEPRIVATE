@@ -68,6 +68,7 @@ echo "== plan change: a job's plan changed while it is in production"; node qa/s
 echo "== work order job: a new work order makes a job to be planned"; node qa/sim/work-order-job.mjs --base http://localhost:3011 2>&1 | grep "✗\|work order job"
 echo "== plan details: material filled in, and what to do at each step"; node qa/sim/plan-details.mjs --base http://localhost:3011 2>&1 | grep "✗\|plan details"
 echo "== AI actions: Ops Cockpit, AI schedule, dispatch, daily run and suggestions, end to end"; node qa/sim/ai-actions.mjs --base http://localhost:3011 --out qa/results/ai-actions.json 2>&1 | grep "✗\|AI actions"
+echo "== expedite: an expedited job is raised in priority and stays in production (D-053)"; node qa/sim/expedite.mjs --base http://localhost:3011 --out qa/results/expedite.json 2>&1 | grep "✗\|expedite:"
 echo "== start to floor: a started job is in a machine queue"; node qa/sim/start-to-floor.mjs --base http://localhost:3011 2>&1 | grep "✗\|start to floor"
 echo "== assistant: lookups and confirmed changes as the person"; node qa/sim/assistant-lookups.mjs 2>&1 | grep "FAIL\|passed"
 echo "== board arrange: cards arranged and moved on the workflow board"; node qa/sim/board-arrange.mjs --base http://localhost:3011 2>&1 | grep "✗\|board arrange"
@@ -120,6 +121,7 @@ echo "== screen audit"; node qa/tools/screen-audit.mjs | head -2
 echo "== lint, frontend"; (cd src/frontend && npx eslint src && echo LINT-OK)
 echo "== screen ratchets"; node qa/tools/frontend-checks.mjs
 echo "== record dropdowns open populated with search at the top"; node qa/tools/dropdown-check.mjs
+echo "== screens, messages and reports say location, not branch"; node qa/tools/wording-check.mjs
 echo "== lint, whole repository"; npx eslint . 2>&1 | tail -3
 echo "== build"; (cd src/frontend && npx vite build 2>&1 | tail -1)
 echo "== documents"; node qa/tools/inventory.mjs | tail -1; node qa/tools/api-contract.mjs > /dev/null; node qa/tools/report.mjs > /dev/null 2>&1; node qa/tools/discover.mjs > /dev/null; node qa/tools/excellence-docs.mjs

@@ -12,7 +12,7 @@ export default function useSellingBranches() {
   useEffect(() => {
     let live = true
     fetch(`${API_BASE}/orders/intake/branches`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('The branches could not be loaded'))))
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('The locations could not be loaded'))))
       .then((body) => {
         if (!live) return
         const branches = Array.isArray(body.data) ? body.data : []

@@ -66,7 +66,7 @@ export function pointOf(place) {
  * miles is null when any place is missing.
  */
 export function estimateRoute(origin, stops) {
-  const places = [{ label: 'the branch', point: pointOf(origin) }, ...stops.map((s, i) => ({ label: `stop ${s.stopNumber ?? i + 1}`, point: pointOf(s) }))];
+  const places = [{ label: 'the location', point: pointOf(origin) }, ...stops.map((s, i) => ({ label: `stop ${s.stopNumber ?? i + 1}`, point: pointOf(s) }))];
   const missing = places.filter((p) => !p.point).map((p) => p.label);
   if (missing.length || places.length < 2) return { legs: [], miles: null, missing: places.length < 2 ? ['a delivery address'] : missing };
   const legs = [];

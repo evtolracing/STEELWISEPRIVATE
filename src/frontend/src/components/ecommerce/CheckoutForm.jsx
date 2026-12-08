@@ -16,7 +16,7 @@ import { SearchableTextField } from '../common/SearchableSelect'
 
 const DELIVERY_OPTIONS = [
   { value: 'DELIVERY', label: 'Delivery to Address' },
-  { value: 'WILL_CALL', label: 'Will Call — Pick Up at Branch' },
+  { value: 'WILL_CALL', label: 'Will Call — Pick Up at Location' },
   { value: 'SHIP_CARRIER', label: 'Ship via Common Carrier' },
 ]
 

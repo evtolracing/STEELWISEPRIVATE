@@ -137,7 +137,7 @@ export default function InspectionsPage() {
   return (
     <SafetyPage
       title="Inspections"
-      subtitle="Scheduled checklists at each branch. Failed items are written up as defects and can be turned into corrective actions."
+      subtitle="Scheduled checklists at each location. Failed items are written up as defects and can be turned into corrective actions."
       actions={<>
         <Button variant="outlined" onClick={() => setNewTemplate(true)}>New checklist</Button>
         <Button variant="contained" onClick={() => setScheduling(true)}>Schedule inspection</Button>
@@ -161,7 +161,7 @@ export default function InspectionsPage() {
           </Paper>
           <Paper variant="outlined">
             <Table size="small">
-              <TableHead><TableRow><TableCell>Number</TableCell><TableCell>Checklist</TableCell><TableCell>Equipment or area</TableCell><TableCell>Branch</TableCell><TableCell>Date</TableCell><TableCell>Inspector</TableCell><TableCell>Result</TableCell><TableCell>Status</TableCell></TableRow></TableHead>
+              <TableHead><TableRow><TableCell>Number</TableCell><TableCell>Checklist</TableCell><TableCell>Equipment or area</TableCell><TableCell>Location</TableCell><TableCell>Date</TableCell><TableCell>Inspector</TableCell><TableCell>Result</TableCell><TableCell>Status</TableCell></TableRow></TableHead>
               <TableBody>
                 {(rows || []).map((i) => (
                   <TableRow tabIndex={0} onKeyDown={activateOnKey} key={i.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/safety/inspections/${i.id}`)}>

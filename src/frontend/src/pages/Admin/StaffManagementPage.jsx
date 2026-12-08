@@ -52,7 +52,7 @@ async function fetchWorkCenterTypes() {
 // when it is a plain list, so the Location and Home Location dropdowns came up empty (owner, 2026-12-05).
 async function fetchLocations() {
   const res = await fetch(`${API_BASE}/v1/dispatch/locations`)
-  if (!res.ok) throw new Error('The branches could not be loaded')
+  if (!res.ok) throw new Error('The locations could not be loaded')
   const json = await res.json()
   return (Array.isArray(json) ? json : json.data || []).map((l) => ({ id: l.id, name: l.name, code: l.code }))
 }
@@ -131,7 +131,7 @@ export default function StaffManagementPage() {
       setWorkCenters(Array.isArray(wcs) ? wcs : [])
     } catch (err) {
       console.error('Failed to load ref data:', err)
-      setError('The branches, machines and machine kinds could not be loaded, so some dropdowns are empty. Reload the page to try again.')
+      setError('The locations, machines and machine kinds could not be loaded, so some dropdowns are empty. Reload the page to try again.')
     }
   }, [])
 

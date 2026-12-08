@@ -169,11 +169,11 @@ router.put('/:id', async (req, res) => {
       await checkLinks(tx, data, before.id);
       const isBranch = data.isBranch ?? before.isBranch;
       const parentId = data.parentId !== undefined ? data.parentId : before.parentId;
-      if (isBranch && parentId) throw refuse(400, 'A branch cannot sit inside another location. Clear "inside of" or mark it a storage area.');
+      if (isBranch && parentId) throw refuse(400, 'A location cannot sit inside another location. Clear "inside of" or mark it a storage area.');
       if (before.isBranch && data.isBranch === false) {
         const open = await openAt(tx, before.id);
         const blocks = deactivationBlocks({ ...open, activeChildren: 0 });
-        if (blocks.length) throw refuse(409, 'This location is in use as a branch, so it cannot become a storage area.', { blocks });
+        if (blocks.length) throw refuse(409, 'This location is in use as a location, so it cannot become a storage area.', { blocks });
       }
       const changes = changedFields(before, data);
       if (!Object.keys(changes).length) return tx.location.findUnique({ where: { id: before.id }, include: WITH });
@@ -195,7 +195,7 @@ router.post('/:id/deactivate', async (req, res) => {
       let moved = 0;
       if (moveUsersTo) {
         const to = await tx.location.findUnique({ where: { id: moveUsersTo }, select: { id: true, isActive: true, isBranch: true, name: true } });
-        if (!to || !to.isActive || !to.isBranch || to.id === before.id) throw refuse(400, 'People can only be moved to another active branch');
+        if (!to || !to.isActive || !to.isBranch || to.id === before.id) throw refuse(400, 'People can only be moved to another active location');
         moved = (await tx.user.updateMany({ where: { homeLocationId: before.id }, data: { homeLocationId: to.id } })).count;
         await tx.operator.updateMany({ where: { homeLocationId: before.id }, data: { homeLocationId: to.id } });
       }
@@ -208,7 +208,7 @@ router.post('/:id/deactivate', async (req, res) => {
       await audit(tx, req, 'LOCATION_DEACTIVATED', 'UPDATE', location, { reason: String(req.body?.reason || '').slice(0, 500) || null, peopleMoved: moved, movedTo: moveUsersTo });
       return location;
     }));
-    res.json({ data: row(saved), message: `${saved.name} is switched off. It is out of every branch list and its history is kept.` });
+    res.json({ data: row(saved), message: `${saved.name} is switched off. It is out of every location list and its history is kept.` });
   } catch (error) { answer(res, error, 'switched off'); }
 });
 

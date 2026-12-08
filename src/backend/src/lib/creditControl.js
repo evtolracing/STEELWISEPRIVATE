@@ -34,13 +34,14 @@ export async function creditCheck(db, { customerId, orderId = null, orderTotal =
   if (!tier || tier.creditLimit === null || tier.creditLimit === undefined) return null;
   const buyers = await accountFamily(db, tier.customerId);
   const [invoices, orders] = await Promise.all([
-    db.invoice.findMany({ where: { status: { not: 'CANCELLED' }, order: { buyerId: { in: buyers } } }, select: { totalAmount: true, paidAmount: true } }),
+    // Summed by the database: an account's invoices only grow, and reading each one made every order slower.
+    db.invoice.aggregate({ where: { status: { not: 'CANCELLED' }, order: { buyerId: { in: buyers } } }, _sum: { totalAmount: true, paidAmount: true } }),
     db.order.findMany({
       where: { orderType: 'SO', buyerId: { in: buyers }, status: { in: OPEN_EXPOSURE_STATUSES }, ...(orderId && { id: { not: orderId } }) },
       select: { totalAmount: true, invoices: { where: { status: { not: 'CANCELLED' }, kind: 'INVOICE' }, select: { totalAmount: true } } },
     }),
   ]);
-  const owed = invoices.reduce((sum, i) => sum + balanceOf(i), 0);
+  const owed = balanceOf({ totalAmount: invoices._sum.totalAmount || 0, paidAmount: invoices._sum.paidAmount || 0 });
   const openOrders = orders.reduce((sum, o) => sum + uninvoiced(o.totalAmount, o.invoices.reduce((n, i) => n + Number(i.totalAmount), 0)), 0);
   return { accountId: tier.customerId, ...creditPosition({ limit: Number(tier.creditLimit), owed, openOrders, thisOrder: Number(orderTotal) || 0 }) };
 }

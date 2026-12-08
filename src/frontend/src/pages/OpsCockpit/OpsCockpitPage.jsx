@@ -218,7 +218,7 @@ function UtilizationStrip({ workCenters = [] }) {
         Work Center Load
       </Typography>
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
-        Steps waiting and running at each machine. A long queue is flagged only when a machine of the same kind at the same branch has a shorter one.
+        Steps waiting and running at each machine. A long queue is flagged only when a machine of the same kind at the same location has a shorter one.
       </Typography>
       {workCenters.length === 0 ? (
         <Typography variant="body2" color="text.secondary">No work centers found.</Typography>

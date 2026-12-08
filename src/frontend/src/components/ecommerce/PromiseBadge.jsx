@@ -59,7 +59,7 @@ function TooltipContent({ evaluation }) {
       <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 0.5 }}>{message}</Typography>
       {cutoffLocal && (
         <Typography variant="caption" display="block">
-          Branch cutoff: <b>{formatTime12(cutoffLocal)}</b> local
+          Location cutoff: <b>{formatTime12(cutoffLocal)}</b> local
           {cutoffMet != null && (cutoffMet ? ' ✓ met' : ' ✗ passed')}
         </Typography>
       )}

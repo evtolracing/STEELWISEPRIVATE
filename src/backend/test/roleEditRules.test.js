@@ -75,7 +75,7 @@ test('a new role needs a free name, a display name, real permissions and a real 
   assert.match(roleChangeDenial(owner, null, { name: 'Day lead', displayName: ' ', grants: [] }, taken), /display name/);
   assert.match(roleChangeDenial(owner, custom, { grants: ['orders:view', 'orders:fly'] }), /Not a permission/);
   assert.match(roleChangeDenial(owner, custom, { grants: 'orders:view' }), /list/);
-  assert.match(roleChangeDenial(owner, custom, { branchScope: 'EVERYWHERE' }), /branches/);
+  assert.match(roleChangeDenial(owner, custom, { branchScope: 'EVERYWHERE' }), /locations/);
 });
 
 test('a customer or partner role holds the web shop only', () => {

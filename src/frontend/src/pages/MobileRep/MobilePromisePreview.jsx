@@ -100,12 +100,12 @@ export default function MobilePromisePreview() {
         <ShipIcon sx={{ verticalAlign: 'bottom', mr: 0.5 }} /> Promise Preview
       </Typography>
       <Alert severity="info" sx={{ mb: 2, borderRadius: 2 }}>
-        This is an estimate from each branch's cut-off times. It does not look at live stock or shop load, so confirm with the branch before promising a date.
+        This is an estimate from each location's cut-off times. It does not look at live stock or shop load, so confirm with the location before promising a date.
       </Alert>
 
       {branchError && <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>{branchError}</Alert>}
       {!branchError && branches.length === 0 && locationId === '' && (
-        <Alert severity="warning" sx={{ mb: 2, borderRadius: 2 }} data-testid="promise-no-branches">No branch is set up to sell from yet.</Alert>
+        <Alert severity="warning" sx={{ mb: 2, borderRadius: 2 }} data-testid="promise-no-branches">No location is set up to sell from yet.</Alert>
       )}
 
       {/* ── Inputs ──────────────────────────────────────────── */}
@@ -113,8 +113,8 @@ export default function MobilePromisePreview() {
         <Grid container spacing={2}>
           <Grid item xs={6}>
             <FormControl fullWidth>
-              <InputLabel id="promise-branch-label">Branch</InputLabel>
-              <SearchableSelect labelId="promise-branch-label" value={locationId} onChange={e => setLocationId(e.target.value)} label="Branch" sx={{ minHeight: 52 }}>
+              <InputLabel id="promise-branch-label">Location</InputLabel>
+              <SearchableSelect labelId="promise-branch-label" value={locationId} onChange={e => setLocationId(e.target.value)} label="Location" sx={{ minHeight: 52 }}>
                 {branches.map(l => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
               </SearchableSelect>
             </FormControl>
@@ -278,7 +278,7 @@ export default function MobilePromisePreview() {
           • Rush / Hot priority may have tighter cutoff windows
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          • Check branch load in Demand Shaping for best availability
+          • Check location load in Demand Shaping for best availability
         </Typography>
       </Paper>
     </Box>

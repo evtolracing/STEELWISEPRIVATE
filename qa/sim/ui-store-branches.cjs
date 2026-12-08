@@ -66,7 +66,7 @@ const check = (name, ok, detail = '') => { if (ok) passed += 1; else failed.push
     // ── Promise preview on a phone-size screen ──
     await page.setViewportSize({ width: 414, height: 896 });
     await page.goto(`${APP}/mobile-rep/promise`);
-    const branch = page.getByLabel('Branch');
+    const branch = page.getByLabel('Location');
     await branch.waitFor({ timeout: 20000 });
     await branch.click();
     const offered = await page.getByRole('option').allInnerTexts();

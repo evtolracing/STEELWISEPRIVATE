@@ -16,7 +16,7 @@ import { useAuth } from '../../hooks/useAuth';
 export default function RoleDashboardPage() {
   const { user, branchId } = useAuth();
   const branch = (user?.branches || []).find((b) => b.id === branchId);
-  const branchName = branch ? branch.name || branch.code : (user?.allBranches ? 'All branches' : 'My branches');
+  const branchName = branch ? branch.name || branch.code : (user?.allBranches ? 'All locations' : 'My locations');
 
   return (
     <Box sx={{ height: '100%', overflow: 'auto', p: 2, bgcolor: 'grey.50' }}>

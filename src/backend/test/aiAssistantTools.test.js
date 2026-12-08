@@ -223,7 +223,7 @@ test('the instructions name the person and keep the ground rules', () => {
   assert.match(p, /\/api\/invoices\/aging/);
   assert.match(p, /"open" orders are PENDING, CONFIRMED, PARTIAL and HOLD/);
   assert.doesNotMatch(p, /picked one branch/);
-  assert.match(agentSystemPrompt('x', new Date(), true), /picked one branch in the top bar/);
+  assert.match(agentSystemPrompt('x', new Date(), true), /picked one location in the top bar/);
   assert.equal(describeUser(null), 'a signed-in user');
   assert.equal(statusLine({ name: 'look_up', arguments: '{"path":"/api/work-centers/1"}' }), 'Checking work centers…');
 });
@@ -282,6 +282,14 @@ test('a group_by, sum or date_field no record has is refused with the real field
 test('fieldsOf lists top-level fields and one level into nested records', async () => {
   const { fieldsOf } = await import('../src/services/ai/assistantTools.js');
   assert.deepEqual(fieldsOf({ a: 1, b: { c: 2, d: { e: 3 } }, lines: [1] }), ['a', 'b.c']);
+});
+
+test('D-060: the fields offered after a wrong field come from every record, not only the first', async () => {
+  const { fieldsOfAll } = await import('../src/services/ai/assistantTools.js');
+  // The newest order has no customer: its record has no buyer.* fields at all.
+  const rows = [{ id: 1, orderNumber: 'SO-2', buyer: null }, { id: 2, orderNumber: 'SO-1', buyer: { name: 'Acme', code: 'ACM' } }];
+  assert.deepEqual(fieldsOfAll(rows), ['id', 'orderNumber', 'buyer.name', 'buyer.code']);
+  assert.deepEqual(fieldsOfAll([]), []);
 });
 
 test('"today" is the asker\'s own day: 11 PM in Los Angeles is still November 30', async () => {

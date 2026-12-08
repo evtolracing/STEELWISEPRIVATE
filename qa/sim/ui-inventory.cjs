@@ -52,7 +52,9 @@ const OUT = arg('out', 'qa/results/ui-inventory.json');
     // K-007: stock on hand with no cost can be found and given one, by those who may see cost and nobody else.
     {
       // A QA item at a QA branch gives the heat, grade and branch, so the new item is where the QA logins work.
-      const withHeat = (await api('/api/coils?search=QA-&limit=50', clerk)).find((c) => c.coilNumber?.startsWith('QA-') && c.heat?.heatNumber && c.grade?.code && c.locationId);
+      // The search is for the fixture coils (QA-L..): "QA-" alone also matches the heats of items the earlier suites made,
+      // and after a full gate the first 50 of those hold no fixture coil (the suite stopped here in gate order).
+      const withHeat = (await api('/api/coils?search=QA-L&limit=50', clerk)).find((c) => c.coilNumber?.startsWith('QA-') && c.heat?.heatNumber && c.grade?.code && c.locationId);
       const number = `QA-NOCOST-${Date.now().toString(36).toUpperCase()}`;
       const made = await fetch(`${API}/api/inventory/receipts`, { method: 'POST', headers: { authorization: `Bearer ${boss.token}`, 'content-type': 'application/json' }, body: JSON.stringify({ coilNumber: number, form: 'PLATE', heatNumber: withHeat.heat.heatNumber, gradeCode: withHeat.grade.code, thicknessIn: 0.5, widthIn: 48, lengthIn: 96, weightLb: 1000, locationId: withHeat.locationId, notes: 'QA: received with no purchase order, so no cost' }) }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => ({})) }));
       check('cost: a receipt with no purchase order leaves the item with no cost', made.status === 201 && made.body.item && made.body.item.unitCost == null, `${made.status} ${JSON.stringify(made.body).slice(0, 200)}`);
@@ -161,7 +163,7 @@ const OUT = arg('out', 'qa/results/ui-inventory.json');
     await page.getByLabel(/Heat or lot number/).blur().catch(() => {});
     await page.getByText(new RegExp(`On file: .*grade ${heat.grade.code}`)).waitFor({ timeout: 8000 }).catch(() => {});
     check('receiving: a heat on file fills in its grade', /Set by the heat/.test(await body(page)), await body(page));
-    await page.getByLabel(/^Location/).click().catch(() => {});
+    await page.getByRole('dialog').getByLabel(/^Location/).click().catch(() => {});
     await page.getByRole('option').first().click().catch(() => {});
     await page.getByRole('button', { name: 'Receive item', exact: true }).last().click({ timeout: 5000 }).catch(() => {});
     await page.getByText(`${number} received`).first().waitFor({ timeout: 10000 }).catch(() => {});
@@ -182,7 +184,7 @@ const OUT = arg('out', 'qa/results/ui-inventory.json');
       await item.getByRole('dialog').locator('[role="combobox"]').first().click().catch(() => {});
       await item.getByRole('option').first().click().catch(() => {});
       await item.getByRole('button', { name: 'Send item' }).click({ timeout: 5000 }).catch(() => {});
-      await item.getByText('This item is on its way to another branch').first().waitFor({ timeout: 8000 }).catch(() => {});
+      await item.getByText('This item is on its way to another location').first().waitFor({ timeout: 8000 }).catch(() => {});
       const road = await api(`/api/coils/${stock.id}`, boss);
       check('units: sending an item puts it in transit, still at its own branch', road.inventory?.status === 'IN_TRANSIT' && road.locationId === stock.locationId, `${road.inventory?.status} ${road.locationId}`);
       const coming = (await api('/api/inventory/transfers?status=SHIPPED&limit=200', boss)).find((t) => (t.lines || []).some((l) => l.coilId === stock.id));

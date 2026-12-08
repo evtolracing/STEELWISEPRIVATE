@@ -638,10 +638,10 @@ router.post('/run', async (req, res) => {
   
   try {
     const branch = await prisma.location.findUnique({ where: { id: String(locationId) }, select: { id: true } }).catch(() => null)
-    if (!branch) return res.status(400).json({ success: false, error: 'That branch is not on file' })
+    if (!branch) return res.status(400).json({ success: false, error: 'That location is not on file' })
     // A planner schedules their own branch. Leadership roles may schedule any.
     const mine = currentScope()?.branches
-    if (mine && !mine.includes(branch.id)) return res.status(403).json({ success: false, error: 'You can schedule only your own branch' })
+    if (mine && !mine.includes(branch.id)) return res.status(403).json({ success: false, error: 'You can schedule only your own location' })
 
     // One run at a time per branch (two planners pressing the button together would otherwise both place the same step).
     // The placing itself is shared with starting a job (lib/dispatchRun.js).

@@ -227,7 +227,7 @@ export default function IncidentDetailPage() {
                 <Grid item xs={6} md={3}><KV k="Severity" v={label(i.severity)} /></Grid>
                 <Grid item xs={6} md={3}><KV k="When" v={dateTime(i.occurredAt)} /></Grid>
                 <Grid item xs={6} md={3}><KV k="Reported" v={`${dateTime(i.reportedAt)}${i.reportedByName ? ` by ${i.reportedByName}` : ''}`} /></Grid>
-                <Grid item xs={6} md={3}><KV k="Branch" v={i.branch?.name} /></Grid>
+                <Grid item xs={6} md={3}><KV k="Location" v={i.branch?.name} /></Grid>
                 <Grid item xs={6} md={3}><KV k="Where" v={[i.exactLocation, i.workCenter?.name].filter(Boolean).join(' · ')} /></Grid>
                 <Grid item xs={6} md={3}><KV k="Person involved" v={[i.affectedPersonName, i.affectedPersonType && label(i.affectedPersonType), i.affectedPersonCompany].filter(Boolean).join(', ')} /></Grid>
                 <Grid item xs={6} md={3}><KV k="Estimated cost" v={i.estimatedCost != null ? `$${Number(i.estimatedCost).toLocaleString()}` : null} /></Grid>

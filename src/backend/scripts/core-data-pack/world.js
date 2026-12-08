@@ -17,9 +17,9 @@ export const CORPORATE = [
   { key: 'quality', first: 'Alan', last: 'Sorensen', role: 'OPS_MANAGER', title: 'Quality Manager', home: 'CT', phone: '(517) 555-0115' },
 ];
 
-// Branch staff, in the same order of jobs at every branch.
+// Branch staff, in the same order of jobs at every location.
 const BRANCH_ROLES = [
-  ['manager', 'BRANCH_MANAGER', 'Branch Manager'],
+  ['manager', 'BRANCH_MANAGER', 'Location Manager'],
   ['sales1', 'CSR', 'Inside Sales'],
   ['sales2', 'SALES_REP', 'Inside Sales'],
   ['planner', 'PRODUCTION_MANAGER', 'Production Supervisor'],

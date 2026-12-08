@@ -30,7 +30,7 @@ export function arrangeRows(rows = [], places = []) {
 export function boardOrderError(stage, jobIds, stages = []) {
   if (!stages.includes(stage)) return 'Pick the column the jobs are in';
   if (!Array.isArray(jobIds) || jobIds.length === 0) return 'Send the jobs of the column in their new order';
-  if (jobIds.length > BOARD_ORDER_MAX) return `A column of more than ${BOARD_ORDER_MAX} jobs cannot be arranged at once. Pick a branch or a division first.`;
+  if (jobIds.length > BOARD_ORDER_MAX) return `A column of more than ${BOARD_ORDER_MAX} jobs cannot be arranged at once. Pick a location or a division first.`;
   if (jobIds.some((id) => typeof id !== 'string' || !id)) return 'Each job is named by its id';
   if (new Set(jobIds).size !== jobIds.length) return 'A job is in the list twice';
   return null;

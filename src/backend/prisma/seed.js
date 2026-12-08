@@ -302,8 +302,8 @@ async function main() {
     },
     {
       name: 'BRANCH_MANAGER',
-      displayName: 'Branch Manager',
-      description: 'Full access within assigned branch',
+      displayName: 'Location Manager',
+      description: 'Full access within assigned location',
       permissions: ['crm.*', 'rfq.*', 'quote.*', 'order.*', 'inv.*', 'job.*', 'dispatch.*', 'floor.view', 'floor.list', 'floor.time.approve', 'qc.*', 'pack.*', 'ship.*', 'recv.*', 'analytics.*', 'iam.user.view', 'iam.user.list'],
       isSystem: true,
     },

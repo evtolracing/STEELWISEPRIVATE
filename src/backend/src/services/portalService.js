@@ -287,7 +287,7 @@ const csvCell = (v) => {
 export async function exportOrdersCsv(params = {}) {
   const res = await listAccountOrders(params);
   if (!res) return null;
-  const header = ['Order #', 'PO', 'Branch', 'Status', 'Date', 'Items', 'Total', 'Placed By', 'Tracking'];
+  const header = ['Order #', 'PO', 'Location', 'Status', 'Date', 'Items', 'Total', 'Placed By', 'Tracking'];
   const rows = res.data.map((o) => [o.orderNumber, o.poNumber, o.branchName, o.status, (o.createdAt || '').slice(0, 10), o.lineCount, o.total, o.placedBy, o.trackingNumber]);
   return [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
 }

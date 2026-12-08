@@ -62,7 +62,7 @@ function ShipmentList({ selectedId, onSelect, reloadKey }) {
               primary={<Stack direction="row" spacing={1} alignItems="center"><Typography variant="body2" fontWeight={700}>{s.shipmentNumber}</Typography><Chip size="small" label={STATUS[s.status]?.[0] || s.status} color={STATUS[s.status]?.[1] || 'default'} /></Stack>}
               secondary={<>
                 {s.order?.customer || 'No customer on file'} · {s.order?.orderNumber}<br />
-                {s.fromLocation ? s.fromLocation.name : 'No branch'} to {s.deliverTo || 'no address on file'} · {lb(s.weightLb)}<br />
+                {s.fromLocation ? s.fromLocation.name : 'No location'} to {s.deliverTo || 'no address on file'} · {lb(s.weightLb)}<br />
                 {s.freightCarrier ? `${s.freightCarrier.name} · ${usd(s.freightCost)} · ${s.freightTransitDays} day${s.freightTransitDays === 1 ? '' : 's'}` : 'No carrier chosen'}
               </>}
               secondaryTypographyProps={{ component: 'div' }}
@@ -162,7 +162,7 @@ function Comparison({ shipmentId, ratesKey, onSaved }) {
               {shipment.order?.customer || 'No customer on file'} · order {shipment.order?.orderNumber} · promised {day(shipment.order?.promisedDate)}
             </Typography>
             <Typography variant="body2" sx={{ mt: 0.5 }}>
-              {shipment.fromLocation ? `${shipment.fromLocation.code} ${shipment.fromLocation.name}` : 'No branch on file'} to {shipment.deliverTo || 'no delivery address on file'}
+              {shipment.fromLocation ? `${shipment.fromLocation.code} ${shipment.fromLocation.name}` : 'No location on file'} to {shipment.deliverTo || 'no delivery address on file'}
               {stops.length > 1 ? ` (${stops.length} stops)` : ''}
             </Typography>
           </Box>

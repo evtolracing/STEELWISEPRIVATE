@@ -59,8 +59,8 @@ function StopDialog({ shipmentId, stop, onClose, onSaved }) {
 
 /** The route drawn from the points on file, for a site with no map key: the branch and each stop in order. */
 function RouteSketch({ origin, stops }) {
-  const points = [origin?.point ? { ...origin.point, label: origin.code || 'Branch', kind: 'origin' } : null, ...stops.map((s) => (s.point ? { ...s.point, label: String(s.stopNumber), kind: 'stop' } : null))].filter(Boolean)
-  if (points.length < 2) return <Alert severity="info" data-testid="route-sketch-none">The route cannot be drawn until the branch and each stop have a ZIP code on file.</Alert>
+  const points = [origin?.point ? { ...origin.point, label: origin.code || 'Location', kind: 'origin' } : null, ...stops.map((s) => (s.point ? { ...s.point, label: String(s.stopNumber), kind: 'stop' } : null))].filter(Boolean)
+  if (points.length < 2) return <Alert severity="info" data-testid="route-sketch-none">The route cannot be drawn until the location and each stop have a ZIP code on file.</Alert>
   const W = 720; const H = 300; const pad = 36
   const lats = points.map((p) => p.lat); const lngs = points.map((p) => p.lng)
   const midLat = (Math.min(...lats) + Math.max(...lats)) / 2
@@ -71,7 +71,7 @@ function RouteSketch({ origin, stops }) {
   const y = (p) => H / 2 - (p.lat - midLat) * scale
   return (
     <Box data-testid="route-sketch">
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Route sketch: the branch and each stop in order" style={{ background: '#f6f8fa', borderRadius: 8 }}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Route sketch: the location and each stop in order" style={{ background: '#f6f8fa', borderRadius: 8 }}>
         <polyline points={points.map((p) => `${x(p)},${y(p)}`).join(' ')} fill="none" stroke="#1976d2" strokeWidth="3" strokeDasharray="8 5" />
         {points.map((p, i) => (
           <g key={i}>
@@ -163,7 +163,7 @@ export default function RouteView() {
 
       <Grid container spacing={2} sx={{ mb: 2 }}>
         {[
-          ['Leaves from', origin ? `${origin.code} ${origin.name}` : 'No branch on file', origin ? [origin.address, origin.city, [origin.state, origin.zipCode].filter(Boolean).join(' ')].filter(Boolean).join(', ') : ''],
+          ['Leaves from', origin ? `${origin.code} ${origin.name}` : 'No location on file', origin ? [origin.address, origin.city, [origin.state, origin.zipCode].filter(Boolean).join(' ')].filter(Boolean).join(', ') : ''],
           ['Stops', String(stops.length), stops.length === 0 ? 'No delivery address on file' : `${shipment.weightLb === null ? 'No weight on file' : `${Number(shipment.weightLb).toLocaleString('en-US')} lb`} on board`],
           ['Miles', totalMiles === null || totalMiles === undefined ? 'Not known' : Number(totalMiles).toLocaleString('en-US'), totalMinutes === null || totalMinutes === undefined ? '' : `${drive(totalMinutes)} of driving`],
           ['Departure', when(plan.departAt) || 'Not scheduled', plan.departFrom === 'LEFT' ? 'Left the dock' : plan.departFrom === 'SCHEDULED' ? 'Scheduled date on the shipment' : 'Set the scheduled date on the Shipping screen to see arrival times'],
@@ -184,7 +184,7 @@ export default function RouteView() {
         {mapNote && <Typography variant="caption" color="warning.main">{mapNote}</Typography>}
       </Stack>
       {plan.estimate.missing.length > 0 && !road && (
-        <Alert severity="warning" sx={{ mb: 2 }} data-testid="route-missing">No ZIP code or coordinates on file for {plan.estimate.missing.join(' and ')}, so the miles and arrival times cannot be worked out. Add the ZIP code to the stop{plan.estimate.missing.includes('the branch') ? ', and the branch ZIP code on Admin, Locations' : ''}.</Alert>
+        <Alert severity="warning" sx={{ mb: 2 }} data-testid="route-missing">No ZIP code or coordinates on file for {plan.estimate.missing.join(' and ')}, so the miles and arrival times cannot be worked out. Add the ZIP code to the stop{plan.estimate.missing.includes('the location') ? ', and the location ZIP code on Admin, Locations' : ''}.</Alert>
       )}
 
       <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
@@ -207,7 +207,7 @@ export default function RouteView() {
           <Table size="small" data-testid="route-stop-table">
             <TableHead>
               <TableRow>
-                <TableCell>Stop</TableCell><TableCell>Deliver to</TableCell><TableCell align="right">Leg</TableCell><TableCell align="right">From the branch</TableCell>
+                <TableCell>Stop</TableCell><TableCell>Deliver to</TableCell><TableCell align="right">Leg</TableCell><TableCell align="right">From the location</TableCell>
                 <TableCell>Expected arrival</TableCell><TableCell>Appointment</TableCell><TableCell>Status</TableCell><TableCell align="right" />
               </TableRow>
             </TableHead>

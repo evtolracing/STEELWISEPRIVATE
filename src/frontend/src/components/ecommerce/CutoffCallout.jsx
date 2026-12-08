@@ -62,7 +62,7 @@ export default function CutoffCallout({ cutoffLocal, cutoffMet, locationName, di
         </Typography>
         {locationName && (
           <Typography variant="caption" color="text.secondary">
-            {locationName} branch{division ? ` • ${division}` : ''}
+            {locationName} location{division ? ` • ${division}` : ''}
           </Typography>
         )}
       </Box>

@@ -97,9 +97,9 @@ export default function CheckInKiosk() {
       <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ md: 'center' }} spacing={2} sx={{ mb: 3 }}>
         <Box>
           <Typography variant="h4" component="h1" fontWeight={600}>Visitor Check-In</Typography>
-          <Typography color="text.secondary">{site ? site.name : 'Pick this kiosk\'s branch'}</Typography>
+          <Typography color="text.secondary">{site ? site.name : 'Pick this kiosk\'s location'}</Typography>
         </Box>
-        <SearchableTextField size="small" label="Kiosk branch" value={locationId} onChange={(e) => { setLocationId(e.target.value); reset() }} sx={{ minWidth: 240 }}>
+        <SearchableTextField size="small" label="Kiosk location" value={locationId} onChange={(e) => { setLocationId(e.target.value); reset() }} sx={{ minWidth: 240 }}>
           {(locations.data || []).map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
         </SearchableTextField>
       </Stack>
@@ -180,7 +180,7 @@ export default function CheckInKiosk() {
         <Paper variant="outlined" sx={{ p: 3 }}>
           <TextField fullWidth autoFocus label="Your name or badge number" value={q} onChange={(e) => setQ(e.target.value)} inputProps={{ style: { fontSize: 22 } }} />
           <Stack spacing={1} sx={{ mt: 2 }}>
-            {(onSite.data || []).length === 0 && <Typography color="text.secondary">{q ? 'Nobody on site matches.' : 'Nobody is signed in at this branch.'}</Typography>}
+            {(onSite.data || []).length === 0 && <Typography color="text.secondary">{q ? 'Nobody on site matches.' : 'Nobody is signed in at this location.'}</Typography>}
             {(onSite.data || []).slice(0, 20).map((v) => (
               <Card key={v.id} variant="outlined"><CardActionArea disabled={busy} onClick={() => checkOut(v)}><CardContent sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box><Typography variant="h6">{v.visitorName}</Typography><Typography color="text.secondary">{v.company} · since {time(v.signedInAt)}</Typography></Box>

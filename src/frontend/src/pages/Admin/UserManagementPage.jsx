@@ -283,8 +283,8 @@ export default function UserManagementPage() {
         <Alert severity={noBranchCount > 0 ? 'warning' : 'success'} sx={{ mb: 2 }} data-testid="users-no-branch"
           action={<Button color="inherit" size="small" onClick={() => { setPage(0); setNoBranchOnly((v) => !v); }} data-testid="users-no-branch-toggle">{noBranchOnly ? 'Show everyone' : 'Show them'}</Button>}>
           {noBranchCount > 0
-            ? `${noBranchCount} active staff ${noBranchCount === 1 ? 'login has' : 'logins have'} no branch. They can sign in but see nothing that belongs to a branch. Edit each one and choose a home branch.`
-            : 'Every active staff login now has a branch.'}
+            ? `${noBranchCount} active staff ${noBranchCount === 1 ? 'login has' : 'logins have'} no location. They can sign in but see nothing that belongs to a location. Edit each one and choose a home location.`
+            : 'Every active staff login now has a location.'}
         </Alert>
       )}
 
@@ -428,7 +428,7 @@ export default function UserManagementPage() {
                             </Typography>
                           </Box>
                         ) : user.noBranch ? (
-                          <Chip label="No branch" size="small" color="warning" data-testid="user-no-branch" />
+                          <Chip label="No location" size="small" color="warning" data-testid="user-no-branch" />
                         ) : (
                           <Typography variant="caption" color="text.secondary">—</Typography>
                         )}

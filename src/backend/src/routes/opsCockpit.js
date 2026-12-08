@@ -334,7 +334,7 @@ router.get('/', async (req, res) => {
           id: recPriority,
           priority: recPriority++,
           title: `Rebalance ${bwc.id} bottleneck`,
-          action: `Move jobs to ${targets.map(u => u.id).join(', ')} (same kind, same branch, shorter queue)`,
+          action: `Move jobs to ${targets.map(u => u.id).join(', ')} (same kind, same location, shorter queue)`,
           why: `${bwc.id} (${bwc.name}) has ${bwc.stepsQueued} step${bwc.stepsQueued === 1 ? '' : 's'} waiting and ${bwc.stepsRunning} running. ${targets[0].id} has ${targets[0].stepsQueued} waiting.`,
           impact: `Up to 2 jobs' waiting steps move to ${targets[0].id}, so they can start sooner`,
         });

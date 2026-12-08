@@ -37,7 +37,7 @@ export async function changeError(existing, changes) {
   });
   if (!open) return null;
   return moving
-    ? `${existing.name} has ${open} step${open === 1 ? '' : 's'} queued or running. Finish or reassign them before changing its branch or type.`
+    ? `${existing.name} has ${open} step${open === 1 ? '' : 's'} queued or running. Finish or reassign them before changing its location or type.`
     : `${existing.name} has a step running. Pause or finish it before taking the work center offline.`;
 }
 

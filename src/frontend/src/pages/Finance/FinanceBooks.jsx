@@ -85,7 +85,7 @@ function AccountDialog({ code, can, onClose }) {
           <>
             <Typography variant="body2" sx={{ mb: 1 }}>Brought forward {money(a.broughtForward)} · debits {money(a.debit)} · credits {money(a.credit)} · closing {money(a.closing)}</Typography>
             <Table size="small">
-              <TableHead><TableRow><TableCell>Date</TableCell><TableCell>Entry</TableCell><TableCell>Branch</TableCell><TableCell>Note</TableCell><TableCell align="right">Debit</TableCell><TableCell align="right">Credit</TableCell></TableRow></TableHead>
+              <TableHead><TableRow><TableCell>Date</TableCell><TableCell>Entry</TableCell><TableCell>Location</TableCell><TableCell>Note</TableCell><TableCell align="right">Debit</TableCell><TableCell align="right">Credit</TableCell></TableRow></TableHead>
               <TableBody>
                 {a.lines.map((l, i) => (
                   <TableRow key={`${l.entryId}-${i}`}>
@@ -114,7 +114,7 @@ export function BooksTab({ can }) {
     <Box>
       <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
         {dateField('As of', asOf, setAsOf)}
-        {t && <Chip color={t.balanced ? 'success' : can.company ? 'error' : 'default'} label={t.balanced ? 'Debits equal credits' : can.company ? 'Debits do not equal credits' : 'Branch view'} />}
+        {t && <Chip color={t.balanced ? 'success' : can.company ? 'error' : 'default'} label={t.balanced ? 'Debits equal credits' : can.company ? 'Debits do not equal credits' : 'Location view'} />}
         {t && <Typography variant="body2" color="text.secondary">{t.scope}</Typography>}
       </Stack>
       <Notices load={r} />
@@ -236,18 +236,18 @@ const REPORTS = {
   // The two financial statements: a list of headings, accounts, totals and results, not a table of like rows.
   'income-statement': { label: 'Income statement', company: true, dates: true, statement: true, total: (d) => `Net income ${money(d.summary.netIncome)}${d.agreesWithAccounts ? '' : '. THE SECTIONS DO NOT ADD UP TO THE ACCOUNTS'}` },
   'balance-sheet': { label: 'Balance sheet', company: true, asOf: true, statement: true, total: (d) => (d.balanced ? `Assets ${money(d.totals.assets)} equal liabilities and equity ${money(d.totals.liabilitiesAndEquity)}.` : `OUT OF BALANCE by ${money(d.difference)}.`) },
-  revenue: { label: 'Revenue', by: ['branch', 'division', 'customer', 'product'], dates: true, rows: (d) => d.rows, cols: [['name', 'Name'], ['sales', 'Sales', 1], ['returns', 'Returns and allowances', 1], ['net', 'Net', 1]], total: (d) => `Net sales ${money(d.total)}` },
-  'gross-margin': { label: 'Gross margin on material', by: ['branch', 'division'], dates: true, rows: (d) => d.rows, cols: [['name', 'Name'], ['netSales', 'Net sales', 1], ['materialCost', 'Material cost', 1], ['grossMarginOnMaterial', 'Margin on material', 1], ['percent', '%']] },
+  revenue: { label: 'Revenue', by: ['location', 'division', 'customer', 'product'], dates: true, rows: (d) => d.rows, cols: [['name', 'Name'], ['sales', 'Sales', 1], ['returns', 'Returns and allowances', 1], ['net', 'Net', 1]], total: (d) => `Net sales ${money(d.total)}` },
+  'gross-margin': { label: 'Gross margin on material', by: ['location', 'division'], dates: true, rows: (d) => d.rows, cols: [['name', 'Name'], ['netSales', 'Net sales', 1], ['materialCost', 'Material cost', 1], ['grossMarginOnMaterial', 'Margin on material', 1], ['percent', '%']] },
   receivables: { label: 'Receivables against invoices', company: true, rows: (d) => d.customers, cols: [['name', 'Customer'], ['owed', 'Owed', 1], ['creditOwedBack', 'Credit owed back', 1], ['records', 'Invoices net', 1], ['ledger', 'Books', 1], ['difference', 'Difference', 1]], total: (d) => `Books ${money(d.totals.ledger)} · invoices ${money(d.totals.records)} · difference ${money(d.totals.difference)}` },
   'sales-tax': { label: 'Sales tax by state', company: true, dates: true, rows: (d) => d.rows, cols: [['state', 'State'], ['charged', 'Charged', 1], ['creditedOrPaid', 'Credited or paid', 1], ['net', 'Net', 1]], total: (d) => `Net ${money(d.total)}` },
-  inventory: { label: 'Stock value by branch', rows: (d) => d.rows, cols: [['branch', 'Branch'], ['rawMaterial', 'Raw material', 1], ['finishedGoods', 'Finished goods', 1], ['inTransit', 'In transit', 1], ['ledger', 'Books', 1], ['records', 'Stock records', 1], ['difference', 'Difference', 1], ['uncostedItems', 'Items with no cost']], total: (d) => d.method },
-  scrap: { label: 'Scrap and write-offs', dates: true, rows: (d) => d.rows, cols: [['branch', 'Branch'], ['cause', 'Cause'], ['lines', 'Lines'], ['amount', 'Amount', 1]], total: (d) => `Total ${money(d.total)}` },
+  inventory: { label: 'Stock value by location', rows: (d) => d.rows, cols: [['branch', 'Location'], ['rawMaterial', 'Raw material', 1], ['finishedGoods', 'Finished goods', 1], ['inTransit', 'In transit', 1], ['ledger', 'Books', 1], ['records', 'Stock records', 1], ['difference', 'Difference', 1], ['uncostedItems', 'Items with no cost']], total: (d) => d.method },
+  scrap: { label: 'Scrap and write-offs', dates: true, rows: (d) => d.rows, cols: [['branch', 'Location'], ['cause', 'Cause'], ['lines', 'Lines'], ['amount', 'Amount', 1]], total: (d) => `Total ${money(d.total)}` },
   monthly: { label: 'Monthly statement of this ledger', month: true, rows: (d) => d.accounts, cols: [['code', 'Code'], ['name', 'Account'], ['opening', 'Opening', 1], ['debit', 'Debits', 1], ['credit', 'Credits', 1], ['closing', 'Closing', 1]], total: (d) => `Month ${d.year}-${String(d.month).padStart(2, '0')}: ${d.period === 'CLOSED' ? 'closed' : d.period === 'OPEN' ? 'open' : 'no entries'}. Net sales ${money(d.summary.netSales)} · expenses kept in this ledger ${money(d.summary.expensesInThisLedger)}` },
 }
 
 export function ReportsTab({ can }) {
   const names = Object.keys(REPORTS).filter((k) => can.company || !REPORTS[k].company)
-  const [name, setName] = useState(names[0]); const [by, setBy] = useState('branch'); const [from, setFrom] = useState(''); const [to, setTo] = useState('')
+  const [name, setName] = useState(names[0]); const [by, setBy] = useState('location'); const [from, setFrom] = useState(''); const [to, setTo] = useState('')
   const now = new Date(); const [year, setYear] = useState(now.getFullYear()); const [month, setMonth] = useState(now.getMonth() + 1)
   const def = REPORTS[name]
   const r = useLoad(`/ledger/reports/${name}`, { ...(def.by && { by: def.by.includes(by) ? by : def.by[0] }), ...(def.dates && { from: from || undefined, to: to || undefined }), ...(def.month && { year, month }), ...(def.asOf && { asOf: to || undefined }) })

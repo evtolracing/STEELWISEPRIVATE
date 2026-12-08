@@ -80,7 +80,7 @@ export function skillExpired(skill, now = new Date()) {
 export function workCenterEligibility(workCenter, operation, branchId) {
   if (!workCenter) return 'That work center is not on file';
   if (workCenter.isActive === false) return `${workCenter.name || 'That work center'} is not active`;
-  if (branchId && workCenter.locationId && workCenter.locationId !== branchId) return `${workCenter.name || 'That work center'} is at another branch. This job is worked at its own branch.`;
+  if (branchId && workCenter.locationId && workCenter.locationId !== branchId) return `${workCenter.name || 'That work center'} is at another location. This job is worked at its own location.`;
   if (operation?.requiredWorkCenterType && workCenter.type !== operation.requiredWorkCenterType) {
     return `${workCenter.name || 'That work center'} is ${workCenter.type ? `a ${workCenter.type}` : 'of no stated type'}; this step needs a ${operation.requiredWorkCenterType}`;
   }
@@ -96,7 +96,7 @@ export function operatorEligibility(operator, operation, branchId, now = new Dat
   if (!operator) return 'That operator is not on file';
   const name = [operator.firstName, operator.lastName].filter(Boolean).join(' ') || 'That operator';
   if (operator.isActive === false || (operator.status && operator.status !== 'ACTIVE')) return `${name} is not active${operator.status && operator.status !== 'ACTIVE' ? ` (${String(operator.status).toLowerCase().replace(/_/g, ' ')})` : ''}`;
-  if (branchId && operator.homeLocationId && operator.homeLocationId !== branchId) return `${name} works at another branch. This job is worked at its own branch.`;
+  if (branchId && operator.homeLocationId && operator.homeLocationId !== branchId) return `${name} works at another location. This job is worked at its own location.`;
   const skill = (operator.skills || []).find((s) => s.workCenterTypeId === operation?.requiredWorkCenterType && s.isActive !== false);
   if (skill && skillExpired(skill, now)) return `${name}'s ${operation.requiredWorkCenterType} certification expired on ${new Date(skill.expiresAt).toISOString().slice(0, 10)}`;
   if (!skill && kind?.certificationRequired) return `${name} has no ${kind.label || operation.requiredWorkCenterType} certification on file, and this kind of work needs one. Add the certification to the operator's record first.`;

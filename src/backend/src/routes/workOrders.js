@@ -186,7 +186,7 @@ router.post('/', async (req, res) => {
     const balance = await prisma.inventory.findUnique({ where: { coilId: coil.id }, select: { qtyOnHand: true, qtyInTransit: true } });
     const onHand = balance ? Number(balance.qtyOnHand) : null;
     // Material in a truck between branches is not on anyone's floor to cut.
-    if (balance && Number(balance.qtyInTransit) > 0) return res.status(409).json({ error: 'The source stock item is in transit to another branch, so it cannot be put on a work order until it is received' });
+    if (balance && Number(balance.qtyInTransit) > 0) return res.status(409).json({ error: 'The source stock item is in transit to another location, so it cannot be put on a work order until it is received' });
     if (onHand != null && onHand <= 0) return res.status(409).json({ error: 'The source stock item has nothing on hand, so it cannot be put on a work order' });
     if (data.inputWeightLb != null && onHand != null && data.inputWeightLb > onHand + 1e-6) return res.status(400).json({ error: `inputWeightLb is more than the ${onHand.toLocaleString()} lb the item has on hand` });
     if (data.inputWeightLb == null) data.inputWeightLb = onHand ?? coil.netWeightLb;

@@ -66,7 +66,7 @@ test('a location is switched off only when nothing is still open there', () => {
   assert.equal(blocks.length, 8);
   assert.match(blocks[0], /^2 open orders/);
   assert.match(blocks[1], /^1 open job planned here/);
-  assert.match(blocks[6], /^1 active person has this as their home branch/);
+  assert.match(blocks[6], /^1 active person has this as their home location/);
 });
 
 test('a location that was ever used is never deleted', () => {

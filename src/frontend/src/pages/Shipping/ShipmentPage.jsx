@@ -333,7 +333,7 @@ export default function ShipmentPage() {
                     {papers.lines.flatMap((l) => l.stock.map((x, i) => (
                       <TableRow key={`${l.orderLineId}-${i}`}>
                         <TableCell>{l.lineNumber}</TableCell>
-                        <TableCell>{x.tag}{x.atThisDock === false && <Chip size="small" color="error" label="At another branch" sx={{ ml: 1 }} />}</TableCell>
+                        <TableCell>{x.tag}{x.atThisDock === false && <Chip size="small" color="error" label="At another location" sx={{ ml: 1 }} />}</TableCell>
                         <TableCell>{x.heatNumber || 'None on file'}</TableCell>
                         <TableCell>{x.grade || ''}</TableCell>
                         <TableCell>{x.bin || 'No bin'}</TableCell>

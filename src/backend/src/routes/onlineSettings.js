@@ -69,7 +69,7 @@ router.get('/cutoff-rules', async (req, res, next) => {
 router.put('/cutoff-rules/:locationId', async (req, res, next) => {
   try {
     const [current] = await branchCutoffRules(req.params.locationId);
-    if (!current) return res.status(404).json({ error: 'That branch is not on file, or the store does not sell from it' });
+    if (!current) return res.status(404).json({ error: 'That location is not on file, or the store does not sell from it' });
     const checked = cutoffRuleInput(req.body || {});
     if (checked.error) return res.status(400).json({ error: checked.error });
     const saved = { ...((await getSetting(CUTOFF_SETTING)) || {}), [current.locationId]: checked.data };

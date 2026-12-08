@@ -229,7 +229,7 @@ export default function ReceivingPage() {
                     <TableCell align="right"><Button size="small" variant="outlined" onClick={() => { setPoLine(l); setReceiving(true) }}>Receive</Button></TableCell>
                   </TableRow>
                 ))}
-                {!loading && poLines.length === 0 && <TableRow><TableCell colSpan={6} align="center" sx={{ py: 3 }}>No open purchase orders for your branch. Receive a delivery with Receive item, and put its reference in the reference box.</TableCell></TableRow>}
+                {!loading && poLines.length === 0 && <TableRow><TableCell colSpan={6} align="center" sx={{ py: 3 }}>No open purchase orders for your location. Receive a delivery with Receive item, and put its reference in the reference box.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </TableContainer>

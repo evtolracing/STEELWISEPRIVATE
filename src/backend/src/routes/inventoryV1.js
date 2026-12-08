@@ -16,7 +16,7 @@ const router = Router();
 const USE = [
   [/^\/transfers/, 'Transfers are on the Transfers screen (GET /api/inventory/transfers).'],
   [/^\/(adjust|rfid|etched)/, 'Look the item up or correct it on the stock items screen (GET /api/coils, POST /api/inventory/adjust).'],
-  [/^\/locations/, 'Branches are at GET /api/inventory/locations.'],
+  [/^\/locations/, 'Locations are at GET /api/inventory/locations.'],
   [/^\/catalog/, 'Products are at GET /api/products.'],
 ];
 

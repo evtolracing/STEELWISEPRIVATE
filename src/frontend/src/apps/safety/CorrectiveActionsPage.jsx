@@ -46,7 +46,7 @@ function Detail({ id, lookups, onClose, onChanged }) {
               <Stack direction="row" spacing={2} sx={{ mb: 1 }}>
                 <KV k="From" v={source[0]} />
                 {source[1] && <Button size="small" onClick={() => navigate(source[2])}>{source[1]}</Button>}
-                <KV k="Branch" v={c.branch?.name || 'Company-wide'} />
+                <KV k="Location" v={c.branch?.name || 'Company-wide'} />
               </Stack>
               {c.status !== 'CLOSED' ? (
                 <Stack spacing={2}>
@@ -132,7 +132,7 @@ export default function CorrectiveActionsPage() {
       </Paper>
       <Paper variant="outlined">
         <Table size="small">
-          <TableHead><TableRow><TableCell>Number</TableCell><TableCell>Action</TableCell><TableCell>From</TableCell><TableCell>Owner</TableCell><TableCell>Due</TableCell><TableCell>Priority</TableCell><TableCell>Branch</TableCell><TableCell>Status</TableCell></TableRow></TableHead>
+          <TableHead><TableRow><TableCell>Number</TableCell><TableCell>Action</TableCell><TableCell>From</TableCell><TableCell>Owner</TableCell><TableCell>Due</TableCell><TableCell>Priority</TableCell><TableCell>Location</TableCell><TableCell>Status</TableCell></TableRow></TableHead>
           <TableBody>
             {(rows || []).map((c) => (
               <TableRow tabIndex={0} onKeyDown={activateOnKey} key={c.id} hover sx={{ cursor: 'pointer' }} onClick={() => setFilter('open')(c.id)}>

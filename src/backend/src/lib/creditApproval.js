@@ -12,7 +12,7 @@
  */
 export const CREDIT_TIERS = [
   { tier: 1, upTo: 1000, label: 'Up to $1,000', who: 'anyone who may issue credits', roles: null },
-  { tier: 2, upTo: 10000, label: '$1,000.01 to $10,000', who: 'the credit manager, a branch or operations manager, a division director or leadership', roles: ['CREDIT_MANAGER', 'BRANCH_MANAGER', 'OPS_MANAGER', 'DIVISION_DIRECTOR', 'COO', 'CFO', 'EXECUTIVE', 'TENANT_OWNER', 'SUPER_ADMIN'] },
+  { tier: 2, upTo: 10000, label: '$1,000.01 to $10,000', who: 'the credit manager, a location or operations manager, a division director or leadership', roles: ['CREDIT_MANAGER', 'BRANCH_MANAGER', 'OPS_MANAGER', 'DIVISION_DIRECTOR', 'COO', 'CFO', 'EXECUTIVE', 'TENANT_OWNER', 'SUPER_ADMIN'] },
   { tier: 3, upTo: Infinity, label: 'More than $10,000', who: 'the CFO, the executive, the tenant owner or the super admin', roles: ['CFO', 'EXECUTIVE', 'TENANT_OWNER', 'SUPER_ADMIN'] },
 ];
 

@@ -60,7 +60,7 @@ export const SCREENS = {
   finance: { path: '/finance', label: 'Finance' },
   executive: { path: '/executive/cockpit', label: 'Executive Cockpit' },
   users: { path: '/admin/users', label: 'Users' },
-  locations: { path: '/admin/locations', label: 'Branches' },
+  locations: { path: '/admin/locations', label: 'Locations' },
   audit_log: { path: '/admin/audit-log', label: 'Audit Log' },
   help: { path: '/help/manual', label: 'Help Manual' },
 };

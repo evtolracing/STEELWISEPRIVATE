@@ -894,7 +894,7 @@ if (want(3)) {
     const j = await cellJob(c, { planned: false });
     const t1 = new Date(Date.now() + 7200000).toISOString(); const t0 = new Date(Date.now() + 3600000).toISOString();
     const tries = [
-      [{ id: j.id, workCenterId: away.wc.id }, /another branch/],
+      [{ id: j.id, workCenterId: away.wc.id }, /another location/],
       [{ id: j.id, workCenterId: other.wc.id }, /the job needs/],
       [{ id: j.id, workCenterId: off.id }, /offline/],
       [{ id: j.id, workCenterId: c.wc.id, scheduledStart: t1, scheduledEnd: t0 }, /not after the start/],
@@ -920,7 +920,7 @@ if (want(3)) {
     const p = r.body.preview;
     ok('the QA-L02 job is not put on the QA-L01 work center', !p.optimizedJobs.some((x) => x.id === j.id));
     const un = p.unassignedJobs.find((x) => x.id === j.id);
-    ok('it is listed as unplaced with the reason', Boolean(un) && /online at this job's branch/.test(un.reason), JSON.stringify(un?.reason));
+    ok('it is listed as unplaced with the reason', Boolean(un) && /online at this job's location/.test(un.reason), JSON.stringify(un?.reason));
     const mine = await preview({ locationId: L2.id }, pm2);
     const leak = (mine.body?.preview?.workCenterSchedules || []).some((s) => s.workCenter.locationId === L1.id);
     ok('a QA-L02 manager\'s plan shows no QA-L01 work center', mine.status === 200 && !leak, `${mine.status}`);
@@ -1032,7 +1032,7 @@ if (want(4)) {
     ok('a deburr station, another branch\'s saw and a saw that is off are refused with 409; an unknown one with 400', wrongKind.status === 409 && otherBranch.status === 409 && offline.status === 409 && unknown.status === 400, [wrongKind, otherBranch, offline, unknown].map((r) => r.status).join());
     const [op] = await opsOf(j.id);
     ok('the step is still waiting with no clock', op.status === 'PENDING' && (await logsOf(op.id)).length === 0);
-    ok('each refusal says what is wrong', /QA P7 deburr|kind|type/i.test(wrongKind.body?.error || '') && /branch/.test(otherBranch.body?.error || ''), `${wrongKind.body?.error} | ${otherBranch.body?.error}`);
+    ok('each refusal says what is wrong', /QA P7 deburr|kind|type/i.test(wrongKind.body?.error || '') && /location/.test(otherBranch.body?.error || ''), `${wrongKind.body?.error} | ${otherBranch.body?.error}`);
   });
   await scenario(G4, 'an operator whose certification has lapsed, who is inactive, or who works at another branch cannot start a step', async (ok) => {
     const j = await mkJob();
@@ -1040,7 +1040,7 @@ if (want(4)) {
     const gone = await mkOperator(L1); await A.call('PATCH', `/api/staff/operators/${gone.id}`, { isActive: false }, 'admin');
     const a = await startOp(j.ops[0], lapsed); const b = await startOp(j.ops[0], gone); const c = await startOp(j.ops[0], opX);
     ok('all three are refused with 409', [a, b, c].every((r) => r.status === 409), [a, b, c].map((r) => r.status).join());
-    ok('the reasons name the certification and its date, the inactive operator, and the other branch', /certification expired on \d{4}-\d\d-\d\d/.test(a.body?.error || '') && /not active/.test(b.body?.error || '') && /another branch/.test(c.body?.error || ''), `${a.body?.error} | ${b.body?.error} | ${c.body?.error}`);
+    ok('the reasons name the certification and its date, the inactive operator, and the other location', /certification expired on \d{4}-\d\d-\d\d/.test(a.body?.error || '') && /not active/.test(b.body?.error || '') && /another location/.test(c.body?.error || ''), `${a.body?.error} | ${b.body?.error} | ${c.body?.error}`);
     ok('nothing was started', (await opsOf(j.id))[0].status === 'PENDING');
     const good = await startOp(j.ops[0], opA);
     ok('an operator with a current certification starts it', good.status === 200);

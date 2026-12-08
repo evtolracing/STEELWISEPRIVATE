@@ -49,7 +49,7 @@ test('the estimated route is straight-line miles times the road factor, leg by l
 
 test('a route with a place that cannot be found has no miles and names the place', () => {
   assert.deepEqual(estimateRoute({ postalCode: '48813' }, [{ stopNumber: 1, zipCode: '60601' }, { stopNumber: 2, city: 'Nowhere' }]), { legs: [], miles: null, missing: ['stop 2'] });
-  assert.deepEqual(estimateRoute({}, [{ stopNumber: 1, zipCode: '60601' }]).missing, ['the branch']);
+  assert.deepEqual(estimateRoute({}, [{ stopNumber: 1, zipCode: '60601' }]).missing, ['the location']);
   assert.deepEqual(estimateRoute({ postalCode: '48813' }, []).missing, ['a delivery address']);
 });
 

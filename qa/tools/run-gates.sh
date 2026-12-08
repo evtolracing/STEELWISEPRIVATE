@@ -121,6 +121,7 @@ echo "== screen audit"; node qa/tools/screen-audit.mjs | head -2
 echo "== lint, frontend"; (cd src/frontend && npx eslint src && echo LINT-OK)
 echo "== screen ratchets"; node qa/tools/frontend-checks.mjs
 echo "== record dropdowns open populated with search at the top"; node qa/tools/dropdown-check.mjs
+echo "== screens, messages and reports say location, not branch"; node qa/tools/wording-check.mjs
 echo "== lint, whole repository"; npx eslint . 2>&1 | tail -3
 echo "== build"; (cd src/frontend && npx vite build 2>&1 | tail -1)
 echo "== documents"; node qa/tools/inventory.mjs | tail -1; node qa/tools/api-contract.mjs > /dev/null; node qa/tools/report.mjs > /dev/null 2>&1; node qa/tools/discover.mjs > /dev/null; node qa/tools/excellence-docs.mjs

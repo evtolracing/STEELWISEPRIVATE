@@ -53,7 +53,7 @@ const run = Date.now().toString(36).toUpperCase();
     const page = await open('/orders/intake');
     const server = (await call('GET', '/api/orders/intake/branches')).body?.data || [];
     // The MUI select is found by its visible label (the field has no label link of its own).
-    const select = page.locator('.MuiFormControl-root', { has: page.locator('label', { hasText: /^Location$/ }) }).locator('[role="combobox"]').first();
+    const select = page.locator('main .MuiFormControl-root', { has: page.locator('label', { hasText: /^Location$/ }) }).locator('[role="combobox"]').first();
     await select.waitFor({ timeout: 10000 }).catch(() => {});
     const shown = await select.innerText().catch(() => '');
     check('order entry: the home branch is chosen to start', server.length === 1 && shown.includes(server[0].name), `"${shown}" vs ${JSON.stringify(server)}`);

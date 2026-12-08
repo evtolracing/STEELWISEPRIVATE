@@ -180,7 +180,7 @@ export default function CustomerPreferencesPage() {
       </Typography>
       <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid item xs={12} sm={4}>
-          <TextField fullWidth size="small" label="Preferred Branch"
+          <TextField fullWidth size="small" label="Preferred Location"
             value={prefs.preferredBranch} onChange={e => updateField('preferredBranch', e.target.value)}
             placeholder="e.g. JACKSON" />
         </Grid>

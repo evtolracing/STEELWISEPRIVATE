@@ -58,7 +58,7 @@ try {
 
   // 3. A picked machine that cannot take the step is refused, and nothing is planned.
   const j3 = await mkJob();
-  for (const [name, wcId, pattern] of [['a machine of another kind', deb1.id, /does not do/], ['an offline machine', sawOff.id, /offline/], ['a machine at another branch', sawElsewhere.id, /not at the branch/]]) {
+  for (const [name, wcId, pattern] of [['a machine of another kind', deb1.id, /does not do/], ['an offline machine', sawOff.id, /offline/], ['a machine at another location', sawElsewhere.id, /not at the location/]]) {
     const r = await plan(j3, [{ workCenterType: SAW, workCenterId: wcId }]);
     check(`${name} is refused when planning`, r.status === 400 && pattern.test(r.body?.error || ''), `${r.status} ${r.body?.error}`);
   }
@@ -71,7 +71,7 @@ try {
   const s4 = await stepsOf(j4.id);
   check('the job still starts', m4.status === 200 && m4.body?.status === 'IN_PROCESS', `${m4.status} ${m4.body?.error}`);
   check('its step stays waiting for a machine', s4[0]?.status === 'PENDING' && !s4[0]?.assignedWorkCenterId);
-  check('the answer says why it waits', /waiting for a machine: This branch has no/.test(m4.body?.placement?.message || ''), m4.body?.placement?.message);
+  check('the answer says why it waits', /waiting for a machine: This location has no/.test(m4.body?.placement?.message || ''), m4.body?.placement?.message);
 
   // 5. A job started before this fix (in process, steps never placed) is placed by Run Dispatch.
   const j5 = await mkJob('IN_PROCESS');

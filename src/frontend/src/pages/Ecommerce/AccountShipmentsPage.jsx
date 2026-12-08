@@ -95,9 +95,9 @@ export default function AccountShipmentsPage() {
             </Select>
           </FormControl>
           <FormControl size="small" sx={{ minWidth: 140 }}>
-            <InputLabel>Branch</InputLabel>
-            <SearchableSelect value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)} label="Branch">
-              <MenuItem value="">All Branches</MenuItem>
+            <InputLabel>Location</InputLabel>
+            <SearchableSelect value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)} label="Location">
+              <MenuItem value="">All Locations</MenuItem>
               {branches.map(b => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
             </SearchableSelect>
           </FormControl>

@@ -37,7 +37,7 @@ function HoursDialog({ open, lookups, onClose, onSaved }) {
     <FormDialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>Hours worked</DialogTitle>
       <DialogContent dividers>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Enter the hours worked by everyone at a branch for a month (from payroll). Entering a month again replaces it.</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Enter the hours worked by everyone at a location for a month (from payroll). Entering a month again replaces it.</Typography>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}>
           <BranchField lookups={lookups} value={f.locationId} onChange={(v) => setF({ ...f, locationId: v })} sx={{ minWidth: 170 }} />
@@ -45,7 +45,7 @@ function HoursDialog({ open, lookups, onClose, onSaved }) {
           <TextField size="small" type="number" label="Hours worked" value={f.hoursWorked} onChange={(e) => setF({ ...f, hoursWorked: e.target.value })} inputProps={{ min: 0 }} />
           <TextField size="small" type="number" label="Headcount" value={f.headcount} onChange={(e) => setF({ ...f, headcount: e.target.value })} inputProps={{ min: 0 }} sx={{ width: 110 }} />
         </Stack>
-        <Typography variant="subtitle2">On file{f.locationId ? ' for this branch' : ''}</Typography>
+        <Typography variant="subtitle2">On file{f.locationId ? ' for this location' : ''}</Typography>
         {shown.length ? shown.map((r) => (
           <Typography key={r.id} variant="body2">{new Date(r.periodStart).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' })} · {r.branch?.name} · {Number(r.hoursWorked).toLocaleString()} h{r.headcount ? ` · ${r.headcount} people` : ''}</Typography>
         )) : <Typography variant="body2" color="text.secondary">No hours on file yet.</Typography>}

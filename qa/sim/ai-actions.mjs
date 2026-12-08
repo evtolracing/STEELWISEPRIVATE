@@ -125,7 +125,7 @@ try {
   const accAudit = await latestAudit('AI_RECOMMENDATION_ACCEPTED', t1);
   check('the accept is in the audit log with who did it and what moved', accAudit && accAudit.userId === scheduler.id && (accAudit.details?.results || []).length === moved.length, JSON.stringify(accAudit && { userId: accAudit.userId, n: accAudit.details?.results?.length }));
 
-  for (const [what, target, why] of [['offline', off, /offline/], ['another branch\'s', far, /another branch|not on file|not found/]]) {
+  for (const [what, target, why] of [['offline', off, /offline/], ['another location\'s', far, /another location|not on file|not found/]]) {
     const pre = await snapshot();
     const r = await send('POST', '/api/ops-cockpit/recommendations/accept', scheduler.token, { recommendation: { id: 9, title: `Rebalance ${busy.code} bottleneck`, action: `Move jobs to ${target.code} (same type, lower utilization)` } });
     const said = JSON.stringify(r.body?.results || r.body);

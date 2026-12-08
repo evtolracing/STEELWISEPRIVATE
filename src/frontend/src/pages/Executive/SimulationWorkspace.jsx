@@ -217,7 +217,7 @@ function CompareDialog({ ids, onClose }) {
                 <TableHead>
                   <TableRow>
                     <TableCell />
-                    {rows.map((s) => <TableCell key={s.id} align="right"><strong>{s.name}</strong><Typography variant="caption" color="text.secondary" display="block">{s.location ? s.location.name : 'All branches'} · {s.horizonDays} days · {s.changes} change{s.changes === 1 ? '' : 's'}</Typography></TableCell>)}
+                    {rows.map((s) => <TableCell key={s.id} align="right"><strong>{s.name}</strong><Typography variant="caption" color="text.secondary" display="block">{s.location ? s.location.name : 'All locations'} · {s.horizonDays} days · {s.changes} change{s.changes === 1 ? '' : 's'}</Typography></TableCell>)}
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -236,7 +236,7 @@ function CompareDialog({ ids, onClose }) {
                 </TableBody>
               </Table>
             </TableContainer>
-            <Typography variant="caption" color="text.secondary">The chip under each figure is the difference from things as they stand, for that scenario's branch and horizon.</Typography>
+            <Typography variant="caption" color="text.secondary">The chip under each figure is the difference from things as they stand, for that scenario's location and horizon.</Typography>
           </>
         )}
       </DialogContent>
@@ -328,8 +328,8 @@ export default function SimulationWorkspace() {
           <Typography variant="body2" color="text.secondary">What would happen if demand, shifts, a machine, prices or lead times changed, worked out from today's open jobs, capacity, orders and stock.</Typography>
         </Box>
         <Stack direction="row" spacing={1}>
-          <SearchableTextField size="small" label="Branch" value={locationId} onChange={(e) => { setLocationId(e.target.value); setResult(null) }} sx={{ minWidth: 220 }} SelectProps={{ displayEmpty: true, SelectDisplayProps: { 'data-testid': 'sim-branch' } }} InputLabelProps={{ shrink: true }}>
-            <MenuItem value="">All branches</MenuItem>
+          <SearchableTextField size="small" label="Location" value={locationId} onChange={(e) => { setLocationId(e.target.value); setResult(null) }} sx={{ minWidth: 220 }} SelectProps={{ displayEmpty: true, SelectDisplayProps: { 'data-testid': 'sim-branch' } }} InputLabelProps={{ shrink: true }}>
+            <MenuItem value="">All locations</MenuItem>
             {options.branches.map((b) => <MenuItem key={b.id} value={b.id}>{b.code} {b.name}</MenuItem>)}
           </SearchableTextField>
           <TextField select size="small" label="Horizon" value={horizonDays} onChange={(e) => { setHorizonDays(Number(e.target.value)); setResult(null) }} sx={{ width: 130 }} SelectProps={{ SelectDisplayProps: { 'data-testid': 'sim-horizon' } }}>
@@ -379,7 +379,7 @@ export default function SimulationWorkspace() {
                     <ListItemText
                       primary={<Typography variant="body2" fontWeight={700}>{s.name}</Typography>}
                       secondary={<>
-                        {s.location ? s.location.name : 'All branches'} · {s.horizonDays} days · {s.changes.length} change{s.changes.length === 1 ? '' : 's'}<br />
+                        {s.location ? s.location.name : 'All locations'} · {s.horizonDays} days · {s.changes.length} change{s.changes.length === 1 ? '' : 's'}<br />
                         {s.results ? `Run ${when(s.results.ranAt)}` : 'Not run yet'}{s.createdBy ? ` · ${s.createdBy}` : ''}
                         {s.changes.slice(0, 4).map((c, i) => <Typography key={i} variant="caption" display="block" color="text.secondary">• {describeChange(c, options)}</Typography>)}
                       </>}

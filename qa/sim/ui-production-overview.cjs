@@ -78,7 +78,7 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
     await page.locator('[data-testid="shopfloor-summary"]').waitFor({ timeout: 15000 }).catch(() => {});
     const shownBranch = await page.locator('#shopfloor-location-label + div').innerText().catch(() => '');
     if (!shownBranch.includes(branch.name)) {
-      await page.getByLabel('Location').click();
+      await page.locator('main').getByLabel('Location', { exact: true }).click();
       await page.getByRole('option', { name: branch.name, exact: true }).click();
       await page.waitForTimeout(1500);
     }

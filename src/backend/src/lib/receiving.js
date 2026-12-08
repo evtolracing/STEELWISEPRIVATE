@@ -114,7 +114,7 @@ async function matchPurchaseLine(db, receipt, found) {
   if (['CANCELLED', 'COMPLETE'].includes(po.status)) throw refuse(`Purchase order ${po.orderNumber} is ${po.status.toLowerCase()}. Receive the material without the purchase order, or ask the buyer.`, 409);
   if (line.lineStatus === 'CANCELLED') throw refuse(`Line ${line.lineNumber} of purchase order ${po.orderNumber} is cancelled`, 409);
   if (po.locationId && po.locationId !== found.locationId) {
-    throw refuse(`Purchase order ${po.orderNumber} is for ${po.location?.name || po.location?.code || 'another branch'}. Receive it there, or receive it here without the purchase order and transfer it.`, 409);
+    throw refuse(`Purchase order ${po.orderNumber} is for ${po.location?.name || po.location?.code || 'another location'}. Receive it there, or receive it here without the purchase order and transfer it.`, 409);
   }
   const unit = String(line.unit || 'LB').toUpperCase();
   const toLineUnit = PO_UNITS[unit];

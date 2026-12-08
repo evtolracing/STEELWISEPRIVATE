@@ -284,7 +284,7 @@ let current = null;
   await press(page, 'New action');
   await field(dialog(), 'What must be done').fill(`Quarterly review of rigging gear across branches ${stamp}`);
   await pick(dialog(), 'Owner', me.name);
-  await pick(dialog(), 'Branch', 'Company-wide');
+  await pick(dialog(), 'Location', 'Company-wide');
   await submit('Raise action');
   check('a company-wide action is created from the screen', (await call(owner, 'GET', `/api/safety/corrective-actions?search=${stamp}`)).body.data.some((c) => c.title.startsWith('Quarterly review') && c.locationId === null && c.sourceType === 'MANAGEMENT_REVIEW'));
   await pick(page, 'Status', 'Overdue');

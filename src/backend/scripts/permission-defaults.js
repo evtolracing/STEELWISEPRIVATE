@@ -194,7 +194,9 @@ function holds(role, key) {
   return yes.length === votes.length;
 }
 
-const label = (role) => role.split('_').map((w) => (['CFO', 'COO', 'CIO', 'CSR', 'QC'].includes(w) ? w : w[0] + w.slice(1).toLowerCase())).join(' ');
+// Alro says "location", not "branch" (Eli, 2026-12-08): BRANCH_MANAGER keeps its code and reads "Location Manager".
+const WORDS = { BRANCH: 'Location' };
+const label = (role) => role.split('_').map((w) => (['CFO', 'COO', 'CIO', 'CSR', 'QC'].includes(w) ? w : WORDS[w] || w[0] + w.slice(1).toLowerCase())).join(' ');
 
 /** The built-in roles: [{ name, displayName, audience, branchScope, grants }]. */
 export const BUILTIN_ROLES = ROLES.map((name) => {
@@ -238,8 +240,12 @@ function grantsAt(role, version) {
   }
   return grants;
 }
+// The name a built-in role was first written with. The seed only adds a missing role and never changes a display name,
+// so a later rename is made by its own database update: BRANCH_MANAGER became "Location Manager" in
+// 20261208020000_location_wording. Keeping the first name here keeps the 2026-11-20 seed (and its test) as it was.
+const SEEDED_DISPLAY_NAMES = { BRANCH_MANAGER: 'Branch Manager' };
 export function seedSql(version = 1) {
-  const rows = BUILTIN_ROLES.map((r) => `  (gen_random_uuid()::text, ${q(r.name)}, ${q(r.displayName)}, '[]'::jsonb, ${q(JSON.stringify(grantsAt(r, version)))}::jsonb, ${q(r.audience)}, ${q(r.branchScope)}, ${q(r.name)}, true, true, CURRENT_TIMESTAMP)`);
+  const rows = BUILTIN_ROLES.map((r) => `  (gen_random_uuid()::text, ${q(r.name)}, ${q(SEEDED_DISPLAY_NAMES[r.name] || r.displayName)}, '[]'::jsonb, ${q(JSON.stringify(grantsAt(r, version)))}::jsonb, ${q(r.audience)}, ${q(r.branchScope)}, ${q(r.name)}, true, true, CURRENT_TIMESTAMP)`);
   return [
     SEED_BEGIN,
     'INSERT INTO "Role" ("id", "name", "displayName", "permissions", "grants", "audience", "branchScope", "baseRole", "isSystem", "isActive", "updatedAt") VALUES',

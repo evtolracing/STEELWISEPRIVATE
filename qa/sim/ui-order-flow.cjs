@@ -144,7 +144,7 @@ const check = (name, ok, detail = '') => { if (ok) passed += 1; else failed.push
   await page.getByRole('button', { name: /Run Dispatch/ }).waitFor();
   await page.waitForTimeout(2500);
   // The shop floor opens at the person's home branch; choose the order's branch.
-  const picker = page.getByLabel('Location').first();
+  const picker = page.locator('main').getByLabel('Location', { exact: true }).first();
   if (!((await picker.innerText().catch(() => '')).includes(branchName))) { await picker.click(); await page.getByRole('option', { name: new RegExp(branchName.replace(/[()]/g, '\\$&')) }).first().click(); await page.waitForTimeout(1500); }
   await page.getByRole('button', { name: /Run Dispatch/ }).click();
   text = await said(/Assigned|Nothing was waiting/, 20000);

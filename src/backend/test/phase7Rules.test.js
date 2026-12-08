@@ -78,7 +78,7 @@ test('who may work a step: the right kind of work center and an active operator,
   const op = { requiredWorkCenterType: 'SAW' };
   const wc = { name: 'Saw 1', type: 'SAW', isActive: true, locationId: 'L1' };
   assert.equal(workCenterEligibility(wc, op, 'L1'), null);
-  assert.match(workCenterEligibility(wc, op, 'L2'), /another branch/);
+  assert.match(workCenterEligibility(wc, op, 'L2'), /another location/);
   assert.match(workCenterEligibility({ ...wc, type: 'SHEAR' }, op, 'L1'), /needs a SAW/);
   assert.match(workCenterEligibility({ ...wc, type: null }, op, 'L1'), /no stated type/);
   assert.match(workCenterEligibility({ ...wc, isActive: false }, op, 'L1'), /not active/);
@@ -86,7 +86,7 @@ test('who may work a step: the right kind of work center and an active operator,
   const now = at('2026-06-01');
   const person = { firstName: 'Pat', lastName: 'Lee', isActive: true, status: 'ACTIVE', homeLocationId: 'L1', skills: [] };
   assert.equal(operatorEligibility(person, op, 'L1', now), null, 'no certification on file does not refuse');
-  assert.match(operatorEligibility(person, op, 'L2', now), /another branch/);
+  assert.match(operatorEligibility(person, op, 'L2', now), /another location/);
   assert.match(operatorEligibility({ ...person, status: 'SUSPENDED' }, op, 'L1', now), /not active \(suspended\)/);
   assert.match(operatorEligibility({ ...person, isActive: false }, op, 'L1', now), /not active/);
   assert.match(operatorEligibility({ ...person, skills: [{ workCenterTypeId: 'SAW', expiresAt: at('2026-05-01') }] }, op, 'L1', now), /certification expired on 2026-05-01/);
@@ -143,7 +143,7 @@ test('dispatch engine: places open jobs only, at this branch, with certified ope
   assert.equal(plan.unassigned.length, 1);
   assert.match(plan.unassigned[0].reason, /no LASER work center/);
   assert.equal(operatorMismatch(people[0], op('x', 1), 'L1', now), 'certification expired');
-  assert.equal(operatorMismatch(people[1], op('x', 1), 'L1', now), 'another branch');
+  assert.equal(operatorMismatch(people[1], op('x', 1), 'L1', now), 'another location');
   assert.equal(operatorMismatch({ ...people[3], skills: [] }, op('x', 1), 'L1', now), 'not certified for this type');
   assert.equal(operatorMismatch(people[3], op('x', 1, { requiredSkillLevel: 'EXPERT' }), 'L1', now), 'skill level too low');
   const nobody = planAssignments({ jobs: [jobs[1]], workCenters: wcs, operators: people.slice(0, 3), branchId: 'L1', now });
@@ -212,7 +212,7 @@ test('planner: what the browser sends is checked before it is saved', () => {
   assert.match(applyError({ ...job, status: 'IN_PROCESS' }, wc, item), /in process/);
   assert.equal(applyError(job, null, item), 'Work center not found');
   assert.equal(applyError(job, { ...wc, isActive: false }, item), 'Work center is offline');
-  assert.equal(applyError(job, { ...wc, locationId: 'L2' }, item), 'Work center is at another branch');
+  assert.equal(applyError(job, { ...wc, locationId: 'L2' }, item), 'Work center is at another location');
   assert.match(applyError(job, { ...wc, type: 'SHEAR' }, item), /needs a SAW/);
   assert.equal(applyError(job, wc, { ...item, scheduledEnd: '2026-06-01T07:00:00Z' }), 'The end is not after the start');
   assert.equal(applyError(job, wc, { ...item, scheduledStart: 'tomorrow-ish' }), 'A date is not valid');

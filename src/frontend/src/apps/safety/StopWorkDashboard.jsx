@@ -24,7 +24,7 @@ export const REASONS = [
   ['MANAGEMENT_DIRECTIVE', 'Management directive'], ['EXTERNAL_REGULATORY', 'Regulator'],
 ]
 export const reasonLabel = (r) => (REASONS.find((x) => x[0] === r) || [r, label(r)])[1]
-const SCOPES = [['WORK_CENTER', 'A machine or work center'], ['AREA', 'An area'], ['ASSET', 'A piece of equipment'], ['JOB', 'A job'], ['LOCATION', 'The whole branch']]
+const SCOPES = [['WORK_CENTER', 'A machine or work center'], ['AREA', 'An area'], ['ASSET', 'A piece of equipment'], ['JOB', 'A job'], ['LOCATION', 'The whole location']]
 
 function NewStopWork({ open, lookups, onClose, onSaved }) {
   const [f, setF] = useState({})
@@ -37,7 +37,7 @@ function NewStopWork({ open, lookups, onClose, onSaved }) {
   const branch = (lookups?.branches || []).find((b) => b.id === f.locationId)
   const wc = centers.find((w) => w.id === f.workCenterId)
   const scopeId = f.scopeType === 'LOCATION' ? f.locationId : f.scopeType === 'WORK_CENTER' && wc ? wc.id : (f.place || '').trim()
-  const scopeDescription = f.scopeType === 'LOCATION' ? `${branch?.name || ''} (whole branch)` : f.scopeType === 'WORK_CENTER' && wc ? `${wc.name}, ${branch?.name || ''}` : `${(f.place || '').trim()}${branch ? `, ${branch.name}` : ''}`
+  const scopeDescription = f.scopeType === 'LOCATION' ? `${branch?.name || ''} (whole location)` : f.scopeType === 'WORK_CENTER' && wc ? `${wc.name}, ${branch?.name || ''}` : `${(f.place || '').trim()}${branch ? `, ${branch.name}` : ''}`
   const save = async () => {
     setBusy(true); setError(null)
     try {

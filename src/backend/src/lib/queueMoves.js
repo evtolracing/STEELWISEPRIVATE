@@ -17,12 +17,12 @@ const NOT_STARTED_JOB = ['ORDERED', 'SCHEDULED'];
 
 /** Why work cannot go from `from` to `to`; null when it can. lockedReason from workCenterGuard.lockedOut. */
 export function machineSwapError(from, to, lockedReason = null) {
-  if (!to) return 'the target work center is not at your branch or is not on file';
+  if (!to) return 'the target work center is not at your location or is not on file';
   if (to.isActive === false) return 'the target work center is offline';
   if (lockedReason) return `the target work center cannot take work: ${lockedReason}`;
   if (from) {
     if (to.type !== from.type) return 'the target is a different kind of work center';
-    if (to.locationId !== from.locationId) return 'the target is at another branch';
+    if (to.locationId !== from.locationId) return 'the target is at another location';
   }
   return null;
 }
@@ -73,7 +73,7 @@ export async function rebalance(db, { fromCode, toCode, limit = 2 }) {
     db.workCenter.findFirst({ where: { code: fromCode } }),
     db.workCenter.findFirst({ where: { code: toCode } }),
   ]);
-  if (!from) return [{ action: 'not reassigned', from: fromCode, to: toCode, reason: 'the busy work center is not at your branch or is not on file' }];
+  if (!from) return [{ action: 'not reassigned', from: fromCode, to: toCode, reason: 'the busy work center is not at your location or is not on file' }];
   const locked = to ? await lockedOut(db, [to.id]) : {};
   const why = machineSwapError(from, to, to ? locked[to.id] : null);
   if (why) return [{ action: 'not reassigned', from: fromCode, to: toCode, reason: why }];

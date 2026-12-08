@@ -49,7 +49,7 @@ const manualModules = [
           { type: 'bullets', items: [
             'CSR (Customer Service Representative) — primary user, takes orders by phone or email',
             'Sales Rep — enters orders for their accounts',
-            'Branch Manager — reviews and approves special pricing or rush orders',
+            'Location Manager — reviews and approves special pricing or rush orders',
           ]},
         ],
       },
@@ -211,7 +211,7 @@ const manualModules = [
           { type: 'bullets', items: [
             'Counter Sales Staff — primary user',
             'CSR — backup counter coverage',
-            'Branch Manager — price approvals and overrides',
+            'Location Manager — price approvals and overrides',
           ]},
         ],
       },
@@ -349,7 +349,7 @@ const manualModules = [
           { type: 'bullets', items: [
             'Customers — browse, shop, and place orders online',
             'E-Commerce Admin — manages catalog visibility, featured products, and online settings',
-            'Branch Manager — reviews online orders and approves special requests',
+            'Location Manager — reviews online orders and approves special requests',
             'CSR — assists customers with online orders via phone support',
           ]},
         ],
@@ -388,16 +388,16 @@ const manualModules = [
         id: 'online-settings',
         title: 'How to Configure Online Settings',
         blocks: [
-          { type: 'text', value: 'Online Settings holds two things: the checkout rules for the web store, and the order cut-off times of each branch the store sells from. Saving needs the web shop administration right.' },
+          { type: 'text', value: 'Online Settings holds two things: the checkout rules for the web store, and the order cut-off times of each location the store sells from. Saving needs the web shop administration right.' },
           { type: 'steps', items: [
             'Open "Online Settings" in the E-Commerce section of the sidebar.',
             'Checkout rules: set the auto-approve threshold, the amount above which a quote is required, the largest number of lines and quantity per line, guest checkout and whether account customers must give a PO number. Click the save button for the rules.',
-            'Cut-off times: pick a branch in "Select Location". The list holds the real branches marked "sells from" under Administration, Locations. A branch whose times have never been saved says "not set yet".',
-            'For each division, set the cut-off time in the branch\'s own time zone, whether next-day shipping is offered, the days it ships, and whether same-day pickup is offered.',
-            'Add a blackout window (start, end and reason) for days the branch does not ship, such as a holiday or stock count.',
-            'Save the branch. The change is recorded in the audit log with your name.',
+            'Cut-off times: pick a location in "Select Location". The list holds the real locations marked "sells from" under Administration, Locations. A location whose times have never been saved says "not set yet".',
+            'For each division, set the cut-off time in the location\'s own time zone, whether next-day shipping is offered, the days it ships, and whether same-day pickup is offered.',
+            'Add a blackout window (start, end and reason) for days the location does not ship, such as a holiday or stock count.',
+            'Save the location. The change is recorded in the audit log with your name.',
           ]},
-          { type: 'warning', value: 'A branch with no cut-off times saved promises nothing: the store, the cut-off clock and the promise check say the times are not set, and no next-day date is offered. The system never fills in a time by itself.' },
+          { type: 'warning', value: 'A location with no cut-off times saved promises nothing: the store, the cut-off clock and the promise check say the times are not set, and no next-day date is offered. The system never fills in a time by itself.' },
           { type: 'tip', value: 'If the page says the settings could not be loaded, nothing shown below that message is from the server. Use "Try again" before changing anything.' },
         ],
       },
@@ -469,7 +469,7 @@ const manualModules = [
           { type: 'bullets', items: [
             'CSR — primary reviewer, handles most online order triage',
             'Sales Rep — reviews orders from their assigned accounts',
-            'Branch Manager — handles flagged orders and escalations',
+            'Location Manager — handles flagged orders and escalations',
           ]},
         ],
       },
@@ -574,7 +574,7 @@ const manualModules = [
           { type: 'bullets', items: [
             'Scheduler — primary user, plans the daily and weekly schedule',
             'Shop Supervisor — reviews the schedule, adjusts based on floor conditions',
-            'Branch Manager — reviews capacity utilization and bottlenecks',
+            'Location Manager — reviews capacity utilization and bottlenecks',
           ]},
         ],
       },
@@ -687,7 +687,7 @@ const manualModules = [
   {
     moduleId: 'shop-floor',
     title: 'Shop Floor Execution',
-    shortDescription: 'The machines of a branch, the steps waiting at each, and the buttons that start, pause and complete a step.',
+    shortDescription: 'The machines of a location, the steps waiting at each, and the buttons that start, pause and complete a step.',
     icon: 'PrecisionManufacturing',
     roles: ['OPERATOR', 'SHOP_SUPERVISOR', 'BRANCH_MANAGER', 'ADMIN'],
     divisions: ['METALS', 'PLASTICS'],
@@ -697,10 +697,10 @@ const manualModules = [
         id: 'what-it-does',
         title: 'What This Module Does',
         blocks: [
-          { type: 'text', value: 'Shop Floor shows the machines of one branch and, for each machine, the steps waiting to be worked there. An operator opens their machine, picks the next job, and presses START, PAUSE and COMPLETE as the work goes. Each press is recorded with the operator and the time, so the time spent on a step is what was actually worked.' },
+          { type: 'text', value: 'Shop Floor shows the machines of one location and, for each machine, the steps waiting to be worked there. An operator opens their machine, picks the next job, and presses START, PAUSE and COMPLETE as the work goes. Each press is recorded with the operator and the time, so the time spent on a step is what was actually worked.' },
           { type: 'bullets', items: [
-            'The figures on the screen are counted from the jobs and steps on file for the branch shown',
-            'A step is worked at the job\'s own branch, by a person of that branch',
+            'The figures on the screen are counted from the jobs and steps on file for the location shown',
+            'A step is worked at the job\'s own location, by a person of that location',
             'Steps are worked in the order of the job\'s plan',
           ]},
         ],
@@ -712,7 +712,7 @@ const manualModules = [
           { type: 'bullets', items: [
             'Operators: start, pause and complete the steps at their machine',
             'Shop supervisors: watch the counts, run dispatch, change a plan when a machine is down',
-            'Branch managers: see what is running, queued and done today',
+            'Location managers: see what is running, queued and done today',
           ]},
         ],
       },
@@ -721,9 +721,9 @@ const manualModules = [
         title: 'Reading the Shop Floor Screen',
         blocks: [
           { type: 'steps', items: [
-            'Open Shop Floor from the menu. It opens at your home branch',
-            'To look at another branch or division, change Location or Division at the top',
-            'The blue band counts the jobs of the branch: In production, Not planned, Waiting for a machine, Queued, Running, and Steps done today',
+            'Open Shop Floor from the menu. It opens at your home location',
+            'To look at another location or division, change Location or Division at the top',
+            'The blue band counts the jobs of the location: In production, Not planned, Waiting for a machine, Queued, Running, and Steps done today',
             'Each machine has a card with its own Queued, Running and Done today',
             'Click a machine card to open its queue',
           ]},
@@ -736,12 +736,12 @@ const manualModules = [
         blocks: [
           { type: 'steps', items: [
             'Open your machine from the Shop Floor screen',
-            'Choose your name under Operator. The list holds the people of this branch who are certified for this kind of machine',
+            'Choose your name under Operator. The list holds the people of this location who are certified for this kind of machine',
             'Click the job in the Job Queue. The panel shows the order, the customer, the material, the due date, what to do at this step and the whole plan',
             'Check that the material at the machine is the material named on the job',
             'Press START. The step is now running under your name and the clock for it has started',
           ]},
-          { type: 'warning', value: 'If START is refused, the screen says why. The usual reasons: an earlier step of the job is not finished, the machine is locked out, the person chosen is not certified for a machine that requires it, or the person belongs to another branch.' },
+          { type: 'warning', value: 'If START is refused, the screen says why. The usual reasons: an earlier step of the job is not finished, the machine is locked out, the person chosen is not certified for a machine that requires it, or the person belongs to another location.' },
         ],
       },
       {
@@ -780,10 +780,10 @@ const manualModules = [
         blocks: [
           { type: 'troubleshoot', items: [
             { problem: 'A job is not in my machine\'s queue', solution: 'Its step may be placed on another machine, or not placed yet. On the Shop Floor screen look at Waiting for a machine: if it is not zero, a supervisor presses Run Dispatch.' },
-            { problem: 'My name is not in the Operator list', solution: 'The list holds people whose home branch is this branch. Ask an administrator to check your home branch and your certifications under Staff.' },
+            { problem: 'My name is not in the Operator list', solution: 'The list holds people whose home location is this location. Ask an administrator to check your home location and your certifications under Staff.' },
             { problem: 'START is refused', solution: 'Read the message. An earlier step must be completed first, the machine may be locked out, or the certification for this kind of machine may be missing or expired.' },
             { problem: 'The wrong material is at the machine', solution: 'Do not use it. Tell your supervisor, who can put the item on hold from its stock item screen.' },
-            { problem: 'The counts look wrong', solution: 'They are counted for the branch shown at the top. Check Location and Division.' },
+            { problem: 'The counts look wrong', solution: 'They are counted for the location shown at the top. Check Location and Division.' },
           ]},
         ],
       },
@@ -938,7 +938,7 @@ const manualModules = [
         id: 'what-it-does',
         title: 'What This Module Does',
         blocks: [
-          { type: 'text', value: 'A shipment is one truckload for one order: which lines, how much of each, from which branch, and on which carrier. Dispatching it takes the reserved stock out of inventory, updates the order, marks its jobs shipped and raises the invoice. Marking it delivered records who signed for it. Every step is recorded with the name of the person who did it.' },
+          { type: 'text', value: 'A shipment is one truckload for one order: which lines, how much of each, from which location, and on which carrier. Dispatching it takes the reserved stock out of inventory, updates the order, marks its jobs shipped and raises the invoice. Marking it delivered records who signed for it. Every step is recorded with the name of the person who did it.' },
           { type: 'text', value: 'The Freight and Delivery screens (planner, comparison, route, tracking, exceptions) read the real shipments.' },
         ],
       },
@@ -974,7 +974,7 @@ const manualModules = [
             'On the Shipping screen click "New shipment".',
             'Type the order number and click "Find order". The order must be confirmed.',
             'Each line shows what was ordered, what has shipped and what is left. Type how much goes on this truck in "Ship now". Leave a line empty to keep it off this shipment.',
-            'Choose the branch it ships from. Carrier and bill of lading number are optional and can be added later.',
+            'Choose the location it ships from. Carrier and bill of lading number are optional and can be added later.',
             'Click "Create shipment". The shipment opens.',
           ]},
           { type: 'text', value: 'A line that is waiting on a job says which job. A quantity that is already on another shipment that has not left is not offered again.' },
@@ -1137,7 +1137,7 @@ const manualModules = [
           { type: 'text', value: 'When you submit or confirm an order, the system adds up what the customer already owes on invoices, their other orders that are not invoiced yet, and this order. If the total is more than the credit limit on the account, the order is saved on hold and you see a warning with the figures. Nothing is lost: the order waits until a manager releases it.' },
           { type: 'bullets', items: [
             'A customer with no credit limit is never held',
-            'Divisions and branches of a customer share the limit of the main account',
+            'Divisions and locations of a customer share the limit of the main account',
             'A draft is never held. The check happens when the order is submitted or confirmed',
             'Work orders cannot be started while an order is on credit hold',
           ]},
@@ -1198,7 +1198,7 @@ const manualModules = [
             ['Tier C', 'Volume', '12% under list'],
             ['Tier D', 'Retail', 'List price'],
           ]},
-          { type: 'text', value: 'A tier with a start or end date only counts between those dates. Outside them the customer pays list price. A division or branch of a customer uses the tier of its parent account.' },
+          { type: 'text', value: 'A tier with a start or end date only counts between those dates. Outside them the customer pays list price. A division or location of a customer uses the tier of its parent account.' },
           { type: 'tip', value: 'The percentages are the standard settings. If a price level has been changed for your company, the price on the screen is the one that applies.' },
         ],
       },
@@ -1230,7 +1230,7 @@ const manualModules = [
             'The new price applies at once to new lines on every sales screen and in the online store. Orders already entered keep their prices.',
           ]},
           { type: 'warning', value: 'Only a manager can change a pricing tier or a credit limit. Anyone in sales can save the other preferences. Every change to a tier or a limit is written to the audit log with who made it.' },
-          { type: 'tip', value: 'Set the tier on the main account. Its divisions and branches follow it automatically.' },
+          { type: 'tip', value: 'Set the tier on the main account. Its divisions and locations follow it automatically.' },
         ],
       },
       {
@@ -1241,7 +1241,7 @@ const manualModules = [
             { problem: 'Customer says their price is wrong', solution: 'Open Customers > Preferences and check the Pricing Tier on their main account. If the tier has an end date that has passed, the customer is back on list price until a manager renews it.' },
             { problem: 'Retail price seems too high or too low', solution: 'Check the base cost and margin settings. Compare to market pricing. Verify the unit of measure is correct ($/lb vs $/ft vs $/ea).' },
             { problem: 'Tier pricing not applying on an order', solution: 'Make sure the customer is selected on the order (not "Walk-In"). Open Customers > Preferences and check the Pricing Tier on the main account. If the tier has dates, check today is inside them.' },
-            { problem: 'Sales tax looks wrong on an order', solution: 'Tax is charged at the rate for the state of the branch that sells the order, wherever it ships. A tax-exempt customer pays none. If a state shows no tax, its rate has not been entered yet: an administrator adds it under Admin > Sales Tax Rates.' },
+            { problem: 'Sales tax looks wrong on an order', solution: 'Tax is charged at the rate for the state of the location that sells the order, wherever it ships. A tax-exempt customer pays none. If a state shows no tax, its rate has not been entered yet: an administrator adds it under Admin > Sales Tax Rates.' },
             { problem: 'Remnant pricing not applying', solution: 'The item must be tagged as "REMNANT" or "DROP" in inventory. Check the item\'s status. If it should be a remnant, update it in inventory first.' },
           ]},
         ],
@@ -1283,7 +1283,7 @@ const manualModules = [
         title: 'Who Uses It',
         blocks: [
           { type: 'bullets', items: [
-            'Branch Manager — reviews overrides daily, spots patterns, coaches staff',
+            'Location Manager — reviews overrides daily, spots patterns, coaches staff',
             'Admin — configures override thresholds and approval rules',
             'CSR / Sales Rep — creates overrides (sees their own history)',
             'Compliance — audits overrides for policy adherence',
@@ -1349,7 +1349,7 @@ const manualModules = [
         blocks: [
           { type: 'troubleshoot', items: [
             { problem: 'Override request pending for too long', solution: 'Check who the approver is and contact them directly. If the approver is unavailable, escalate to the next manager up.' },
-            { problem: 'Override was rejected but customer expects the price', solution: 'Contact the customer and explain. Offer an alternative (different product, smaller discount, or escalate to branch manager).' },
+            { problem: 'Override was rejected but customer expects the price', solution: 'Contact the customer and explain. Offer an alternative (different product, smaller discount, or escalate to location manager).' },
             { problem: 'Can\'t see override history', solution: 'You can only see your own overrides unless you have Manager or Admin role. Ask your manager to pull the report.' },
           ]},
         ],
@@ -1383,7 +1383,7 @@ const manualModules = [
         id: 'what-it-does',
         title: 'What This Module Does',
         blocks: [
-          { type: 'text', value: 'Admin Settings is where you configure the system itself. You manage user accounts and their roles, set up locations (branches/warehouses), configure cutoff times for next-day delivery, enable or disable modules per location, and set up integrations with external systems.' },
+          { type: 'text', value: 'Admin Settings is where you configure the system itself. You manage user accounts and their roles, set up locations (sites and the storage areas inside them), configure cutoff times for next-day delivery, enable or disable modules per location, and set up integrations with external systems.' },
         ],
       },
       {
@@ -1392,7 +1392,7 @@ const manualModules = [
         blocks: [
           { type: 'bullets', items: [
             'System Admin — full access to all settings',
-            'Branch Manager — manages users and settings for their location',
+            'Location Manager — manages users and settings for their location',
           ]},
         ],
       },
@@ -1416,16 +1416,16 @@ const manualModules = [
       },
       {
         id: 'staff-with-no-branch',
-        title: 'Staff With No Branch',
+        title: 'Staff With No Location',
         blocks: [
-          { type: 'text', value: 'Most staff are held to their branches: they see the orders, stock, jobs and shipments of the branches on their login and nothing else. A staff login with no branch at all can sign in but sees none of those records, which looks to that person like an empty or broken system.' },
+          { type: 'text', value: 'Most staff are held to their locations: they see the orders, stock, jobs and shipments of the locations on their login and nothing else. A staff login with no location at all can sign in but sees none of those records, which looks to that person like an empty or broken system.' },
           { type: 'steps', items: [
-            'Open "User Management". If any active staff login has no branch, a yellow notice at the top says how many.',
-            'Click "Show them" to list only those logins. Each one is marked "No branch".',
-            'Open the three-dot menu on a row, choose "Edit User", pick a home branch (and any other branches the person works at) and save.',
-            'The login leaves the list and the count drops. When nobody is left, the notice says every active staff login has a branch.',
+            'Open "User Management". If any active staff login has no location, a yellow notice at the top says how many.',
+            'Click "Show them" to list only those logins. Each one is marked "No location".',
+            'Open the three-dot menu on a row, choose "Edit User", pick a home location (and any other locations the person works at) and save.',
+            'The login leaves the list and the count drops. When nobody is left, the notice says every active staff login has a location.',
           ]},
-          { type: 'tip', value: 'Customer and partner logins, and roles that see every branch (for example admin, executive and finance roles), are never counted: they do not need a branch. A branch manager does not see this notice, because people with no branch are outside every branch.' },
+          { type: 'tip', value: 'Customer and partner logins, and roles that see every location (for example admin, executive and finance roles), are never counted: they do not need a location. A location manager does not see this notice, because people with no location are outside every location.' },
         ],
       },
       {
@@ -1467,15 +1467,15 @@ const manualModules = [
         id: 'configure-locations',
         title: 'How to Add, Change or Switch Off a Location',
         blocks: [
-          { type: 'text', value: 'A location is either a branch (a service center that sells, makes or ships) or a storage area inside a branch (a yard, floor area, rack or bin). Every branch list in the system, from the branch picker to the web store, is read from this screen. A super admin or the tenant owner can add, switch off and delete locations. An admin can change the details of an existing one.' },
+          { type: 'text', value: 'A location is either a location (a service center that sells, makes or ships) or a storage area inside a location (a yard, floor area, rack or bin). Every location list in the system, from the location picker to the web store, is read from this screen. A super admin or the tenant owner can add, switch off and delete locations. An admin can change the details of an existing one.' },
           { type: 'steps', items: [
             'Open "Locations" under Administration.',
-            'To add one, click "Add location". Give it a short code (for example CT) and a name, choose its type, and say whether it is a branch or a storage area inside another location.',
+            'To add one, click "Add location". Give it a short code (for example CT) and a name, choose its type, and say whether it is a location or a storage area inside another location.',
             'Fill in the address, phone, email, hours, time zone and manager. Tick the divisions it serves and the processes it can do.',
-            'Tick "sells from" if orders can be sold at it, and "ships from" if shipments can leave from it. The web store and the cut-off settings list only branches that sell.',
-            'Click save. The location appears in the branch lists straight away.',
-            'To change one, click it in the list, edit the fields and save. A branch that is in use cannot be turned into a storage area.',
-            'To stop using one, click "Switch off". The screen shows what is still attached to it. People assigned to it must be moved to another active branch, which the same box lets you choose.',
+            'Tick "sells from" if orders can be sold at it, and "ships from" if shipments can leave from it. The web store and the cut-off settings list only locations that sell.',
+            'Click save. The location appears in the location lists straight away.',
+            'To change one, click it in the list, edit the fields and save. A location that is in use cannot be turned into a storage area.',
+            'To stop using one, click "Switch off". The screen shows what is still attached to it. People assigned to it must be moved to another active location, which the same box lets you choose.',
             '"Switch on" brings a switched-off location back.',
           ]},
           { type: 'warning', value: 'Switch off, do not delete. A location that has ever been used (orders, stock, jobs, shipments or people) cannot be deleted: switching it off removes it from every list and keeps its history. Delete is only for a location added by mistake that nothing has used.' },
@@ -1485,15 +1485,15 @@ const manualModules = [
         id: 'set-cutoff-times',
         title: 'How to Set Cutoff Times',
         blocks: [
-          { type: 'text', value: 'A cutoff time is the deadline for an order to qualify for next-day shipping. If the cutoff is 2:00 PM, an order placed before 2:00 PM at that branch can ship the next shipping day; a later order ships the day after.' },
+          { type: 'text', value: 'A cutoff time is the deadline for an order to qualify for next-day shipping. If the cutoff is 2:00 PM, an order placed before 2:00 PM at that location can ship the next shipping day; a later order ships the day after.' },
           { type: 'steps', items: [
             'Open "Online Settings" in the E-Commerce section of the sidebar and go to the cut-off times.',
-            'Pick the branch in "Select Location".',
+            'Pick the location in "Select Location".',
             'Set the cutoff time, next-day shipping, shipping days and same-day pickup for each division.',
-            'Add blackout windows for days the branch does not ship.',
+            'Add blackout windows for days the location does not ship.',
             'Save. The cutoff clock in the top bar and the promise check use the new times at once.',
           ]},
-          { type: 'warning', value: 'Until a branch\'s times are saved, the clock and the promise check say they are not set and promise no date.' },
+          { type: 'warning', value: 'Until a location\'s times are saved, the clock and the promise check say they are not set and promise no date.' },
         ],
       },
       {
@@ -1574,7 +1574,7 @@ const manualModules = [
         title: 'Ops Cockpit',
         blocks: [
           { type: 'text', value: 'The Ops Cockpit is the main operational overview. It displays live tiles for orders in progress, jobs on the shop floor, packages staged, shipments out for delivery, and any bottlenecks or alerts.' },
-          { type: 'text', value: 'Work Center Load lists, for each machine, how many planned steps are waiting and how many are being worked. It shows counts, not percentages, because steps do not carry time estimates yet. A machine is marked Long queue only when a machine of the same kind at the same branch has at least three fewer steps waiting; the Rebalance recommendation then offers to move up to two jobs\' waiting steps across.' },
+          { type: 'text', value: 'Work Center Load lists, for each machine, how many planned steps are waiting and how many are being worked. It shows counts, not percentages, because steps do not carry time estimates yet. A machine is marked Long queue only when a machine of the same kind at the same location has at least three fewer steps waiting; the Rebalance recommendation then offers to move up to two jobs\' waiting steps across.' },
           { type: 'steps', items: [
             'Click "Ops Cockpit" in the sidebar under Command Center.',
             'The cockpit loads with real-time tiles. Each tile shows a count and status color (green = on track, yellow = warning, red = behind).',
@@ -1659,7 +1659,7 @@ const manualModules = [
           { type: 'text', value: 'The simulation asks "what if" of the plant as it stands today. It reads the open jobs, the active work centers and their hours, the stock on file and the last 90 days of orders, works out what the coming 30, 60 or 90 days look like with nothing changed, and then works it out again with your changes.' },
           { type: 'steps', items: [
             'Click "Simulation" in the sidebar under Executive.',
-            'Pick the branch (or all branches) and how far ahead to look. "Things as they stand" shows the baseline.',
+            'Pick the location (or all locations) and how far ahead to look. "Things as they stand" shows the baseline.',
             'Add changes: demand up or down by a percentage for one category or all; a shift added or removed for a kind of work center; a machine down for a number of days; prices up or down; lead time longer or shorter.',
             'Click "Run". Throughput, on-time percentage, backlog in days, revenue and margin are shown beside the baseline with the difference.',
             'Read the assumptions under the result. They say exactly how each figure is worked out.',
@@ -1676,7 +1676,7 @@ const manualModules = [
           { type: 'text', value: 'The forecast is a statistical forecast of weekly orders, made from your order history. The method depends on how much history a series has: a 4-week moving average for 6 to 15 weeks, Holt exponential smoothing with a damped trend for 16 to 103 weeks, and Holt-Winters with a 52-week season from 104 weeks. The screen shows the method, its settings and its accuracy on the last 4 weeks (WAPE: the misses as a share of what was ordered).' },
           { type: 'steps', items: [
             'Click "Forecasts" under Executive in the sidebar.',
-            'Choose to forecast the total, by product category or by branch, in dollars or pounds, 4, 13 or 26 weeks ahead.',
+            'Choose to forecast the total, by product category or by location, in dollars or pounds, 4, 13 or 26 weeks ahead.',
             'Click a series in the table to see its history, the forecast and the P10 to P90 band (the range the orders should fall in 8 times out of 10).',
             'Click "Save forecast" to keep the forecast as it stands, with a note.',
             'Saved forecasts are listed below. Open one to compare what was forecast with what was then ordered, week by week.',
@@ -1702,13 +1702,13 @@ const manualModules = [
         id: 'digital-twin',
         title: 'Digital Twin',
         blocks: [
-          { type: 'text', value: 'A live view of one branch, read from the floor\'s own records: each work center with the job running on it, how many jobs are waiting, how much of today it has been on the clock, and whether it is down.' },
+          { type: 'text', value: 'A live view of one location, read from the floor\'s own records: each work center with the job running on it, how many jobs are waiting, how much of today it has been on the clock, and whether it is down.' },
           { type: 'steps', items: [
-            'Click "Digital Twin" under Executive and pick the branch.',
+            'Click "Digital Twin" under Executive and pick the location.',
             'Each card is a work center. Running means a job is in process on it; Waiting means jobs are queued and none is running; Idle means nothing is queued; Down means its machine is out of service, has open downtime or an open maintenance work order.',
             'The percentage is the time clocked on that work center today against its hours for the day.',
             'Use the state buttons to show only the running, waiting, idle or down work centers.',
-            'Below the cards: stock on hand at the branch by category, the shipments leaving today, and the purchase orders and transfers arriving.',
+            'Below the cards: stock on hand at the location by category, the shipments leaving today, and the purchase orders and transfers arriving.',
             'The screen reads the plant again every 30 seconds. Turn "Live" off to hold it still, and click "Refresh" to read it now.',
           ]},
         ],
@@ -1786,14 +1786,14 @@ const manualModules = [
           { type: 'text', value: 'Planning a job: the Plan Job box fills in the material by itself. Thickness, width, length, grade and form come from the order line, or from the stock item a work order cuts, and the box says which. Change anything that is wrong. Each step then asks what the person at the machine needs: pieces, a cut length or width (a saw asks a cut length, a shear a length and width, a slitter a slit width and number of cuts), a tolerance, and instructions for the step. None of these is required, but a step with nothing said shows a warning on the Shop Floor.' },
           { type: 'text', value: 'What to do at a step shows wherever the job does: on the card on the Order Board and the Production Workflow board (the step the job is on now), on the job screen beside each step, on the order and the work order, in each machine\'s queue on the Shop Floor, and large at the top of the job an operator has selected.' },
           { type: 'text', value: 'Step lights: the job screen, the cards on the Order Board, the cards on the Production Workflow board, each machine\'s queue on the Shop Floor, the Queue View of the Schedule, the work orders on an order\'s page and a work order\'s page show one light for each step of the plan, in order, with the step\'s name written on it. Green with a tick is finished, the glowing blue light is the step running now, an orange outline is a step queued at its machine, and grey is not started. Nothing needs pointing at; pointing adds the machine. On the Shop Floor the light with the dark ring is the step for the machine you are looking at.' },
-          { type: 'text', value: 'The Production Workflow board (Planning, Workflow Board) is worked with the mouse. Click a card to open the job: a job that is not planned opens the Plan Job box, any other opens a window with every step, what to do at it, and buttons for everything below. Drag a card up or down its column to put the jobs in the order you want; the order is kept for everyone, and jobs you have not placed follow the ones you have. Drag a card to another column to move the job: onto Queued to pick a machine for its next step, back to Waiting for a machine to take it off, onto Waiting QC, Packaging, Ready to ship or On hold to move it there, and from one of those back into production. The column says what a drop will do before you let go. A step is started and finished at its machine on the Shop Floor, where the operator, pieces and time are recorded, so a card cannot be dragged into Running or Steps done. Work center leads, production managers, schedulers, branch managers and administrators can arrange the board. The search box finds a job by its number, order, customer, step or machine; clear it to arrange. On the Planning page, each count opens the board at that column and each machine opens its queue.' },
+          { type: 'text', value: 'The Production Workflow board (Planning, Workflow Board) is worked with the mouse. Click a card to open the job: a job that is not planned opens the Plan Job box, any other opens a window with every step, what to do at it, and buttons for everything below. Drag a card up or down its column to put the jobs in the order you want; the order is kept for everyone, and jobs you have not placed follow the ones you have. Drag a card to another column to move the job: onto Queued to pick a machine for its next step, back to Waiting for a machine to take it off, onto Waiting QC, Packaging, Ready to ship or On hold to move it there, and from one of those back into production. The column says what a drop will do before you let go. A step is started and finished at its machine on the Shop Floor, where the operator, pieces and time are recorded, so a card cannot be dragged into Running or Steps done. Work center leads, production managers, schedulers, location managers and administrators can arrange the board. The search box finds a job by its number, order, customer, step or machine; clear it to arrange. On the Planning page, each count opens the board at that column and each machine opens its queue.' },
           { type: 'text', value: 'Change plan is also on the boards: the fork button on a card on the Order Board and the Production Workflow board, a click on a job on the Schedule, and the Change plan button under a job on a machine\'s queue on the Shop Floor.' },
           { type: 'steps', items: [
             'To change the plan, click Change plan',
             'Pick another machine for a step, rename it, move it up or down, remove it, or click Add a step',
             'Type why the plan is changing and click Save the plan. The change is added to the history with your name',
           ]},
-          { type: 'text', value: 'Finished steps are locked. A step that is running or has time recorded can move to another machine of the same kind: the time already recorded stays with the first machine and the clock carries on at the new one. Such a step cannot be removed or become another kind of work. A step put on a machine shows in that machine\'s queue straight away. Work center leads, schedulers, production managers, branch managers and administrators can change a plan; everyone else can view it.' },
+          { type: 'text', value: 'Finished steps are locked. A step that is running or has time recorded can move to another machine of the same kind: the time already recorded stays with the first machine and the clock carries on at the new one. Such a step cannot be removed or become another kind of work. A step put on a machine shows in that machine\'s queue straight away. Work center leads, schedulers, production managers, location managers and administrators can change a plan; everyone else can view it.' },
         ],
       },
       {
@@ -1996,7 +1996,7 @@ const manualModules = [
         blocks: [
           { type: 'steps', items: [
             'Open Shipping from the sidebar.',
-            'The list shows every shipment with its number, order, branch, carrier and status.',
+            'The list shows every shipment with its number, order, location, carrier and status.',
             'Create a shipment from an order, choose the lines and quantities on the load, and pick the carrier.',
             'Dispatch the shipment when the truck leaves. Dispatch takes the stock out of inventory and raises the invoice.',
             'Mark the shipment delivered when the customer signs for it.',
@@ -2007,7 +2007,7 @@ const manualModules = [
         id: 'planning',
         title: 'Planning and Tracking',
         blocks: [
-          { type: 'text', value: 'The Shipment Planner lists the loads waiting to go out so they can be grouped by day and branch. Shipment Tracking shows the shipments on the road and their latest status.' },
+          { type: 'text', value: 'The Shipment Planner lists the loads waiting to go out so they can be grouped by day and location. Shipment Tracking shows the shipments on the road and their latest status.' },
         ],
       },
     ],
@@ -2027,7 +2027,7 @@ const manualModules = [
         id: 'what-it-does',
         title: 'What This Module Does',
         blocks: [
-          { type: 'text', value: 'The Commercial module is where sales and operations manage the order pipeline. RFQs & Quotes takes requests to quotes to orders, and All Orders lists every order from every channel (phone, online, POS, mobile rep). Demand Shaping offers tips while an order is entered, such as a later ship date for a discount when the branch is busy, and reports how often orders took them.' },
+          { type: 'text', value: 'The Commercial module is where sales and operations manage the order pipeline. RFQs & Quotes takes requests to quotes to orders, and All Orders lists every order from every channel (phone, online, POS, mobile rep). Demand Shaping offers tips while an order is entered, such as a later ship date for a discount when the location is busy, and reports how often orders took them.' },
         ],
       },
       {
@@ -2046,16 +2046,16 @@ const manualModules = [
         title: 'Demand Shaping',
         blocks: [
           { type: 'text', value: 'Demand Shaping offers tips on the order entry screen and at online checkout, to move work off a busy week without turning an order away. A tip is only a suggestion: the order can always be placed as it is.' },
-          { type: 'text', value: 'How busy a branch is, is worked out from its plan each time it is asked, never typed in. Booked hours are the unfinished plan steps with a start and an end inside the next 7 days, at no more than 10 hours a day each. Capacity is the branch\'s active machines times 10 hours times 5 working days. A branch is busy at 80% of capacity. A branch with no active machine has no load figure, and nothing is suggested from it. Plan steps with no times on file are not counted as booked hours; they are shown as unscheduled.' },
+          { type: 'text', value: 'How busy a location is, is worked out from its plan each time it is asked, never typed in. Booked hours are the unfinished plan steps with a start and an end inside the next 7 days, at no more than 10 hours a day each. Capacity is the location\'s active machines times 10 hours times 5 working days. A location is busy at 80% of capacity. A location with no active machine has no load figure, and nothing is suggested from it. Plan steps with no times on file are not counted as booked hours; they are shown as unscheduled.' },
           { type: 'steps', items: [
-            'On the order entry screen, tips appear under Demand Shaping Suggestions when the branch is busy, the order is rush, or the customer has an open order shipping within a week.',
-            'Later ship date and off-peak slot: a percentage off the order (2 to 7% for a later date, 3 to 5% for an off-peak slot). An off-peak slot is offered only when the plan shows that week is quiet at the branch.',
-            'Other branch: a branch with a shorter queue. Moving from rush to standard: suggested with no price change.',
+            'On the order entry screen, tips appear under Demand Shaping Suggestions when the location is busy, the order is rush, or the customer has an open order shipping within a week.',
+            'Later ship date and off-peak slot: a percentage off the order (2 to 7% for a later date, 3 to 5% for an off-peak slot). An off-peak slot is offered only when the plan shows that week is quiet at the location.',
+            'Other location: a location with a shorter queue. Moving from rush to standard: suggested with no price change.',
             'Open order: opens the customer\'s open order so the two can go out on one delivery. Nothing is merged and there is no discount.',
             'Click the tip\'s button to take it. It shows as Taken, and the Pricing Summary shows the discount. Click the x on a taken tip to let it go.',
             'When the order is saved, the discount comes off each line\'s price, so the order total, the tax and every invoice carry it. The invoice line says "less 4% scheduling discount". Tips together take no more than 10% off.',
             'If the ship date is moved earlier than the date taken, or the priority is raised again, the tip and its discount are dropped.',
-            'Online checkout shows only the other-branch tip, the one checkout can act on.',
+            'Online checkout shows only the other-location tip, the one checkout can act on.',
             'Commercial > Demand Shaping shows, for a chosen period, the tips shown, the tips taken on a saved order, the discounts those orders were given, and the share that moved work off a busy week. Tips clicked but never saved on an order are counted apart.',
           ]},
         ],
@@ -2238,7 +2238,7 @@ const manualModules = [
         id: 'what-it-does',
         title: 'What This Module Does',
         blocks: [
-          { type: 'text', value: 'Sales Rep Mobile is a phone-sized set of screens for outside sales reps. A rep can find a customer, look up live stock at any branch, enter an order at the customer\'s own price and send it to the office, and see the orders they have entered.' },
+          { type: 'text', value: 'Sales Rep Mobile is a phone-sized set of screens for outside sales reps. A rep can find a customer, look up live stock at any location, enter an order at the customer\'s own price and send it to the office, and see the orders they have entered.' },
         ],
       },
       {
@@ -2251,11 +2251,11 @@ const manualModules = [
             'Tap "New Order" and search for the customer by name or account code.',
             'Search for each product and enter the quantity. The price shown is the customer\'s own price for their pricing tier.',
             'Tap "Review" to check the lines and the total, then "Submit". The order gets its real order number and appears in the office order list under your name.',
-            'Tap "Inventory" to look up live stock by product, grade or size at any branch.',
+            'Tap "Inventory" to look up live stock by product, grade or size at any location.',
             'Tap "My Orders" to see the orders you entered and their status. An order that has not started production can be cancelled there.',
           ]},
           { type: 'warning', value: 'Sales Rep Mobile needs a connection. If an order cannot be sent, the screen says so and nothing is saved, so submit it again when you have signal.' },
-          { type: 'tip', value: 'The delivery date preview is a guide only. Confirm the date with the branch before promising it to the customer.' },
+          { type: 'tip', value: 'The delivery date preview is a guide only. Confirm the date with the location before promising it to the customer.' },
         ],
       },
     ],
@@ -2494,7 +2494,7 @@ const manualModules = [
           { type: 'steps', items: [
             'Click "Credits & Approvals" under Customer Quality. The cards count the requests waiting, approved, rejected and withdrawn; click one to list them.',
             'Click "New credit request", find the invoice, and enter the amount (never more than is left to credit on it), the reason and an explanation. A claim number and a return can be linked.',
-            'Who approves depends on the amount: up to $1,000 anyone who may issue credits; up to $10,000 the credit manager, a branch or operations manager or above; more than $10,000 the CFO or the executive. Nobody approves their own request.',
+            'Who approves depends on the amount: up to $1,000 anyone who may issue credits; up to $10,000 the credit manager, a location or operations manager or above; more than $10,000 the CFO or the executive. Nobody approves their own request.',
             'Open a request to decide it. "Approve and post" issues the credit memo against the invoice and posts it to the ledger. "Reject" needs a reason. "Withdraw" takes back a request still waiting.',
             'Each request keeps its decisions: who, when and with what comments.',
           ]},
@@ -2527,7 +2527,7 @@ const manualModules = [
         blocks: [
           { type: 'steps', items: [
             'Open Contractor Portal, then Pre-Registration. The list shows announced visits for today, today and later, or any day.',
-            'Click "Announce a visit". Choose the branch and the visitor type. For a contractor worker, pick the worker from the registry.',
+            'Click "Announce a visit". Choose the location and the visitor type. For a contractor worker, pick the worker from the registry.',
             'Enter the visitor\'s name and company, who they are here to see, the purpose, when they arrive and leave, and any notes for reception. Save.',
             'To change a visit, click "Change", edit it and save. To withdraw it, click "Cancel visit".',
             'Reception sees announced visits on the kiosk and on the Expected today tab of the on-site screen.',
@@ -2539,7 +2539,7 @@ const manualModules = [
         title: 'Check-In Kiosk',
         blocks: [
           { type: 'steps', items: [
-            'Open the kiosk on the reception tablet and choose the kiosk branch.',
+            'Open the kiosk on the reception tablet and choose the kiosk location.',
             'An arriving person taps "I am arriving" and types their name, company or visit number. An announced visit or a registered contractor is found and checked in with one tap.',
             'A person with no appointment taps "I do not have an appointment" and enters their name, company, phone, what they are and the purpose of the visit.',
             'The person names who they are here to see and accepts the site safety rules, then taps "Check in". The kiosk shows the badge number to write on the badge.',
@@ -2638,7 +2638,7 @@ const manualModules = [
         title: 'Competency Matrix',
         blocks: [
           { type: 'steps', items: [
-            'Open Training, then Competency Matrix. Choose the branch and the category.',
+            'Open Training, then Competency Matrix. Choose the location and the category.',
             'The Safety courses view shows each operator against each course: current, expiring soon, late or missing.',
             'The Machine skills view shows each operator against each kind of machine, with the level they are qualified to.',
             'Click a cell in the Machine skills view to set an operator\'s level and the date the qualification expires, then save.',
@@ -3083,7 +3083,7 @@ const manualModules = [
         title: 'What This Module Does',
         blocks: [
           { type: 'text', value: 'Freight & Delivery reads the real shipments and orders on file. The Shipment Planner lists orders with finished work and nothing on the dock yet. The Tracking Board shows every open shipment under its status. The Exception Inbox lists the shipments that need someone. Proof of delivery shows what was recorded when a shipment was delivered. Shipments are still created, dispatched and delivered on the Shipping screen; these screens are where you see what to do next.' },
-          { type: 'text', value: 'You see the shipments and orders of your own branches. People whose role covers every branch see all of them.' },
+          { type: 'text', value: 'You see the shipments and orders of your own locations. People whose role covers every location see all of them.' },
           { type: 'text', value: 'Freight Comparison prices a shipment with the carriers and rate tables the business keeps on its "Carriers and rates" tab: per mile, per hundredweight by weight break, or a flat charge, with a minimum, a fuel surcharge and charges for liftgate, tarp, oversize and residential delivery. Pick a shipment, tick what it needs, and choose a carrier; the carrier, cost, transit days and miles are saved on the shipment. Miles come from the map service when a map key is set up, otherwise from an estimate between ZIP code areas, and the screen says which. "Route" shows the stops in order with the miles and expected arrival of each.' },
           { type: 'warning', value: 'No outside carrier system is connected: the prices are worked out from the rate tables kept here, and there are no truck positions or carrier tracking events.' },
         ],
@@ -3095,8 +3095,8 @@ const manualModules = [
           { type: 'steps', items: [
             'Click "Shipment Planner" under Freight & Delivery.',
             'The list shows each sales order that can ship, has at least one job ready to ship, and has no shipment waiting on the dock or loading.',
-            'Each row gives the customer, the delivery town, the selling branch, the promised date (or how many days late it is) and how much of the work is ready and how much is still in the shop.',
-            'Use the "Selling branch" filter to see one branch.',
+            'Each row gives the customer, the delivery town, the selling location, the promised date (or how many days late it is) and how much of the work is ready and how much is still in the shop.',
+            'Use the "Selling location" filter to see one location.',
             'Click "Plan shipment". The New shipment form opens on the Shipping screen with that order already looked up.',
             'Once the shipment is created, the order leaves this list.',
           ]},
@@ -3179,8 +3179,8 @@ const manualModules = [
         id: 'what-it-does',
         title: 'What This Module Does',
         blocks: [
-          { type: 'text', value: 'Safety and EHS (environment, health and safety) keeps the safety record of each branch. It has nine screens: the Safety overview, Stop-Work, the Safety assistant, Incidents, Inspections, Permits to work, Safety training, Safety observations and Corrective actions.' },
-          { type: 'text', value: 'Every screen reads and saves your own records. A person held to one branch sees only that branch\'s records. Every record keeps a history of each step and who took it.' },
+          { type: 'text', value: 'Safety and EHS (environment, health and safety) keeps the safety record of each location. It has nine screens: the Safety overview, Stop-Work, the Safety assistant, Incidents, Inspections, Permits to work, Safety training, Safety observations and Corrective actions.' },
+          { type: 'text', value: 'Every screen reads and saves your own records. A person held to one location sees only that location\'s records. Every record keeps a history of each step and who took it.' },
         ],
       },
       {

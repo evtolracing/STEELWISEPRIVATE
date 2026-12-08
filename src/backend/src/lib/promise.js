@@ -77,7 +77,7 @@ export function evaluatePromise(rule, ask = {}, now = new Date()) {
   if (!rule || rule.isSet === false) {
     return {
       status: 'YELLOW',
-      message: rule ? `Cut-off times are not set for ${rule.locationName} yet. Confirm the date with the branch.` : 'This branch has no cut-off rule. Confirm the date with the branch.',
+      message: rule ? `Cut-off times are not set for ${rule.locationName} yet. Confirm the date with the location.` : 'This location has no cut-off rule. Confirm the date with the location.',
       cutoffLocal: null, cutoffMet: null, nowLocal: localNow(rule?.timezone || 'America/Detroit', now).iso,
       requestedShipDate: requested, earliestShipDate: null, suggestedDates: [], reasons: ['NO_RULES'],
       locationId: rule?.locationId || null, division, pickupSameDayEnabled: false, capacityNote: null,
@@ -116,7 +116,7 @@ export function evaluatePromise(rule, ask = {}, now = new Date()) {
   else if (reasons.includes('NON_SHIP_DAY') || reasons.includes('BLACKOUT_WINDOW')) { status = 'RED'; message = `Date unavailable, ${earliestText}`; }
   else if (reasons.includes('SAME_DAY_NOT_AVAILABLE')) { status = 'RED'; message = `Same-day is not offered, ${earliestText}`; }
   else if (reasons.includes('NEXT_DAY_DISABLED')) { status = 'YELLOW'; message = `Next-day shipping is not offered for this division, ${earliestText}`; }
-  else if (!dateOk) { status = 'YELLOW'; message = `Confirm this date with the branch, ${earliestText}`; }
+  else if (!dateOk) { status = 'YELLOW'; message = `Confirm this date with the location, ${earliestText}`; }
   else if (capacityNote) { status = 'YELLOW'; message = 'Capacity caution: review before promising'; }
   else { status = 'GREEN'; message = reqDate === tomorrow ? 'Next-day available' : reqDate === today ? 'Same-day available' : 'Ships on the date asked for'; }
 
@@ -131,7 +131,7 @@ export function evaluatePromise(rule, ask = {}, now = new Date()) {
 export function overrideInput(body) {
   const text = (v, n = 120) => (v == null ? null : String(v).trim().slice(0, n) || null);
   const selectedLocationId = text(body?.selectedLocationId);
-  if (!selectedLocationId) return { error: 'Say which branch was chosen' };
+  if (!selectedLocationId) return { error: 'Say which location was chosen' };
   const score = (v) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : null);
   const context = ['CSR_INTAKE', 'ECOMMERCE_CHECKOUT', 'POS'].includes(body?.context) ? body.context : 'UNKNOWN';
   return {

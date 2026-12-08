@@ -32,7 +32,7 @@ const r4 = (v) => Math.round(v * 10000) / 10000;
 export function readShipment(body) {
   const b = body && typeof body === 'object' ? body : {};
   const toLocationId = typeof b.toLocationId === 'string' ? b.toLocationId : '';
-  if (!toLocationId) refuse(400, 'Choose the branch the material is going to (toLocationId)');
+  if (!toLocationId) refuse(400, 'Choose the location the material is going to (toLocationId)');
   const ids = Array.isArray(b.coilIds) ? b.coilIds : b.coilId ? [b.coilId] : [];
   if (!ids.length) refuse(400, 'List the stock items being sent (coilIds)');
   if (ids.length > MAX_TRANSFER_ITEMS) refuse(400, `A transfer can carry ${MAX_TRANSFER_ITEMS} items at most`);
@@ -98,16 +98,16 @@ export async function shipTransfer(tx, { transferNumber, shipment, userId }) {
   const coils = await tx.coil.findMany({ where: { id: { in: shipment.coilIds } }, select: { id: true, coilNumber: true, status: true, locationId: true } });
   if (coils.length !== shipment.coilIds.length) refuse(404, 'Stock item not found');
   const from = coils[0].locationId;
-  if (coils.some((c) => c.locationId !== from)) refuse(409, 'All items on one transfer must leave from the same branch');
-  if (from === shipment.toLocationId) refuse(400, 'The items are already at that branch');
-  if (!actsFor(from)) refuse(403, 'That stock belongs to another branch.');
+  if (coils.some((c) => c.locationId !== from)) refuse(409, 'All items on one transfer must leave from the same location');
+  if (from === shipment.toLocationId) refuse(400, 'The items are already at that location');
+  if (!actsFor(from)) refuse(403, 'That stock belongs to another location.');
   const lines = [];
   for (const id of shipment.coilIds) {
     const coil = coils.find((c) => c.id === id);
     const bal = await lockBalance(tx, id);
     if (!bal) refuse(404, `Stock item ${coil.coilNumber} has no stock record`);
     if (bal.locationId !== from) refuse(409, `Stock item ${coil.coilNumber} was just moved by someone else. Reload and try again.`);
-    if (bal.status === 'IN_TRANSIT' || bal.inTransit > EPS) refuse(409, `Stock item ${coil.coilNumber} is already on its way to another branch`);
+    if (bal.status === 'IN_TRANSIT' || bal.inTransit > EPS) refuse(409, `Stock item ${coil.coilNumber} is already on its way to another location`);
     if (['SHIPPED', 'CONSUMED'].includes(coil.status) || bal.onHand <= EPS) refuse(409, `There is nothing on hand to transfer for ${coil.coilNumber}`);
     await tx.inventory.update({ where: { coilId: id }, data: { qtyAvailable: 0, qtyInTransit: bal.available, status: 'IN_TRANSIT', lastMovement: new Date() } });
     lines.push({ coilId: id, qtyShipped: bal.onHand, unit: bal.unit || 'LB' });
@@ -144,7 +144,7 @@ export async function receiveTransfer(tx, { transferId, body, userId }) {
   const transfer = await tx.stockTransfer.findUnique({ where: { id: transferId }, include: { lines: true } });
   if (!transfer) refuse(404, 'Transfer not found');
   if (transfer.status !== 'SHIPPED') refuse(409, `This transfer is ${transfer.status.toLowerCase()} and cannot be received again`, 'ALREADY_FINAL');
-  if (!actsFor(transfer.toLocationId)) refuse(403, 'Only the branch the material was sent to can receive it.');
+  if (!actsFor(transfer.toLocationId)) refuse(403, 'Only the location the material was sent to can receive it.');
   const arrival = readArrival(body, transfer.lines);
   const claimed = await tx.stockTransfer.updateMany({ where: { id: transfer.id, status: 'SHIPPED' }, data: { status: 'RECEIVED', receivedAt: new Date(), receivedById: userId } });
   if (!claimed.count) refuse(409, 'This transfer was just received or cancelled by someone else. Reload to see it.', 'ALREADY_FINAL');
@@ -187,7 +187,7 @@ export async function cancelTransfer(tx, { transferId, reason, userId }) {
   const transfer = await tx.stockTransfer.findUnique({ where: { id: transferId }, include: { lines: true } });
   if (!transfer) refuse(404, 'Transfer not found');
   if (transfer.status !== 'SHIPPED') refuse(409, `This transfer is ${transfer.status.toLowerCase()} and cannot be cancelled`, 'ALREADY_FINAL');
-  if (!actsFor(transfer.fromLocationId)) refuse(403, 'Only the branch that sent the material can call it back.');
+  if (!actsFor(transfer.fromLocationId)) refuse(403, 'Only the location that sent the material can call it back.');
   const claimed = await tx.stockTransfer.updateMany({ where: { id: transfer.id, status: 'SHIPPED' }, data: { status: 'CANCELLED', cancelledAt: new Date(), cancelledById: userId, cancelReason: why } });
   if (!claimed.count) refuse(409, 'This transfer was just received or cancelled by someone else. Reload to see it.', 'ALREADY_FINAL');
   for (const line of transfer.lines) {
@@ -216,7 +216,7 @@ export async function settleShortage(tx, { transferId, coilId, decision, notes, 
   const line = await tx.stockTransferLine.findFirst({ where: { transferId, coilId }, include: { transfer: { select: { transferNumber: true, status: true, toLocationId: true } } } });
   if (!line) refuse(404, 'That item is not on this transfer');
   if (line.transfer.status !== 'RECEIVED') refuse(409, 'The transfer has not been received yet');
-  if (!actsFor(line.transfer.toLocationId)) refuse(403, 'Only the branch the material was sent to can settle what arrived.');
+  if (!actsFor(line.transfer.toLocationId)) refuse(403, 'Only the location the material was sent to can settle what arrived.');
   if (String(line.condition || '').startsWith('SETTLED')) refuse(409, 'This shortage has already been settled', 'ALREADY_FINAL');
   if (!['SHORT', 'NOT_RECEIVED'].includes(line.condition)) refuse(409, 'This item arrived whole; there is nothing to settle');
   const missing = r4(num(line.qtyShipped) - num(line.qtyReceived));

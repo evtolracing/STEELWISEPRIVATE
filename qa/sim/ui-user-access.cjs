@@ -76,7 +76,7 @@ const check = (name, ok, detail = '') => { if (ok) passed += 1; else failed.push
   await page.click('[data-testid="tab-effective"]');
   await page.waitForSelector('[data-testid="effective-access"]');
   check('the result shows the denial and the permission from the extra role', (await page.locator('[data-testid="denied-customers:edit"]').count()) === 1 && (await page.locator('[data-testid="has-finance:view"]').count()) === 1 && (await page.locator('[data-testid="has-orders:edit"]').count()) === 1);
-  check('and which branches the person sees', (await page.locator('[data-testid="effective-access"]').innerText()).includes('Every branch'));
+  check('and which locations the person sees', (await page.locator('[data-testid="effective-access"]').innerText()).includes('Every location'));
   await shot('access-effective');
 
   // ── A custom main role ──

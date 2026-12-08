@@ -30,7 +30,7 @@ export const PROPOSED_ACCOUNTS = [
   { code: '1200', name: 'Raw Material Inventory', type: 'ASSET', control: true, description: 'Stock as received, at each item\'s own cost.' },
   { code: '1210', name: 'Finished Goods Inventory', type: 'ASSET', control: true, description: 'Pieces made by a work order, at the cost of the item they were cut from.' },
   { code: '1220', name: 'Work in Progress', type: 'ASSET', control: true, description: 'Used only if the accountant asks for work order material to pass through it. Carries no balance.' },
-  { code: '1300', name: 'Inventory in Transit', type: 'ASSET', control: true, description: 'Stock shipped to another branch and not yet received.' },
+  { code: '1300', name: 'Inventory in Transit', type: 'ASSET', control: true, description: 'Stock shipped to another location and not yet received.' },
   { code: '2000', name: 'Accounts Payable Clearing', type: 'LIABILITY', control: true, description: 'Goods received against a purchase order and not yet matched to a supplier invoice. Supplier invoices are not in this product.' },
   { code: '2100', name: 'Sales Tax Payable', type: 'LIABILITY', control: true, description: 'Tax on invoices less tax on credit memos, by ship-to state.' },
   { code: '2200', name: 'Customer Deposits / Deferred Revenue', type: 'LIABILITY', control: false, description: 'No rule posts here: the product has no deposit record.' },
@@ -172,7 +172,7 @@ export const PROPOSED_MAPPING = {
   INVENTORY_RAW: ['1200', 'Stock as received'],
   INVENTORY_FINISHED: ['1210', 'Pieces made by a work order'],
   WORK_IN_PROGRESS: ['1220', 'Work order material in passing, when that setting is on'],
-  INVENTORY_IN_TRANSIT: ['1300', 'Stock between two branches'],
+  INVENTORY_IN_TRANSIT: ['1300', 'Stock between two locations'],
   PAYABLES_CLEARING: ['2000', 'Goods received, not invoiced by the supplier'],
   SALES_TAX_PAYABLE: ['2100', 'Sales tax billed'],
   OPENING_EQUITY: ['3000', 'Opening balances'],
@@ -411,7 +411,7 @@ export function workOrderCompleted({ number, source, pieces, scrapQty, unitCost,
 
 /** Stock leaves one branch for another of the same owner (policy 13, 14). */
 export function transferShipped({ item, qty, unitCost, fromLocationId, sameOwner, number }) {
-  if (!sameOwner) hold(`Transfer ${number} is between branches of different owning organisations. There is no approved intercompany rule.`);
+  if (!sameOwner) hold(`Transfer ${number} is between locations of different owning organisations. There is no approved intercompany rule.`);
   const cost = needCost(unitCost, `item ${item.number}`);
   const v = valueOf(qty, cost);
   if (v.isZero()) return nothing('The value transferred is zero');
@@ -420,7 +420,7 @@ export function transferShipped({ item, qty, unitCost, fromLocationId, sameOwner
 }
 /** The receiving branch takes it in. In transit stays with the sending branch until then. */
 export function transferReceived({ item, qty, unitCost, fromLocationId, toLocationId, sameOwner, number }) {
-  if (!sameOwner) hold(`Transfer ${number} is between branches of different owning organisations. There is no approved intercompany rule.`);
+  if (!sameOwner) hold(`Transfer ${number} is between locations of different owning organisations. There is no approved intercompany rule.`);
   const cost = needCost(unitCost, `item ${item.number}`);
   const v = valueOf(qty, cost);
   if (v.isZero()) return nothing('The value transferred is zero');

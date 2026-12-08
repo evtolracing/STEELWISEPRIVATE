@@ -121,7 +121,7 @@ export default function ObservationsPage() {
       </Paper>
       <Paper variant="outlined">
         <Table size="small">
-          <TableHead><TableRow><TableCell>Number</TableCell><TableCell>When</TableCell><TableCell>Seen</TableCell><TableCell>Category</TableCell><TableCell>What</TableCell><TableCell>Branch</TableCell><TableCell>By</TableCell><TableCell>Status</TableCell><TableCell align="right">Actions</TableCell></TableRow></TableHead>
+          <TableHead><TableRow><TableCell>Number</TableCell><TableCell>When</TableCell><TableCell>Seen</TableCell><TableCell>Category</TableCell><TableCell>What</TableCell><TableCell>Location</TableCell><TableCell>By</TableCell><TableCell>Status</TableCell><TableCell align="right">Actions</TableCell></TableRow></TableHead>
           <TableBody>
             {(rows || []).map((o) => {
               const atRisk = o.type === 'AT_RISK_BEHAVIOR' || o.type === 'HAZARD'

@@ -145,7 +145,7 @@ export default function CSRIntakePage() {
       requiredProcessing: requiredOps.length > 0 ? requiredOps : undefined,
     })
       .then(res => { setFulfillmentSuggestions(res.suggestions || []); setFulfillmentError(null) })
-      .catch(() => { setFulfillmentSuggestions([]); setFulfillmentError('The branches could not be compared just now. The order can still be placed at the branch chosen.') })
+      .catch(() => { setFulfillmentSuggestions([]); setFulfillmentError('The locations could not be compared just now. The order can still be placed at the location chosen.') })
       .finally(() => setFulfillmentLoading(false))
   }, [division, location, lines])
 

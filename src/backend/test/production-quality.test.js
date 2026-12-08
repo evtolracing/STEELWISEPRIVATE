@@ -275,8 +275,8 @@ test('inspections and NCRs stay inside the branch; ones with no branch are seen 
   for (const model of ['InspectionRecord', 'Nonconformance', 'InspectionMeasurement']) assert.ok(BRANCH_OWNED[model], model);
   const read = scopedArgs('Nonconformance', 'findMany', { where: { status: 'OPEN' } }, scope);
   assert.deepEqual(read.where.AND, [{ OR: [{ locationId: { in: ['b1'] } }, { locationId: null }] }]);
-  assert.throws(() => scopedArgs('Nonconformance', 'create', { data: { locationId: 'b2' } }, scope), /another branch/);
-  assert.throws(() => scopedArgs('InspectionRecord', 'create', { data: { locationId: 'b2' } }, scope), /another branch/);
+  assert.throws(() => scopedArgs('Nonconformance', 'create', { data: { locationId: 'b2' } }, scope), /another location/);
+  assert.throws(() => scopedArgs('InspectionRecord', 'create', { data: { locationId: 'b2' } }, scope), /another location/);
   const readings = scopedArgs('InspectionMeasurement', 'findMany', {}, scope);
   assert.deepEqual(readings.where.AND, [{ record: { OR: [{ locationId: { in: ['b1'] } }, { locationId: null }] } }]);
   assert.deepEqual(scopedArgs('Nonconformance', 'findMany', { where: {} }, { branches: null, home: null, bypass: 0 }), { where: {} });

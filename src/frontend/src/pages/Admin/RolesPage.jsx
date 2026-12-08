@@ -20,7 +20,7 @@ import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 const R = '/users/roles'
 const errorText = (e, fallback) => e?.response?.data?.error || fallback
-const SCOPES = { ALL: 'Every branch', ASSIGNED: 'Home branch and assigned branches', OWN: 'Home branch only' }
+const SCOPES = { ALL: 'Every location', ASSIGNED: 'Home location and assigned locations', OWN: 'Home location only' }
 const AUDIENCE = { STAFF: 'Staff', CUSTOMER: 'Customer', PARTNER: 'Partner' }
 const COLUMNS = ['view', 'create', 'edit', 'delete']
 const EXTERNAL_ONLY = ['ecommerce:view']
@@ -85,7 +85,7 @@ export default function RolesPage() {
         <Table size="small" data-testid="roles-table">
           <TableHead>
             <TableRow>
-              <TableCell>Role</TableCell><TableCell>For</TableCell><TableCell>Branches</TableCell>
+              <TableCell>Role</TableCell><TableCell>For</TableCell><TableCell>Locations</TableCell>
               <TableCell align="right">People</TableCell><TableCell align="right">Permissions</TableCell><TableCell /></TableRow>
           </TableHead>
           <TableBody>
@@ -254,8 +254,8 @@ function RoleEditor({ catalog, role, roles, notice, onBack, onSaved }) {
           <TextField size="small" label="What it is for" value={description} disabled={holdsAll} onChange={(e) => setDescription(e.target.value.slice(0, 300))} sx={{ flex: 1 }} />
           {staff && (
             <FormControl size="small" sx={{ minWidth: 280 }}>
-              <InputLabel id="scope">Branches</InputLabel>
-              <Select labelId="scope" label="Branches" value={branchScope} disabled={holdsAll} onChange={(e) => setBranchScope(e.target.value)} inputProps={{ 'data-testid': 'branch-scope' }}>
+              <InputLabel id="scope">Locations</InputLabel>
+              <Select labelId="scope" label="Locations" value={branchScope} disabled={holdsAll} onChange={(e) => setBranchScope(e.target.value)} inputProps={{ 'data-testid': 'branch-scope' }}>
                 {Object.entries(SCOPES).map(([k, v]) => <MenuItem key={k} value={k}>{v}</MenuItem>)}
               </Select>
             </FormControl>

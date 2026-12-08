@@ -45,5 +45,7 @@ jobs:
       # A name that is used and never defined passes the build and breaks the screen.
       - run: npm run lint
         working-directory: src/frontend
+      # Owner, 2026-12-08: Alro says "location", not "branch", in everything a person reads.
+      - run: node qa/tools/wording-check.mjs
       - run: npm audit --omit=dev --audit-level=critical
         working-directory: src/frontend

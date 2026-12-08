@@ -24,10 +24,10 @@ export default function ProductionFilterBar({ locationId, division, onChange }) 
   return (
     <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
       <FormControl size="small" sx={{ minWidth: 190 }}>
-        <InputLabel id="production-branch-label">Branch</InputLabel>
-        <SearchableSelect labelId="production-branch-label" label="Branch" value={locations.some((l) => l.id === locationId) ? locationId : ''}
+        <InputLabel id="production-branch-label">Location</InputLabel>
+        <SearchableSelect labelId="production-branch-label" label="Location" value={locations.some((l) => l.id === locationId) ? locationId : ''}
           onChange={(e) => onChange({ locationId: e.target.value, division })} data-testid="production-branch">
-          <MenuItem value="">All branches</MenuItem>
+          <MenuItem value="">All locations</MenuItem>
           {locations.map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
         </SearchableSelect>
       </FormControl>

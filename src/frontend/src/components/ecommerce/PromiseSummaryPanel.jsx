@@ -90,7 +90,7 @@ export default function PromiseSummaryPanel({
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
             <Schedule sx={{ fontSize: 16, color: cutoffMet ? 'success.main' : 'error.main' }} />
             <Typography variant="body2">
-              Branch cutoff: <b>{formatTime12(cutoffLocal)}</b> local
+              Location cutoff: <b>{formatTime12(cutoffLocal)}</b> local
             </Typography>
             <Chip
               label={cutoffMet ? 'Open' : 'Passed'}
@@ -124,7 +124,7 @@ export default function PromiseSummaryPanel({
           )}
           {locationName && (
             <Box>
-              <Typography variant="caption" color="text.secondary">Branch</Typography>
+              <Typography variant="caption" color="text.secondary">Location</Typography>
               <Typography variant="body2" fontWeight={500}>{locationName}</Typography>
             </Box>
           )}

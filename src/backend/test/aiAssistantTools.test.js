@@ -223,7 +223,7 @@ test('the instructions name the person and keep the ground rules', () => {
   assert.match(p, /\/api\/invoices\/aging/);
   assert.match(p, /"open" orders are PENDING, CONFIRMED, PARTIAL and HOLD/);
   assert.doesNotMatch(p, /picked one branch/);
-  assert.match(agentSystemPrompt('x', new Date(), true), /picked one branch in the top bar/);
+  assert.match(agentSystemPrompt('x', new Date(), true), /picked one location in the top bar/);
   assert.equal(describeUser(null), 'a signed-in user');
   assert.equal(statusLine({ name: 'look_up', arguments: '{"path":"/api/work-centers/1"}' }), 'Checking work centers…');
 });

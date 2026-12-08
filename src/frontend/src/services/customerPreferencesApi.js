@@ -201,7 +201,7 @@ export function summarizePreferences(prefs) {
   if (!prefs) return []
   const items = []
   if (prefs.preferredBranch) {
-    items.push({ key: 'branch', label: `Branch: ${prefs.preferredBranch}`, color: 'primary' })
+    items.push({ key: 'branch', label: `Location: ${prefs.preferredBranch}`, color: 'primary' })
   }
   if (prefs.preferredShipMethod) {
     const sm = SHIP_METHODS.find(s => s.value === prefs.preferredShipMethod)

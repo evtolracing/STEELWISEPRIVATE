@@ -220,7 +220,7 @@ export async function weeklyHistory({ groupBy = 'category', measure = 'value', n
     const amount = lineAmount(l, measure);
     if (!amount) continue;
     let key; let label;
-    if (groupBy === 'branch') { key = l.order.location?.code || 'UNASSIGNED'; label = l.order.location?.name || 'No branch on the order'; }
+    if (groupBy === 'branch') { key = l.order.location?.code || 'UNASSIGNED'; label = l.order.location?.name || 'No location on the order'; }
     else if (groupBy === 'category') { key = l.product?.category || 'Uncategorized'; label = key; }
     else { key = 'TOTAL'; label = 'All demand'; }
     const wk = iso(weekStart(l.order.orderDate));

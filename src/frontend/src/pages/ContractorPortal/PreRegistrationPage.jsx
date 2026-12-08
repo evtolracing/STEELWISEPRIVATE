@@ -61,7 +61,7 @@ function InviteDialog({ open, invite, onClose, onSaved, locations: loaded }) {
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
-            <SearchableTextField fullWidth label="Branch" value={form.locationId} onChange={set('locationId')}>
+            <SearchableTextField fullWidth label="Location" value={form.locationId} onChange={set('locationId')}>
               {locations.map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
             </SearchableTextField>
           </Grid>
@@ -124,15 +124,15 @@ export default function PreRegistrationPage() {
           <TextField select size="small" label="When" value={when} onChange={(e) => setWhen(e.target.value)} sx={{ minWidth: 160 }}>
             <MenuItem value="today">Today</MenuItem><MenuItem value="upcoming">Today and later</MenuItem><MenuItem value="">Any day</MenuItem>
           </TextField>
-          <SearchableTextField size="small" label="Branch" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
-            <MenuItem value="">All my branches</MenuItem>{(locations.data || []).map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
+          <SearchableTextField size="small" label="Location" value={locationId} onChange={(e) => setLocationId(e.target.value)} sx={{ minWidth: 220 }}>
+            <MenuItem value="">All my locations</MenuItem>{(locations.data || []).map((l) => <MenuItem key={l.id} value={l.id}>{l.name}</MenuItem>)}
           </SearchableTextField>
         </Stack>
       </Paper>
       <Loading on={loading} /><ErrorLine error={error || actionError} />
       <TableContainer component={Paper} variant="outlined">
         <Table size="small">
-          <TableHead><TableRow><TableCell>Visit</TableCell><TableCell>Visitor</TableCell><TableCell>Type</TableCell><TableCell>Host</TableCell><TableCell>Purpose</TableCell><TableCell>Branch</TableCell><TableCell>Arrives</TableCell><TableCell>Status</TableCell><TableCell align="right" /></TableRow></TableHead>
+          <TableHead><TableRow><TableCell>Visit</TableCell><TableCell>Visitor</TableCell><TableCell>Type</TableCell><TableCell>Host</TableCell><TableCell>Purpose</TableCell><TableCell>Location</TableCell><TableCell>Arrives</TableCell><TableCell>Status</TableCell><TableCell align="right" /></TableRow></TableHead>
           <TableBody>
             {data && data.length === 0 && <EmptyRow cols={9}>No visits match. Announce one so reception knows who is coming.</EmptyRow>}
             {(data || []).map((i) => (

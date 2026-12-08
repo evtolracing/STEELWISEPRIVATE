@@ -262,7 +262,7 @@ async function shipmentFor(id) {
 }
 function mustBeOpen(shipment) {
   const branches = myBranches();
-  if (branches && !branches.includes(shipment.fromLocationId)) refuse(403, 'This shipment leaves from another branch. Only that branch can change it.');
+  if (branches && !branches.includes(shipment.fromLocationId)) refuse(403, 'This shipment leaves from another location. Only that location can change it.');
   if (!OPEN.includes(shipment.status)) refuse(409, `This shipment is ${shipment.status} and can no longer be changed`);
 }
 const activeCarriers = () => prisma.freightCarrier.findMany({ where: { isActive: true }, include: { rates: true }, orderBy: { name: 'asc' } });
@@ -410,7 +410,7 @@ router.put('/stops/:stopId', handle('change the stop', async (req, res) => {
   if (marksOnly) {
     // Arrival and departure are recorded while the truck is out; the plan itself is fixed once it leaves.
     const branches = myBranches();
-    if (branches && !branches.includes(shipment.fromLocationId)) refuse(403, 'This shipment leaves from another branch. Only that branch can change it.');
+    if (branches && !branches.includes(shipment.fromLocationId)) refuse(403, 'This shipment leaves from another location. Only that location can change it.');
     if (![...OPEN, 'IN_TRANSIT'].includes(shipment.status)) refuse(409, `This shipment is ${shipment.status} and can no longer be changed`);
     if ((data.arrivedAt || data.departedAt) && shipment.status !== 'IN_TRANSIT') refuse(409, 'A stop is marked arrived or departed once the shipment has left the dock');
   } else mustBeOpen(shipment);

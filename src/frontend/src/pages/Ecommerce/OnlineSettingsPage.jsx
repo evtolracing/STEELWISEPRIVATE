@@ -214,7 +214,7 @@ export default function OnlineSettingsPage() {
               <LocalShipping fontSize="small" /> Cutoff Rules (Per-Location / Per-Division)
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
-              Configure next-day shipping cutoff times, ship days, and blackout windows for each branch and division.
+              Configure next-day shipping cutoff times, ship days, and blackout windows for each location and division.
             </Typography>
 
             {/* Location picker */}
@@ -229,13 +229,13 @@ size="small" label="Select Location" value={selectedLocId}
             </SearchableTextField>
 
             {!loadError && cutoffRules.length === 0 && (
-              <Alert severity="info" data-testid="cutoff-no-branches">No branch is set up to sell from yet. Add one under Admin, Locations.</Alert>
+              <Alert severity="info" data-testid="cutoff-no-branches">No location is set up to sell from yet. Add one under Admin, Locations.</Alert>
             )}
             {selectedRules && (
               <>
                 {!selectedRules.isSet && (
                   <Alert severity="warning" sx={{ mb: 2 }} data-testid="cutoff-not-set">
-                    Cut-off times are not set for {selectedRules.locationName} yet. Until they are saved, no next-day date is promised from this branch.
+                    Cut-off times are not set for {selectedRules.locationName} yet. Until they are saved, no next-day date is promised from this location.
                   </Alert>
                 )}
                 {/* Per-division rules */}

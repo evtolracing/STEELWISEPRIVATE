@@ -92,7 +92,7 @@ export async function getCompressionTrend(filters = {}) {
 export async function getBranchComparison(filters = {}) {
   const params = new URLSearchParams(filters)
   const res = await fetch(`${API_BASE}/metrics/compression/branches?${params}`)
-  if (!res.ok) throw new Error('Failed to get branch comparison')
+  if (!res.ok) throw new Error('Failed to get location comparison')
   return res.json()
 }
 

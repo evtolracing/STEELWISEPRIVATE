@@ -338,7 +338,7 @@ router.post('/', async (req, res) => {
     const initiatedByRole = actor(req).role;
     const locationId = req.body.locationId || currentScope()?.home || req.user?.homeLocationId || null;
     if (locationId && currentScope()?.branches && !currentScope().branches.includes(locationId)) {
-      return res.status(403).json({ success: false, error: 'That branch is not one of yours.' });
+      return res.status(403).json({ success: false, error: 'That location is not one of yours.' });
     }
     
     const event = {

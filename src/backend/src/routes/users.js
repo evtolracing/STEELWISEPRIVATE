@@ -557,7 +557,7 @@ router.get('/enums/roles', (req, res) => {
     
     // Division/Branch
     { value: 'DIVISION_DIRECTOR', label: 'Division Director', category: 'Management' },
-    { value: 'BRANCH_MANAGER', label: 'Branch Manager', category: 'Management' },
+    { value: 'BRANCH_MANAGER', label: 'Location Manager', category: 'Management' },
     
     // Sales
     { value: 'SALES_DIRECTOR', label: 'Sales Director', category: 'Sales' },

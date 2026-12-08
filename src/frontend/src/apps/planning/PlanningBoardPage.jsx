@@ -104,7 +104,7 @@ function PlanningBoardPage() {
         ))}
       </Grid>
       {data?.limited && (
-        <Alert severity="info" sx={{ mb: 2 }}>Only the first 5,000 open jobs are counted. Pick a branch to see all of one branch.</Alert>
+        <Alert severity="info" sx={{ mb: 2 }}>Only the first 5,000 open jobs are counted. Pick a location to see all of one location.</Alert>
       )}
       <Typography variant="caption" color="text.secondary" display="block" mb={3}>
         {data ? `${counts.open ?? 0} open jobs. Steps done today on these machines: ${data.stepsDoneToday ?? 0}.` : ''}
@@ -128,7 +128,7 @@ function PlanningBoardPage() {
                 {wc.division && <Chip size="small" variant="outlined" label={wc.division} />}
               </Stack>
               <Typography variant="caption" color="text.secondary" display="block" mb={1}>
-                {wc.code} · {wc.locationName || 'No branch'}
+                {wc.code} · {wc.locationName || 'No location'}
               </Typography>
               <Stack direction="row" spacing={1}>
                 <Chip size="small" label={`${wc.running} Running`} color="warning" variant="outlined" />

@@ -116,7 +116,7 @@ async function priceSale(req, raw = {}) {
     id: raw.id ? String(raw.id).slice(0, 60) : null,
     items, subtotal, taxRate, tax, total: money(subtotal + tax), priceLevel: level.code,
     taxExempt: Boolean(customer?.taxExempt), rateFound,
-    ...(rateFound || customer?.taxExempt ? {} : { taxNote: branch ? `No sales tax rate is set up for ${branch.state || 'this branch'}, so no tax was charged.` : 'Your login has no home branch, so no tax was charged.' }),
+    ...(rateFound || customer?.taxExempt ? {} : { taxNote: branch ? `No sales tax rate is set up for ${branch.state || 'this location'}, so no tax was charged.` : 'Your login has no home location, so no tax was charged.' }),
     customer: customer && { id: customer.id, name: customer.name, code: customer.code },
     branch,
   };
@@ -334,7 +334,7 @@ router.post('/process-payment', handle('take payment', async (req, res) => {
     ]);
   }
   const saved = await findSale(saleId);
-  res.status(201).json({ success: true, change, receipt: receiptFrom(saved, saved.invoices[0]), orderId: saved.id, orderNumber: saved.orderNumber, ...(sale.taxNote && { taxNote: sale.taxNote }), ...(untracked.length && { stockNote: `No shelf stock is on file at this branch for ${untracked.join(', ')}, so no stock was reduced for ${untracked.length === 1 ? 'it' : 'them'}.` }) });
+  res.status(201).json({ success: true, change, receipt: receiptFrom(saved, saved.invoices[0]), orderId: saved.id, orderNumber: saved.orderNumber, ...(sale.taxNote && { taxNote: sale.taxNote }), ...(untracked.length && { stockNote: `No shelf stock is on file at this location for ${untracked.join(', ')}, so no stock was reduced for ${untracked.length === 1 ? 'it' : 'them'}.` }) });
 }));
 
 router.get('/daily-stats', handle('get daily stats', async (req, res) => {

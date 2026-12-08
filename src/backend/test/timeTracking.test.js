@@ -125,7 +125,7 @@ test('filters narrow the entries, and the filter lists come from the entries', (
 test('the CSV keeps quotes and commas inside one cell, gives hours as a number, and does not run formulas', () => {
   const lines = csvText(ROWS, NOW, (iso) => iso || '').split('\r\n');
   assert.equal(lines.length, 5);
-  assert.equal(lines[0], '"Job","Order","Customer","Step","Work center","Branch","Operator","Status","Started","Ended","Hours","Time","Stop reason"');
+  assert.equal(lines[0], '"Job","Order","Customer","Step","Work center","Location","Operator","Status","Started","Ended","Hours","Time","Stop reason"');
   assert.ok(lines[1].includes('"Acme ""East"", Inc."'));
   assert.ok(lines[1].includes('"0.33","20m 0s","Blade change"'));
   assert.ok(lines[4].startsWith('"\'=JOB-3"'));

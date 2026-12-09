@@ -1,0 +1,45 @@
+{
+ "orders": {
+  "label": "create order",
+  "n": 10000,
+  "inFlight": 10000,
+  "wallSeconds": 31.5,
+  "perSecond": 317.4,
+  "byStatus": {
+   "201": 8038,
+   "ERR ECONNRESET": 189,
+   "ERR UND_ERR_CONNECT_TIMEOUT": 1773
+  },
+  "p50": 20069,
+  "p95": 30040,
+  "p99": 31260,
+  "max": 31334,
+  "sampleErrors": [
+   "ERR ECONNRESET",
+   "ERR ECONNRESET",
+   "ERR ECONNRESET"
+  ]
+ },
+ "workOrders": {
+  "label": "create work orders",
+  "n": 8038,
+  "inFlight": 8038,
+  "wallSeconds": 80.8,
+  "perSecond": 99.5,
+  "byStatus": {
+   "200": 6338,
+   "408": 192,
+   "ERR ECONNRESET": 1508
+  },
+  "p50": 10786,
+  "p95": 69552,
+  "p99": 80697,
+  "max": 80702,
+  "sampleErrors": [
+   "ERR ECONNRESET",
+   "ERR ECONNRESET",
+   "ERR ECONNRESET"
+  ]
+ },
+ "totalSeconds": 112.3
+}

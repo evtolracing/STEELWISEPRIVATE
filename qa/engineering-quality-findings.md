@@ -258,3 +258,21 @@ Fixed and verified in Workstream 2, each with an automated check that fails with
 | Administration and reports | Not examined beyond the audit, which marks the eight admin screens and the sales, pricing and material dashboards as calling the server with no made-up data found | QA | None | Each operated in a browser against the database |
 | Top bar assistant | Not examined | Engineering | None | Its answers checked against the records it cites |
 | Audit limits | The audit reads two levels of imports and known markers. It can miss made-up data that is further away or unmarked, and it treats any server call as real | QA | None | Each REAL screen operated in a browser; 5 browser suites cover about 30 of them today |
+
+## Orders arriving at once, 2026-12-09
+
+Owner, 2026-12-09: "if this system needed to process 10000 orders coming in at one time can we handle it", then "fix it all". Measured on a local QA database, one server copy, 4 CPUs (`qa/phase-reports/order-burst-2026-12-09.md`).
+
+| ID | Module | Category | What it did | Standard expected | Evidence | Impact | Risk | Status | Proof of fix |
+|---|---|---|---|---|---|---|---|---|---|
+| OB-001 | Sales orders | Performance | The credit check read every open order of the account on every new order | One sum, whatever the number of open orders | 1 s per order at 11,600 open orders; 355 ms at 20,000 against 29 ms | A big account's orders slow every save | High for large accounts | Fixed and verified | Unit OB-001; `order-burst.mjs` 49 ms at 20,000 open orders |
+| OB-002 | Platform | Scalability | Serverless copies opened unlimited direct connections | A small fixed pool per copy, through the pooler | Code reading; Supabase limits 60 to 160 direct, 200 to 800 pooled | "Database busy" for most of a burst | High on live | Fixed, live setting NOT VERIFIED (owner's) | Unit OB-002; system check DATABASE_CONNECTION_SETUP |
+| OB-003 | Sales orders | Reliability | 10,000 orders at once: 3,554 to 8,038 saved, the rest refused | Every order taken, made once, at a steady pace | `qa/results/order-burst-before-*.json` | Lost orders in a burst | High | Fixed and verified | Unit OB-003; `order-burst.mjs` 10,000 of 10,000 in 120 s |
+| OB-004 | Online inbox | Efficiency | Web orders accepted one press at a time; the inbox lists 500 | Accept many at once | 10,000 web orders = 10,000 presses | Hours of clicking | Medium | Fixed and verified | `ui-bulk-accept.cjs` 10 of 10 |
+| OB-005 | Online inbox | Data integrity | Two accepts of one web order at once could make two sales orders | One sales order per web order | Code reading, then the burst check | Duplicate order and work orders | Medium | Fixed and verified | Unit OB-005; `order-burst.mjs` OB-005 check |
+
+| ID | Disposition | Owner | Depends on | Accepted as done when |
+|---|---|---|---|---|
+| OB-002 | Fixed in code; live setting is the owner's | Owner | Vercel `DATABASE_URL` set to the Supabase "Transaction pooler" string (port 6543) | The system check "database connections suit the host" passes on live |
+| OB-006 | Accepted risk, to confirm | Owner | None | With 4 orders made at once, up to 3 orders of one customer can pass its credit limit together (as before with people saving at once). Approve, or ask for one customer at a time in the queue |
+| OB-007 | Later, if wanted | Engineering | Owner's file format | A screen to upload a spreadsheet of orders into the queue (the API takes them today) |

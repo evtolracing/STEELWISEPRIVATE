@@ -9,6 +9,7 @@
  */
 import prisma from './db.js';
 import { getSetting } from './settings.js';
+import { connectionSetupCheck } from './dbUrl.js';
 
 const tablesMissing = (e) => e?.code === 'P2021' || /does not exist/i.test(String(e?.message));
 // The host's own schedule (vercel.json) calls the run once a day, which every hosting plan allows, so by default
@@ -95,6 +96,20 @@ export async function systemChecks({ now = new Date() } = {}) {
                     WHERE i.kind = 'INVOICE' AND i.status <> 'CANCELLED' AND il."orderLineId" IS NOT NULL GROUP BY il."orderLineId") b ON b."orderLineId" = l.id
        WHERE l."qtyShipped" - COALESCE(b.q, 0) > 0.000001 AND o."updatedAt" < $1`, new Date(now.getTime() - UNBILLED_MINUTES * 60_000));
     return { ok: n === 0, count: n, detail: n ? `${n} orders have goods shipped more than ${UNBILLED_MINUTES} minutes ago with no invoice. The integrations report lists them; raise each invoice from the order.` : null };
+  });
+
+  // Many server copies each opening their own connections run the database out of them in a burst (OB-002).
+  await add('database connections suit the host', 'DATABASE_CONNECTION_SETUP', async () => connectionSetupCheck(process.env.DATABASE_URL));
+
+  // Orders handed in through the intake queue are made within minutes; one still waiting after 15 minutes means no
+  // drain is running (OB-003). The queue's table arrives with database update 20261209090000.
+  await add('order queue moving', 'ORDER_QUEUE_LATE', async () => {
+    try {
+      const { queueStats } = await import('../services/orderIntake.js');
+      const q = await queueStats(now);
+      if (q.waitingOver15Minutes) return { ok: false, count: q.waitingOver15Minutes, detail: `${q.waitingOver15Minutes} handed-in orders have waited more than 15 minutes (${q.waiting} waiting in all). Run the periodic work (Integrations, Run now) to make them.` };
+      return { ok: true, count: q.waiting, detail: q.failedToday ? `${q.failedToday} handed-in orders were refused in the last day; their hand-in status lists why.` : null };
+    } catch (e) { if (tablesMissing(e)) return { ok: true, notInstalled: true, detail: 'The order queue is not installed on this database.' }; throw e; }
   });
 
   await add('logins paused now', 'LOGIN_LOCKED', async () => {

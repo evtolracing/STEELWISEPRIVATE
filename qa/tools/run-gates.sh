@@ -113,6 +113,19 @@ echo "== module walk-throughs"
   done
   fuser -k 3001/tcp >/dev/null 2>&1 || true
 )
+# 10,000 orders at once (owner, 2026-12-09): the intake queue, bulk accept of web orders and the credit check of a
+# customer with thousands of open orders, on a database of its own (it leaves thousands of orders behind).
+echo "== orders arriving at once (OB-001 to OB-005)"
+(
+  unset SERVER_DATABASE_URL
+  export QA_DATABASE_URL="${DATABASE_URL%/*}/steelwise_qa_burst"; export DATABASE_URL="$QA_DATABASE_URL" DIRECT_URL="$QA_DATABASE_URL"
+  fuser -k 3001/tcp >/dev/null 2>&1 || true
+  qa/tools/rebuild-qa-db.sh > "$LOGS/rebuild-burst.log" 2>&1 || { echo "✗ the burst database was not built, see $LOGS/rebuild-burst.log"; exit 0; }
+  (PORT=3001 nohup qa/tools/start-qa-server.sh > "$LOGS/server-3001-burst.log" 2>&1 &); wait_for http://localhost:3001/api/health || exit 0
+  node qa/sim/order-burst.mjs --api http://localhost:3001 --orders 2000 --web 500 > "$LOGS/order-burst.log" 2>&1 && echo "✓ order-burst: $(tail -1 "$LOGS/order-burst.log")" || { echo "✗ order-burst:"; grep "✗" "$LOGS/order-burst.log" | head -5; tail -2 "$LOGS/order-burst.log"; }
+  node qa/sim/ui-bulk-accept.cjs --app http://localhost:5199 --api http://localhost:3001 > "$LOGS/ui-bulk-accept.log" 2>&1 && echo "✓ ui-bulk-accept: $(tail -1 "$LOGS/ui-bulk-accept.log")" || { echo "✗ ui-bulk-accept:"; grep "✗" "$LOGS/ui-bulk-accept.log" | head -5; }
+  fuser -k 3001/tcp >/dev/null 2>&1 || true
+)
 echo "== calls the tests made"; node qa/tools/exercised.mjs "$LOGS/server-3011.log" "$LOGS/server-3001.log" "$LOGS/server-3001-modules.log" | sed -n '/"distinct"/,$p'
 echo "== baseline probe"; node qa/tools/discover.mjs > /dev/null; node qa/sim/baseline-probe.mjs --base http://localhost:3011 --max-crash 0 2>&1 | tail -12
 echo "== department rule coverage"; node qa/tools/access-coverage.mjs

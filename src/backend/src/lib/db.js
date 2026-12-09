@@ -8,6 +8,7 @@ const { PrismaClient } = pkg;
 import { requestContext, isBadFilterValue, isRecordNotFound, isRejectedShape, ruleRefusal, isNoConnection } from './requestContext.js';
 import { scopedArgs } from './branchScope.js';
 import { roundedArgs } from './moneyColumns.js';
+import { poolUrl } from './dbUrl.js';
 
 const globalForPrisma = global;
 
@@ -58,6 +59,8 @@ export const withTransactionNote = (client) => client.$extends({
 
 export const prisma = isDatabaseConfigured
   ? (globalForPrisma.prisma || withTransactionNote(withBadFilterNote(new PrismaClient({
+      // A small, fixed number of connections per copy on a serverless host, and the pooler's setting (lib/dbUrl.js, OB-002).
+      datasourceUrl: poolUrl(process.env.DATABASE_URL),
       log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
     }))))
   : null;

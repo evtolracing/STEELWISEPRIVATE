@@ -1,0 +1,40 @@
+{
+ "orders": {
+  "label": "create order",
+  "n": 10000,
+  "inFlight": 10000,
+  "wallSeconds": 64.6,
+  "perSecond": 154.7,
+  "byStatus": {
+   "201": 3554,
+   "503": 5854,
+   "ERR ECONNRESET": 15,
+   "ERR UND_ERR_CONNECT_TIMEOUT": 577
+  },
+  "p50": 35945,
+  "p95": 63511,
+  "p99": 63936,
+  "max": 64497,
+  "sampleErrors": [
+   "{\"error\":\"The system could not reach its database just now. Wait a moment and try again; if you were saving something, check first whether it was saved.\",\"code\":\"DATABASE_BUSY\",\"requestId\":\"0d15c776-b",
+   "{\"error\":\"The system could not reach its database just now. Wait a moment and try again; if you were saving something, check first whether it was saved.\",\"code\":\"DATABASE_BUSY\",\"requestId\":\"3053a027-f",
+   "{\"error\":\"The system could not reach its database just now. Wait a moment and try again; if you were saving something, check first whether it was saved.\",\"code\":\"DATABASE_BUSY\",\"requestId\":\"d709d74c-4"
+  ]
+ },
+ "workOrders": {
+  "label": "create work orders",
+  "n": 3554,
+  "inFlight": 3554,
+  "wallSeconds": 19.9,
+  "perSecond": 178.9,
+  "byStatus": {
+   "200": 3554
+  },
+  "p50": 6655,
+  "p95": 19628,
+  "p99": 19754,
+  "max": 19762,
+  "sampleErrors": []
+ },
+ "totalSeconds": 84.5
+}

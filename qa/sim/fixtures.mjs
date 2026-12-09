@@ -90,7 +90,7 @@ async function main() {
       const weight = 2000 + r.int(0, 28) * 1000;
       const coil = await prisma.coil.upsert({
         where: { coilNumber }, update: {},
-        create: { coilNumber, heatId: heats[g].id, gradeId: grades[g].id, ownerId: tenant.id, form, grossWeightLb: weight, netWeightLb: weight, status: 'AVAILABLE', qcStatus: 'PASSED', locationId: loc.id, createdById: users.admin.id, thicknessIn: 0.25, widthIn: 48, lengthIn: 96 },
+        create: { coilNumber, heatId: heats[g].id, gradeId: grades[g].id, ownerId: tenant.id, form, grossWeightLb: weight, netWeightLb: weight, status: 'AVAILABLE', qcStatus: 'PASSED', locationId: loc.id, createdById: users.admin.id, thicknessIn: 0.25, widthIn: 48, lengthIn: form === 'COIL' ? null : 96 }, // a coil has no cut length
       });
       await prisma.inventory.upsert({
         where: { coilId: coil.id }, update: {},

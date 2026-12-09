@@ -105,7 +105,7 @@ router.get('/:id', async (req, res, next) => {
       where: { id: req.params.id, orderType: 'PO' },
       include: {
         seller: { select: { id: true, code: true, name: true } }, location: { select: { id: true, code: true, name: true } },
-        lines: { orderBy: { lineNumber: 'asc' }, include: { grade: { select: { code: true } }, product: { select: { sku: true, name: true } }, receipts: { where: { movementType: 'RECEIVE' }, select: { id: true, qtyMoved: true, unit: true, createdAt: true, coil: { select: { id: true, coilNumber: true, status: true, qcStatus: true } } } } } },
+        lines: { orderBy: { lineNumber: 'asc' }, include: { grade: { select: { code: true } }, product: { select: { sku: true, name: true, form: true } }, receipts: { where: { movementType: 'RECEIVE' }, select: { id: true, qtyMoved: true, unit: true, createdAt: true, coil: { select: { id: true, coilNumber: true, status: true, qcStatus: true } } } } } },
       },
     });
     if (!po) return res.status(404).json({ error: 'Purchase order not found' });

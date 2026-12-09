@@ -235,7 +235,7 @@ router.get('/', async (req, res) => {
         time: formatTimeSince(hold.createdAt),
         type: 'QC_HOLD',
         icon: '🟡',
-        title: `${hold.coil?.coilNumber || 'Coil'} - ${hold.holdType}`,
+        title: `${hold.coil?.coilNumber || 'Stock item'} - ${hold.holdType}`,
         eta: hold.holdReason || 'Under review',
         severity: 'warning',
       });
@@ -304,7 +304,7 @@ router.get('/', async (req, res) => {
     }
     const heldCoils = coilCount('HOLD');
     if (heldCoils > 0) {
-      riskFactors.push(`${heldCoils} coil(s) on hold`);
+      riskFactors.push(`${heldCoils} stock item(s) on hold`);
     }
 
     const forecast = {
@@ -360,7 +360,7 @@ router.get('/', async (req, res) => {
         id: recPriority,
         priority: recPriority++,
         title: 'Review allocated material',
-        action: `${allocatedCoils.length} coil(s) allocated — verify assignment and release if orders changed`,
+        action: `${allocatedCoils.length} stock item(s) allocated — verify assignment and release if orders changed`,
         why: 'Allocated material may be blocking availability for new incoming orders.',
         impact: 'Free up inventory, reduce lead time on new quotes',
       });
@@ -625,7 +625,7 @@ router.post('/recommendations/accept', async (req, res) => {
       success: true,
       changedCount: changed.length,
       message: changed.length
-        ? `Recommendation "${recommendation.title}" accepted: ${changed.map((r) => r.action === 'reassigned' ? `${r.jobNumber} moved to ${r.to}` : r.action === 'expedited' ? `${r.jobNumber} expedited` : `${r.coilCount} allocated coil(s) listed for review`).join('; ')}`
+        ? `Recommendation "${recommendation.title}" accepted: ${changed.map((r) => r.action === 'reassigned' ? `${r.jobNumber} moved to ${r.to}` : r.action === 'expedited' ? `${r.jobNumber} expedited` : `${r.coilCount} allocated stock item(s) listed for review`).join('; ')}`
         : `Recommendation "${recommendation.title}" noted. Nothing was changed${refused.length ? `: ${[...new Set(refused)].join('; ')}` : ''}.`,
       results,
       executedAction: actionToExecute,

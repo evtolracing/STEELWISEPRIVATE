@@ -329,7 +329,7 @@ function OrdersPage() {
                             </TableCell>
                             <TableCell>
                               <Typography variant="caption">
-                                {item.thickness}" × {item.width}"{item.length ? ` × ${item.length}"` : ' × Coil'}
+                                {item.thickness}" × {item.width}"{item.length ? ` × ${item.length}"` : item.form === 'COIL' ? ' coil' : ''}
                               </Typography>
                             </TableCell>
                             <TableCell align="right">{item.quantity} {item.unit}</TableCell>

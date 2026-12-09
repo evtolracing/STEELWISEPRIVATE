@@ -827,7 +827,7 @@ function MaterialAvailabilityPanel({ data = {} }) {
     <Paper sx={{ p: 2 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
         <Typography variant="h6" fontWeight={600}>Material Availability</Typography>
-        <Chip label={`${summary.totalCoils || 0} coils • ${((summary.totalWeightLb || 0) / 1000).toFixed(0)}k lbs`} size="small" variant="outlined" />
+        <Chip label={`${summary.totalCoils || 0} stock items • ${((summary.totalWeightLb || 0) / 1000).toFixed(0)}k lbs`} size="small" variant="outlined" />
       </Box>
 
       <Box sx={{ display: 'flex', gap: 1, mb: 2, flexWrap: 'wrap' }}>
@@ -978,7 +978,7 @@ export default function OpsCockpitPage() {
               <Stack direction="row" spacing={1} alignItems="center">
                 <AutoIcon sx={{ fontSize: 16, opacity: 0.8 }} />
                 <Typography variant="body2" sx={{ opacity: 0.85 }}>
-                  Live Production Data • {cockpitData?.summary?.totalJobs || 0} Jobs • {cockpitData?.summary?.totalOrders || 0} Orders • {cockpitData?.summary?.totalCoils || 0} Coils
+                  Live Production Data • {cockpitData?.summary?.totalJobs || 0} Jobs • {cockpitData?.summary?.totalOrders || 0} Orders • {cockpitData?.summary?.totalCoils || 0} Stock items
                 </Typography>
               </Stack>
             </Box>

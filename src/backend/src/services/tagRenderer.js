@@ -105,7 +105,7 @@ function renderDTLTag(p) {
       <div class="cell-value-sm">${p.grade}</div>
     </div>
     <div class="cell">
-      <div class="cell-label">Coil #</div>
+      <div class="cell-label">Material tag #</div>
       <div class="cell-value-sm">${p.coilNumber}</div>
     </div>
   </div>

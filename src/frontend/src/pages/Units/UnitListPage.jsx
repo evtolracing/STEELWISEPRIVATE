@@ -168,7 +168,7 @@ export default function UnitListPage() {
         </Paper>
       </Box>
 
-      <InventoryUpload open={uploadOpen} onClose={() => setUploadOpen(false)} onUpload={handleBulkUpload} defaultTemplate="coils" />
+      <InventoryUpload open={uploadOpen} onClose={() => setUploadOpen(false)} onUpload={handleBulkUpload} />
       <Snackbar open={Boolean(notice)} autoHideDuration={4000} onClose={() => setNotice('')} message={notice} />
     </Box>
   )

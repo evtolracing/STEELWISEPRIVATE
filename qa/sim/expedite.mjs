@@ -71,6 +71,19 @@ try {
   const r4b = await call('POST', `/api/jobs/${j4.id}/expedite`);
   check('a completed job is not expedited', r4b.status === 409, `${r4b.status} ${r4b.body?.error || ''}`);
 
+  // 6. The Ops Cockpit suggests expediting only work still in production (owner, 2026-12-08: the job expedited from
+  // there, JS-00221, was already waiting for inspection, so it never showed on the Shop Floor).
+  // The cockpit lists the most overdue first, so these two come first.
+  const overdue = new Date('2001-01-01T00:00:00Z');
+  const inQc = await mkJob(3); await prisma.job.update({ where: { id: inQc.id }, data: { status: 'WAITING_QC', scheduledEnd: overdue } });
+  const notStarted = await mkJob(3); await prisma.job.update({ where: { id: notStarted.id }, data: { scheduledEnd: new Date('2001-01-02T00:00:00Z') } });
+  const ck = await call('GET', '/api/ops-cockpit');
+  const hot = ck.body?.promiseRisk?.hotJobs || [];
+  const recs = (ck.body?.recommendations || []).filter((r) => /^Expedite /.test(r.title || ''));
+  const statusOf = Object.fromEntries(hot.map((h) => [h.id, h.status]));
+  check('the cockpit lists the overdue job in Waiting QC as at risk', ck.status === 200 && statusOf[inQc.jobNumber] === 'WAITING_QC', `${ck.status} ${JSON.stringify(hot.slice(0, 5))}`);
+  check('but never suggests expediting a job that is not in production', recs.length > 0 && recs.every((r) => ['ORDERED', 'SCHEDULED', 'IN_PROCESS'].includes(statusOf[r.title.split(' ')[1]])) && !recs.some((r) => r.title.includes(inQc.jobNumber)) && recs.some((r) => r.title.includes(notStarted.jobNumber)), JSON.stringify(recs.map((r) => r.title)));
+
   // 5. A priority edit on the job reaches the Shop Floor too.
   const j5 = await mkJob(3); await plan(j5);
   const r5 = await call('PATCH', `/api/jobs/${j5.id}`, { priority: 'HOT' });

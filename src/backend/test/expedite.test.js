@@ -127,3 +127,9 @@ test('the assistant does not propose expediting a hot or finished job', async ()
   assert.ok(!done.action);
   assert.match(JSON.parse(done.text).error, /cannot be expedited/);
 });
+
+test('the Ops Cockpit suggests expediting only jobs still in production (owner, 2026-12-08)', () => {
+  const cockpit = src('routes/opsCockpit.js');
+  assert.match(cockpit, /EXPEDITE_SUGGESTED_FOR = \['ORDERED', 'SCHEDULED', 'IN_PROCESS'\]/);
+  assert.match(cockpit, /hotJobs\.filter\(\(hj\) => EXPEDITE_SUGGESTED_FOR\.includes\(hj\.status\)\)\.slice\(0, 2\)\.forEach/);
+});

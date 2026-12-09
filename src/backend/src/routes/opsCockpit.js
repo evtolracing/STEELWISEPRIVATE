@@ -10,6 +10,9 @@ import { AIProviderService } from '../services/ai/AIProviderService.js';
 import { JOB_NUMBER_PATTERN } from '../lib/jobNumbers.js';
 import { rebalance } from '../lib/queueMoves.js';
 import { expediteJobTx } from '../lib/jobPriority.js';
+
+/** The stages a job is expedited from: still to be worked on the Shop Floor. */
+export const EXPEDITE_SUGGESTED_FOR = ['ORDERED', 'SCHEDULED', 'IN_PROCESS'];
 import { jobCustomerName } from '../lib/jobCustomer.js';
 
 const router = Router();
@@ -342,7 +345,10 @@ router.get('/', async (req, res) => {
     });
 
     // Recommend expediting hot jobs
-    hotJobs.slice(0, 2).forEach(hj => {
+    // Only work still in production can be worked sooner: a job waiting for inspection, being packed or on hold is
+    // not on the Shop Floor, so expediting it changes nothing there (owner, 2026-12-08: JS-00221 was expedited from
+    // here while it sat in Waiting QC, and never showed on the Shop Floor).
+    hotJobs.filter((hj) => EXPEDITE_SUGGESTED_FOR.includes(hj.status)).slice(0, 2).forEach(hj => {
       recommendations.push({
         id: recPriority,
         priority: recPriority++,

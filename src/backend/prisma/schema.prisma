@@ -947,22 +947,30 @@ enum ShiftStatus {
 // ============================================================================
 
 model DispatchJob {
-  id           String    @id @default(uuid())
-  jobId        String    @unique
-  jobNumber    String
-  orderId      String?
-  materialCode String?
-  commodity    String    @default("METALS")
-  form         String    @default("PLATE")
-  grade        String?
-  thickness    Decimal   @default(0.5)
-  division     String    @default("METALS")
-  locationId   String
-  dueDate      DateTime?
-  priority     String    @default("NORMAL")
-  customerName String?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id             String    @id @default(uuid())
+  jobId          String    @unique
+  jobNumber      String
+  orderId        String?
+  materialCode   String?
+  commodity      String    @default("METALS")
+  form           String    @default("PLATE")
+  grade          String?
+  thickness      Decimal   @default(0.5)
+  division       String    @default("METALS")
+  locationId     String
+  dueDate        DateTime?
+  priority       String    @default("NORMAL")
+  customerName   String?
+  /// A manager pinned this job to the top of its machines' lists (lib/masterSchedule.js): when, why, who, and until when (null = until taken off).
+  pinnedAt       DateTime?
+  pinReason      String?
+  pinnedById     String?
+  pinUntil       DateTime?
+  /// The master schedule's answer for the job: when its last step is planned to finish, and ON_TIME, AT_RISK, LATE, NO_DATE, NOT_ON_MACHINES or DONE.
+  plannedFinish  DateTime?
+  scheduleStatus String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   job        Job                 @relation(fields: [jobId], references: [id], onDelete: Cascade)
   operations DispatchOperation[]
@@ -989,10 +997,17 @@ model DispatchOperation {
   status                 String    @default("PENDING")
   assignedWorkCenterId   String?
   assignedOperatorId     String?
+  /// Planned start and finish from the master schedule (lib/masterSchedule.js).
   scheduledStart         DateTime?
   scheduledEnd           DateTime?
   actualStart            DateTime?
   actualEnd              DateTime?
+  /// The step's time estimate in minutes and where it came from (RECIPE or TYPICAL; lib/stepEstimate.js).
+  estimatedMinutes       Int?
+  estimateSource         String?
+  /// The latest the step can start and its job still ship on its date, and its place on its machine's list (1 = top).
+  startBy                DateTime?
+  queueRank              Int?
   /// What to do at this step: { qty, lengthIn, widthIn, tolerance, notes } (lib/planDetails.js).
   details                Json?
   reworkOfInspectionId   String? // set on a rework step: the failed inspection it answers (L-020)

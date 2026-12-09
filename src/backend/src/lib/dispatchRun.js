@@ -11,14 +11,15 @@ import { lockedOut } from './workCenterGuard.js';
 import { planAssignments, SCHEDULABLE_JOB_STATUSES } from './dispatchPlan.js';
 
 /**
- * Place the waiting steps of a branch, or of one job only (jobId: the production job's id).
+ * Place the waiting steps of a branch, or of one job only (jobId: the production job's id), or of started jobs only (startedOnly).
  * What is already queued at each machine counts in both cases, so one job does not pile onto a busy machine.
  * Returns { assigned: [rows placed, with queuedBehind], plan: { unassigned, notChecked } }.
  */
-export async function placeWaitingSteps(tx, branchId, { jobId } = {}) {
+export async function placeWaitingSteps(tx, branchId, { jobId, startedOnly = false } = {}) {
   // One placing at a time per branch: two people starting jobs together would otherwise both place onto the same free machine.
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'dispatch-run:' + branchId}))`;
-  const jobWhere = { locationId: branchId, job: { status: { in: SCHEDULABLE_JOB_STATUSES } }, ...(jobId ? { jobId } : {}) };
+  // startedOnly (the autopilot): only jobs moved to In Process; a planned job's steps wait until it starts (D-046).
+  const jobWhere = { locationId: branchId, job: { status: { in: startedOnly ? ['IN_PROCESS'] : SCHEDULABLE_JOB_STATUSES } }, ...(jobId ? { jobId } : {}) };
   const [workCenters, operators, dispatchJobs, loadRows] = await Promise.all([
     tx.workCenter.findMany({ where: { locationId: branchId }, select: { id: true, code: true, name: true, type: true, capabilities: true, capacity: true, isActive: true } }),
     tx.operator.findMany({

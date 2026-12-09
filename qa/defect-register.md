@@ -87,6 +87,7 @@ Evidence files are in `qa/results/`. "Sim" is `qa/sim/run.mjs`, "Sweep" is `qa/s
 | D-023 | P3 | The demo seed data contains 49 inconsistent orders (shipped quantities with no shipment, fully shipped orders still marked confirmed). | Seed script, not app behaviour. Matters only because the demo site shows them. |
 | D-024 | P2 | Stock is held in two unconnected sets of tables: the coil and inventory records used by orders and shipping, and a separate unit-tracking set under `/api/v1/inventory`. Five screen services still return made-up data (`branchComparisonApi`, `cutoffRulesApi`, `intakeCustomersApi`, `overrideApi`, `splitShipmentApi`). | Needs consolidation. |
 | D-027 | P3 | The request rate limit counts per server instance, so on the hosted site the real limit is higher than configured. | Already noted in the code. |
+| D-066 | P3 | Changing a machine's location division or maximum thickness through `PATCH /api/v1/dispatch/work-centers/:id` answers success but saves nothing: the route builds the new `capacity` and never puts it in the update (`dispatchRoutes.js`). Found 2026-12-09 while adding the master schedule. The Admin machine screen saves through `/api/work-centers`, which is not affected. | Not fixed in the master schedule change, to keep it to one subject. A one-line fix with an API check. |
 
 ## Rules this change introduces
 

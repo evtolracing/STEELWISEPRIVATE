@@ -100,6 +100,7 @@ const LoginPage = lazy(() => import('../pages/Auth/LoginPage'))
 // Phase 1 - Service Center Pages
 const OrderBoardPage = lazy(() => import('../pages/ModernOrderBoardPage'))
 const SchedulePage = lazy(() => import('../pages/SchedulePage'))
+const MasterSchedulePage = lazy(() => import('../pages/MasterSchedulePage'))
 const JobDetailPage = lazy(() => import('../pages/JobDetailPage'))
 const ReceivingPage = lazy(() => import('../pages/ReceivingPage'))
 const TransfersPage = lazy(() => import('../pages/Transfers/TransfersPage'))
@@ -779,6 +780,17 @@ const router = createBrowserRouter([
         element: (
           <Suspense fallback={<PageLoader />}>
             <OrderBoardPage />
+          </Suspense>
+        ),
+        errorElement: <RouteErrorPage />,
+      },
+
+      // Master Schedule: every machine's work in order, kept up to date by the autopilot (2026-12-09)
+      {
+        path: 'schedule/master',
+        element: (
+          <Suspense fallback={<PageLoader />}>
+            <MasterSchedulePage />
           </Suspense>
         ),
         errorElement: <RouteErrorPage />,

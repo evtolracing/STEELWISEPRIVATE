@@ -17,8 +17,11 @@ import { planChange, mayChangePlan, hasWork, PLAN_CHANGED, PLAN_OPEN_JOB_STATUSE
 import { arrangeRows, boardOrderError, positionsFor } from '../lib/boardOrder.js';
 import { workOrderLines, jobFacility, productionRow, filterRows, unplacedRows, stageCounts, machineCounts, bookedMachineId, planLights, STAGES, CLOSED as PRODUCTION_CLOSED } from '../lib/productionView.js';
 import { jobCustomerName } from '../lib/jobCustomer.js';
+import { replanAfterChanges } from '../lib/masterScheduleRun.js';
 
 const router = Router();
+// After a change to a job, its location's master schedule is redone before the answer goes out (lib/masterScheduleRun.js).
+router.use(replanAfterChanges('job'));
 const STALE = 'This job was changed by someone else a moment ago. Reload it and try again.';
 
 /** A job tied to an order is shipped by its shipment. null when marking it SHIPPED by hand is fine. */

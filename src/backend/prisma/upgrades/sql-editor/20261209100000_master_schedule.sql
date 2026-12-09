@@ -2,7 +2,7 @@
 -- Paste all of this into SQL Editor > New query and click Run.
 -- It runs as one transaction: if anything fails, nothing changes.
 -- Migrations already applied are skipped, so running it twice is safe.
--- Contains: 20261209090000_master_schedule
+-- Contains: 20261209100000_master_schedule
 
 BEGIN;
 
@@ -17,14 +17,14 @@ CREATE TABLE IF NOT EXISTS "_prisma_migrations" (
     "applied_steps_count" INTEGER NOT NULL DEFAULT 0
 );
 
--- 20261209090000_master_schedule
-DO $m_10a666ae$
+-- 20261209100000_master_schedule
+DO $m_f223f674$
 BEGIN
-  IF EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE "migration_name" = '20261209090000_master_schedule' AND "finished_at" IS NOT NULL) THEN
-    RAISE NOTICE 'Skipping 20261209090000_master_schedule (already applied)';
+  IF EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE "migration_name" = '20261209100000_master_schedule' AND "finished_at" IS NOT NULL) THEN
+    RAISE NOTICE 'Skipping 20261209100000_master_schedule (already applied)';
     RETURN;
   END IF;
-  EXECUTE $body_10a666ae$-- The master schedule (Eli, 2026-12-09: "schedule the jobs for the master schedule ... keep every job at the top of the
+  EXECUTE $body_f223f674$-- The master schedule (Eli, 2026-12-09: "schedule the jobs for the master schedule ... keep every job at the top of the
 -- machine's job list by due date with the ability to manager override job priority").
 -- Adds columns only. Nothing is deleted and no existing value changes. The schedule fills the new columns the first
 -- time it runs. Running this again changes nothing.
@@ -42,10 +42,10 @@ ALTER TABLE "DispatchOperation" ADD COLUMN IF NOT EXISTS "estimatedMinutes" INTE
 ALTER TABLE "DispatchOperation" ADD COLUMN IF NOT EXISTS "estimateSource" TEXT;
 ALTER TABLE "DispatchOperation" ADD COLUMN IF NOT EXISTS "startBy" TIMESTAMP(3);
 ALTER TABLE "DispatchOperation" ADD COLUMN IF NOT EXISTS "queueRank" INTEGER;
-$body_10a666ae$;
+$body_f223f674$;
   INSERT INTO "_prisma_migrations" ("id", "checksum", "finished_at", "migration_name", "applied_steps_count")
-  VALUES (gen_random_uuid()::text, 'd273064679b7dc43cfc2559e25f6e2297c5e72e5752268e3188144ab7e1cddc1', now(), '20261209090000_master_schedule', 1);
-END $m_10a666ae$;
+  VALUES (gen_random_uuid()::text, 'd273064679b7dc43cfc2559e25f6e2297c5e72e5752268e3188144ab7e1cddc1', now(), '20261209100000_master_schedule', 1);
+END $m_f223f674$;
 
 -- Row Level Security on every table (blocks Supabase's public API keys).
 DO $rls$

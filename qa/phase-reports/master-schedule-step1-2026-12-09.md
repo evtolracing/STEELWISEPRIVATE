@@ -34,7 +34,7 @@ The old expectation that only the front step of a queue gets a start time no lon
 
 ## Database change
 
-`20261209090000_master_schedule` adds six nullable columns to `DispatchJob` (pin: when, why, by whom and until when, planned finish, plan status). It adds four nullable columns to `DispatchOperation` (estimated minutes, estimate source, start by, place in list). Nothing existing changes. SQL Editor file: `src/backend/prisma/upgrades/sql-editor/20261209090000_master_schedule.sql`. It was run twice on a copy of the QA database with the columns removed: the first run applied it, the second skipped it, and the migration was recorded once. The owner applies it.
+`20261209100000_master_schedule` adds six nullable columns to `DispatchJob` (pin: when, why, by whom and until when, planned finish, plan status). It adds four nullable columns to `DispatchOperation` (estimated minutes, estimate source, start by, place in list). Nothing existing changes. SQL Editor file: `src/backend/prisma/upgrades/sql-editor/20261209100000_master_schedule.sql`. It was run twice on a copy of the QA database with the columns removed: the first run applied it, the second skipped it, and the migration was recorded once. The owner applies it.
 
 ## Evidence (all run in this session, local QA databases only)
 

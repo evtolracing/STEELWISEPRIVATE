@@ -306,7 +306,7 @@ Run by `qa/tools/db-facts.mjs`. Each number is how many rows break the rule. The
 | 20261207180000_spc_alerts_and_limits | 85 | 2 | 0 | 6 |
 | 20261207190000_demo_orders_paid_history_invoices | 66 | 0 | 0 | 0 |
 | 20261208020000_location_wording | 31 | 0 | 0 | 0 |
-| 20261209090000_master_schedule | 19 | 0 | 0 | 0 |
+| 20261209100000_master_schedule | 19 | 0 | 0 | 0 |
 
 SQL Editor files for the owner to apply are under `src/backend/prisma/upgrades/` (83 files). Phase 1 made no database change.
 

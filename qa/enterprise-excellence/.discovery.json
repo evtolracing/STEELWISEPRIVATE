@@ -8519,7 +8519,7 @@
     "indexes": 0
    },
    {
-    "name": "20261209090000_master_schedule",
+    "name": "20261209100000_master_schedule",
     "lines": 19,
     "creates": 0,
     "drops": 0,
@@ -8605,7 +8605,7 @@
    "src/backend/prisma/upgrades/sql-editor/20261207180000_spc_alerts_and_limits.sql",
    "src/backend/prisma/upgrades/sql-editor/20261207190000_demo_orders_paid_history_invoices.sql",
    "src/backend/prisma/upgrades/sql-editor/20261208020000_location_wording.sql",
-   "src/backend/prisma/upgrades/sql-editor/20261209090000_master_schedule.sql",
+   "src/backend/prisma/upgrades/sql-editor/20261209100000_master_schedule.sql",
    "src/backend/prisma/upgrades/sql-editor/fix-rls-app-access.sql",
    "src/backend/prisma/upgrades/supabase-sql-editor-upgrade.sql",
    "src/backend/prisma/upgrades/working-inventory/check-before.sql",

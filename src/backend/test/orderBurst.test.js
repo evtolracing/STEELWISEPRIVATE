@@ -59,8 +59,8 @@ test('OB-001: an account with thousands of open orders costs the same few reads'
 import { poolUrl, describeDbUrl, connectionSetupCheck, SERVERLESS_POOL_SIZE } from '../src/lib/dbUrl.js';
 import fs from 'node:fs';
 
-const DIRECT = 'postgresql://postgres:secret@db.abcd.supabase.co:5432/postgres';
-const POOLER = 'postgresql://postgres.abcd:secret@aws-0-us-west-1.pooler.supabase.com:6543/postgres';
+const DIRECT = 'postgresql://postgres:qa-not-a-real-password@db.abcd.supabase.co:5432/postgres';
+const POOLER = 'postgresql://postgres.abcd:qa-not-a-real-password@aws-0-us-west-1.pooler.supabase.com:6543/postgres';
 const q = (url) => new URL(url).searchParams;
 
 test('OB-002: on Vercel each copy keeps a small fixed pool and waits longer for a connection', () => {
@@ -87,9 +87,9 @@ test('OB-002: what the owner wrote in the connection string wins, and env settin
 test('OB-002: the password never appears in what is reported about the connection', () => {
   const d = describeDbUrl(DIRECT);
   assert.equal(d.kind, 'supabase-direct');
-  assert.ok(!JSON.stringify(d).includes('secret'));
+  assert.ok(!JSON.stringify(d).includes('qa-not-a-real-password'));
   assert.equal(describeDbUrl(POOLER).kind, 'supabase-pooler-transaction');
-  assert.ok(!JSON.stringify(connectionSetupCheck(DIRECT, { VERCEL: '1' })).includes('secret'));
+  assert.ok(!JSON.stringify(connectionSetupCheck(DIRECT, { VERCEL: '1' })).includes('qa-not-a-real-password'));
 });
 
 test('OB-002: the system check fails when serverless copies connect straight to the database', () => {

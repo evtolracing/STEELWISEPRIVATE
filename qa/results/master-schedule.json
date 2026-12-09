@@ -1,0 +1,180 @@
+{
+  "suite": "master-schedule",
+  "at": "2026-12-09T11:34:58.914Z",
+  "passed": 43,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "an operator reads the saw's list",
+      "ok": true
+    },
+    {
+      "name": "the job with the most work left goes ahead of the one due sooner (start by, not the plain ship date)",
+      "ok": true
+    },
+    {
+      "name": "each step says when it must start, its estimate and its place",
+      "ok": true
+    },
+    {
+      "name": "start by is worked back from the ship date through every step left",
+      "ok": true
+    },
+    {
+      "name": "a planned job that is not started stays off the machines until it starts (D-046)",
+      "ok": true
+    },
+    {
+      "name": "a step of a started job waiting for a machine is put on one without anyone pressing Run Dispatch",
+      "ok": true
+    },
+    {
+      "name": "a job that cannot make its ship date is marked as late",
+      "ok": true
+    },
+    {
+      "name": "every job gets a planned finish",
+      "ok": true
+    },
+    {
+      "name": "what the autopilot did is in the activity list (placed work, newly late jobs)",
+      "ok": true
+    },
+    {
+      "name": "the master schedule answers the production manager",
+      "ok": true
+    },
+    {
+      "name": "the master schedule shows the same order as the shop floor",
+      "ok": true
+    },
+    {
+      "name": "the master schedule lists the late job",
+      "ok": true
+    },
+    {
+      "name": "planned times run forward from now on each machine",
+      "ok": true
+    },
+    {
+      "name": "a scheduler of another location cannot read this location's schedule",
+      "ok": true
+    },
+    {
+      "name": "an operator cannot change a job's priority",
+      "ok": true
+    },
+    {
+      "name": "a sales clerk cannot change a job's priority",
+      "ok": true
+    },
+    {
+      "name": "a priority change needs a reason",
+      "ok": true
+    },
+    {
+      "name": "a priority is 1 to 5",
+      "ok": true
+    },
+    {
+      "name": "a scheduler marks a job hot",
+      "ok": true
+    },
+    {
+      "name": "the hot job is at the top of the saw's list at once",
+      "ok": true
+    },
+    {
+      "name": "the job and its plan both say hot",
+      "ok": true
+    },
+    {
+      "name": "the override is recorded with who, from, to and why",
+      "ok": true
+    },
+    {
+      "name": "a pin cannot end in the past",
+      "ok": true
+    },
+    {
+      "name": "a pin lasts at most 90 days",
+      "ok": true
+    },
+    {
+      "name": "an operator cannot pin a job",
+      "ok": true
+    },
+    {
+      "name": "a scheduler pins a low-priority job to the top",
+      "ok": true
+    },
+    {
+      "name": "the pinned job goes ahead of even the hot job",
+      "ok": true
+    },
+    {
+      "name": "the floor sees the pin and why",
+      "ok": true
+    },
+    {
+      "name": "taking the pin off puts it back by priority",
+      "ok": true
+    },
+    {
+      "name": "a job that is not pinned says so",
+      "ok": true
+    },
+    {
+      "name": "a new job of the same priority does not take the next-up place",
+      "ok": true
+    },
+    {
+      "name": "a scheduler cannot switch the autopilot",
+      "ok": true
+    },
+    {
+      "name": "the autopilot takes only Auto or Manual",
+      "ok": true
+    },
+    {
+      "name": "the production manager switches the autopilot to Manual",
+      "ok": true
+    },
+    {
+      "name": "on Manual the lists do not change by themselves",
+      "ok": true
+    },
+    {
+      "name": "on Manual a waiting step waits for Run Dispatch",
+      "ok": true
+    },
+    {
+      "name": "Re-plan now redoes the plan on Manual",
+      "ok": true
+    },
+    {
+      "name": "the autopilot goes back to Auto",
+      "ok": true
+    },
+    {
+      "name": "switching the autopilot is recorded",
+      "ok": true
+    },
+    {
+      "name": "the scheduled run re-plans the locations with work",
+      "ok": true
+    },
+    {
+      "name": "re-planning leaves updatedAt alone",
+      "ok": true
+    },
+    {
+      "name": "the activity list shows the autopilot and the managers' changes",
+      "ok": true
+    },
+    {
+      "name": "another location's scheduler cannot read this activity",
+      "ok": true
+    }
+  ]
+}

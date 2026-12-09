@@ -1,6 +1,6 @@
 # Test execution results
 
-Generated 2026-12-08T00:10:06.559Z by `qa/tools/report.mjs` from the files in `qa/results/`. Nothing here is typed by hand.
+Generated 2026-12-09T11:27:18.804Z by `qa/tools/report.mjs` from the files in `qa/results/`. Nothing here is typed by hand.
 
 All runs were against the local QA database `steelwise_qa` (80 test branches, 280 work centers, 323 stock items, 16 test customers). No production system was touched.
 
@@ -52,7 +52,7 @@ All runs were against the local QA database `steelwise_qa` (80 test branches, 28
 - Pass: 10 simultaneous orders all saved with distinct numbers. statuses 201,201,201,201,201,201,201,201,201,201; 10 distinct
 - Pass: two reservations racing for the same stock: exactly one wins. statuses 201,409; available 2640
 - Pass: two shipments racing for the same order line: exactly one is created. statuses 409,201
-- Pass: one shipment dispatched three times at once: counted once. statuses 200,409,409; line shipped 3960 of 3960; on hand 6600 → 2640
+- Pass: one shipment dispatched three times at once: counted once. statuses 409,200,409; line shipped 3960 of 3960; on hand 6600 → 2640
 - Pass: 10 simultaneous jobs all saved with distinct numbers. statuses 201,201,201,201,201,201,201,201,201,201
 - Pass: one shipment invoiced three more times at once: billed once. statuses 409,409,409; 1 invoice(s), 3960 billed of 3960 shipped
 - Pass: three full payments at once on one invoice: taken once. statuses 201,409,409; paid 2574 of 2574
@@ -76,17 +76,17 @@ The reconciliation also found 50 inconsistencies in the demo seed orders (create
 
 ## Security, isolation and robustness sweep
 
-Run 2026-12-07T22:24:49.345Z. 852 of 852 routes swept.
+Run 2026-12-09T10:21:57.911Z. 860 of 860 routes swept.
 
 | Check | Result | Detail |
 |---|---|---|
-| No access without signing in | Pass | 812 routes tried with no token, 0 did not refuse (40 documented public or partner routes skipped) |
+| No access without signing in | Pass | 820 routes tried with no token, 0 did not refuse (40 documented public or partner routes skipped) |
 | Partner API needs a partner token | Pass | 60 calls, 0 let in |
 | Forged and invalid sign-ins are refused | Pass | 5 cases, 0 problems |
-| Customer logins are held to the store | Pass | 787 staff routes tried as a customer, 0 not refused |
+| Customer logins are held to the store | Pass | 795 staff routes tried as a customer, 0 not refused |
 | Customers and divisions cannot see each other | Pass | 31 checks, 0 problems |
 | Staff roles and departments | Pass | 18 checks, 0 problems |
-| Read routes do not crash on bad input | Pass | 1077 reads, 0 server errors |
+| Read routes do not crash on bad input | Pass | 1086 reads, 0 server errors |
 | Core write routes reject bad input cleanly | Pass | 38 bad requests, 0 not answered with a 4xx |
 | Documents: upload, list, download, delete | Pass | 11 checks, 0 problems |
 | Web checkout uses the system price, not the browser's | Pass | 4 checks, 0 problems |
@@ -105,10 +105,10 @@ Run 2026-12-07T22:24:49.345Z. 852 of 852 routes swept.
 
 ## Screen check
 
-Run 2026-12-07T23:07:03.736Z as qa-admin@qa.test. Every route in the app's router was opened in a real browser (Chromium).
+Run 2026-12-09T10:58:19.090Z as qa-admin@qa.test. Every route in the app's router was opened in a real browser (Chromium).
 
-- Screens opened: 133
-- OK: 133
+- Screens opened: 134
+- OK: 134
 - Screens that made at least one failing API call: 13
 
 ### API calls that failed while screens loaded
@@ -133,7 +133,7 @@ Screens with an id in the address were opened with an id that does not exist, so
 
 ## Sales screens operated in a browser
 
-Run 2026-12-07T22:30:38.765Z with `qa/sim/ui-sales.cjs`: Sales Rep Mobile, Sales Dashboard, Pricing and Credit Holds were used as a clerk and as a manager, and what they showed was compared with the database.
+Run 2026-12-09T10:26:49.736Z with `qa/sim/ui-sales.cjs`: Sales Rep Mobile, Sales Dashboard, Pricing and Credit Holds were used as a clerk and as a manager, and what they showed was compared with the database.
 
 - Checks: 24
 - Failed: 0
@@ -167,9 +167,9 @@ Run 2026-12-07T22:30:38.765Z with `qa/sim/ui-sales.cjs`: Sales Rep Mobile, Sales
 
 ## Stock screens operated in a browser
 
-Run 2026-12-07T22:31:13.085Z with `qa/sim/ui-inventory.cjs`: stock items, heats and receiving were used as a clerk and as a manager, and what they showed was compared with the database.
+Run 2026-12-09T10:27:20.564Z with `qa/sim/ui-inventory.cjs`: stock items, heats and receiving were used as a clerk and as a manager, and what they showed was compared with the database.
 
-- Checks: 36
+- Checks: 38
 - Failed: 0
 
 | Check | Result |
@@ -204,7 +204,9 @@ Run 2026-12-07T22:31:13.085Z with `qa/sim/ui-inventory.cjs`: stock items, heats 
 | receiving: no sample deliveries are shown | Pass |
 | receiving: a heat that is not on file is said before saving | Pass |
 | receiving: a heat on file fills in its grade | Pass |
+| receiving: no form is chosen for the receiver, and nothing is received until one is | Pass |
 | receiving: the form receives a real stock item and lists it | Pass |
+| receiving: the item is saved in the form chosen, not as a coil | Pass |
 | receiving: search filters the list and says when nothing matches | Pass |
 | receiving: no script errors | Pass |
 | units: sending an item puts it in transit, still at its own branch | Pass |
@@ -213,7 +215,7 @@ Run 2026-12-07T22:31:13.085Z with `qa/sim/ui-inventory.cjs`: stock items, heats 
 
 ## Shop screens operated in a browser
 
-Run 2026-12-07T22:30:17.590Z with `qa/sim/ui-shop.cjs`: the job, schedule, time tracking and work order screens were used as an operator and as a manager, and what they showed was compared with the server.
+Run 2026-12-09T10:26:31.270Z with `qa/sim/ui-shop.cjs`: the job, schedule, time tracking and work order screens were used as an operator and as a manager, and what they showed was compared with the server.
 
 - Checks: 30
 - Failed: 0
@@ -253,7 +255,7 @@ Run 2026-12-07T22:30:17.590Z with `qa/sim/ui-shop.cjs`: the job, schedule, time 
 
 ## Shipping and invoice screens operated in a browser
 
-Run 2026-12-07T22:29:46.331Z with `qa/sim/ui-shipping.cjs`: a shipment was created, dispatched, delivered and cancelled as shipping staff, and a payment recorded as a manager; what the screens showed was compared with the server.
+Run 2026-12-09T10:26:05.676Z with `qa/sim/ui-shipping.cjs`: a shipment was created, dispatched, delivered and cancelled as shipping staff, and a payment recorded as a manager; what the screens showed was compared with the server.
 
 - Checks: 27
 - Failed: 0
@@ -290,7 +292,7 @@ Run 2026-12-07T22:29:46.331Z with `qa/sim/ui-shipping.cjs`: a shipment was creat
 
 ## Sample notices and invented figures checked in a browser
 
-Run 2026-12-07T22:29:25.375Z with `qa/sim/ui-experience.cjs`.
+Run 2026-12-09T10:25:49.556Z with `qa/sim/ui-experience.cjs`.
 
 - Checks: 26
 - Failed: 0
@@ -326,7 +328,7 @@ Run 2026-12-07T22:29:25.375Z with `qa/sim/ui-experience.cjs`.
 
 ## Screen audit
 
-139 screens: 5 STATIC, 134 REAL. 0 show made-up data with no notice. Full list in `qa/screen-audit.md`.
+140 screens: 5 STATIC, 135 REAL. 0 show made-up data with no notice. Full list in `qa/screen-audit.md`.
 
 ## Screen-to-server contract
 

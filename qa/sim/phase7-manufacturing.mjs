@@ -662,6 +662,17 @@ async function setHours(wc, hoursPerDay) {
   if (r.status !== 200) throw new Error(`hours ${r.status} ${JSON.stringify(r.body)}`);
 }
 const dispatch = (loc = L1, who = 'admin') => as(who)('POST', '/api/v1/dispatch/run', { locationId: loc.id });
+/**
+ * The master schedule (2026-12-09) gives every placed step a planned start and end from its estimate (the recipe, or the
+ * shop's typical minutes, with the source on the step). Reading a machine's list brings the plan up to date first.
+ */
+const readLists = async (c) => { for (const wc of (c.wcs || [c.wc])) await A.get(`/api/v1/dispatch/queue?workCenterId=${wc.id}&locationId=${c.loc.id}`); };
+const noOverlap = (rows) => {
+  const byWc = new Map();
+  for (const o of rows) { if (!byWc.has(o.assignedWorkCenterId)) byWc.set(o.assignedWorkCenterId, []); byWc.get(o.assignedWorkCenterId).push(o); }
+  return [...byWc.values()].every((list) => list.sort((p, q) => p.scheduledStart - q.scheduledStart).every((o, i) => i === 0 || o.scheduledStart >= list[i - 1].scheduledEnd));
+};
+const timedFromEstimate = (rows) => rows.every((o) => o.scheduledStart && o.scheduledEnd && o.scheduledEnd > o.scheduledStart && o.estimatedMinutes > 0 && ['RECIPE', 'TYPICAL'].includes(o.estimateSource));
 const opRow0 = async (j) => (await opsOf(j.id))[0];
 const opRow = (id) => prisma.dispatchOperation.findUnique({ where: { id } });
 const preview = (body, who = 'admin') => as(who)('POST', '/api/v1/ai/work-order-optimize/preview', body);
@@ -675,16 +686,16 @@ async function machineAt(wc, loc = L1, over = {}) {
 
 // ════════════════════════════════════════════════════════════════════════════════
 if (want(3)) {
-  await scenario(G3, 'scheduling places a waiting step on a work center of the right kind with a certified operator, and states a start time only for the step at the front', async (ok) => {
+  await scenario(G3, 'scheduling places a waiting step on a work center of the right kind with a certified operator, and the master schedule times each step from its estimate', async (ok) => {
     const c = await cell();
     const a = await cellJob(c); const b = await cellJob(c);
     const r = await dispatch();
     ok('the run answers', r.status === 200, `${r.status} ${r.body?.error}`);
+    await readLists(c);
     const [x, y] = [await opRow(a.ops[0].id), await opRow(b.ops[0].id)];
     ok('both steps are on the cell\'s work center with its operator', [x, y].every((o) => o.status === 'SCHEDULED' && o.assignedWorkCenterId === c.wc.id && o.assignedOperatorId === c.person.id), `${x.status} ${y.status}`);
-    const timed = [x, y].filter((o) => o.scheduledStart);
-    ok('only the step at the front of the queue has a start time: no duration is on file, so none is stated for the one behind it', timed.length === 1, `${timed.length} timed`);
-    ok('no end time is stated for either', [x, y].every((o) => o.scheduledEnd === null));
+    ok('each step has a planned start and end, worked out from an estimate whose source is on the step', timedFromEstimate([x, y]), JSON.stringify([x, y].map((o) => [o.scheduledStart, o.scheduledEnd, o.estimatedMinutes, o.estimateSource])));
+    ok('the step behind starts when the one in front is planned to end', noOverlap([x, y]));
     ok('the answer counts what it placed', r.body.data.details.filter((d) => [a.ops[0].id, b.ops[0].id].includes(d.id)).length === 2);
   });
   await scenario(G3, 'a step that needs a kind of work center the branch does not have is reported, not placed', async (ok) => {
@@ -706,7 +717,9 @@ if (want(3)) {
     ok('four steps over two work centers: two each', per.join() === '2,2', per.join());
     const people = c.people.map((p) => rows.filter((o) => o.assignedOperatorId === p.id).length);
     ok('and two each for the two operators', people.join() === '2,2', people.join());
-    ok('one start time per work center', rows.filter((o) => o.scheduledStart).length === 2);
+    await readLists(c);
+    const timed = await Promise.all(jobs.map((j) => opRow(j.ops[0].id)));
+    ok('every step is timed, and the steps on a work center follow one another', timedFromEstimate(timed) && noOverlap(timed));
   });
   await scenario(G3, 'a work center that is switched off is given no work', async (ok) => {
     const c = await cell({ wcs: 2 });
@@ -787,9 +800,10 @@ if (want(3)) {
     ok('all three runs answer', runs.every((r) => r.status === 200), runs.map((r) => r.status).join());
     const placed = runs.flatMap((r) => r.body.data.details.filter((d) => mine.has(d.id)).map((d) => d.id));
     ok('each of the six steps is reported placed exactly once across the runs', placed.length === 6 && new Set(placed).size === 6, `${placed.length}`);
+    await readLists(c);
     const rows = await Promise.all(jobs.map((j) => opRow(j.ops[0].id)));
     const per = c.wcs.map((wc) => rows.filter((o) => o.assignedWorkCenterId === wc.id).length);
-    ok('three on each work center, and one start time on each', per.join() === '3,3' && rows.filter((o) => o.scheduledStart).length === 2, `${per.join()} ${rows.filter((o) => o.scheduledStart).length}`);
+    ok('three on each work center, each timed, none overlapping on its work center', per.join() === '3,3' && timedFromEstimate(rows) && noOverlap(rows), `${per.join()}`);
   });
   await scenario(G3, 'scheduling again changes nothing, and steps of cancelled or held jobs are left alone', async (ok) => {
     const c = await cell();

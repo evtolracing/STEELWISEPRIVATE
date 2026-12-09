@@ -1,6 +1,6 @@
 {
   "suite": "ai-actions",
-  "at": "2026-12-07T22:41:08.387Z",
+  "at": "2026-12-09T10:36:02.504Z",
   "passed": 58,
   "failed": 0,
   "checks": [
@@ -89,7 +89,7 @@
       "ok": true
     },
     {
-      "name": "a rebalance to an another branch's saw moves nothing and says why",
+      "name": "a rebalance to an another location's saw moves nothing and says why",
       "ok": true
     },
     {

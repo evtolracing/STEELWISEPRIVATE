@@ -53,6 +53,8 @@ import {
   estimateRecipeTime, formatMinutes,
 } from '../../services/processingRecipesApi'
 import TimeFactorsPanel from '../../components/processing/TimeFactorsPanel'
+import MeasuredTimesPanel from '../../components/processing/MeasuredTimesPanel'
+import { getWorkCenterTypes } from '../../services/dispatchApi'
 import StandardProcessesPanel from '../../components/processing/StandardProcessesPanel'
 import { SearchableSelect } from '../../components/common/SearchableSelect'
 
@@ -159,6 +161,17 @@ export default function RecipeEditorPage() {
 
   useEffect(() => { fetchData() }, [fetchData])
 
+  // The work center a recipe times is one of the shop's own kinds of machine (Shop Floor, Manage Types), so the recipe
+  // reaches the steps planned on that kind. The recipe's present value stays in the list, and with no kinds on file the
+  // old fixed list is offered. (Until 2026-12-10 only the fixed list was, so a shop's own kinds could not be picked.)
+  const [shopKinds, setShopKinds] = useState([])
+  useEffect(() => { getWorkCenterTypes(true).then((t) => setShopKinds(Array.isArray(t) ? t : [])).catch(() => setShopKinds([])) }, [])
+  const workCenterChoices = useMemo(() => {
+    const list = shopKinds.length ? shopKinds.map((t) => ({ id: t.id, label: t.label && t.label !== t.id ? `${t.label} (${t.id})` : t.id })) : WORK_CENTERS.map((id) => ({ id, label: id }))
+    const now = formData.workCenter
+    return now && !list.some((c) => c.id === now) ? [...list, { id: now, label: `${now} (not one of your kinds of machine)` }] : list
+  }, [shopKinds, formData.workCenter])
+
   // ── Editor handlers ──
   const openNewRecipe = () => {
     setEditingRecipe(null)
@@ -169,6 +182,26 @@ export default function RecipeEditorPage() {
   const openEditRecipe = (recipe) => {
     setEditingRecipe(recipe)
     setFormData({ ...recipe })
+    setEditorOpen(true)
+  }
+
+  // From the Measured times tab: the recipe opens with the run time measured on the floor filled in, for a person to
+  // check and save. Nothing is saved until they press Save.
+  const adjustFromMeasured = async (row) => {
+    try {
+      const res = await getRecipe(row.recipe.id)
+      const recipe = res.data || res
+      setEditingRecipe(recipe)
+      setFormData({ ...recipe, runMinutesPerUnit: row.suggestedRunMinutesPerUnit })
+      setEditorOpen(true)
+      setSnack({ open: true, msg: `Run time filled in from the floor: ${row.suggestedRunMinutesPerUnit} min a unit (it was ${recipe.runMinutesPerUnit}). Check it and save.`, severity: 'info' })
+    } catch (err) {
+      setSnack({ open: true, msg: err.message, severity: 'error' })
+    }
+  }
+  const newFromMeasured = (row) => {
+    setEditingRecipe(null)
+    setFormData({ ...EMPTY_RECIPE, code: `${String(row.kind).toUpperCase().slice(0, 20)}-STD`, name: `${row.label} standard`, workCenter: row.kind, ...(row.medianMinutesPerPiece != null && { runMinutesPerUnit: row.medianMinutesPerPiece }) })
     setEditorOpen(true)
   }
 
@@ -282,10 +315,14 @@ export default function RecipeEditorPage() {
         <Tab label={`Routing Templates (${templates.length})`} icon={<SpeedIcon />} iconPosition="start" />
         <Tab label="Time factors" icon={<TimerIcon />} iconPosition="start" />
         <Tab label="Standard processes" icon={<SpeedIcon />} iconPosition="start" data-testid="tab-standard-processes" />
+        <Tab label="Measured times" icon={<TimerIcon />} iconPosition="start" data-testid="tab-measured-times" />
       </Tabs>
 
       {/* Tab 2: Time factors and minutes per process */}
       {tab === 2 && <TimeFactorsPanel onSaved={() => setFactorsVersion(v => v + 1)} />}
+
+      {/* Tab 4: finished steps against their estimates, by kind of machine */}
+      {tab === 4 && <MeasuredTimesPanel onAdjustRecipe={adjustFromMeasured} onNewRecipe={newFromMeasured} />}
 
       {/* Tab 3: Standard processes sales picks on an order line (jobs skip planning) */}
       {tab === 3 && <StandardProcessesPanel />}
@@ -549,7 +586,7 @@ export default function RecipeEditorPage() {
                     <FormControl fullWidth size="small">
                       <InputLabel>Work Center</InputLabel>
                       <SearchableSelect value={formData.workCenter} label="Work Center" onChange={e => updateField('workCenter', e.target.value)}>
-                        {WORK_CENTERS.map(wc => <MenuItem key={wc} value={wc}>{wc}</MenuItem>)}
+                        {workCenterChoices.map(wc => <MenuItem key={wc.id} value={wc.id}>{wc.label}</MenuItem>)}
                       </SearchableSelect>
                     </FormControl>
                   </Grid>

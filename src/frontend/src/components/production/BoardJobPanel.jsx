@@ -14,6 +14,7 @@ import { stepLight, stepText, jobForText } from './productionView'
 import { moveChoices, boardMove } from './boardMoves'
 import { calendarDate } from '../../utils/calendarDate'
 import JobFacility from '../jobs/JobFacility'
+import { minutesText } from '../jobs/planTime'
 
 const MOVE_WORDS = { plan: 'Plan this job', machine: 'Put on a machine', unmachine: 'Take off its machine' }
 
@@ -59,11 +60,16 @@ export default function BoardJobPanel({ job, stages = [], open, onClose, onMove,
             <Stack spacing={0.75} data-testid="panel-steps">
               {job.planSteps.map((s, i) => (
                 <Box key={`${s.sequence}-${i}`} sx={{ p: 1, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
-                  <Typography variant="body2"><strong>{i + 1}. {s.name || `Step ${i + 1}`}</strong> · {stepLight(s).words}{s.machine ? ` · ${s.machine}` : ' · no machine yet'}</Typography>
+                  <Typography variant="body2"><strong>{i + 1}. {s.name || `Step ${i + 1}`}</strong> · {stepLight(s).words}{s.machine ? ` · ${s.machine}` : ' · no machine yet'}{s.minutes ? ` · about ${minutesText(s.minutes)}${s.minutesSource === 'PLANNER' ? " (planner's time)" : ''}` : ''}</Typography>
                   <Typography variant="caption" color={s.detail ? 'text.primary' : 'text.secondary'}>{s.detail || 'The plan does not say what to do at this step.'}</Typography>
                 </Box>
               ))}
             </Stack>
+            {(() => {
+              // The work still to do, from the steps' estimates: the figure the master schedule plans this job with.
+              const left = job.planSteps.filter((s) => s.status !== 'COMPLETE').reduce((sum, s) => sum + (s.minutes || 0), 0)
+              return left > 0 ? <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.75 }} data-testid="panel-time-left">About {minutesText(left)} of work still to do, set-up and run.</Typography> : null
+            })()}
           </>
         ) : <Alert severity="warning">This job has no plan yet.</Alert>}
 

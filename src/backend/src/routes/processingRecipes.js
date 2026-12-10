@@ -19,6 +19,9 @@ import { ci } from '../lib/dbText.js';
 import { getSetting } from '../lib/settings.js';
 import { TIME_FACTOR_KEY, TIME_FACTOR_DEFAULTS, readTimeFactors } from '../lib/processingTimeFactors.js';
 import { templateSteps } from '../lib/templatePlan.js';
+import { measuredTimes } from '../lib/measuredTimes.js';
+import { workedMinutes } from '../lib/masterScheduleRun.js';
+import { loadEstimateInputs } from '../lib/planEstimate.js';
 
 const router = Router();
 
@@ -127,6 +130,32 @@ router.put('/time-factors', handle('save time factors', async (req, res) => {
     } });
   });
   res.json({ data, defaults: TIME_FACTOR_DEFAULTS, success: true });
+}));
+
+// ── Measured times: finished steps against their estimates, by kind of machine ──
+// GET /api/processing-recipes/measured?days=90. A read: it compares and suggests, and changes nothing. A person sees the
+// steps of the locations they work at.
+router.get('/measured', handle('load measured times', async (req, res) => {
+  const days = Math.min(365, Math.max(1, Math.round(Number(req.query.days)) || 90));
+  const since = new Date(Date.now() - days * 86400000);
+  const [inputs, kinds, done] = await Promise.all([
+    loadEstimateInputs(prisma),
+    prisma.workCenterType.findMany({ where: { isActive: true }, select: { id: true } }),
+    prisma.dispatchOperation.findMany({
+      where: { status: 'COMPLETE', actualEnd: { gte: since } },
+      orderBy: { actualEnd: 'desc' },
+      take: 5000,
+      select: { requiredWorkCenterType: true, requiredDivision: true, estimatedMinutes: true, estimateSource: true, details: true, actualStart: true, actualEnd: true, timeLogs: { select: { startAt: true, endAt: true } } },
+    }),
+  ]);
+  const steps = done.map((op) => {
+    // The time clocked on the step; a step finished with no clock entries is timed from its start to its finish.
+    const clocked = workedMinutes(op.timeLogs.filter((l) => l.endAt));
+    const span = op.actualStart && op.actualEnd ? Math.round((new Date(op.actualEnd) - new Date(op.actualStart)) / 60000) : 0;
+    const qty = Number(op.details?.qty);
+    return { kind: op.requiredWorkCenterType, division: op.requiredDivision, estimatedMinutes: op.estimatedMinutes, estimateSource: op.estimateSource, workedMinutes: clocked || span, pieces: Number.isInteger(qty) && qty > 0 ? qty : null };
+  });
+  res.json({ data: measuredTimes(steps, { recipes: inputs.recipes, labels: inputs.labels, kinds: kinds.map((k) => k.id) }), days, steps: done.length });
 }));
 
 // ── Order-entry processes: minutes each, used when no recipe fits the process ──

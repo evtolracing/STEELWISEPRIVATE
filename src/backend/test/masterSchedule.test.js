@@ -169,11 +169,11 @@ test('step estimates: the recipe for the kind of machine, scaled by pieces and m
   assert.equal(recipeFor(recipes, 'saw', 'METALS')?.workCenter, 'SAW');
   assert.equal(recipeFor(recipes, 'SHEAR', 'METALS'), null);
   const a36 = estimateStep({ requiredWorkCenterType: 'SAW', requiredDivision: 'METALS', details: { qty: 10 } }, { grade: 'A36', thickness: 0.75 }, { recipes });
-  assert.deepEqual(a36, { minutes: 30, source: 'RECIPE', piecesKnown: true }, '5 set-up + 2.5 x 10 pieces x 1.0');
+  assert.deepEqual({ minutes: a36.minutes, source: a36.source, piecesKnown: a36.piecesKnown }, { minutes: 30, source: 'RECIPE', piecesKnown: true }, '5 set-up + 2.5 x 10 pieces x 1.0');
   const ss = estimateStep({ requiredWorkCenterType: 'SAW', details: { qty: 10 } }, { grade: '304/304L', thickness: 0.75 }, { recipes });
   assert.equal(ss.minutes, Math.round(5 + 25 * 1.35), 'stainless runs slower');
   const none = estimateStep({ requiredWorkCenterType: 'SHEAR', details: {} }, { grade: 'A36' }, { recipes });
-  assert.deepEqual(none, { minutes: 2, source: 'TYPICAL', piecesKnown: false }, 'no recipe: two minutes a piece, one piece');
+  assert.deepEqual({ minutes: none.minutes, source: none.source, piecesKnown: none.piecesKnown }, { minutes: 2, source: 'TYPICAL', piecesKnown: false }, 'no recipe: two minutes a piece, one piece');
   assert.ok(combinedFactor({ grade: 'AR500', thickness: 5, tolerance: 'tight' }) <= 2, 'the factors together are capped');
 });
 

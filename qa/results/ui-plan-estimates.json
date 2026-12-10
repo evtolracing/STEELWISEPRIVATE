@@ -1,0 +1,71 @@
+{
+  "when": "2026-12-10T19:08:41.874Z",
+  "checks": [
+    {
+      "name": "a step shows its standard time, its set-up and run, and the recipe it comes from",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the job's total is shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the time follows the pieces typed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "minutes that cannot be are said so at once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the planner's own minutes replace the standard, which stays in view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the plan is saved with the planner's minutes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the planned job's panel shows the step's time and that the planner set it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "and the work still to do",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Measured times lists a kind of machine with the recipe that times it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "and says so where no recipe covers a kind of machine",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Add a recipe opens a new recipe for that kind of machine",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a recipe's work center is picked from the shop's own kinds of machine",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "failed": 0
+}

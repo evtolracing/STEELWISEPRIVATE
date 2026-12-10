@@ -222,3 +222,15 @@ export async function getJobPlanDefaults(id) {
   if (!response.ok) throw new Error(`Failed to read the job's material: ${response.statusText}`);
   return response.json();
 }
+
+/**
+ * The time each step of a plan being made would take, and the job's total. Changes nothing.
+ * @param {string} id - Job ID
+ * @param {Object} plan - { operations: [{ workCenterType, details, estimatedMinutes }], grade, thickness, division }
+ */
+export async function estimateJobPlan(id, plan, { signal } = {}) {
+  const response = await fetch(`${API_BASE}/jobs/${id}/plan/estimate`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(plan), signal });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || `Failed to estimate the plan: ${response.statusText}`);
+  return body.data;
+}

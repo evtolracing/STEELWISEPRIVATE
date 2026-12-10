@@ -31,7 +31,7 @@ import { minutesPerDay } from './capacityPlan.js';
 import { SCHEDULABLE_JOB_STATUSES } from './dispatchPlan.js';
 import { placeWaitingSteps } from './dispatchRun.js';
 import { planLocation, planChanges } from './masterSchedule.js';
-import { estimateStep } from './stepEstimate.js';
+import { estimateStep, estimateInputs, refreshedEstimate } from './stepEstimate.js';
 
 export const AUTOPILOT_KEY = 'autopilot.modes';
 export const AUTOPILOT_DEFAULTS = { placeWork: 'AUTO', schedule: 'AUTO' };
@@ -89,10 +89,7 @@ export async function replanLocation(locationId, { by = 'change', userId = null,
   if (!locationId) return { ran: false, why: 'no location' };
   const modes = await autopilotModes(db);
   if (by !== 'person' && modes.schedule !== 'AUTO' && modes.placeWork !== 'AUTO') return { ran: false, why: 'autopilot is off' };
-  const [recipes, factors] = await Promise.all([
-    db.processingRecipe.findMany({ where: { status: 'ACTIVE' }, select: { workCenter: true, division: true, setupMinutes: true, runMinutesPerUnit: true, minRunMinutes: true, version: true, status: true } }),
-    getSetting(TIME_FACTOR_KEY).catch(() => null),
-  ]);
+  const inputs = await estimateInputs(db, () => getSetting(TIME_FACTOR_KEY));
 
   let result;
   try {
@@ -125,21 +122,23 @@ export async function replanLocation(locationId, { by = 'change', userId = null,
       tx.workCenter.findMany({ where: { locationId }, select: { id: true, name: true, type: true, capacity: true, isActive: true } }),
     ]);
 
-    // A step with no estimate gets one now, from its recipe or the shop's typical minutes, marked with its source.
+    // A step with no estimate gets one now, and a waiting step's estimate follows its recipe, the shop's factors and its
+    // own details (refreshedEstimate). A planner's own minutes, and the estimate of a step being worked or done, are kept.
     const estimates = [];
     for (const dj of dispatchJobs) {
       for (const op of dj.operations) {
-        if (op.estimatedMinutes > 0 || !['PENDING', 'SCHEDULED', 'IN_PROCESS'].includes(op.status)) continue;
-        const e = estimateStep(op, { grade: dj.grade, thickness: Number(dj.thickness || 0) }, { recipes, factors });
+        const e = refreshedEstimate(op, estimateStep(op, { grade: dj.grade, thickness: Number(dj.thickness || 0) }, inputs));
+        if (!e) continue;
         op.estimatedMinutes = e.minutes;
         op.estimateSource = e.source;
         estimates.push({ id: op.id, minutes: e.minutes, source: e.source });
       }
     }
     if (estimates.length) {
+      // A planner's minutes saved while this run was reading are never overwritten.
       await tx.$executeRaw`UPDATE "DispatchOperation" AS o SET "estimatedMinutes" = v.m, "estimateSource" = v.s
         FROM jsonb_to_recordset(${JSON.stringify(estimates.map((e) => ({ id: e.id, m: e.minutes, s: e.source })))}::jsonb) AS v(id text, m int, s text)
-        WHERE o.id = v.id AND o."estimatedMinutes" IS NULL`;
+        WHERE o.id = v.id AND (o."estimatedMinutes" IS NULL OR o."estimateSource" IS DISTINCT FROM 'PLANNER')`;
     }
 
     const nowT = now.getTime();

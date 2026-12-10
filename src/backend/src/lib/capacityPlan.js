@@ -27,11 +27,13 @@ export function jobBranch(job) {
 
 /**
  * How long a job is expected to take, and where that figure comes from.
+ * planMinutes: the estimates of the steps of the job's plan still to do, added up (the Plan Job figures), when it has a plan.
  * recipeMinutes: set-up plus machine minutes of the job's routing, when it has one.
  */
-export function estimateOf(job, recipeMinutes = null) {
+export function estimateOf(job, recipeMinutes = null, planMinutes = null) {
   const start = job.scheduledStart ? new Date(job.scheduledStart).getTime() : null;
   const end = job.scheduledEnd ? new Date(job.scheduledEnd).getTime() : null;
+  if (planMinutes > 0) return { minutes: Math.round(planMinutes), source: 'PLAN_STEPS' };
   if (recipeMinutes > 0) return { minutes: Math.round(recipeMinutes), source: 'ROUTING' };
   if (start && end && end > start) return { minutes: Math.round((end - start) / 60000), source: 'JOB_DATES' };
   return { minutes: null, source: 'NOT_ON_FILE' };

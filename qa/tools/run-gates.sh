@@ -50,6 +50,7 @@ echo "== time tracking"; node qa/sim/ui-time-tracking.cjs 2>&1 | tail -6
 echo "== production screens"; node qa/sim/ui-production-overview.cjs 2>&1 | tail -6
 echo "== processing time factors"; node qa/sim/ui-processing-times.cjs 2>&1 | tail -4
 echo "== master schedule screen"; node qa/sim/ui-master-schedule.cjs 2>&1 | tail -4
+echo "== plan job times and measured times on screen"; node qa/sim/ui-plan-estimates.cjs 2>&1 | tail -4
 echo "== cancel demo jobs (database update, on a copy)"; PGPASSWORD=${PGPASSWORD:-password} qa/sim/db-cancel-demo-jobs.sh 2>&1 | tail -6
 echo "== first five locations (database update, on a copy)"; PGPASSWORD=${PGPASSWORD:-password} qa/sim/db-first-five-locations.sh 2>&1 | tail -8
 echo "== retire test data (database update, on a copy)"; PGPASSWORD=${PGPASSWORD:-password} qa/sim/db-retire-test-data.sh 2>&1 | tail -8
@@ -71,6 +72,7 @@ echo "== plan details: material filled in, and what to do at each step"; node qa
 echo "== AI actions: Ops Cockpit, AI schedule, dispatch, daily run and suggestions, end to end"; node qa/sim/ai-actions.mjs --base http://localhost:3011 --out qa/results/ai-actions.json 2>&1 | grep "✗\|AI actions"
 echo "== expedite: an expedited job is raised in priority and stays in production (D-053)"; node qa/sim/expedite.mjs --base http://localhost:3011 --out qa/results/expedite.json 2>&1 | grep "✗\|expedite:"
 echo "== master schedule: machine lists by start-by time, manager priority and pins, autopilot switch"; node qa/sim/master-schedule.mjs --base http://localhost:3011 --out qa/results/master-schedule.json 2>&1 | grep "✗\|Master schedule:"
+echo "== plan estimates: Plan Job times, planner's minutes kept, recipes reach waiting steps, measured times"; node qa/sim/plan-estimates.mjs --base http://localhost:3011 --out qa/results/plan-estimates.json 2>&1 | grep "✗\|Plan estimates"
 echo "== start to floor: a started job is in a machine queue"; node qa/sim/start-to-floor.mjs --base http://localhost:3011 2>&1 | grep "✗\|start to floor"
 echo "== assistant: lookups and confirmed changes as the person"; node qa/sim/assistant-lookups.mjs 2>&1 | grep "FAIL\|passed"
 echo "== board arrange: cards arranged and moved on the workflow board"; node qa/sim/board-arrange.mjs --base http://localhost:3011 2>&1 | grep "✗\|board arrange"

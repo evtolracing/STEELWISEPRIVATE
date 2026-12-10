@@ -53,7 +53,7 @@ const H = 3600000;
       const due = new Date(Date.now() + dueHours * H);
       const job = await prisma.job.create({ data: { jobNumber: `JS-7${N}${tag}`, status: 'SCHEDULED', operationType: KIND, priority: 3, createdById: adminRow.id, scheduledEnd: due } });
       made.jobs.push(job.id);
-      await prisma.dispatchJob.create({ data: { jobId: job.id, jobNumber: job.jobNumber, locationId: loc.id, dueDate: due, customerName: `QA customer ${tag}`, operations: { create: [{ sequence: 1, name: 'Cut to length', requiredWorkCenterType: KIND, status: 'SCHEDULED', assignedWorkCenterId: saw.id, estimatedMinutes: minutes, estimateSource: 'RECIPE' }] } } });
+      await prisma.dispatchJob.create({ data: { jobId: job.id, jobNumber: job.jobNumber, locationId: loc.id, dueDate: due, customerName: `QA customer ${tag}`, operations: { create: [{ sequence: 1, name: 'Cut to length', requiredWorkCenterType: KIND, status: 'SCHEDULED', assignedWorkCenterId: saw.id, estimatedMinutes: minutes, estimateSource: 'PLANNER' }] } } });
       return job;
     };
     const first = await mkJob('1', 10, 60);

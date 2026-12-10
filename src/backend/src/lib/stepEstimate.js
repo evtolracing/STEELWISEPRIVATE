@@ -10,7 +10,8 @@
  *   - run minutes are scaled by the material, thickness and tolerance factors, the three together capped;
  *   - with no recipe for that kind of machine, the shop's "minutes per unit with no recipe" is used per piece.
  * Pure: tested in test/masterSchedule.test.js. Every figure is marked with where it came from (source):
- *   RECIPE  - from a processing recipe;  TYPICAL - from the shop's no-recipe minutes per unit.
+ *   RECIPE  - from a processing recipe;  TYPICAL - from the shop's no-recipe minutes per unit;
+ *   PLANNER - minutes the planner typed in Plan Job, which nothing overwrites.
  */
 import { TIME_FACTOR_DEFAULTS } from './processingTimeFactors.js';
 
@@ -48,29 +49,114 @@ export function combinedFactor({ grade, thickness, tolerance }, factors = TIME_F
   return Math.min(raw, cap > 0 ? cap : raw);
 }
 
-/** The active recipe for a kind of machine and division, the newest version first; null when there is none. */
-export function recipeFor(recipes, workCenterType, division) {
-  const kind = String(workCenterType || '').toUpperCase();
-  const fits = (recipes || []).filter((r) => (r.status || 'ACTIVE') === 'ACTIVE' && String(r.workCenter || '').toUpperCase() === kind);
+/** Other words a shop may use for the same kind of machine (the Plan Job templates use the same list). */
+const SAME_WORK = {
+  SLIT: ['SLITTER'], SLITTER: ['SLIT'], GRIND: ['GRINDER'], GRINDER: ['GRIND'], BRAKE: ['BEND', 'PRESSBRAKE'], BEND: ['BRAKE'],
+  PACK: ['PACKOUT', 'PACKING', 'PACKAGING'], PACKOUT: ['PACK', 'PACKING', 'PACKAGING'], CTL: ['CUTTOLENGTH'], LEVELER: ['LEVELLER'], LEVELLER: ['LEVELER'],
+  WATERJET: ['WJ'], DRILL: ['DRILLING'], DEBURR: ['DEBURRING'], ROLL: ['ROLLING', 'ROLLER'], FURNACE: ['HEATTREAT', 'OVEN'],
+  PLAS: ['PLASTIC', 'PLASTICS'], PLASTIC: ['PLAS'], PLASTICS: ['PLAS'],
+};
+
+/** The words of a machine kind or recipe work center: "PRESS_BRAKE" -> PRESS, BRAKE, PRESSBRAKE. Upper case. */
+export function machineWords(text) {
+  const raw = String(text || '').toUpperCase();
+  const words = raw.split(/[^A-Z0-9]+/).filter(Boolean);
+  const joined = words.join('');
+  return [...new Set([...words, ...(joined ? [joined] : [])])];
+}
+
+/**
+ * How well a recipe's work center names one of the shop's own kinds of machine: 'EXACT' (the same id), 'WORDS' (every
+ * word of the recipe's work center is a word of the kind's id or name, counting SAME_WORK, so a BRAKE recipe covers a
+ * PRESS_BRAKE type), or null. Until 2026-12-10 only the exact id counted, and the recipe screen offered a fixed list of
+ * work centers, so a shop whose types were named otherwise had every step timed at the typical minutes.
+ */
+export function recipeFit(recipe, kind, label = '') {
+  const wc = String(recipe?.workCenter || '').toUpperCase().trim();
+  const k = String(kind || '').toUpperCase().trim();
+  if (!wc || !k) return null;
+  if (wc === k) return 'EXACT';
+  const have = new Set([...machineWords(k), ...machineWords(label)].flatMap((w) => [w, ...(SAME_WORK[w] || [])]));
+  const need = String(wc).split(/[^A-Z0-9]+/).filter(Boolean);
+  return need.length && need.every((w) => have.has(w)) ? 'WORDS' : null;
+}
+
+/**
+ * The active recipe for a kind of machine and division: an exact work center before a match by words, the same
+ * division before another, then the newest version. null when there is none. label: the kind's name, when known.
+ */
+export function recipeFor(recipes, workCenterType, division, label = '') {
+  const fits = (recipes || [])
+    .filter((r) => (r.status || 'ACTIVE') === 'ACTIVE')
+    .map((r) => ({ r, fit: recipeFit(r, workCenterType, label) }))
+    .filter((x) => x.fit);
   if (!fits.length) return null;
-  const sameDivision = fits.filter((r) => !division || !r.division || r.division === division);
-  return (sameDivision.length ? sameDivision : fits).sort((a, b) => num(b.version, 1) - num(a.version, 1))[0];
+  const rank = (x) => (x.fit === 'EXACT' ? 0 : 2) + (!division || !x.r.division || x.r.division === division ? 0 : 1);
+  return fits.sort((a, b) => rank(a) - rank(b) || num(b.r.version, 1) - num(a.r.version, 1))[0].r;
+}
+
+/** The longest estimate a planner may type for one step, in minutes (about a week of two shifts). */
+export const MAX_STEP_MINUTES = 10000;
+
+/** A planner's own minutes for a step: { value } (null when left empty, so the standard is used) or { error }. */
+export function readPlannerMinutes(v, what = 'The estimated minutes') {
+  if (v === undefined || v === null || v === '') return { value: null };
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 1 || n > MAX_STEP_MINUTES) return { error: `${what} must be a number of minutes from 1 to ${MAX_STEP_MINUTES}` };
+  return { value: Math.round(n) };
 }
 
 /**
  * The estimate for one step. op: { requiredWorkCenterType, requiredDivision, details: { qty, tolerance } };
- * job: { grade, thickness }. Returns { minutes, source, piecesKnown }.
+ * job: { grade, thickness }; labels: { [typeId]: name } for matching recipes by words.
+ * Returns { minutes, source, piecesKnown, pieces, setupMinutes, runMinutes, factor, recipe: { id, code, name } | null }.
  */
-export function estimateStep(op, job, { recipes = [], factors = TIME_FACTOR_DEFAULTS } = {}) {
+export function estimateStep(op, job, { recipes = [], factors = TIME_FACTOR_DEFAULTS, labels = {} } = {}) {
   const qty = Number(op?.details?.qty);
   const piecesKnown = Number.isInteger(qty) && qty > 0;
   const pieces = piecesKnown ? qty : 1;
   const factor = combinedFactor({ grade: job?.grade, thickness: job?.thickness, tolerance: op?.details?.tolerance }, factors);
-  const recipe = recipeFor(recipes, op?.requiredWorkCenterType, op?.requiredDivision);
+  const recipe = recipeFor(recipes, op?.requiredWorkCenterType, op?.requiredDivision, labels?.[op?.requiredWorkCenterType] || '');
+  const rounded = Math.round(factor * 1000) / 1000;
   if (recipe) {
+    const setup = num(recipe.setupMinutes, 0);
     const run = Math.max(num(recipe.runMinutesPerUnit, 0) * pieces * factor, num(recipe.minRunMinutes, 0));
-    return { minutes: Math.max(1, Math.round(num(recipe.setupMinutes, 0) + run)), source: 'RECIPE', piecesKnown };
+    const minutes = Math.max(1, Math.round(setup + run));
+    return {
+      minutes, source: 'RECIPE', piecesKnown, pieces, setupMinutes: Math.round(setup), runMinutes: minutes - Math.round(setup), factor: rounded,
+      recipe: { id: recipe.id || null, code: recipe.code || null, name: recipe.name || null },
+    };
   }
   const per = num(factors?.noRecipeMinutesPerUnit, TIME_FACTOR_DEFAULTS.noRecipeMinutesPerUnit);
-  return { minutes: Math.max(1, Math.round(per * pieces * factor)), source: 'TYPICAL', piecesKnown };
+  const minutes = Math.max(1, Math.round(per * pieces * factor));
+  return { minutes, source: 'TYPICAL', piecesKnown, pieces, setupMinutes: 0, runMinutes: minutes, factor: rounded, recipe: null };
+}
+
+/**
+ * The estimate a step should carry now, or null when it keeps the one it has. A step's estimate follows its recipe, the
+ * shop's factors and its own details while the step is waiting: a recipe or a piece count changed after planning now
+ * reaches the schedule (until 2026-12-10 an estimate, once written, never changed). Kept as they are: a planner's own
+ * minutes (PLANNER), and a step being worked or done, whose estimate is what its actual time is measured against.
+ */
+export function refreshedEstimate(op, computed) {
+  const has = Number(op?.estimatedMinutes) > 0;
+  if (has && op.estimateSource === 'PLANNER') return null;
+  const waiting = ['PENDING', 'SCHEDULED'].includes(op?.status) && !op?.actualStart;
+  if (has && !waiting) return null;
+  if (!['PENDING', 'SCHEDULED', 'IN_PROCESS'].includes(op?.status)) return null;
+  if (has && Number(op.estimatedMinutes) === computed.minutes && op.estimateSource === computed.source) return null;
+  return { minutes: computed.minutes, source: computed.source };
+}
+
+/**
+ * What every estimate is made from, read once: the active recipes, the shop's time factors and the names of its kinds
+ * of machine. db: Prisma client or transaction. getFactors: () => the saved factors document (or null).
+ */
+export async function estimateInputs(db, getFactors) {
+  const [recipes, factors, types] = await Promise.all([
+    db.processingRecipe.findMany({ where: { status: 'ACTIVE' }, select: { id: true, code: true, name: true, workCenter: true, division: true, setupMinutes: true, runMinutesPerUnit: true, minRunMinutes: true, version: true, status: true } }),
+    Promise.resolve().then(getFactors).catch(() => null),
+    db.workCenterType.findMany({ select: { id: true, label: true } }).catch(() => []),
+  ]);
+  return { recipes, factors: factors || TIME_FACTOR_DEFAULTS, labels: Object.fromEntries(types.map((t) => [t.id, t.label || ''])) };
 }

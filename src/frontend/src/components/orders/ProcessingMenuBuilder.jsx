@@ -2,7 +2,7 @@
  * ProcessingMenuBuilder — select processing operations + parameters per line.
  *
  * A standard process (a template) picked here is kept on the line (processTemplateId): its job skips planning and
- * goes straight to the machines through the scheduler. Steps added or removed by hand make the line's processing its
+ * is planned from it and waits in Planned Jobs for review. Steps added or removed by hand make the line's processing its
  * own, so the template is dropped and the job goes to planning (owner, 2026-12-10).
  */
 import React, { useState, useEffect } from 'react'
@@ -120,11 +120,11 @@ export default function ProcessingMenuBuilder({ open, onClose, onSave, division,
           <Typography variant="overline" color="text.secondary">Selected Steps ({selected.length})</Typography>
           {selected.length > 0 && (templateId ? (
             <Alert severity="success" sx={{ mb: 1 }} data-testid="standard-process-note">
-              Standard process: {templates.find((t) => t.id === templateId)?.name || 'template'}. The job skips planning and goes straight to the machines.
+              Standard process: {templates.find((t) => t.id === templateId)?.name || 'template'}. The job is planned from it and waits in Planned Jobs for review before production.
             </Alert>
           ) : (
             <Alert severity="info" sx={{ mb: 1 }} data-testid="standard-process-note">
-              No standard process picked, so the job goes to planning. Pick one on the left to send it straight to the machines.
+              No standard process picked, so the job goes to planning. Pick one on the left to have it planned for you.
             </Alert>
           ))}
           {selected.length === 0 && (

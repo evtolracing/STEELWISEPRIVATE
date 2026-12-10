@@ -32,14 +32,30 @@ test('a template\'s steps are done at the order\'s location unless a step names 
   assert.deepEqual(out.steps.map((s) => [s.sequence, s.workCenterType, s.locationId]), [[1, 'SHEAR', A], [2, 'PRESS_BRAKE', B], [3, 'DEBURR', B]]);
 });
 
-test('a templated job goes to planning, with the reason, when a step cannot be scheduled', () => {
+test('a templated job stays in New Orders, with the reason, only when the template cannot make a plan at all', () => {
   const base = { processes: [shear, brake, deburr, odd], kinds, machines, locations };
-  // No machine of the kind at the step's location (the only brake at A is offline).
-  assert.match(templateSteps({ ...base, template: { name: 'T', steps: [{ processId: 'p2', seq: 1 }] }, homeLocationId: A }).error, /Step 1 \(Press Brake Bend\): there is no PRESS_BRAKE machine at its location/);
-  assert.match(templateSteps({ ...base, template: { name: 'T', steps: [{ processId: 'p4', seq: 1 }] }, homeLocationId: A }).error, /no kind of work is set/);
   assert.match(templateSteps({ ...base, template: { name: 'T', steps: [{ processId: 'p1', seq: 1 }] }, homeLocationId: null }).error, /the order has no location/);
   assert.match(templateSteps({ ...base, template: { name: 'T', steps: [{ processId: 'p1', seq: 1, locationId: 'gone' }] }, homeLocationId: A }).error, /not on file or not in use/);
   assert.match(templateSteps({ ...base, template: { name: 'Empty', steps: [] }, homeLocationId: A }).error, /has no steps/);
+  assert.match(templateSteps({ ...base, template: { name: 'T', steps: [{ processId: 'missing', seq: 1 }] }, homeLocationId: A }).error, /process is not on file/);
+});
+
+// Owner, 2026-12-10, on JOB-04298-1 (Shear, Press Brake Bend, Deburr; no kind of work set for the brake process): "jobs
+// with plan selected by sales should land in planned jobs to review then push the button to go to production".
+test('a step with no kind of work or no machine keeps the plan: the job lands in Planned Jobs with the step to review', () => {
+  const base = { processes: [shear, brake, deburr, odd], kinds, machines, locations };
+  const noKind = templateSteps({ ...base, template: { name: 'Plate cut + roll', steps: [{ processId: 'p1', seq: 1 }, { processId: 'p4', seq: 2 }, { processId: 'p3', seq: 3 }] }, homeLocationId: A });
+  assert.equal(noKind.error, undefined);
+  assert.deepEqual(noKind.steps.map((s) => [s.name, s.workCenterType, Boolean(s.needsKind)]), [['Shear to Size', 'SHEAR', false], ['Plate Roll', 'ROLL', true], ['Deburr / Edge Finish', 'DEBURR', false]]);
+  assert.equal(noKind.review.length, 1);
+  assert.match(noKind.review[0], /Step 2: Plate Roll: no kind of work is set/);
+  // No brake in use at A (the only one there is offline): the step is kept, marked to pick a machine.
+  const noMachine = templateSteps({ ...base, template: { name: 'T', steps: [{ processId: 'p2', seq: 1 }] }, homeLocationId: A });
+  assert.equal(noMachine.error, undefined);
+  assert.deepEqual(noMachine.steps.map((s) => s.workCenterType), ['PRESS_BRAKE']);
+  assert.match(noMachine.review[0], /Step 1 \(Press Brake Bend\): there is no PRESS_BRAKE machine in use at its location/);
+  // Everything found: nothing to review.
+  assert.deepEqual(templateSteps({ ...base, template: { name: 'T', steps: [{ processId: 'p1', seq: 1 }] }, homeLocationId: A }).review, []);
 });
 
 test('template steps are taken in their own order', () => {

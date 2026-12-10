@@ -206,8 +206,9 @@ router.get('/process-templates', handle('list process templates', async (req, re
     return {
       id: t.id, name: t.name, division: t.division, isActive: t.isActive,
       steps: (Array.isArray(t.steps) ? t.steps : []).map((st, i) => ({ ...st, processName: byId.get(st.processId)?.name || null, locationName: st.locationId ? locName.get(st.locationId) || null : null, kind: check.steps?.[i]?.workCenterType || null })),
-      // Whether a job from this template can go straight to the machines at the given location; when not, why.
-      readyAt: home, ready: !check.error, why: check.error || null,
+      // Whether a job from this template lands in Planned Jobs with nothing to fix at the given location; when not, why.
+      // planned: false means the job would stay in New Orders; review lists what the reviewer must fix in the plan.
+      readyAt: home, planned: !check.error, ready: !check.error && !check.review?.length, why: check.error || check.review?.join(' ') || null,
     };
   }) });
 }));

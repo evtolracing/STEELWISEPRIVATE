@@ -1,11 +1,12 @@
 /**
  * Standard processes (owner, 2026-12-10: "if the order has standard process from a template sales needs to be able to
- * select that process template and the jobs skip planning and go straight to the machines through the scheduler").
+ * select that process template and the jobs skip planning"; later that day: "jobs with plan selected by sales should
+ * land in planned jobs to review then push the button to go to production. if no plan selected it should go to planning").
  *
  * A standard process is a list of steps. Each step names its process, and may name the kind of work (work center type)
  * the scheduler puts it on and the location it is done at; with none, the kind comes from the process and the location
- * is the order's. The list says, for the location chosen at the top, whether a job from each template can go straight
- * to the machines, and if not, why (then its jobs go to planning). The server checks every rule (lib/templatePlan.js).
+ * is the order's. The list says, for the location chosen at the top, whether a job from each template lands in Planned
+ * Jobs with nothing to fix, and if not, why: a step to review, or (when no plan can be made) New Orders. The server checks every rule (lib/templatePlan.js).
  */
 import { useState, useEffect, useCallback } from 'react'
 import {
@@ -62,7 +63,7 @@ export default function StandardProcessesPanel() {
       <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
         <Box sx={{ flex: 1 }}>
           <Typography variant="h6">Standard processes</Typography>
-          <Typography variant="body2" color="text.secondary">Sales picks one on an order line. Its jobs skip planning and go straight to the machines; a line without one goes to planning.</Typography>
+          <Typography variant="body2" color="text.secondary">Sales picks one on an order line. Its jobs are planned from it and wait in Planned Jobs for review, then go to production at the press of a button. A line without one goes to planning.</Typography>
         </Box>
         <SearchableTextField label="Check for location" size="small" value={at} onChange={(e) => setAt(e.target.value)} sx={{ minWidth: 220 }} SelectProps={{ SelectDisplayProps: { 'data-testid': 'standard-process-location' } }}>
           {locations.map((l) => <MenuItem key={l.id} value={l.id}>{placeName(l)}</MenuItem>)}
@@ -71,13 +72,13 @@ export default function StandardProcessesPanel() {
       </Stack>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       <Table size="small" aria-label="Standard processes">
-        <TableHead><TableRow><TableCell>Name</TableCell><TableCell>Steps</TableCell><TableCell>Straight to the machines?</TableCell><TableCell /></TableRow></TableHead>
+        <TableHead><TableRow><TableCell>Name</TableCell><TableCell>Steps</TableCell><TableCell>Ready for review?</TableCell><TableCell /></TableRow></TableHead>
         <TableBody>
           {rows.map((t) => (
             <TableRow key={t.id} hover>
               <TableCell>{t.name}{!t.isActive && <Chip size="small" label="Not in use" sx={{ ml: 1 }} />}</TableCell>
               <TableCell>{t.steps.map((s, i) => `${i + 1}. ${s.processName || 'process not on file'}${s.kind ? ` on ${s.kind}` : ''}${s.locationName ? ` at ${s.locationName}` : ''}`).join(' · ')}</TableCell>
-              <TableCell>{t.ready ? <Chip size="small" color="success" label="Yes" /> : <Typography variant="body2" color="warning.dark">No: {t.why}</Typography>}</TableCell>
+              <TableCell>{t.ready ? <Chip size="small" color="success" label="Yes" /> : <Typography variant="body2" color="warning.dark">{t.planned === false ? 'No, its jobs stay in New Orders' : 'Planned, with a step to fix'}: {t.why}</Typography>}</TableCell>
               <TableCell><IconButton aria-label={`Edit ${t.name}`} size="small" onClick={() => startEdit(t)}><EditIcon fontSize="small" /></IconButton></TableCell>
             </TableRow>
           ))}

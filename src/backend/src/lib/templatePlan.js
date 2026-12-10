@@ -8,17 +8,21 @@
  * workCenterType; the process's workCenterTypeId; the type of a machine named in the process's machine list; a work
  * center type whose name matches the process's code or name. The location is the step's own, else the order's.
  *
- * When the work orders of an order are made, a line with a template gets its job planned from it at once (status
- * Planned, plan marked with the template) and its first steps are put on machines at their location, so the job is in
- * the machines' lists without anyone planning it. When a template step cannot be resolved (no kind of work, no
- * location, no machine of that kind at the location), the job goes to planning as before and the reason is kept on it.
+ * When the work orders of an order are made, a line with a template gets its job planned from it at once: status
+ * Planned (the Planned Jobs column), the plan marked with the template. The owner then reviews it and presses the
+ * button that moves it to In Process, which puts its steps on machines (owner, 2026-12-10: "jobs with plan selected
+ * by sales should land in planned jobs to review then push the button to go to production. if no plan selected it
+ * should go to planning"). Nothing is put on machines before that press (D-046 holds for templated jobs too).
+ * A step whose kind of work cannot be found, or that has no machine of its kind at its location, does not send the
+ * job back to New Orders: the plan is kept with that step marked for review (the review list says why), and the
+ * reviewer corrects it in Change plan. Only a template that cannot make a plan at all (not in use, no steps, a
+ * process or location not on file) leaves the job in New Orders, with the reason kept on it.
  * The parts without database access are exported for unit tests (test/templatePlan.test.js).
  */
 import { acrossBranches } from './branchScope.js';
 import { planDefaults } from './planDetails.js';
 import { dispatchPriorityFor } from './jobPriority.js';
 import { changeJobStatusTx } from './jobGates.js';
-import { placeWaitingSteps } from './dispatchRun.js';
 
 const words = (text) => String(text || '').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
 const ALIASES = { BRAKE: ['BRAKE', 'BEND', 'PRESS'], BEND: ['BRAKE', 'BEND'], PACK: ['PACK', 'PACKOUT', 'PACKAGING'], CUT: ['SAW'], ROUTE: ['ROUTER', 'CNC'], GRIND: ['GRIND', 'GRINDER'], DEBURR: ['DEBURR', 'DEBURRING'] };
@@ -55,7 +59,8 @@ export function kindForStep(step, process, kinds = [], machines = []) {
  * A template's steps as plan steps. template: { name, steps: [{ processId, seq, workCenterType?, locationId? }] };
  * processes: [{ id, name, code, machines, workCenterTypeId }]; homeLocationId: the order's location; kinds; machines:
  * [{ code, type, locationId, isActive }]; locations: [{ id, isActive }].
- * Returns { steps: [{ sequence, name, workCenterType, locationId, processId }] } or { error }.
+ * Returns { steps: [{ sequence, name, workCenterType, locationId, processId }], review: [why...] } or { error }.
+ * A step whose kind or machine cannot be found is kept, with its process code as the kind, and its reason in review.
  */
 export function templateSteps({ template, processes = [], homeLocationId, kinds = [], machines = [], locations = [] }) {
   const list = (Array.isArray(template?.steps) ? template.steps : []).slice().sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
@@ -63,19 +68,23 @@ export function templateSteps({ template, processes = [], homeLocationId, kinds 
   const byId = new Map(processes.map((p) => [p.id, p]));
   const inUse = new Set(locations.filter((l) => l.isActive !== false).map((l) => l.id));
   const steps = [];
+  const review = [];
   for (const [i, s] of list.entries()) {
     const process = byId.get(s.processId) || null;
+    if (!process) return { error: `Step ${i + 1}: its process is not on file` };
     const at = s.locationId || homeLocationId || null;
     if (!at) return { error: `Step ${i + 1}: the order has no location, so the template step has nowhere to be done` };
     if (!inUse.has(at)) return { error: `Step ${i + 1}: its location is not on file or not in use` };
     const found = kindForStep(s, process, kinds, machines);
-    if (found.error) return { error: `Step ${i + 1}: ${found.error}` };
-    if (!machines.some((m) => m.type === found.kind && m.locationId === at && m.isActive !== false)) {
-      return { error: `Step ${i + 1} (${process?.name || found.kind}): there is no ${found.kind} machine at its location` };
+    let why = null;
+    if (found.error) why = `Step ${i + 1}: ${found.error}`;
+    else if (!machines.some((m) => m.type === found.kind && m.locationId === at && m.isActive !== false)) {
+      why = `Step ${i + 1} (${process.name}): there is no ${found.kind} machine in use at its location. Pick a machine in Change plan.`;
     }
-    steps.push({ sequence: i + 1, name: process?.name || s.name || `Step ${i + 1}`, workCenterType: found.kind, locationId: at, processId: s.processId || null });
+    if (why) review.push(why);
+    steps.push({ sequence: i + 1, name: process.name || s.name || `Step ${i + 1}`, workCenterType: found.kind || String(process.code || process.type || 'UNSET'), locationId: at, processId: s.processId || null, ...(found.error && { needsKind: true }), ...(why && { review: why }) });
   }
-  return { steps };
+  return { steps, review };
 }
 
 /** Reads the facts templateSteps needs. */
@@ -92,8 +101,9 @@ async function factsFor(tx, template, homeLocationId) {
 }
 
 /**
- * Plans a new job from its line's template and puts its first steps on machines. Inside the caller's transaction.
- * Returns { planned: true, steps, placed } or { planned: false, why } (the job then goes to planning).
+ * Plans a new job from its line's template. Inside the caller's transaction. The job lands in Planned Jobs for review;
+ * nothing is put on machines until it is moved to In Process.
+ * Returns { planned: true, steps, review } or { planned: false, why } (the job then stays in New Orders for planning).
  */
 export async function planFromTemplate(tx, { job, order, line, template, userId }) {
   return acrossBranches(async () => {
@@ -114,11 +124,10 @@ export async function planFromTemplate(tx, { job, order, line, template, userId 
       operations: { create: made.steps.map((s) => ({
         sequence: s.sequence, name: s.name, requiredWorkCenterType: s.workCenterType, requiredDivision: template.division || 'METALS',
         thickness: Number(known.thicknessIn) > 0 ? Number(known.thicknessIn) : 0, materialCode: known.material || 'N/A', locationId: s.locationId, status: 'PENDING',
+        // What the reviewer must fix before the job goes to production, shown with the step's notes.
+        ...(s.review && { details: { notes: `To review: ${s.review}` } }),
       })) },
     } });
-    // Straight to the machines: the steps at the job's first location are placed now (the owner's rule for templated
-    // lines; a hand-planned job still waits until it is started, D-046).
-    const placed = await placeWaitingSteps(tx, first, { jobId: job.id });
-    return { planned: true, steps: made.steps, placed: placed.assigned.length, unplaced: placed.plan.unassigned.map((u) => u.reason) };
+    return { planned: true, steps: made.steps, review: made.review };
   });
 }

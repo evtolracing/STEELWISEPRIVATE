@@ -445,6 +445,10 @@
    "file": "src/backend/src/routes/processingRecipes.js"
   },
   {
+   "ep": "GET /api/processing-recipes/measured",
+   "file": "src/backend/src/routes/processingRecipes.js"
+  },
+  {
    "ep": "GET /api/processing-recipes/operations",
    "file": "src/backend/src/routes/processingRecipes.js"
   },
@@ -1229,6 +1233,14 @@
    "file": "src/backend/src/routes/jobs.js"
   },
   {
+   "ep": "POST /api/jobs/:id/plan/estimate",
+   "file": "src/backend/src/routes/jobs.js"
+  },
+  {
+   "ep": "POST /api/jobs/:id/plan/from-template",
+   "file": "src/backend/src/routes/jobs.js"
+  },
+  {
    "ep": "GET /api/jobs/:id/plan",
    "file": "src/backend/src/routes/jobs.js"
   },
@@ -1554,6 +1566,14 @@
   },
   {
    "ep": "GET /api/v1/jobs/:id/plan/defaults",
+   "file": "src/backend/src/routes/jobs.js"
+  },
+  {
+   "ep": "POST /api/v1/jobs/:id/plan/estimate",
+   "file": "src/backend/src/routes/jobs.js"
+  },
+  {
+   "ep": "POST /api/v1/jobs/:id/plan/from-template",
    "file": "src/backend/src/routes/jobs.js"
   },
   {

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T09:11:30.255Z",
+ "at": "2026-12-10T19:12:41.011Z",
  "base": "http://localhost:3011",
  "scenarios": 77,
  "passed": 77,
@@ -80,7 +80,7 @@
     }
    ],
    "pass": true,
-   "ms": 43
+   "ms": 41
   },
   {
    "group": "CRM, customers and requests for quote",
@@ -108,7 +108,7 @@
     }
    ],
    "pass": true,
-   "ms": 49
+   "ms": 44
   },
   {
    "group": "CRM, customers and requests for quote",
@@ -156,7 +156,7 @@
     }
    ],
    "pass": true,
-   "ms": 396
+   "ms": 379
   },
   {
    "group": "CRM, customers and requests for quote",
@@ -188,7 +188,7 @@
     }
    ],
    "pass": true,
-   "ms": 69
+   "ms": 53
   },
   {
    "group": "CRM, customers and requests for quote",
@@ -232,7 +232,7 @@
     }
    ],
    "pass": true,
-   "ms": 22
+   "ms": 23
   },
   {
    "group": "CRM, customers and requests for quote",
@@ -264,7 +264,7 @@
     }
    ],
    "pass": true,
-   "ms": 49
+   "ms": 54
   },
   {
    "group": "CRM, customers and requests for quote",
@@ -304,7 +304,7 @@
     }
    ],
    "pass": true,
-   "ms": 44
+   "ms": 56
   },
   {
    "group": "CRM, customers and requests for quote",
@@ -336,7 +336,7 @@
     }
    ],
    "pass": true,
-   "ms": 95
+   "ms": 116
   },
   {
    "group": "CRM, customers and requests for quote",
@@ -360,14 +360,14 @@
     }
    ],
    "pass": true,
-   "ms": 35
+   "ms": 29
   },
   {
    "group": "CRM, customers and requests for quote",
    "name": "merging two accounts is not offered, so no history can be merged away",
    "asserts": [
     {
-     "what": "/api/customers/e30cdd7e-62da-4447-acb5-bd3d488e7798/merge: no such route (404)",
+     "what": "/api/customers/f37a01ab-82c3-472a-b04a-be7190bb3090/merge: no such route (404)",
      "ok": true
     },
     {
@@ -405,7 +405,7 @@
     }
    ],
    "pass": true,
-   "ms": 11
+   "ms": 9
   },
   {
    "group": "Product configuration and pricing",
@@ -437,7 +437,7 @@
     }
    ],
    "pass": true,
-   "ms": 59
+   "ms": 66
   },
   {
    "group": "Product configuration and pricing",
@@ -457,7 +457,7 @@
     }
    ],
    "pass": true,
-   "ms": 24
+   "ms": 30
   },
   {
    "group": "Product configuration and pricing",
@@ -477,7 +477,7 @@
     }
    ],
    "pass": true,
-   "ms": 11
+   "ms": 12
   },
   {
    "group": "Product configuration and pricing",
@@ -501,7 +501,7 @@
     }
    ],
    "pass": true,
-   "ms": 36
+   "ms": 21
   },
   {
    "group": "Product configuration and pricing",
@@ -525,7 +525,7 @@
     }
    ],
    "pass": true,
-   "ms": 36
+   "ms": 30
   },
   {
    "group": "Product configuration and pricing",
@@ -569,7 +569,7 @@
     }
    ],
    "pass": true,
-   "ms": 36
+   "ms": 29
   },
   {
    "group": "Product configuration and pricing",
@@ -601,7 +601,7 @@
     }
    ],
    "pass": true,
-   "ms": 46
+   "ms": 64
   },
   {
    "group": "Product configuration and pricing",
@@ -633,7 +633,7 @@
     }
    ],
    "pass": true,
-   "ms": 25
+   "ms": 24
   },
   {
    "group": "Product configuration and pricing",
@@ -669,7 +669,7 @@
     }
    ],
    "pass": true,
-   "ms": 32
+   "ms": 35
   },
   {
    "group": "Product configuration and pricing",
@@ -693,7 +693,7 @@
     }
    ],
    "pass": true,
-   "ms": 70
+   "ms": 75
   },
   {
    "group": "Product configuration and pricing",
@@ -717,7 +717,7 @@
     }
    ],
    "pass": true,
-   "ms": 33
+   "ms": 35
   },
   {
    "group": "Product configuration and pricing",
@@ -737,7 +737,7 @@
     }
    ],
    "pass": true,
-   "ms": 30
+   "ms": 36
   },
   {
    "group": "Product configuration and pricing",
@@ -765,7 +765,7 @@
     }
    ],
    "pass": true,
-   "ms": 17
+   "ms": 19
   },
   {
    "group": "Product configuration and pricing",
@@ -785,7 +785,7 @@
     }
    ],
    "pass": true,
-   "ms": 14
+   "ms": 18
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -833,7 +833,7 @@
     }
    ],
    "pass": true,
-   "ms": 75
+   "ms": 57
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -849,7 +849,7 @@
     }
    ],
    "pass": true,
-   "ms": 79
+   "ms": 66
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -865,7 +865,7 @@
     }
    ],
    "pass": true,
-   "ms": 74
+   "ms": 76
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -901,7 +901,7 @@
     }
    ],
    "pass": true,
-   "ms": 132
+   "ms": 123
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -921,7 +921,7 @@
     }
    ],
    "pass": true,
-   "ms": 132
+   "ms": 108
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -941,7 +941,7 @@
     }
    ],
    "pass": true,
-   "ms": 95
+   "ms": 84
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -969,7 +969,7 @@
     }
    ],
    "pass": true,
-   "ms": 165
+   "ms": 168
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -993,7 +993,7 @@
     }
    ],
    "pass": true,
-   "ms": 88
+   "ms": 93
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -1029,7 +1029,7 @@
     }
    ],
    "pass": true,
-   "ms": 164
+   "ms": 151
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -1053,7 +1053,7 @@
     }
    ],
    "pass": true,
-   "ms": 71
+   "ms": 74
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -1081,7 +1081,7 @@
     }
    ],
    "pass": true,
-   "ms": 50
+   "ms": 59
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -1101,7 +1101,7 @@
     }
    ],
    "pass": true,
-   "ms": 66
+   "ms": 69
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -1133,7 +1133,7 @@
     }
    ],
    "pass": true,
-   "ms": 127
+   "ms": 133
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -1153,7 +1153,7 @@
     }
    ],
    "pass": true,
-   "ms": 572
+   "ms": 566
   },
   {
    "group": "Quoting, approvals and conversion",
@@ -1169,7 +1169,7 @@
     }
    ],
    "pass": true,
-   "ms": 75,
+   "ms": 71,
    "status": "NOT APPLICABLE beyond credit: no quote approval rule exists; none was invented"
   },
   {
@@ -1202,7 +1202,7 @@
     }
    ],
    "pass": true,
-   "ms": 92
+   "ms": 69
   },
   {
    "group": "Sales orders and fulfilment hand-off",
@@ -1234,7 +1234,7 @@
     }
    ],
    "pass": true,
-   "ms": 274
+   "ms": 242
   },
   {
    "group": "Sales orders and fulfilment hand-off",
@@ -1258,7 +1258,7 @@
     }
    ],
    "pass": true,
-   "ms": 298
+   "ms": 294
   },
   {
    "group": "Sales orders and fulfilment hand-off",
@@ -1278,7 +1278,7 @@
     }
    ],
    "pass": true,
-   "ms": 46
+   "ms": 41
   },
   {
    "group": "Sales orders and fulfilment hand-off",
@@ -1302,7 +1302,7 @@
     }
    ],
    "pass": true,
-   "ms": 131
+   "ms": 115
   },
   {
    "group": "Sales orders and fulfilment hand-off",
@@ -1346,7 +1346,7 @@
     }
    ],
    "pass": true,
-   "ms": 98
+   "ms": 87
   },
   {
    "group": "Sales orders and fulfilment hand-off",
@@ -1370,7 +1370,7 @@
     }
    ],
    "pass": true,
-   "ms": 66
+   "ms": 75
   },
   {
    "group": "Sales orders and fulfilment hand-off",
@@ -1390,7 +1390,7 @@
     }
    ],
    "pass": true,
-   "ms": 179
+   "ms": 178
   },
   {
    "group": "Sales orders and fulfilment hand-off",
@@ -1418,7 +1418,7 @@
     }
    ],
    "pass": true,
-   "ms": 232
+   "ms": 294
   },
   {
    "group": "Sales orders and fulfilment hand-off",
@@ -1442,7 +1442,7 @@
     }
    ],
    "pass": true,
-   "ms": 131
+   "ms": 121
   },
   {
    "group": "Counter sales (POS)",
@@ -1474,7 +1474,7 @@
     }
    ],
    "pass": true,
-   "ms": 88
+   "ms": 79
   },
   {
    "group": "Counter sales (POS)",
@@ -1498,7 +1498,7 @@
     }
    ],
    "pass": true,
-   "ms": 63
+   "ms": 68
   },
   {
    "group": "Counter sales (POS)",
@@ -1518,7 +1518,7 @@
     }
    ],
    "pass": true,
-   "ms": 120
+   "ms": 109
   },
   {
    "group": "Counter sales (POS)",
@@ -1550,7 +1550,7 @@
     }
    ],
    "pass": true,
-   "ms": 67
+   "ms": 64
   },
   {
    "group": "Counter sales (POS)",
@@ -1570,7 +1570,7 @@
     }
    ],
    "pass": true,
-   "ms": 63
+   "ms": 71
   },
   {
    "group": "Counter sales (POS)",
@@ -1618,7 +1618,7 @@
     }
    ],
    "pass": true,
-   "ms": 150
+   "ms": 181
   },
   {
    "group": "Counter sales (POS)",
@@ -1638,7 +1638,7 @@
     }
    ],
    "pass": true,
-   "ms": 535
+   "ms": 533
   },
   {
    "group": "Counter sales (POS)",
@@ -1662,7 +1662,7 @@
     }
    ],
    "pass": true,
-   "ms": 89
+   "ms": 93
   },
   {
    "group": "Counter sales (POS)",
@@ -1686,7 +1686,7 @@
     }
    ],
    "pass": true,
-   "ms": 83
+   "ms": 73
   },
   {
    "group": "Counter sales (POS)",
@@ -1718,7 +1718,7 @@
     }
    ],
    "pass": true,
-   "ms": 22
+   "ms": 19
   },
   {
    "group": "Counter sales (POS)",
@@ -1750,7 +1750,7 @@
     }
    ],
    "pass": true,
-   "ms": 312
+   "ms": 269
   },
   {
    "group": "Web shop and customer portal",
@@ -1782,7 +1782,7 @@
     }
    ],
    "pass": true,
-   "ms": 198
+   "ms": 176
   },
   {
    "group": "Web shop and customer portal",
@@ -1798,7 +1798,7 @@
     }
    ],
    "pass": true,
-   "ms": 182
+   "ms": 178
   },
   {
    "group": "Web shop and customer portal",
@@ -1818,7 +1818,7 @@
     }
    ],
    "pass": true,
-   "ms": 178
+   "ms": 179
   },
   {
    "group": "Web shop and customer portal",
@@ -1854,7 +1854,7 @@
     }
    ],
    "pass": true,
-   "ms": 227
+   "ms": 265
   },
   {
    "group": "Web shop and customer portal",
@@ -1910,7 +1910,7 @@
     }
    ],
    "pass": true,
-   "ms": 366
+   "ms": 391
   },
   {
    "group": "Web shop and customer portal",
@@ -1938,7 +1938,7 @@
     }
    ],
    "pass": true,
-   "ms": 169
+   "ms": 165
   },
   {
    "group": "Web shop and customer portal",
@@ -1958,7 +1958,7 @@
     }
    ],
    "pass": true,
-   "ms": 179
+   "ms": 176
   },
   {
    "group": "Web shop and customer portal",
@@ -1990,7 +1990,7 @@
     }
    ],
    "pass": true,
-   "ms": 87
+   "ms": 79
   },
   {
    "group": "Web shop and customer portal",
@@ -2014,7 +2014,7 @@
     }
    ],
    "pass": true,
-   "ms": 24,
+   "ms": 19,
    "status": "Guest checkout NOT APPLICABLE: off by the setting allowGuestCheckout"
   },
   {
@@ -2039,7 +2039,7 @@
     }
    ],
    "pass": true,
-   "ms": 162
+   "ms": 167
   },
   {
    "group": "Web shop and customer portal",
@@ -2059,7 +2059,7 @@
     }
    ],
    "pass": true,
-   "ms": 162
+   "ms": 159
   },
   {
    "group": "Exceptions, security and recovery",
@@ -2082,7 +2082,7 @@
      "ok": true
     },
     {
-     "what": "PUT /api/pricing/list-price/65028c2f-11e5-4b9b-bfa9-edf966686117: refused",
+     "what": "PUT /api/pricing/list-price/56580d1f-5003-4a40-bed6-195dcf520726: refused",
      "ok": true
     },
     {
@@ -2094,7 +2094,7 @@
      "ok": true
     },
     {
-     "what": "PATCH /api/customers/9febc932-0edd-426d-9091-6929436b9e43: refused",
+     "what": "PATCH /api/customers/3b3dbcfc-f507-49dc-93ed-349223da7bfd: refused",
      "ok": true
     },
     {
@@ -2107,7 +2107,7 @@
     }
    ],
    "pass": true,
-   "ms": 39
+   "ms": 26
   },
   {
    "group": "Exceptions, security and recovery",
@@ -2131,7 +2131,7 @@
     }
    ],
    "pass": true,
-   "ms": 104
+   "ms": 79
   },
   {
    "group": "Exceptions, security and recovery",
@@ -2155,18 +2155,18 @@
     }
    ],
    "pass": true,
-   "ms": 192
+   "ms": 159
   },
   {
    "group": "Exceptions, security and recovery",
    "name": "bad input to the sales routes is answered with a 4xx, never a server error",
    "asserts": [
     {
-     "what": "POST /api/rfqs {\"customerId\":\"b1f096cf-7825-4f0f-9e73-a: 400",
+     "what": "POST /api/rfqs {\"customerId\":\"45b7aae6-c775-4e22-9256-7: 400",
      "ok": true
     },
     {
-     "what": "POST /api/rfqs {\"customerId\":\"b1f096cf-7825-4f0f-9e73-a: 400",
+     "what": "POST /api/rfqs {\"customerId\":\"45b7aae6-c775-4e22-9256-7: 400",
      "ok": true
     },
     {
@@ -2206,12 +2206,12 @@
      "ok": true
     },
     {
-     "what": "PATCH /api/customers/b1f096cf-7825-4f0f-9e73-a60b34ad9d24 {\"parentId\":\"nope\"}: 400",
+     "what": "PATCH /api/customers/45b7aae6-c775-4e22-9256-77a383a820d3 {\"parentId\":\"nope\"}: 400",
      "ok": true
     }
    ],
    "pass": true,
-   "ms": 96
+   "ms": 45
   },
   {
    "group": "Exceptions, security and recovery",
@@ -2259,7 +2259,7 @@
     }
    ],
    "pass": true,
-   "ms": 14
+   "ms": 11
   }
  ]
 }

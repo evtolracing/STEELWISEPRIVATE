@@ -1,6 +1,6 @@
 # Quality scorecard
 
-Generated 2026-12-10 by `qa/tools/excellence-docs.mjs` at commit 4db771a. Do not edit by hand: change the source and rerun.
+Generated 2026-12-10 by `qa/tools/excellence-docs.mjs` at commit aa08bd0. Do not edit by hand: change the source and rerun.
 
 The scores are a judgement from the evidence named beside them, not a measurement. They are carried from `qa/module-quality-scorecard.md` (each was set when its workstream audited the group) and changed in Phase 1 only where Phase 1 produced new evidence. A category with no evidence is NOT VERIFIED and is left out of the weighted figure, which is why no weighted figure here should be read as "out of 100 across everything". A score never overrides an open P0 or P1: the last column is the gate.
 
@@ -27,7 +27,7 @@ The scores are a judgement from the evidence named beside them, not a measuremen
 | Platform infrastructure | 82 | 90% | 1 | 3 of 11 | No |
 | Sales and customer operations | 80 | 100% | 1 | 41 of 53 | No |
 | Inventory and purchasing | 77 | 100% | 1 | 53 of 61 | No |
-| Manufacturing and processing | 82 | 100% | 0 | 86 of 106 | No |
+| Manufacturing and processing | 82 | 100% | 0 | 87 of 110 | No |
 | Logistics and financial operations | 86 | 100% | 1 | 60 of 69 | No |
 | Enterprise experience | 60 | 92% | 0 | 48 of 60 | No |
 
@@ -66,7 +66,7 @@ The groups hide large differences. Classification and test reach per module:
 | Interbranch transfers | IMPLEMENTED AND VERIFIED | 9 of 10 |  |
 | Second stock list (unit tracking) | DISCONNECTED | n/a |  |
 | Remnants | PARTIALLY IMPLEMENTED | 3 of 4 | S-009 |
-| Jobs, job board and schedule | IMPLEMENTED AND VERIFIED | 20 of 26 | M-017, L-029 |
+| Jobs, job board and schedule | IMPLEMENTED AND VERIFIED | 21 of 30 | M-017, L-029 |
 | Coil work orders | IMPLEMENTED AND VERIFIED | 8 of 8 |  |
 | Dispatch, work centers and shop-floor operations | IMPLEMENTED AND VERIFIED | 21 of 21 | L-030 |
 | Planning and optimization | PARTIALLY IMPLEMENTED | 3 of 3 | L-025 |
@@ -175,7 +175,7 @@ Modules: Jobs, job board and schedule; Coil work orders; Dispatch, work centers 
 | Accessibility | 3% | 68 | Phase 9, measured by tool on every screen of the group: 0 controls with no name, 0 fields with no label, one main heading, text contrast corrected in the theme, rows open from the keyboard, forms say what is required and what is wrong. Held at 68: not a WCAG certificate; no screen reader, switch or voice user; no real device. Was null (New screens use labelled tables and controls. No keyboard or contrast audit was run) |
 | **Weighted over the 100% that has evidence** | | **82** | Target 95 |
 
-Changing routes with a success-path test: 86 of 106. Open findings against these modules: 7, of which P0 or P1: 0.
+Changing routes with a success-path test: 87 of 110. Open findings against these modules: 7, of which P0 or P1: 0.
 
 ### Logistics and financial operations
 

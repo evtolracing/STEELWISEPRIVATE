@@ -1,19 +1,19 @@
 {
- "tag": "QA-OB-MXHEOGRC",
- "at": "2026-12-10T10:20:08.494Z",
+ "tag": "QA-OB-MXI07ODE",
+ "at": "2026-12-10T20:22:56.727Z",
  "api": "http://localhost:3001",
  "orders": 2000,
  "web": {
-  "seconds": 7.837,
+  "seconds": 6.256,
   "counts": {
    "DONE": 492,
    "FAILED": 8
   }
  },
  "queue": {
-  "handInSeconds": 0.251,
-  "finishedSeconds": 18.438,
-  "ordersPerSecond": 108.4,
+  "handInSeconds": 0.218,
+  "finishedSeconds": 18.376,
+  "ordersPerSecond": 108.8,
   "counts": {
    "DONE": 1999,
    "FAILED": 0,
@@ -24,8 +24,8 @@
  },
  "bigCustomer": {
   "openOrders": 20000,
-  "p50": 25,
-  "fewOrdersP50": 15
+  "p50": 35,
+  "fewOrdersP50": 19
  },
  "checks": [
   {
@@ -49,7 +49,7 @@
    "detail": ""
   },
   {
-   "name": "the hand-in takes under 10 seconds (0.3 s)",
+   "name": "the hand-in takes under 10 seconds (0.2 s)",
    "ok": true,
    "detail": ""
   },
@@ -114,7 +114,7 @@
    "detail": ""
   },
   {
-   "name": "a new order for a customer with 20,000 open orders is about as fast as for one with a few (median 25 ms against 15 ms)",
+   "name": "a new order for a customer with 20,000 open orders is about as fast as for one with a few (median 35 ms against 19 ms)",
    "ok": true,
    "detail": ""
   }

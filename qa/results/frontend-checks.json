@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T10:21:11.245Z",
+ "at": "2026-12-10T20:23:53.921Z",
  "effects": [
   "src/frontend/src/apps/bom/BomRecipeEditorPage.jsx:90",
   "src/frontend/src/apps/bom/BomRecipeListPage.jsx:40",
@@ -7,8 +7,8 @@
   "src/frontend/src/apps/shopfloor/WorkCenterQueuePage.jsx:181",
   "src/frontend/src/components/MapComponent.jsx:143",
   "src/frontend/src/components/common/SearchInput.jsx:21",
-  "src/frontend/src/components/jobs/JobPlanningDialog.jsx:91",
-  "src/frontend/src/components/jobs/JobPlanningDialog.jsx:139",
+  "src/frontend/src/components/jobs/JobPlanningDialog.jsx:95",
+  "src/frontend/src/components/jobs/JobPlanningDialog.jsx:143",
   "src/frontend/src/components/jobs/ModernJobCard.jsx:172",
   "src/frontend/src/components/layout/CutoffClockChip.jsx:41",
   "src/frontend/src/components/layout/HeaderAIAssistant.jsx:179",

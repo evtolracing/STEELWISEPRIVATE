@@ -1,13 +1,13 @@
 {
  "base": "http://localhost:3011",
- "at": "2026-12-10T09:10:03.603Z",
- "endpointsInInventory": 860,
- "endpointsSwept": 860,
+ "at": "2026-12-10T19:11:08.247Z",
+ "endpointsInInventory": 869,
+ "endpointsSwept": 869,
  "sections": {
   "No access without signing in": {
    "pass": true,
-   "summary": "820 routes tried with no token, 0 did not refuse (40 documented public or partner routes skipped)",
-   "tested": 820,
+   "summary": "829 routes tried with no token, 0 did not refuse (40 documented public or partner routes skipped)",
+   "tested": 829,
    "findings": []
   },
   "Partner API needs a partner token": {
@@ -23,8 +23,8 @@
   },
   "Customer logins are held to the store": {
    "pass": true,
-   "summary": "795 staff routes tried as a customer, 0 not refused",
-   "tested": 795,
+   "summary": "804 staff routes tried as a customer, 0 not refused",
+   "tested": 804,
    "findings": []
   },
   "Customers and divisions cannot see each other": {
@@ -40,8 +40,8 @@
   },
   "Read routes do not crash on bad input": {
    "pass": true,
-   "summary": "1086 reads, 0 server errors",
-   "tested": 1086,
+   "summary": "1095 reads, 0 server errors",
+   "tested": 1095,
    "byFile": {},
    "findings": []
   },
@@ -62,11 +62,9 @@
    "findings": []
   },
   "Platform safeguards: bounded lists, tracing, real figures, database rules": {
-   "pass": false,
-   "summary": "33 checks, 1 problems",
-   "findings": [
-    "E-003 every foreign key has an index: 2 without"
-   ]
+   "pass": true,
+   "summary": "33 checks, 0 problems",
+   "findings": []
   },
   "Error replies do not expose internals": {
    "pass": true,
@@ -124,5 +122,5 @@
    "findings": []
   }
  },
- "pass": false
+ "pass": true
 }

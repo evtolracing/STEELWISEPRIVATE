@@ -40,7 +40,8 @@ import {
   PrecisionManufacturing as MachineIcon,
 } from '@mui/icons-material'
 import { getWorkCenterTypes, getLocations, getDivisions, getWorkCenters } from '../../services/dispatchApi'
-import { getJobPlan, getJobPlanDefaults } from '../../services/jobsApi'
+import { getJobPlan, getJobPlanDefaults, estimateJobPlan } from '../../services/jobsApi'
+import { minutesText, standardText, ownMinutes, estimateRequest, totalText } from './planTime'
 import { stepFieldLabels, startingDetails, detailsToSend, filledFromText } from './stepFields'
 import SpecOverridePanel from '../shared/SpecOverridePanel'
 import { SearchableTextField } from '../common/SearchableSelect'
@@ -79,6 +80,9 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
   const [lengthIn, setLengthIn] = useState('')
   // The job's material as it is on file (order line, stock item), and where each fact came from.
   const [onFile, setOnFile] = useState(null)
+
+  // Each step's time estimate and the job's total, from the server: the same figures the master schedule plans with.
+  const [estimate, setEstimate] = useState(null)
 
   // Spec overrides for this job
   const [jobSpecs, setJobSpecs] = useState({})
@@ -168,6 +172,8 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
           name: op.name || '',
           skillLevel: op.requiredSkillLevel || 'STANDARD',
           details: { qty: op.details?.qty ?? '', lengthIn: op.details?.lengthIn ?? '', widthIn: op.details?.widthIn ?? '', tolerance: op.details?.tolerance || '', notes: op.details?.notes || '' },
+          // Minutes a planner typed are kept; a standard estimate is worked out again from the step as it stands.
+          ownMinutes: op.estimateSource === 'PLANNER' && op.estimatedMinutes ? String(op.estimatedMinutes) : '',
         }))
         setOperations(existingOps)
       }
@@ -247,6 +253,23 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
   const updateDetail = (id, field, value) => {
     setOperations((prev) => prev.map((op) => (op.id === id ? { ...op, details: { ...(op.details || {}), [field]: value } } : op)))
   }
+
+  // The steps are timed again a moment after anything that changes a time: the kind of work, the pieces, the
+  // tolerance, the material or a planner's own minutes.
+  const timedKey = JSON.stringify([operations.map((op) => [op.workCenterType, op.details?.qty, op.details?.tolerance, op.ownMinutes]), grade, thickness, division])
+  useEffect(() => {
+    if (!open || !job?.id || operations.length === 0) { setEstimate(null); return undefined }
+    const stop = new AbortController()
+    const timer = setTimeout(() => {
+      estimateJobPlan(job.id, {
+        operations: estimateRequest(operations, (op) => detailsToSend(op.details, labelsFor(op.workCenterType, op.name))),
+        grade: grade || undefined, thickness: thickness ? parseFloat(thickness) : undefined, division,
+      }, { signal: stop.signal })
+        .then((d) => setEstimate({ ...d, key: timedKey }))
+        .catch((err) => { if (err?.name !== 'AbortError') setEstimate(null) })
+    }, 350)
+    return () => { clearTimeout(timer); stop.abort() }
+  }, [open, job?.id, timedKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const addOperation = () => {
     setOperations((prev) => [
@@ -331,6 +354,8 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
           name: op.name || `${op.workCenterType} Operation`,
           skillLevel: op.skillLevel || 'STANDARD',
           details: detailsToSend(op.details, labelsFor(op.workCenterType, op.name)),
+          // The planner's own minutes for the step; none: the standard from its recipe.
+          estimatedMinutes: ownMinutes(op.ownMinutes),
         })),
         division,
         dueDate: dueDate ? new Date(dueDate).toISOString() : undefined,
@@ -619,6 +644,11 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
               Routing Operations
             </Typography>
             <Chip label={`${operations.length} steps`} size="small" color="primary" variant="outlined" />
+            {estimate && estimate.key === timedKey && totalText(estimate) && (
+              <Tooltip title="The time of every step added up: set-up and run. It is what the master schedule plans this job with. Waiting between steps is not counted.">
+                <Chip icon={<ScheduleIcon />} label={totalText(estimate)} size="small" color="primary" data-testid="plan-total-time" />
+              </Tooltip>
+            )}
             {routeSummary && (
               <Typography variant="caption" color="text.secondary" data-testid="plan-route">{routeSummary}</Typography>
             )}
@@ -791,7 +821,12 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
                         <TextField label={label} type="number" value={d[field] ?? ''} onChange={(e) => updateDetail(op.id, field, e.target.value)}
                           size="small" sx={{ width }} inputProps={{ min: 0, step, 'data-testid': `step-${field}` }} />
                       )
+                      // The step's time: the standard from its recipe, shown with where it comes from, and a box for the
+                      // planner's own minutes, which then win and are kept.
+                      const timed = estimate && estimate.key === timedKey ? estimate.steps?.[idx] : null
+                      const own = ownMinutes(op.ownMinutes)
                       return (
+                        <>
                         <Stack direction="row" spacing={1} alignItems="flex-start" data-testid="step-details">
                           {number('qty', labels.qty, 130, 1)}
                           {labels.length && number('lengthIn', labels.length, 150, 0.001)}
@@ -801,6 +836,22 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
                           <TextField label="Instructions for this step" value={d.notes || ''} onChange={(e) => updateDetail(op.id, 'notes', e.target.value)}
                             size="small" sx={{ flex: 1, minWidth: 180 }} helperText={labels.hint} inputProps={{ maxLength: 500, 'data-testid': 'step-notes' }} />
                         </Stack>
+                        {op.workCenterType && (
+                          <Stack direction="row" spacing={1} alignItems="center" data-testid="step-time">
+                            <TextField label="Your minutes" type="number" value={op.ownMinutes ?? ''} onChange={(e) => updateOperation(op.id, 'ownMinutes', e.target.value)}
+                              size="small" sx={{ width: 130 }} placeholder={timed?.standard ? String(timed.standard.minutes) : ''} InputLabelProps={{ shrink: true }}
+                              error={String(op.ownMinutes ?? '').trim() !== '' && own === undefined}
+                              inputProps={{ min: 1, max: 10000, step: 1, 'data-testid': 'step-minutes', 'aria-label': `Your minutes for step ${idx + 1}` }} />
+                            <Typography variant="caption" color="text.secondary" sx={{ flex: 1 }} data-testid="step-estimate">
+                              {String(op.ownMinutes ?? '').trim() !== '' && own === undefined
+                                ? 'Enter whole minutes from 1 to 10,000, or leave it empty to use the standard.'
+                                : timed
+                                  ? `${own ? `Planned at your ${minutesText(own)}. ` : ''}${standardText(timed.standard)}${own ? '' : ' Type your own minutes to plan this step differently.'}`
+                                  : 'Working out the time...'}
+                            </Typography>
+                          </Stack>
+                        )}
+                        </>
                       )
                     })()}
                     </Stack>

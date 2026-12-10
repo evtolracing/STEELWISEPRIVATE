@@ -69,7 +69,7 @@ try {
   const mkJob = async (tag, { due, priority = 3, steps, status = 'SCHEDULED' }) => {
     const job = await prisma.job.create({ data: { jobNumber: `JS-8${N}${tag}`, status, operationType: KIND, priority, createdById: adminRow.id, scheduledEnd: due } });
     made.jobs.push(job.id);
-    await prisma.dispatchJob.create({ data: { jobId: job.id, jobNumber: job.jobNumber, locationId: a.id, dueDate: due, operations: { create: steps.map((s, i) => ({ sequence: i + 1, name: s.name || `Cut ${i + 1}`, requiredWorkCenterType: KIND, status: s.at ? 'SCHEDULED' : 'PENDING', assignedWorkCenterId: s.at || null, estimatedMinutes: s.minutes, estimateSource: 'RECIPE' })) } } });
+    await prisma.dispatchJob.create({ data: { jobId: job.id, jobNumber: job.jobNumber, locationId: a.id, dueDate: due, operations: { create: steps.map((s, i) => ({ sequence: i + 1, name: s.name || `Cut ${i + 1}`, requiredWorkCenterType: KIND, status: s.at ? 'SCHEDULED' : 'PENDING', assignedWorkCenterId: s.at || null, estimatedMinutes: s.minutes, estimateSource: 'PLANNER' })) } } });
     return job;
   };
   const now = Date.now();

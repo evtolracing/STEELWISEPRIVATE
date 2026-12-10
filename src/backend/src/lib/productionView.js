@@ -47,7 +47,9 @@ export function currentStep(steps = []) {
  * `detail` is what to do at the step in one line (pieces, cut length, width, tolerance, instructions), or null.
  */
 export function planLights(steps = []) {
-  return [...steps].sort(bySequence).map((s) => ({ sequence: s.sequence, detail: stepDetailText(s.details) || null, name: s.name || null, status: s.status, machine: s.assignedWorkCenter?.name || null, machineId: s.assignedWorkCenterId || s.assignedWorkCenter?.id || null }));
+  return [...steps].sort(bySequence).map((s) => ({ sequence: s.sequence, detail: stepDetailText(s.details) || null, name: s.name || null, status: s.status, machine: s.assignedWorkCenter?.name || null, machineId: s.assignedWorkCenterId || s.assignedWorkCenter?.id || null,
+    // The step's time estimate, when it has one, and whether the planner typed it (lib/stepEstimate.js).
+    ...(Number(s.estimatedMinutes) > 0 && { minutes: Number(s.estimatedMinutes), minutesSource: s.estimateSource || null }) }));
 }
 
 /**

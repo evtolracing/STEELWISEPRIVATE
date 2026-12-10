@@ -173,6 +173,11 @@ export async function listRoutingTemplates({ division } = {}) {
   return fetchJson(`${API_BASE}/processing-recipes/routing-templates${params}`, undefined, 'Failed to list routing templates')
 }
 
+/** Finished steps against their estimates, by kind of machine: { data: rows, days, steps } */
+export async function getMeasuredTimes(days = 90) {
+  return fetchJson(`${API_BASE}/processing-recipes/measured?days=${encodeURIComponent(days)}`, undefined, 'Failed to load measured times')
+}
+
 /** Get the shop's time factors: { data, defaults, isDefault } */
 export async function getTimeFactorsSetting() {
   return fetchJson(`${API_BASE}/processing-recipes/time-factors`, undefined, 'Failed to load time factors')

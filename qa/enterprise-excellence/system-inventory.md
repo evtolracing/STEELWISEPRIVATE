@@ -1,6 +1,6 @@
 # System inventory
 
-Generated 2026-12-10 by `qa/tools/excellence-docs.mjs` at commit 4db771a. Do not edit by hand: change the source and rerun.
+Generated 2026-12-10 by `qa/tools/excellence-docs.mjs` at commit aa08bd0. Do not edit by hand: change the source and rerun.
 
 Every figure here is counted from the code or measured in a test run. The module map itself (which files make a module, and its classification) is written by hand in `qa/tools/excellence-modules.mjs`.
 
@@ -10,14 +10,14 @@ Every figure here is counted from the code or measured in a test run. The module
 |---|---:|
 | Modules | 51 |
 | Server route files | 88 |
-| API routes (each address counted; two route files are mounted twice) | 893 |
-| API routes that change data | 494 |
+| API routes (each address counted; two route files are mounted twice) | 898 |
+| API routes that change data | 498 |
 | Database tables in the schema | 199 |
 | Enumerations | 96 |
 | Migrations | 74 |
 | Screens (routes in the browser) | 140 |
-| Frontend source files | 367 (83,772 lines) |
-| Server route code | 31,062 lines |
+| Frontend source files | 370 (84,043 lines) |
+| Server route code | 31,167 lines |
 | Background jobs, queues, schedules, event bus | 0 |
 | Email or text providers | 0 |
 | Outside services called | 4 (three AI providers, one voice provider) plus partner webhooks |
@@ -329,8 +329,8 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Versioned routings (called BOM recipes in the code: steps, not materials) and processing recipes
 - **Screens:** 3 (3 real): /bom//, /bom//new, /bom//:recipeId
 - **Server:** `src/backend/src/routes/processingRecipes.js`, `src/backend/src/routes/bomV1.js`; served at /api/processing-recipes, /api/v1/bom
-- **Routes:** 24, of which 16 change data. Returned a success in a test this session: 19 of 24; of the changing routes, 13 of 16
-- **Tables:** ProcessingRecipe, RecipeRoutingTemplate, AppSetting, AuditLog, ProcessingOperation, WorkCenterType, Location, ProcessingTemplate, WorkCenter, BomRecipe
+- **Routes:** 25, of which 16 change data. Returned a success in a test this session: 21 of 25; of the changing routes, 13 of 16
+- **Tables:** ProcessingRecipe, RecipeRoutingTemplate, AppSetting, AuditLog, WorkCenterType, DispatchOperation, ProcessingOperation, Location, ProcessingTemplate, WorkCenter, BomRecipe
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Products, work centers
 - **Feeds:** Jobs, planning
@@ -452,7 +452,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Shop jobs: create, plan, move through the shop, every move recorded against a person and passed through one quality and open-steps gate
 - **Screens:** 5 (5 real): /production/shipping, /order-board, /schedule/master, /schedule, /jobs/:id
 - **Server:** `src/backend/src/routes/jobs.js`, `src/backend/src/lib/jobGates.js`, `src/backend/src/lib/costing.js`; served at /api/jobs, /api/v1/jobs
-- **Routes:** 48, of which 26 change data. Returned a success in a test this session: 35 of 48; of the changing routes, 20 of 26
+- **Routes:** 52, of which 30 change data. Returned a success in a test this session: 36 of 52; of the changing routes, 21 of 30
 - **Tables:** Job, JobBoardPosition, WorkCenter, DispatchOperation, OrderLine, Order, WorkOrder, DispatchJob, WorkCenterType, DispatchTimeLog, AuditLog, Location, User
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Sales orders, routings
@@ -856,7 +856,7 @@ Finding B-014.
 
 | File | Lines | Pieces of state (useState) |
 |---|---:|---:|
-| src/frontend/src/help/manualContent.js | 3559 | 0 |
+| src/frontend/src/help/manualContent.js | 3561 | 0 |
 | src/frontend/src/router/AppRouter.jsx | 1535 | 0 |
 | src/frontend/src/pages/Admin/StaffManagementPage.jsx | 1333 | 35 |
 | src/frontend/src/pages/OpsCockpit/OpsCockpitPage.jsx | 1069 | 14 |
@@ -864,27 +864,27 @@ Finding B-014.
 | src/frontend/src/apps/bom/BomRecipeEditorPage.jsx | 969 | 23 |
 | src/frontend/src/components/layout/HeaderAIAssistant.jsx | 953 | 12 |
 | src/frontend/src/pages/Maintenance/WorkOrderCenter.jsx | 929 | 12 |
+| src/frontend/src/components/jobs/JobPlanningDialog.jsx | 924 | 22 |
 | src/frontend/src/dashboard/widgets/index.jsx | 920 | 3 |
-| src/frontend/src/components/jobs/JobPlanningDialog.jsx | 873 | 21 |
 | src/frontend/src/components/inventory/InventoryUpload.jsx | 865 | 7 |
 | src/frontend/src/pages/QC/QCInspectionPage.jsx | 833 | 16 |
 | src/frontend/src/pages/Customers/CustomerPreferencesPage.jsx | 802 | 11 |
+| src/frontend/src/pages/Admin/RecipeEditorPage.jsx | 776 | 20 |
 | src/frontend/src/apps/shopfloor/WorkCenterSelectPage.jsx | 762 | 15 |
-| src/frontend/src/pages/Admin/RecipeEditorPage.jsx | 739 | 19 |
 | src/frontend/src/apps/shopfloor/WorkCenterQueuePage.jsx | 724 | 10 |
 | src/frontend/src/pages/Executive/CompressionMetricsDashboard.jsx | 699 | 13 |
 | src/frontend/src/components/layout/PrintQueueDrawer.jsx | 690 | 12 |
 | src/frontend/src/components/MapComponent.jsx | 679 | 4 |
 | src/frontend/src/pages/Orders/CSRIntakePage.jsx | 660 | 30 |
-| src/backend/src/routes/jobs.js | 1415 | |
+| src/backend/src/routes/jobs.js | 1483 | |
 | src/backend/src/routes/safety.js | 1222 | |
 | src/backend/src/routes/productionQuality.js | 1190 | |
 | src/backend/src/routes/stopWork.js | 991 | |
 | src/backend/src/routes/supplierQuality.js | 960 | |
 | src/backend/src/routes/dispatchRoutes.js | 890 | |
 | src/backend/src/routes/opsCockpit.js | 825 | |
+| src/backend/src/routes/intakeOrders.js | 788 | |
 | src/backend/src/routes/staff.js | 787 | |
-| src/backend/src/routes/intakeOrders.js | 784 | |
 | src/backend/src/routes/bomV1.js | 734 | |
 | src/backend/src/routes/operationsRoutes.js | 724 | |
 | src/backend/src/routes/shipments.js | 695 | |
@@ -899,8 +899,8 @@ Finding B-014.
 | Icon-only buttons | 222 |
 | aria-label attributes | 287 |
 | Browser alert or confirm calls | 0 in 0 files |
-| Timers started (setInterval, setTimeout) | 53 |
-| Timers cleared | 43 |
+| Timers started (setInterval, setTimeout) | 54 |
+| Timers cleared | 44 |
 | console.log calls | 3 |
 | Dialogs | 173 |
 | Frontend unit test files | 0 |

@@ -35,8 +35,8 @@ function toWorkCenter(wc) {
   };
 }
 
-function toJob(job, recipeMinutes) {
-  const estimate = estimateOf(job, recipeMinutes);
+function toJob(job, recipeMinutes, planMinutes = null) {
+  const estimate = estimateOf(job, recipeMinutes, planMinutes);
   const due = job.order?.promisedDate || job.order?.requiredDate || null;
   const wcCapacity = job.workCenter?.capacity && typeof job.workCenter.capacity === 'object' ? job.workCenter.capacity : {};
   return {
@@ -85,9 +85,12 @@ async function loadPlanningData(jobIds, locationId) {
   const recipeIds = [...new Set(jobs.map((j) => j.recipeId).filter(Boolean))];
   const steps = recipeIds.length ? await prisma.bomOperation.groupBy({ by: ['recipeId'], where: { recipeId: { in: recipeIds } }, _sum: { setupMinutes: true, estimatedMachineMinutes: true } }) : [];
   const minutes = Object.fromEntries(steps.map((r) => [r.recipeId, (r._sum.setupMinutes || 0) + (r._sum.estimatedMachineMinutes || 0)]));
+  // A job with a plan takes its time from the plan: the estimates of its steps still to do, the Plan Job figures.
+  const plans = jobs.length ? await prisma.dispatchJob.findMany({ where: { jobId: { in: jobs.map((j) => j.id) } }, select: { jobId: true, operations: { where: { status: { in: ['PENDING', 'SCHEDULED', 'IN_PROCESS'] } }, select: { estimatedMinutes: true } } } }) : [];
+  const planMinutes = Object.fromEntries(plans.map((p) => [p.jobId, p.operations.reduce((sum, o) => sum + (o.estimatedMinutes || 0), 0)]));
   // A machine locked out for maintenance, or on a safety or quality hold, is planned as offline.
   const locked = await lockedOut(prisma, workCenters.map((wc) => wc.id));
-  return { jobs: jobs.map((j) => toJob(j, minutes[j.recipeId] || null)), workCenters: workCenters.map((wc) => ({ ...toWorkCenter(wc), ...(locked[wc.id] ? { isOnline: false, offlineReason: locked[wc.id] } : {}) })), truncated: jobs.length === MAX_JOBS };
+  return { jobs: jobs.map((j) => toJob(j, minutes[j.recipeId] || null, planMinutes[j.id] || null)), workCenters: workCenters.map((wc) => ({ ...toWorkCenter(wc), ...(locked[wc.id] ? { isOnline: false, offlineReason: locked[wc.id] } : {}) })), truncated: jobs.length === MAX_JOBS };
 }
 
 const optimizeSchedule = planSchedule;

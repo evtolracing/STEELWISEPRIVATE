@@ -1,11 +1,11 @@
 {
  "base": "http://localhost:3011",
- "at": "2026-12-10T10:20:46.126Z",
+ "at": "2026-12-10T20:23:30.484Z",
  "sections": {
   "Read-only roles cannot change anything": {
    "pass": true,
-   "summary": "900 write calls as auditor and data analyst, 0 not refused",
-   "tested": 900,
+   "summary": "908 write calls as auditor and data analyst, 0 not refused",
+   "tested": 908,
    "findings": []
   },
   "A second address follows the same department rules": {
@@ -15,14 +15,14 @@
   },
   "Write routes sent an empty body do not crash": {
    "pass": true,
-   "summary": "453 write routes, 0 answered with a server error (allowed: 0), 5 saved a record from nothing",
-   "tested": 453,
+   "summary": "457 write routes, 0 answered with a server error (allowed: 0), 5 saved a record from nothing",
+   "tested": 457,
    "byStatus": {
     "200": 21,
     "201": 3,
-    "400": 209,
+    "400": 211,
     "403": 1,
-    "404": 213,
+    "404": 215,
     "405": 2,
     "410": 3,
     "501": 1

@@ -1,8 +1,8 @@
 # API inventory
 
-Generated 2026-12-10 by `qa/tools/excellence-docs.mjs` at commit 4db771a. Do not edit by hand: change the source and rerun.
+Generated 2026-12-10 by `qa/tools/excellence-docs.mjs` at commit aa08bd0. Do not edit by hand: change the source and rerun.
 
-893 routes in 88 route files, served at 90 mount points. 494 change data.
+898 routes in 88 route files, served at 90 mount points. 498 change data.
 
 ## What the columns mean
 
@@ -15,11 +15,11 @@ Generated 2026-12-10 by `qa/tools/excellence-docs.mjs` at commit 4db771a. Do not
 
 | Measure | Count |
 |---|---:|
-| Routes that returned a success in a test | 742 of 893 |
-| Changing routes that returned a success in a test | 390 of 494 |
+| Routes that returned a success in a test | 746 of 898 |
+| Changing routes that returned a success in a test | 391 of 498 |
 | Changing handlers with two or more database writes and no transaction | 26 |
 | Read routes with a list query that has no row limit | 89 |
-| Handlers with no try/catch of their own | 467 (many use a shared wrapper) |
+| Handlers with no try/catch of their own | 468 (many use a shared wrapper) |
 | Routes that use raw SQL | 13 |
 | Calls the screens make that have no server route | 0 |
 
@@ -74,9 +74,9 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `GET /api/inventory/locations` | inventory.js:294 |
 | `GET /api/orders/online` | onlineOrders.js:56 |
 | `GET /api/ecom/branches` | ecom.js:38 |
-| `GET /api/processing-recipes` | processingRecipes.js:70 |
-| `GET /api/processing-recipes/routing-templates` | processingRecipes.js:84 |
-| `GET /api/processing-recipes/operations` | processingRecipes.js:117 |
+| `GET /api/processing-recipes` | processingRecipes.js:73 |
+| `GET /api/processing-recipes/routing-templates` | processingRecipes.js:87 |
+| `GET /api/processing-recipes/operations` | processingRecipes.js:145 |
 | `GET /api/demand-shaping/analytics` | demandShaping.js:269 |
 | `GET /api/processing/operations` | intakeProcessing.js:20 |
 | `GET /api/processing/templates` | intakeProcessing.js:43 |
@@ -88,8 +88,8 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `GET /api/customers/preferences/list` | customers.js:86 |
 | `GET /api/work-centers` | workCenters.js:10 |
 | `GET /api/work-centers/:id/schedule` | workCenters.js:133 |
-| `GET /api/jobs/overview` | jobs.js:266 |
-| `GET /api/jobs/sla-risk` | jobs.js:377 |
+| `GET /api/jobs/overview` | jobs.js:268 |
+| `GET /api/jobs/sla-risk` | jobs.js:379 |
 | `GET /api/documents/entity/:entityType/:entityId` | documents.js:222 |
 | `GET /api/pos/quick-sale/daily-stats` | quickSale.js:314 |
 | `GET /api/v1/bom/recipes` | bomV1.js:126 |
@@ -97,8 +97,8 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `GET /api/v1/analytics/rfq-funnel` | analyticsV1.js:126 |
 | `GET /api/v1/analytics/work-centers/utilization` | analyticsV1.js:227 |
 | `GET /api/v1/events/exceptions/stats` | eventsV1.js:91 |
-| `GET /api/v1/jobs/overview` | jobs.js:266 |
-| `GET /api/v1/jobs/sla-risk` | jobs.js:377 |
+| `GET /api/v1/jobs/overview` | jobs.js:268 |
+| `GET /api/v1/jobs/sla-risk` | jobs.js:379 |
 | `GET /api/v1/work-centers` | workCenters.js:10 |
 | `GET /api/v1/work-centers/:id/schedule` | workCenters.js:133 |
 | `GET /api/v1/dispatch/master-schedule` | masterScheduleRoutes.js:64 |
@@ -285,7 +285,7 @@ Mounted at /api/inventory. Tables: Inventory, Coil, Location, MaterialMovement, 
 | `POST /api/inventory/bulk-upload` | yes |  |  |  |  |  |
 | `GET /api/inventory/templates/:type` | yes |  |  |  |  |  |
 
-### intakeOrders.js (8 routes, 784 lines)
+### intakeOrders.js (8 routes, 788 lines)
 
 Mounted at /api/orders/intake. Tables: Organization, Order, Location, Quote, Job, OrderLine, AuditLog.
 
@@ -297,7 +297,7 @@ Mounted at /api/orders/intake. Tables: Organization, Order, Location, Quote, Job
 | `GET /api/orders/intake/summary` | yes |  |  |  |  |  |
 | `GET /api/orders/intake/:id` | yes |  |  |  |  |  |
 | `PATCH /api/orders/intake/:id` | yes | 5 | yes |  |  |  |
-| `POST /api/orders/intake/:id/submit` | yes | 4 | yes |  | yes |  |
+| `POST /api/orders/intake/:id/submit` | yes | 5 | yes |  | yes |  |
 | `POST /api/orders/intake/:id/create-work-orders` | yes |  |  |  |  |  |
 
 ### orderQueue.js (3 routes, 61 lines)
@@ -307,7 +307,7 @@ Mounted at /api/orders/queue. Tables: through a service or none.
 | Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
 |---|:-:|---:|:-:|:-:|:-:|---|
 | `POST /api/orders/queue` |  |  |  |  |  |  |
-| `GET /api/orders/queue` |  |  |  |  |  |  |
+| `GET /api/orders/queue` | yes |  |  |  |  |  |
 | `GET /api/orders/queue/:batchId` |  |  |  |  |  |  |
 
 ### onlineOrders.js (6 routes, 304 lines)
@@ -385,9 +385,9 @@ Mounted at /api/ecom, /api/admin/catalog. Tables: Location, Inventory, AuditLog.
 | `PATCH /api/admin/catalog/:productId/visibility` | yes |  |  |  |  |  |
 | `PATCH /api/admin/catalog/:productId/metadata` | yes |  |  |  |  |  |
 
-### processingRecipes.js (15 routes, 281 lines)
+### processingRecipes.js (16 routes, 311 lines)
 
-Mounted at /api/processing-recipes. Tables: ProcessingRecipe, RecipeRoutingTemplate, AppSetting, AuditLog, ProcessingOperation, WorkCenterType, Location, ProcessingTemplate, WorkCenter.
+Mounted at /api/processing-recipes. Tables: ProcessingRecipe, RecipeRoutingTemplate, AppSetting, AuditLog, WorkCenterType, DispatchOperation, ProcessingOperation, Location, ProcessingTemplate, WorkCenter.
 
 | Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
 |---|:-:|---:|:-:|:-:|:-:|---|
@@ -395,9 +395,10 @@ Mounted at /api/processing-recipes. Tables: ProcessingRecipe, RecipeRoutingTempl
 | `GET /api/processing-recipes/routing-templates` | yes |  |  | yes |  |  |
 | `GET /api/processing-recipes/time-factors` | yes |  |  |  |  |  |
 | `PUT /api/processing-recipes/time-factors` | yes | 2 | yes |  | yes |  |
+| `GET /api/processing-recipes/measured` | yes |  |  |  |  |  |
 | `GET /api/processing-recipes/operations` | yes |  |  | yes |  |  |
 | `PUT /api/processing-recipes/operations/:id` | yes | 2 | yes |  | yes |  |
-| `GET /api/processing-recipes/process-templates` |  |  |  |  |  |  |
+| `GET /api/processing-recipes/process-templates` | yes |  |  |  |  |  |
 | `POST /api/processing-recipes/process-templates` |  | 1 |  |  |  |  |
 | `PUT /api/processing-recipes/process-templates/:id` |  | 1 |  |  |  |  |
 | `PUT /api/processing-recipes/operations/:id/kind` |  | 1 |  |  |  |  |
@@ -735,7 +736,7 @@ Mounted at /api/work-centers, /api/v1/work-centers. Tables: WorkCenter, Location
 | `PATCH /api/v1/work-centers/:id` | yes | 1 |  |  |  |  |
 | `GET /api/v1/work-centers/:id/schedule` | yes |  |  | yes |  |  |
 
-### jobs.js (48 routes, 1415 lines)
+### jobs.js (52 routes, 1483 lines)
 
 Mounted at /api/jobs, /api/v1/jobs. Tables: Job, JobBoardPosition, WorkCenter, DispatchOperation, OrderLine, Order, WorkOrder, DispatchJob, WorkCenterType, DispatchTimeLog, AuditLog, Location, User.
 
@@ -750,6 +751,8 @@ Mounted at /api/jobs, /api/v1/jobs. Tables: Job, JobBoardPosition, WorkCenter, D
 | `GET /api/jobs/:id/material` | yes |  |  |  |  |  |
 | `GET /api/jobs/:id/cost` | yes |  |  |  |  |  |
 | `GET /api/jobs/:id/plan/defaults` | yes |  |  |  |  |  |
+| `POST /api/jobs/:id/plan/estimate` | yes |  |  |  |  |  |
+| `POST /api/jobs/:id/plan/from-template` |  |  | yes |  |  |  |
 | `GET /api/jobs/:id/plan` | yes |  |  |  |  |  |
 | `GET /api/jobs/:id/plan/change` | yes |  |  |  |  |  |
 | `PUT /api/jobs/:id/plan/change` | yes | 7 | yes |  | yes |  |
@@ -774,6 +777,8 @@ Mounted at /api/jobs, /api/v1/jobs. Tables: Job, JobBoardPosition, WorkCenter, D
 | `GET /api/v1/jobs/:id/material` |  |  |  |  |  |  |
 | `GET /api/v1/jobs/:id/cost` |  |  |  |  |  |  |
 | `GET /api/v1/jobs/:id/plan/defaults` |  |  |  |  |  |  |
+| `POST /api/v1/jobs/:id/plan/estimate` |  |  |  |  |  |  |
+| `POST /api/v1/jobs/:id/plan/from-template` |  |  | yes |  |  |  |
 | `GET /api/v1/jobs/:id/plan` |  |  |  |  |  |  |
 | `GET /api/v1/jobs/:id/plan/change` |  |  |  |  |  |  |
 | `PUT /api/v1/jobs/:id/plan/change` |  | 7 | yes |  | yes |  |
@@ -873,7 +878,7 @@ Mounted at /api/v1/bom. Tables: BomRecipe.
 | `POST /api/v1/bom/recipes/match` | yes |  |  | yes |  |  |
 | `POST /api/v1/bom/ai-suggest` | yes |  |  |  |  |  |
 
-### optimizationV1.js (4 routes, 286 lines)
+### optimizationV1.js (4 routes, 289 lines)
 
 Mounted at /api/v1/ai/work-order-optimize. Tables: Job, WorkCenter, AuditLog.
 

@@ -1,6 +1,6 @@
 # Module dependency map
 
-Generated 2026-12-10 by `qa/tools/excellence-docs.mjs` at commit 4db771a. Do not edit by hand: change the source and rerun.
+Generated 2026-12-10 by `qa/tools/excellence-docs.mjs` at commit aa08bd0. Do not edit by hand: change the source and rerun.
 
 Two views. The first is the business flow, written by hand in the module map. The second is measured: which tables more than one module touches, and which shared code files the route files import. A change to a shared table or a shared file needs the tests of every module listed beside it.
 
@@ -77,11 +77,11 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | User | Sign-in and sessions; Users, roles and branches; RFQs and quotes; Sales orders; Stock items and stock levels; Jobs, job board and schedule | 6 |
 | WorkCenterType | Staff and operators; Routings and processing recipes; Jobs, job board and schedule; Dispatch, work centers and shop-floor operations; Quality inspections | 5 |
 | Product | Order entry; Counter quick sale; Web store; Products, grades and heats; Stock items and stock levels | 5 |
+| DispatchOperation | Routings and processing recipes; Jobs, job board and schedule; Dispatch, work centers and shop-floor operations; Quality inspections; Operations cockpit and dashboards | 5 |
 | Operator | Users, roles and branches; Staff and operators; Dispatch, work centers and shop-floor operations; Quality inspections | 4 |
 | Quote | RFQs and quotes; Order entry; Partner API; Operations cockpit and dashboards | 4 |
 | Shipment | Sales orders; Shipping; Partner API; Operations cockpit and dashboards | 4 |
 | Invoice | Counter quick sale; Shipping; Returns; Partner API | 4 |
-| DispatchOperation | Jobs, job board and schedule; Dispatch, work centers and shop-floor operations; Quality inspections; Operations cockpit and dashboards | 4 |
 | DispatchJob | Jobs, job board and schedule; Coil work orders; Dispatch, work centers and shop-floor operations; Quality inspections | 4 |
 | DispatchTimeLog | Staff and operators; Jobs, job board and schedule; Dispatch, work centers and shop-floor operations | 3 |
 | RFQ | RFQs and quotes; Partner API; Operations cockpit and dashboards | 3 |
@@ -114,9 +114,9 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | lib/fieldRules.js | assets.js, contractors.js, grades.js, heats.js, maintenance.js, maintenanceOrders.js, products.js, training.js, … | 10 |
 | lib/dbText.js | bomV1.js, customers.js, intakePricing.js, inventory.js, orderHubStore.js, processingRecipes.js, quickSale.js, staff.js, … | 9 |
 | lib/settings.js | compressionMetrics.js, demandShaping.js, intakeOrders.js, masterScheduleRoutes.js, onlineSettings.js, operationsRoutes.js, processingRecipes.js | 7 |
+| lib/masterScheduleRun.js | dispatchRoutes.js, inventory.js, jobs.js, masterScheduleRoutes.js, operationsRoutes.js, processingRecipes.js, workCenters.js | 7 |
 | middleware/auth.js | admin.js, auth.js, adminRoutes.js, roles.js, userAccess.js, users.js | 6 |
 | services/ledger.js | coils.js, inventory.js, ledger.js, quickSale.js, returns.js, shipments.js | 6 |
-| lib/masterScheduleRun.js | dispatchRoutes.js, inventory.js, jobs.js, masterScheduleRoutes.js, operationsRoutes.js, workCenters.js | 6 |
 | lib/workflowRules.js | intakeOrders.js, inventory.js, jobs.js, orders.js, rfqs.js, shipments.js | 6 |
 | services/webhookService.js | integrations.js, orders.js, carrierRoutes.js, customerRoutes.js, webhookRoutes.js, shipments.js | 6 |
 | middleware/partnerAuth.js | adminRoutes.js, carrierRoutes.js, common.js, customerRoutes.js, partnerAuthRoutes.js, supplierRoutes.js | 6 |
@@ -146,6 +146,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | lib/customerPricing.js | ecom.js, intakePricing.js, quickSale.js | 3 |
 | lib/billingRules.js | intakeOrders.js, onlineOrders.js, quickSale.js | 3 |
 | lib/lineSpecs.js | intakeOrders.js, quotes.js, rfqs.js | 3 |
+| lib/templatePlan.js | intakeOrders.js, jobs.js, processingRecipes.js | 3 |
 | lib/stockChanges.js | inventory.js, returns.js, workOrders.js | 3 |
 | lib/jobPriority.js | jobs.js, masterScheduleRoutes.js, opsCockpit.js | 3 |
 | lib/jobCustomer.js | jobs.js, materialTrackingRoutes.js, opsCockpit.js | 3 |
@@ -160,10 +161,10 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | lib/workCenterKindRules.js | dispatchRoutes.js, qcRoutes.js | 2 |
 | lib/timeEntries.js | dispatchRoutes.js, operationsRoutes.js | 2 |
 | lib/planDetails.js | dispatchRoutes.js, jobs.js | 2 |
-| lib/templatePlan.js | intakeOrders.js, processingRecipes.js | 2 |
 | lib/listing.js | inventory.js, orders.js | 2 |
 | services/printAutomationService.js | jobs.js, printQueue.js | 2 |
 | lib/jobHistory.js | jobs.js, shipments.js | 2 |
+| lib/planEstimate.js | jobs.js, processingRecipes.js | 2 |
 | lib/capacityPlan.js | masterScheduleRoutes.js, optimizationV1.js | 2 |
 | services/orderIntake.js | onlineOrders.js, orderQueue.js | 2 |
 | lib/productionRules.js | operationsRoutes.js, qcRoutes.js | 2 |
@@ -216,6 +217,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | lib/zip.js | portal.js | 1 |
 | services/tagRenderer.js | printQueue.js | 1 |
 | lib/processingTimeFactors.js | processingRecipes.js | 1 |
+| lib/measuredTimes.js | processingRecipes.js | 1 |
 | lib/spc.js | productionQuality.js | 1 |
 | services/spcWatch.js | productionQuality.js | 1 |
 | lib/qualityRules.js | productionQuality.js | 1 |

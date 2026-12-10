@@ -23,6 +23,7 @@ import { readStepLocations, openJobTransfer, locationNames, routeOf, stepLocatio
 const OPEN_TRANSFER = { where: { status: { in: OPEN_JOB_TRANSFER } }, take: 1, select: { status: true, transferNumber: true, toLocationId: true, toLocation: { select: { name: true } } } };
 import { acrossBranches } from '../lib/branchScope.js';
 import { planFromTemplate } from '../lib/templatePlan.js';
+import { estimatePlan, loadEstimateInputs } from '../lib/planEstimate.js';
 
 const router = Router();
 // After a change to a job, its location's master schedule is redone before the answer goes out (lib/masterScheduleRun.js).
@@ -218,7 +219,7 @@ router.get('/', async (req, res) => {
     // so every list carries the steps.
     include.coilWorkOrders = JOB_WORK_ORDERS;
     include.transfers = OPEN_TRANSFER;
-    include.dispatchJob = { select: { locationId: true, location: place, operations: { select: { sequence: true, status: true, name: true, details: true, assignedWorkCenterId: true, assignedWorkCenter: { select: { name: true, locationId: true, location: place } } } } } };
+    include.dispatchJob = { select: { locationId: true, location: place, operations: { select: { sequence: true, status: true, name: true, details: true, estimatedMinutes: true, estimateSource: true, assignedWorkCenterId: true, assignedWorkCenter: { select: { name: true, locationId: true, location: place } } } } } };
     const orderBy = [{ priority: 'desc' }, { scheduledStart: 'asc' }, { id: 'asc' }];
     // The reply is capped so a board never downloads the whole job history.
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || JOB_LIST_DEFAULT, 1), JOB_LIST_MAX);
@@ -292,7 +293,7 @@ router.get('/overview', async (req, res) => {
           workCenter: machine,
           coilWorkOrders: JOB_WORK_ORDERS,
           transfers: OPEN_TRANSFER,
-          dispatchJob: { select: { locationId: true, division: true, customerName: true, location: place, operations: { select: { name: true, sequence: true, status: true, details: true, assignedWorkCenterId: true, assignedWorkCenter: machine } } } },
+          dispatchJob: { select: { locationId: true, division: true, customerName: true, location: place, operations: { select: { name: true, sequence: true, status: true, details: true, estimatedMinutes: true, estimateSource: true, assignedWorkCenterId: true, assignedWorkCenter: machine } } } },
         },
       }),
       prisma.job.count({ where: { status: { notIn: PRODUCTION_CLOSED } } }),
@@ -665,6 +666,34 @@ router.get('/:id/plan/defaults', async (req, res) => {
   }
 });
 
+// POST /api/jobs/:id/plan/estimate: the time each step of a plan being made would take, and the job's total, for the
+// Plan Job box. Changes nothing (it is a POST because it carries the steps). The material is the one typed in the box,
+// else the job's own. Each step: the standard from its recipe or the shop's typical minutes, and the planner's own
+// minutes when typed. The same arithmetic the master schedule plans with (lib/stepEstimate.js).
+router.post('/:id/plan/estimate', async (req, res) => {
+  try {
+    const { operations, grade, thickness, division } = req.body || {};
+    if (!Array.isArray(operations) || operations.length > 50) return res.status(400).json({ error: 'Send the plan\'s steps, at most 50' });
+    const job = await prisma.job.findUnique({ where: { id: req.params.id }, select: { id: true, orderLineId: true, thicknessIn: true, widthIn: true, lengthIn: true, gradeOverride: true, instructions: true } });
+    if (!job) return res.status(404).json({ error: 'Job not found' });
+    const details = [];
+    for (const [i, op] of operations.entries()) {
+      const read = readStepDetails(op?.details);
+      if (read.error) return res.status(400).json({ error: `Step ${i + 1}: ${read.error}` });
+      details.push(read.details || {});
+    }
+    const { line, item } = await materialOnFile(prisma, job);
+    const onFile = planDefaults({ job, line, item });
+    const material = { grade: grade || onFile.grade || null, thickness: Number(thickness) > 0 ? Number(thickness) : Number(onFile.thicknessIn) || 0, division: division || 'METALS' };
+    const timed = estimatePlan(operations.map((op, i) => ({ workCenterType: op?.workCenterType, details: details[i], estimatedMinutes: op?.estimatedMinutes })), material, await loadEstimateInputs(prisma));
+    if (timed.error) return res.status(400).json({ error: timed.error });
+    res.json({ data: { ...timed, material } });
+  } catch (error) {
+    console.error('Error estimating a plan:', error);
+    res.status(500).json({ error: 'Failed to estimate the plan' });
+  }
+});
+
 // POST /api/jobs/:id/plan/from-template: plans a job still in New Orders from the standard process sales picked on its
 // line, so it lands in Planned Jobs for review (owner, 2026-12-10: "jobs with plan selected by sales should land in
 // planned jobs to review then push the button to go to production"). For a job made before that rule, or one whose
@@ -730,6 +759,8 @@ router.get('/:id/plan', async (req, res) => {
       details: op.details || null,
       detail: stepDetailText(op.details) || null,
       locationId: stepLocationId(op, dispatchJob),
+      estimatedMinutes: op.estimatedMinutes ?? null,
+      estimateSource: op.estimateSource || null,
     }));
     // Where the job is, the locations its plan visits, and its transfer that is under way (lib/jobRouting.js).
     const transfer = await openJobTransfer(prisma, id);
@@ -762,6 +793,7 @@ async function planForChange(db, jobId) {
     id: op.id, sequence: op.sequence, name: op.name, status: op.status, requiredWorkCenterType: op.requiredWorkCenterType,
     assignedWorkCenterId: op.assignedWorkCenterId, machineName: op.assignedWorkCenter?.name || null, timeLogCount: op._count.timeLogs,
     details: op.details || null, detail: stepDetailText(op.details) || null,
+    estimatedMinutes: op.estimatedMinutes ?? null, estimateSource: op.estimateSource || null,
   }));
   return { plan, steps };
 }
@@ -831,6 +863,9 @@ router.put('/:id/plan/change', async (req, res) => {
         await tx.dispatchOperation.update({ where: { id: k.id }, data: {
           sequence: change.firstSequence + k.order, name: k.name, requiredWorkCenterType: k.kind, assignedWorkCenterId: k.workCenterId,
           ...(waiting ? { status: k.workCenterId ? 'SCHEDULED' : 'PENDING' } : {}), ...(movedWaiting ? { assignedOperatorId: null, scheduledStart: null } : {}),
+          // A step that becomes another kind of work is timed again from that kind's recipe: minutes a planner typed
+          // were for the old kind of work.
+          ...(before && k.kind !== before.requiredWorkCenterType ? { estimatedMinutes: null, estimateSource: null } : {}),
         } });
         if (k.movedWhileWorked) {
           // Time already recorded stays with the machine it was worked on. A clock still running is closed there and
@@ -975,6 +1010,11 @@ router.post('/:id/plan', async (req, res) => {
     // A plan is replaced only while none of its steps has been worked: recorded time is never deleted.
     const worked = await prisma.dispatchOperation.count({ where: { dispatchJob: { jobId: id }, OR: [{ status: { in: ['IN_PROCESS', 'COMPLETE'] } }, { timeLogs: { some: {} } }] } });
     if (worked) return res.status(409).json({ error: 'Work has been recorded against this plan, so it cannot be replaced. Finish the open steps instead.' });
+    // Each step is saved with its time estimate: the planner's own minutes when typed (kept as they are), else the
+    // standard from its recipe or the shop's typical minutes, the same figures the Plan Job box showed.
+    const timed = estimatePlan(operations.map((op, i) => ({ workCenterType: op.workCenterType, details: stepDetails[i] || {}, estimatedMinutes: op.estimatedMinutes })),
+      { grade: known.grade, thickness: known.thickness, division: division || 'METALS' }, await loadEstimateInputs(prisma));
+    if (timed.error) return res.status(400).json({ error: timed.error });
     const homeId = locationId || planned?.workCenter?.locationId || planned?.order?.locationId || req.user?.homeLocationId;
     if (!homeId) return res.status(400).json({ error: 'Choose the location this job will be worked at' });
     // Each step may be done at a location of its own (lib/jobRouting.js); the job starts at its first step's location
@@ -1053,6 +1093,8 @@ router.post('/:id/plan', async (req, res) => {
             thickness: known.thickness,
             materialCode: known.material,
             details: stepDetails[idx] || undefined,
+            estimatedMinutes: timed.steps[idx].minutes,
+            estimateSource: timed.steps[idx].source,
             locationId: routed.stepLocations[idx],
             ...newStepPlacement(op.workCenterId ? String(op.workCenterId) : null),
           })),
@@ -1091,7 +1133,10 @@ router.post('/:id/plan', async (req, res) => {
         scheduledStart: op.scheduledStart,
         scheduledEnd: op.scheduledEnd,
         locationId: op.locationId,
+        estimatedMinutes: op.estimatedMinutes,
+        estimateSource: op.estimateSource,
       })),
+      estimatedMinutes: timed.totalMinutes,
       ...placementOf(placed),
     });
   } catch (error) {

@@ -26,11 +26,11 @@ import {
 
 const STATUS = {
   LATE: { label: 'Will miss ship date', color: '#c62828', chip: 'error' },
-  AT_RISK: { label: 'At risk', color: '#ef6c00', chip: 'warning' },
+  AT_RISK: { label: 'At risk', color: '#b45309', chip: 'warning' },
   ON_TIME: { label: 'On time', color: '#2e7d32', chip: 'success' },
   NO_DATE: { label: 'No ship date', color: '#757575', chip: 'default' },
   NOT_ON_MACHINES: { label: 'Not all on machines', color: '#757575', chip: 'default' },
-  NOT_STARTED: { label: 'Not started yet', color: '#9e9e9e', chip: 'default' },
+  NOT_STARTED: { label: 'Not started yet', color: '#6d6d6d', chip: 'default' },
 }
 const statusOf = (s) => STATUS[s] || STATUS.NO_DATE
 const fmt = (v) => (v ? new Date(v).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—')
@@ -238,7 +238,7 @@ function MachineLists({ data, onPick }) {
                     <TableCell>{fmt(s.plannedStart)}</TableCell>
                     <TableCell>{fmtDay(s.dueDate)}</TableCell>
                     <TableCell>
-                      <Tooltip title={s.estimateSource === 'TYPICAL' ? "The shop's typical minutes: no processing recipe covers this kind of machine" : 'From the processing recipe'}>
+                      <Tooltip title={s.estimateSource === 'TYPICAL' ? "The shop's typical minutes: no processing recipe covers this kind of machine" : s.estimateSource === 'PLANNER' ? "The planner's own minutes, typed in Plan Job" : 'From the processing recipe'}>
                         <span>{mins(s.estimatedMinutes)}{s.estimateSource === 'TYPICAL' ? '*' : ''}</span>
                       </Tooltip>
                     </TableCell>

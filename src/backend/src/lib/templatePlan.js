@@ -23,6 +23,7 @@ import { acrossBranches } from './branchScope.js';
 import { planDefaults } from './planDetails.js';
 import { dispatchPriorityFor } from './jobPriority.js';
 import { changeJobStatusTx } from './jobGates.js';
+import { estimatePlan, loadEstimateInputs } from './planEstimate.js';
 
 const words = (text) => String(text || '').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
 const ALIASES = { BRAKE: ['BRAKE', 'BEND', 'PRESS'], BEND: ['BRAKE', 'BEND'], PACK: ['PACK', 'PACKOUT', 'PACKAGING'], CUT: ['SAW'], ROUTE: ['ROUTER', 'CNC'], GRIND: ['GRIND', 'GRINDER'], DEBURR: ['DEBURR', 'DEBURRING'] };
@@ -114,18 +115,27 @@ export async function planFromTemplate(tx, { job, order, line, template, userId 
     const known = planDefaults({ job, line, item: null });
     await changeJobStatusTx(tx, job.id, 'SCHEDULED', { from: ['ORDERED'], note: `Planned from the standard process ${template.name}`, via: 'plan', userId, skipGates: true });
     const first = made.steps[0].locationId;
+    // Each step starts with the pieces the line was sold in (only when sold by the piece) and its time estimate, the
+    // same one Plan Job shows, so the job reaches Planned Jobs already timed.
+    const division = template.division || 'METALS';
+    const details = made.steps.map((s) => {
+      const d = { ...(known.qty ? { qty: known.qty } : {}), ...(s.review ? { notes: `To review: ${s.review}` } : {}) };
+      return Object.keys(d).length ? d : null;
+    });
+    const timed = estimatePlan(made.steps.map((s, i) => ({ workCenterType: s.workCenterType, details: details[i] || {} })), { grade: known.grade, thickness: known.thicknessIn, division }, await loadEstimateInputs(tx));
     await tx.dispatchJob.deleteMany({ where: { jobId: job.id } });
     await tx.dispatchJob.create({ data: {
       jobId: job.id, jobNumber: job.jobNumber, orderId: order.id, templateId: template.id,
       materialCode: known.material || 'N/A', form: known.form || 'PLATE', grade: known.grade || null, thickness: Number(known.thicknessIn) > 0 ? Number(known.thicknessIn) : 0,
-      division: template.division || 'METALS', locationId: first,
+      division, locationId: first,
       dueDate: order.promisedDate || order.requiredDate || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       priority: dispatchPriorityFor(job.priority), customerName: order.buyer?.name || 'Customer',
-      operations: { create: made.steps.map((s) => ({
-        sequence: s.sequence, name: s.name, requiredWorkCenterType: s.workCenterType, requiredDivision: template.division || 'METALS',
+      operations: { create: made.steps.map((s, i) => ({
+        sequence: s.sequence, name: s.name, requiredWorkCenterType: s.workCenterType, requiredDivision: division,
         thickness: Number(known.thicknessIn) > 0 ? Number(known.thicknessIn) : 0, materialCode: known.material || 'N/A', locationId: s.locationId, status: 'PENDING',
-        // What the reviewer must fix before the job goes to production, shown with the step's notes.
-        ...(s.review && { details: { notes: `To review: ${s.review}` } }),
+        // What the reviewer must fix before the job goes to production is shown with the step's notes.
+        ...(details[i] && { details: details[i] }),
+        estimatedMinutes: timed.steps[i].minutes, estimateSource: timed.steps[i].source,
       })) },
     } });
     return { planned: true, steps: made.steps, review: made.review };

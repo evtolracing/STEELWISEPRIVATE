@@ -20,7 +20,8 @@
  *   Inventory, Coil  the branch the stock is at
  *   Shipment, ShipmentItem          the branch it ships from
  *   Job              the branch of its order, of its plan, or of the work center it runs on
- *   WorkCenter, DispatchJob, DispatchOperation   the branch of the work center
+ *   WorkCenter       the branch of the work center
+ *   DispatchJob, DispatchOperation   where the job is now, and every branch with a step of it or that it ships from
  *   WorkOrder        the branch its source stock item is at
  *   MaterialMovement the branch it left or the branch it arrived at
  *   StockTransfer    both branches see it; only the sending branch creates it, only the receiving branch receives it
@@ -74,6 +75,9 @@ const orderIn = (ids) => ({ locationId: { in: ids } });
 const jobIn = (ids) => ({ OR: [
   { order: orderIn(ids) },
   { dispatchJob: { locationId: { in: ids } } },
+  // A plan that crosses locations: every location with a step of the job, or where it ships from, sees it (lib/jobRouting.js).
+  { dispatchJob: { operations: { some: { locationId: { in: ids } } } } },
+  { dispatchJob: { shipFromLocationId: { in: ids } } },
   { workCenter: { locationId: { in: ids } } },
   { orderId: null, workCenterId: null, createdBy: { homeLocationId: { in: ids } } },
   // A job is also seen where its stock is cut: a work order's job belongs to the branch that holds the item.
@@ -111,8 +115,9 @@ export const BRANCH_OWNED = {
   // An SPC violation belongs to the branch of the inspection that broke the rule (2026-12-07).
   SpcViolation: through((ids) => ({ record: ownOrUnassigned(ids) })),
   WorkCenter: direct('locationId'),
-  DispatchJob: direct('locationId'),
-  DispatchOperation: through((ids) => ({ dispatchJob: { locationId: { in: ids } } })),
+  // A plan is seen where the job is, and by every location with a step of it or that it ships from (lib/jobRouting.js).
+  DispatchJob: { field: 'locationId', moves: false, where: (ids) => ({ OR: [{ locationId: { in: ids } }, { operations: { some: { locationId: { in: ids } } } }, { shipFromLocationId: { in: ids } }] }) },
+  DispatchOperation: through((ids) => ({ OR: [{ dispatchJob: { locationId: { in: ids } } }, { locationId: { in: ids } }] })),
   RFQ: { field: 'locationId', moves: false, where: ownOrUnassigned },
   RFQLine: through((ids) => ({ rfq: ownOrUnassigned(ids) })),
   Quote: { field: 'locationId', moves: false, where: ownOrUnassigned },

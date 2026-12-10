@@ -9,6 +9,7 @@ import prisma from './db.js';
 import { JOB_STATUSES, jobMoveError } from './workflowRules.js';
 import { recordJobMove, JOB_MOVED } from './jobHistory.js';
 import { placeStartedJob } from './dispatchRun.js';
+import { moveToShipFrom } from './jobRouting.js';
 import { qualityReleaseError, openStepsError, planFirstError, NEEDS_PLAN, RELEASED_JOB_STATUSES, PAST_PRODUCTION } from './productionRules.js';
 
 export class JobMoveRefused extends Error {
@@ -105,7 +106,13 @@ export async function changeJobStatusTx(tx, id, to, { from, fromError, data = {}
   // machine's queue on the Shop Floor without anyone pressing Run Dispatch. A step no machine can take stays
   // waiting, and `placed.plan.unassigned` says why.
   const placed = target === 'IN_PROCESS' && target !== job.status ? await placeStartedJob(tx, id) : null;
-  return { before: job, from: job.status, to: target, placed };
+  // A job ready to ship whose plan ships it from another location gets its transfer there now (lib/jobRouting.js).
+  const transfer = target === 'READY_TO_SHIP' && target !== job.status ? await moveToShipFrom(tx, { jobId: id, userId: userId || job.createdById }) : null;
+  // A cancelled job does not travel: a transfer of it still waiting at the dock is called off.
+  if (target === 'CANCELLED' && target !== job.status) {
+    await tx.stockTransfer.updateMany({ where: { jobId: id, status: 'READY' }, data: { status: 'CANCELLED', cancelledAt: new Date(), cancelledById: userId || null, cancelReason: 'The job was cancelled' } });
+  }
+  return { before: job, from: job.status, to: target, placed, transfer };
 }
 
 /** Move a job in its own transaction. Returns { before, from, to, placed }. */

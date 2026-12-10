@@ -113,7 +113,9 @@ export function jobFacility(job) {
   const enteredAt = job?.order?.createdBy?.homeLocation || job?.createdBy?.homeLocation || null;
   const location = plan?.location || machine?.location || job?.workCenter?.location || job?.order?.location || stock?.location || enteredAt || null;
   const locationId = plan?.locationId || machine?.locationId || job?.workCenter?.locationId || job?.order?.locationId || stock?.locationId || enteredAt?.id || null;
-  return { locationId, locationName: location?.name || null };
+  // A job on its way to the location of its next step (lib/jobRouting.js): where it is going, and whether it has left.
+  const t = (job?.transfers || [])[0] || null;
+  return { locationId, locationName: location?.name || null, ...(t && { movingTo: { status: t.status, transferNumber: t.transferNumber, locationId: t.toLocationId, locationName: t.toLocation?.name || null } }) };
 }
 
 /**
@@ -126,7 +128,7 @@ export function productionRow(job) {
   const now = currentStep(steps);
   const machine = now?.assignedWorkCenter || (steps.length ? null : job.workCenter) || null;
   const workOrders = workOrderLines(job.coilWorkOrders);
-  const { locationId, locationName } = jobFacility(job);
+  const { locationId, locationName, movingTo } = jobFacility(job);
   return {
     id: job.id,
     jobNumber: job.jobNumber,
@@ -140,6 +142,7 @@ export function productionRow(job) {
     customerName: job.order?.buyer?.name || plan?.customerName || null,
     locationId,
     locationName,
+    ...(movingTo && { movingTo }),
     division: plan?.division || wcDivision(machine) || wcDivision(job.workCenter) || orderDivision(job.order?.notes) || null,
     workCenterId: machine?.id || null,
     workCenterName: machine?.name || null,

@@ -34,6 +34,7 @@ import { recordBusinessEvent, kick } from '../services/webhookService.js';
 import { acrossBranches, currentScope } from '../lib/branchScope.js';
 import { shipmentDocuments } from '../lib/shippingDocuments.js';
 import { recordMovement } from '../services/ledger.js';
+import { jobsNotAtDock, locationNames, OPEN_JOB_TRANSFER } from '../lib/jobRouting.js';
 const router = Router();
 
 const EDIT_FIELDS = ['carrierId', 'carrierName', 'truckNumber', 'driverName', 'driverPhone', 'scheduledDate', 'totalWeightLb', 'bolNumber', 'notes'];
@@ -97,7 +98,8 @@ async function orderToShip(where, select, fromLocationId) {
     if (!order) return null;
     const [stock, jobs] = await Promise.all([
       prisma.orderLineAllocation.count({ where: { orderLine: { orderId: order.id }, coil: { locationId: { in: docks } } } }),
-      prisma.job.count({ where: { orderId: order.id, workCenter: { locationId: { in: docks } } } }),
+      // A job is at a dock when its plan says it is there now (it moves with its transfers), or its machine is there.
+      prisma.job.count({ where: { orderId: order.id, OR: [{ dispatchJob: { locationId: { in: docks } } }, { workCenter: { locationId: { in: docks } } }] } }),
     ]);
     return stock || jobs ? order : null;
   });
@@ -200,25 +202,38 @@ router.get('/', handle('fetch shipments', async (req, res) => {
  * Held to the person's branches by the branch boundary, like every order list.
  */
 router.get('/ready-orders', handle('list orders ready to ship', async (req, res) => {
-  const orders = await prisma.order.findMany({
-    where: {
-      orderType: 'SO', status: { in: SHIPPABLE_ORDER_STATUSES },
-      jobs: { some: { status: 'READY_TO_SHIP' } },
-      shipments: { none: { status: { in: OPEN } } },
-    },
+  // An order sold at another location is listed here too when a job of it is ready at one of this person's docks: the
+  // job ships from where it is (lib/jobRouting.js). Until 2026-12-10 only the selling location saw it.
+  const branches = myBranches();
+  const where = {
+    orderType: 'SO', status: { in: SHIPPABLE_ORDER_STATUSES },
+    jobs: { some: { status: 'READY_TO_SHIP' } },
+    shipments: { none: { status: { in: OPEN } } },
+    ...(branches && { OR: [{ locationId: { in: branches } }, { jobs: { some: { status: 'READY_TO_SHIP', dispatchJob: { locationId: { in: branches } } } } }] }),
+  };
+  const orders = await acrossBranches(() => prisma.order.findMany({
+    where,
     select: {
       id: true, orderNumber: true, status: true, promisedDate: true, requiredDate: true, shipToCity: true, shipToState: true,
       buyer: BUYER, location: { select: { id: true, code: true, name: true } },
-      jobs: { select: { status: true } },
+      jobs: { select: { jobNumber: true, status: true, dispatchJob: { select: { locationId: true } }, transfers: { where: { status: { in: OPEN_JOB_TRANSFER } }, select: { status: true, toLocationId: true }, take: 1 } } },
     },
     orderBy: [{ promisedDate: { sort: 'asc', nulls: 'last' } }, { orderNumber: 'asc' }],
     take: BOARD_MAX,
-  });
-  res.json(orders.map(({ jobs, ...o }) => ({
-    ...o,
-    jobsReady: jobs.filter((j) => j.status === 'READY_TO_SHIP').length,
-    jobsStillOpen: jobs.filter((j) => !['READY_TO_SHIP', 'SHIPPED', 'COMPLETED', 'CANCELLED'].includes(j.status)).length,
-  })));
+  }));
+  const names = await locationNames(prisma, orders.flatMap((o) => o.jobs.map((j) => j.dispatchJob?.locationId)));
+  res.json(orders.map(({ jobs, ...o }) => {
+    const ready = jobs.filter((j) => j.status === 'READY_TO_SHIP');
+    // Where the ready jobs are now, so the dock that ships them is plain.
+    const at = [...new Set(ready.filter((j) => !j.transfers.length).map((j) => j.dispatchJob?.locationId).filter(Boolean))];
+    return {
+      ...o,
+      jobsReady: ready.length,
+      jobsStillOpen: jobs.filter((j) => !['READY_TO_SHIP', 'SHIPPED', 'COMPLETED', 'CANCELLED'].includes(j.status)).length,
+      jobsInTransfer: ready.filter((j) => j.transfers.length).length,
+      readyAt: at.map((id) => ({ id, name: names[id] || null })),
+    };
+  }));
 }));
 
 /**
@@ -235,7 +250,7 @@ router.get('/shippable', handle('look up what can ship', async (req, res) => {
   });
   if (!order) refuse(404, `Order ${orderNumber} is not on file`);
   // Every job on the order counts, whichever branch runs it.
-  const jobs = await acrossBranches(() => prisma.job.findMany({ where: { orderId: order.id }, select: { jobNumber: true, status: true, orderLineId: true, workCenter: { select: { locationId: true } } } }));
+  const jobs = await acrossBranches(() => prisma.job.findMany({ where: { orderId: order.id }, select: { jobNumber: true, status: true, orderLineId: true, workCenter: { select: { locationId: true } }, dispatchJob: { select: { locationId: true } } } }));
   const lines = order.lines.filter((l) => l.lineStatus !== 'CANCELLED').map((l) => {
     const onDock = l.shipmentItems.reduce((sum, it) => sum + num(it.qtyShipped), 0);
     const open = Math.max(0, num(l.qtyOrdered) - num(l.qtyShipped) - onDock);
@@ -251,7 +266,7 @@ router.get('/shippable', handle('look up what can ship', async (req, res) => {
   res.json({
     orderId: order.id, orderNumber: order.orderNumber, status: order.status, customer: order.buyer, lines,
     soldByAnotherBranch: Boolean(branches && order.locationId && !branches.includes(order.locationId)),
-    suggestedLocationId: jobs.map((j) => j.workCenter?.locationId).find((id) => id && atMine(id)) || null,
+    suggestedLocationId: jobs.map((j) => j.dispatchJob?.locationId || j.workCenter?.locationId).find((id) => id && atMine(id)) || null,
     reason: canShip ? (lines.some((l) => l.qtyOpen > 0) ? null : 'Everything on this order has shipped or is already on a shipment.') : `Order ${order.orderNumber} is ${String(order.status).toLowerCase()}. Only confirmed orders can be shipped.`,
   });
 }));
@@ -438,9 +453,18 @@ async function dispatch(id, body, userId) {
     if (shipment.order.buyer && shipment.order.buyer.isActive === false) {
       refuse(409, `${shipment.order.buyer.name}'s account is closed, so nothing more can ship to it. Reopen the account, or cancel the order.`);
     }
-    const jobs = await acrossBranches(() => prisma.job.findMany({ where: { orderId: shipment.orderId }, select: { jobNumber: true, status: true, orderLineId: true } }));
+    const jobs = await acrossBranches(() => prisma.job.findMany({ where: { orderId: shipment.orderId }, select: { id: true, jobNumber: true, status: true, orderLineId: true, dispatchJob: { select: { locationId: true } }, transfers: { where: { status: { in: OPEN_JOB_TRANSFER } }, take: 1 } } }));
     const blocked = jobsBlockingShipment(jobs, shipment.items.map((i) => i.orderLineId));
     if (blocked) refuse(409, blocked);
+    // A job leaves from where it is: not from another location, and not while it is on its way (lib/jobRouting.js).
+    const lineIds = new Set(shipment.items.map((i) => i.orderLineId));
+    const going = jobs.filter((j) => j.status === 'READY_TO_SHIP' && (!j.orderLineId || lineIds.has(j.orderLineId)))
+      .map((j) => ({ jobNumber: j.jobNumber, locationId: j.dispatchJob?.locationId || null, transfer: j.transfers[0] || null }));
+    if (going.some((j) => j.transfer || (j.locationId && j.locationId !== shipment.fromLocationId))) {
+      const names = await locationNames(prisma, [shipment.fromLocationId, ...going.flatMap((j) => [j.locationId, j.transfer?.fromLocationId, j.transfer?.toLocationId])]);
+      const away = jobsNotAtDock(going, shipment.fromLocationId, names);
+      if (away) refuse(409, away);
+    }
   }
   const edits = pickEdits(body);
 

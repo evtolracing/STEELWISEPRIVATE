@@ -18,6 +18,7 @@ import prisma from '../lib/db.js';
 import { ci } from '../lib/dbText.js';
 import { getSetting } from '../lib/settings.js';
 import { TIME_FACTOR_KEY, TIME_FACTOR_DEFAULTS, readTimeFactors } from '../lib/processingTimeFactors.js';
+import { templateSteps } from '../lib/templatePlan.js';
 
 const router = Router();
 
@@ -131,7 +132,7 @@ router.put('/time-factors', handle('save time factors', async (req, res) => {
 // ── Order-entry processes: minutes each, used when no recipe fits the process ──
 router.get('/operations', handle('list processes', async (req, res) => {
   const rows = await prisma.processingOperation.findMany({ orderBy: [{ division: 'asc' }, { name: 'asc' }] });
-  res.json({ data: rows.map((r) => ({ id: r.id, code: r.code, name: r.name, division: r.division, type: r.type, estimatedMinutes: r.estimatedMinutes, priceUnit: r.priceUnit, isActive: r.isActive })) });
+  res.json({ data: rows.map((r) => ({ id: r.id, code: r.code, name: r.name, division: r.division, type: r.type, estimatedMinutes: r.estimatedMinutes, priceUnit: r.priceUnit, isActive: r.isActive, workCenterTypeId: r.workCenterTypeId })) });
 }));
 
 router.put('/operations/:id', handle('save process minutes', async (req, res) => {
@@ -148,6 +149,95 @@ router.put('/operations/:id', handle('save process minutes', async (req, res) =>
     return row;
   });
   res.json({ data: { id: r.id, code: r.code, estimatedMinutes: r.estimatedMinutes } });
+}));
+
+// ── Standard process templates: what sales picks on an order line so the job skips planning (lib/templatePlan.js) ──
+// GET  /process-templates            every template with its steps, each step's kind of work and location as the scheduler will use them
+// POST /process-templates            { name, division, steps: [{ processId, workCenterType?, locationId? }] }
+// PUT  /process-templates/:id        the same fields, and isActive
+// PUT  /operations/:id/kind          { workCenterTypeId } the kind of work a process goes on (null: found from its machines or name)
+function readTemplate(body = {}, { creating } = {}) {
+  const data = {};
+  if (body.name !== undefined) data.name = String(body.name || '').trim().slice(0, 120);
+  if (body.division !== undefined) data.division = String(body.division || 'METALS').trim().toUpperCase().slice(0, 40);
+  if (body.isActive !== undefined) data.isActive = Boolean(body.isActive);
+  if (body.steps !== undefined) {
+    if (!Array.isArray(body.steps) || !body.steps.length) return { error: 'A template needs at least one step' };
+    if (body.steps.length > 30) return { error: 'A template can have 30 steps at most' };
+    data.steps = [];
+    for (const [i, st] of body.steps.entries()) {
+      if (!st?.processId) return { error: `Step ${i + 1}: choose its process` };
+      data.steps.push({ processId: String(st.processId), seq: i + 1, ...(st.workCenterType && { workCenterType: String(st.workCenterType) }), ...(st.locationId && { locationId: String(st.locationId) }) });
+    }
+  }
+  if (creating && !data.name) return { error: 'name is required' };
+  if (creating && !data.steps) return { error: 'A template needs at least one step' };
+  if (data.name === '') return { error: 'name is required' };
+  return { data };
+}
+
+async function checkTemplateRefs(steps = []) {
+  const [processes, kinds, locations] = await Promise.all([
+    prisma.processingOperation.findMany({ where: { id: { in: steps.map((s) => s.processId) } }, select: { id: true } }),
+    prisma.workCenterType.findMany({ where: { id: { in: steps.map((s) => s.workCenterType).filter(Boolean) } }, select: { id: true, isActive: true } }),
+    prisma.location.findMany({ where: { id: { in: steps.map((s) => s.locationId).filter(Boolean) } }, select: { id: true, isActive: true } }),
+  ]);
+  for (const [i, st] of steps.entries()) {
+    if (!processes.some((p) => p.id === st.processId)) return `Step ${i + 1}: that process is not on file`;
+    if (st.workCenterType && !kinds.some((k) => k.id === st.workCenterType && k.isActive)) return `Step ${i + 1}: that kind of work is not on file or not in use`;
+    if (st.locationId && !locations.some((l) => l.id === st.locationId && l.isActive)) return `Step ${i + 1}: that location is not on file or not in use`;
+  }
+  return null;
+}
+
+router.get('/process-templates', handle('list process templates', async (req, res) => {
+  const [templates, processes, kinds, locations, machines] = await Promise.all([
+    prisma.processingTemplate.findMany({ orderBy: [{ division: 'asc' }, { name: 'asc' }] }),
+    prisma.processingOperation.findMany(),
+    prisma.workCenterType.findMany({ select: { id: true, label: true, isActive: true } }),
+    prisma.location.findMany({ select: { id: true, name: true, code: true, isActive: true } }),
+    prisma.workCenter.findMany({ select: { code: true, type: true, locationId: true, isActive: true } }),
+  ]);
+  const home = typeof req.query.locationId === 'string' ? req.query.locationId : req.user?.homeLocationId || null;
+  const byId = new Map(processes.map((p) => [p.id, p]));
+  const locName = new Map(locations.map((l) => [l.id, `${l.name}${l.code ? ` (${l.code})` : ''}`]));
+  res.json({ data: templates.map((t) => {
+    const check = templateSteps({ template: t, processes, homeLocationId: home, kinds, machines, locations });
+    return {
+      id: t.id, name: t.name, division: t.division, isActive: t.isActive,
+      steps: (Array.isArray(t.steps) ? t.steps : []).map((st, i) => ({ ...st, processName: byId.get(st.processId)?.name || null, locationName: st.locationId ? locName.get(st.locationId) || null : null, kind: check.steps?.[i]?.workCenterType || null })),
+      // Whether a job from this template can go straight to the machines at the given location; when not, why.
+      readyAt: home, ready: !check.error, why: check.error || null,
+    };
+  }) });
+}));
+
+router.post('/process-templates', handle('create process template', async (req, res) => {
+  const { data, error } = readTemplate(req.body, { creating: true });
+  if (error) return res.status(400).json({ error });
+  const bad = await checkTemplateRefs(data.steps);
+  if (bad) return res.status(400).json({ error: bad });
+  const row = await prisma.processingTemplate.create({ data: { id: `tpl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, division: 'METALS', ...data } });
+  res.status(201).json({ data: row });
+}));
+
+router.put('/process-templates/:id', handle('update process template', async (req, res) => {
+  const current = await prisma.processingTemplate.findUnique({ where: { id: req.params.id } });
+  if (!current) return res.status(404).json({ error: 'Template not found' });
+  const { data, error } = readTemplate(req.body);
+  if (error) return res.status(400).json({ error });
+  if (data.steps) { const bad = await checkTemplateRefs(data.steps); if (bad) return res.status(400).json({ error: bad }); }
+  const row = await prisma.processingTemplate.update({ where: { id: current.id }, data });
+  res.json({ data: row });
+}));
+
+router.put('/operations/:id/kind', handle('save the kind of work of a process', async (req, res) => {
+  const current = await prisma.processingOperation.findUnique({ where: { id: req.params.id } });
+  if (!current) return res.status(404).json({ error: 'Process not found' });
+  const id = req.body?.workCenterTypeId ? String(req.body.workCenterTypeId) : null;
+  if (id && !(await prisma.workCenterType.findFirst({ where: { id, isActive: true }, select: { id: true } }))) return res.status(400).json({ error: 'That kind of work is not on file or not in use' });
+  const row = await prisma.processingOperation.update({ where: { id: current.id }, data: { workCenterTypeId: id } });
+  res.json({ data: { id: row.id, code: row.code, workCenterTypeId: row.workCenterTypeId } });
 }));
 
 router.get('/:id', handle('load recipe', async (req, res) => {

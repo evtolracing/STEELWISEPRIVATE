@@ -11,7 +11,8 @@ import { getSetting } from '../lib/settings.js'
 import { lockedOut } from '../lib/workCenterGuard.js'
 import { timeEntryQuery, timeEntryRow, clockOf } from '../lib/timeEntries.js'
 import { operationStartError, operationCompleteError, operationPauseError, workCenterEligibility, operatorEligibility, concurrentStepError } from '../lib/productionRules.js'
-import { replanAfterChanges } from '../lib/masterScheduleRun.js'
+import { replanAfterChanges, replanSoon } from '../lib/masterScheduleRun.js'
+import { stepLocationId, stepLocationError, openJobTransfer, locationNames, moveAfterStep } from '../lib/jobRouting.js'
 
 const router = express.Router()
 // After a change to a step, its location's master schedule is redone before the answer goes out (lib/masterScheduleRun.js).
@@ -272,9 +273,9 @@ async function lockedOperation(tx, operation) {
   return { now, siblings, jobStatus: job?.status || null }
 }
 
-/** The work center and operator named for a step must be able to do it at the job's branch. */
+/** The work center and operator named for a step must be able to do it at the step's location (the job's, unless the step names its own). */
 async function checkWho(tx, operation, { workCenterId, operatorId }) {
-  const branchId = operation.dispatchJob?.locationId || null
+  const branchId = stepLocationId(operation, operation.dispatchJob) || null
   if (workCenterId) {
     const wc = await tx.workCenter.findUnique({ where: { id: workCenterId }, select: { id: true, name: true, type: true, isActive: true, locationId: true } })
     const why = workCenterEligibility(wc, operation, branchId)
@@ -353,6 +354,14 @@ router.post('/:id/start', async (req, res) => {
     const { now, siblings, jobStatus } = await lockedOperation(tx, operation)
     const why = operationStartError({ operation: now, siblings, jobStatus, inOrder: await stepsInOrder() })
     if (why) refuse(409, why)
+    // A step is worked where it is planned, and only once the job is there (lib/jobRouting.js).
+    const plan = await tx.dispatchJob.findUnique({ where: { id: operation.dispatchJobId }, select: { locationId: true, jobId: true } })
+    const transfer = await openJobTransfer(tx, plan.jobId)
+    const wantedAt = stepLocationId(now, plan)
+    if (transfer || wantedAt !== plan.locationId) {
+      const where = stepLocationError({ step: now, plan, transfer, names: await locationNames(tx, [plan.locationId, wantedAt, transfer?.fromLocationId, transfer?.toLocationId]) })
+      if (where) refuse(409, where)
+    }
     await checkWho(tx, operation, { workCenterId: wcId, operatorId })
     // Close any existing active (RUNNING) time log
     await tx.dispatchTimeLog.updateMany({
@@ -531,9 +540,12 @@ router.post('/:id/complete', async (req, res) => {
         await changeJobStatusTx(tx, operation.dispatchJob.jobId, 'WAITING_QC', { note: 'All operations finished', via: 'operation', userId: req.user?.id, decide: (j, db) => (j.status === 'IN_PROCESS' ? afterProduction(db, j, 'PACKAGING') : 'WAITING_QC') })
         console.log(`[OPERATIONS] All ops complete for job ${operation.dispatchJob.jobId} — moved to WAITING_QC`)
       }
+      // The job's next step is at another location: its transfer there is made now (lib/jobRouting.js).
+      if (remaining > 0) updated.transfer = await moveAfterStep(tx, { jobId: operation.dispatchJob.jobId, userId: req.user?.id })
     }
     return updated
     })
+    if (updated.transfer) replanSoon(updated.transfer.toLocationId, { userId: req.user?.id || null }).catch(() => null)
     
     const allLogs = await prisma.dispatchTimeLog.findMany({
       where: { dispatchOperationId: operation.id },
@@ -566,7 +578,8 @@ router.post('/:id/complete', async (req, res) => {
           timeSpent: calculateTimeFromLogs(allLogs),
         },
         timeLogs: allLogs,
-        message: `Completed ${operation.name}`,
+        ...(updated.transfer && { transfer: { id: updated.transfer.id, transferNumber: updated.transfer.transferNumber, status: updated.transfer.status, toLocationId: updated.transfer.toLocationId } }),
+        message: updated.transfer ? `Completed ${operation.name}. The job's next step is at another location: transfer ${updated.transfer.transferNumber} is waiting at the dock to be shipped there.` : `Completed ${operation.name}`,
       },
     })
   } catch (error) {

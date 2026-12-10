@@ -61,15 +61,15 @@ function getTomorrowDate() {
 }
 
 /**
- * Where the new work orders went: a line with a standard process goes straight to the machines, any other to planning
+ * Where the new work orders went: a line with a standard process is planned from it and waits in Planned Jobs for review, any other goes to planning
  * (New Orders on the Order Board). A standard process that could not be used says why (owner, 2026-12-10).
  */
 function workOrderNote(jobs) {
-  const straight = jobs.filter((w) => w.template?.planned).length
+  const reviewed = jobs.filter((w) => w.template?.planned).length
   const failed = jobs.filter((w) => w.template && !w.template.planned)
-  const planning = jobs.length - straight
+  const planning = jobs.length - reviewed
   const parts = []
-  if (straight) parts.push(`${straight} went straight to the machines on their standard process.`)
+  if (reviewed) parts.push(`${reviewed} ${reviewed === 1 ? 'is' : 'are'} planned from the standard process and in Planned Jobs for review.`)
   if (planning) parts.push(`${planning} work order${planning === 1 ? ' is' : 's are'} in New Orders on the Order Board.`)
   if (failed.length) parts.push(`The standard process could not be used for ${failed.map((w) => w.jobNumber).join(', ')}: ${failed[0].template.goesToPlanning}`)
   return parts.join(' ')

@@ -22,6 +22,7 @@ import { readStepLocations, openJobTransfer, locationNames, routeOf, stepLocatio
 // The job's transfer under way, for the facility line on its card (lib/productionView.js jobFacility).
 const OPEN_TRANSFER = { where: { status: { in: OPEN_JOB_TRANSFER } }, take: 1, select: { status: true, transferNumber: true, toLocationId: true, toLocation: { select: { name: true } } } };
 import { acrossBranches } from '../lib/branchScope.js';
+import { planFromTemplate } from '../lib/templatePlan.js';
 
 const router = Router();
 // After a change to a job, its location's master schedule is redone before the answer goes out (lib/masterScheduleRun.js).
@@ -661,6 +662,28 @@ router.get('/:id/plan/defaults', async (req, res) => {
   } catch (error) {
     console.error('Error reading plan defaults:', error);
     res.status(500).json({ error: 'Failed to read the job\'s material' });
+  }
+});
+
+// POST /api/jobs/:id/plan/from-template: plans a job still in New Orders from the standard process sales picked on its
+// line, so it lands in Planned Jobs for review (owner, 2026-12-10: "jobs with plan selected by sales should land in
+// planned jobs to review then push the button to go to production"). For a job made before that rule, or one whose
+// template could not make a plan then. Refused when the job is not in New Orders or its line has no standard process.
+router.post('/:id/plan/from-template', async (req, res) => {
+  try {
+    const job = await prisma.job.findUnique({ where: { id: req.params.id } });
+    if (!job) return res.status(404).json({ error: 'Job not found' });
+    if (job.status !== 'ORDERED') return res.status(409).json({ error: `Job ${job.jobNumber} is not in New Orders, so it is planned already` });
+    const line = job.orderLineId ? await acrossBranches(() => prisma.orderLine.findUnique({ where: { id: job.orderLineId }, include: { processTemplate: true, grade: { select: { code: true } }, product: { select: { name: true, form: true } } } })) : null;
+    if (!line?.processTemplateId) return res.status(409).json({ error: `No standard process was picked on the order line of ${job.jobNumber}. Plan it in Plan Job.` });
+    const order = await acrossBranches(() => prisma.order.findUnique({ where: { id: job.orderId }, include: { buyer: true } }));
+    const plan = await prisma.$transaction((tx) => planFromTemplate(tx, { job, order, line, template: line.processTemplate, userId: req.user?.id }), { timeout: 20000 });
+    if (!plan.planned) return res.status(409).json({ error: plan.why });
+    res.json({ data: { jobNumber: job.jobNumber, status: 'SCHEDULED', steps: plan.steps.length, review: plan.review } });
+  } catch (error) {
+    if (sendRefusal(res, error)) return;
+    console.error('Error planning a job from its standard process:', error);
+    res.status(500).json({ error: 'Failed to plan the job from its standard process' });
   }
 });
 

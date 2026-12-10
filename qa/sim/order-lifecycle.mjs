@@ -4,7 +4,7 @@
 //
 // Every order is taken the way the screens take it, then driven through the real server to delivered and invoiced:
 //   order entry (desk order with or without a standard process template, quote turned into an order, multi-line orders)
-//   -> work orders -> planning (by hand) or straight to the machines (template) -> machine lists -> each step started and
+//   -> work orders -> planning (by hand), or Planned Jobs from the template, reviewed and moved to production -> machine lists -> each step started and
 //   finished by an operator at the step's location -> job transfers to the next location (ship, receive) -> inspection ->
 //   packaging -> ready to ship (and a transfer to the ship-from location when the plan names one) -> shipment from the
 //   dock where the job is -> dispatch -> invoice -> delivery -> order complete.
@@ -115,7 +115,8 @@ for (const [code, kind] of [['SHEAR', 'SHEAR'], ['SAW-CUT', 'SAW'], ['PLASMA', '
   const r = await admin.put(`/api/processing-recipes/operations/${proc[code].id}/kind`, { workCenterTypeId: kind });
   check('a process\'s kind of work can be set', r.status === 200 && r.body?.data?.workCenterTypeId === kind, err(r));
 }
-// GRIND has no kind of work and no machine at these locations: a template with it cannot go straight to the machines.
+// GRIND has no kind of work and no machine at these locations: a job from a template with it lands in Planned Jobs with
+// that step marked for review.
 if (proc.GRIND) await prisma.processingOperation.update({ where: { id: proc.GRIND.id }, data: { workCenterTypeId: null } });
 async function template(name, steps) {
   const r = await admin.post('/api/processing-recipes/process-templates', { name: `${T} ${name}`, division: 'METALS', steps });
@@ -130,14 +131,14 @@ const TPL = {
 };
 const tplList = await admin.get(`/api/processing-recipes/process-templates?locationId=${L1.id}`);
 const mine = (tplList.body?.data || []).filter((t) => t.name.startsWith(T));
-check('the template list says which templates can go straight to the machines', mine.find((t) => t.id === TPL.local.id)?.ready === true && (!TPL.bad || /no kind of work/.test(mine.find((t) => t.id === TPL.bad.id)?.why || '')), JSON.stringify(mine.map((t) => [t.name, t.ready, t.why])));
+check('the template list says which templates need a step fixed', mine.find((t) => t.id === TPL.local.id)?.ready === true && (!TPL.bad || (mine.find((t) => t.id === TPL.bad.id)?.planned === true && /no kind of work/.test(mine.find((t) => t.id === TPL.bad.id)?.why || ''))), JSON.stringify(mine.map((t) => [t.name, t.ready, t.why])));
 const sales = await csrA.get('/api/processing/templates?division=METALS');
 check('sales sees the templates on order entry', (sales.body?.data || []).some((t) => t.id === TPL.local.id), err(sales));
 
 // ── the 100 orders ─────────────────────────────────────────────────────────────────────────────────────────────
 // kind: how the order is taken and planned. route: the plan's step locations. shipFrom: where it must leave from.
 const MIX = [
-  ['template-local', 25], ['template-two-line', 10], ['template-to-L02', 15], ['template-round-trip', 10], ['template-cannot-use', 5],
+  ['template-local', 25], ['template-two-line', 10], ['template-to-L02', 15], ['template-round-trip', 10], ['template-needs-review', 5],
   ['planner-local', 10], ['planner-L02-L03-ship-L02', 10], ['planner-ship-from-L01', 5], ['quote-to-order', 5], ['planner-local-L02', 5],
 ];
 const plan = [];
@@ -169,7 +170,7 @@ async function makeOrder(kind, n) {
     must('work orders are made for the quoted order', wo.status === 200 && wo.body?.data?.count === 1, err(wo));
     return { orderId: acc.body.order.id, orderNumber: acc.body.order.orderNumber, soldAt, lines: [{ qty, template: null }], jobs: wo.body.data.workOrders };
   }
-  const tplFor = { 'template-local': TPL.local, 'template-two-line': TPL.local, 'template-to-L02': TPL.toL2, 'template-round-trip': TPL.roundTrip, 'template-cannot-use': TPL.bad };
+  const tplFor = { 'template-local': TPL.local, 'template-two-line': TPL.local, 'template-to-L02': TPL.toL2, 'template-round-trip': TPL.roundTrip, 'template-needs-review': TPL.bad };
   const lines = [{ qty, template: tplFor[kind] || null }];
   if (kind === 'template-two-line') lines.push({ qty: 400 + Math.floor(R() * 10) * 100, template: null });
   const body = {
@@ -198,20 +199,33 @@ function plannerSteps(kind) {
 async function runJob(job, kind, o) {
   const tag = `${o.orderNumber}/${job.jobNumber}`;
   let p = await planOf(job.id);
-  // Planning: a templated job must already be planned and on machines; any other goes to planning.
+  // Planning (owner, 2026-12-10, after JOB-04298-1): a job whose line has a standard process lands in Planned Jobs,
+  // planned from it, with nothing on machines; a person reviews it and moves it to In Process, which puts its steps on
+  // machines. A step the template could not resolve is kept and marked for review. Any other job goes to planning.
   if (job.template?.planned) {
     stats.templated += 1;
-    const ops = await opsOf(job.id);
+    let ops = await opsOf(job.id);
     const firstAt = ops[0].locationId;
-    check('a templated job skips planning: it is planned from the template', p?.templateId === job.template.id && (await prisma.job.findUnique({ where: { id: job.id } })).status === 'SCHEDULED', JSON.stringify({ templateId: p?.templateId, status: job.status }), tag);
-    check('a templated job\'s first step is on a machine at once', ops[0].status === 'SCHEDULED' && ops[0].assignedWorkCenterId, JSON.stringify(ops.map((s) => [s.status, s.assignedWorkCenterId])), tag);
-    check('a templated job\'s step at another location waits for the job', ops.filter((s) => s.locationId !== firstAt).every((s) => s.status === 'PENDING' && !s.assignedWorkCenterId), JSON.stringify(ops.map((s) => [nameOf[s.locationId], s.status])), tag);
-    check('the first step is in that machine\'s list for the location', await inQueue(mgr[firstAt], ops[0].assignedWorkCenterId, ops[0].id), ops[0].id, tag);
+    const status = (await prisma.job.findUnique({ where: { id: job.id } })).status;
+    check('a templated job skips planning: it lands in Planned Jobs, planned from the template', p?.templateId === job.template.id && status === 'SCHEDULED', JSON.stringify({ templateId: p?.templateId, status }), tag);
+    check('a templated job waits for review: none of its steps is on a machine yet', ops.every((s) => s.status === 'PENDING' && !s.assignedWorkCenterId), JSON.stringify(ops.map((s) => [s.status, s.assignedWorkCenterId])), tag);
+    if (kind === 'template-needs-review') {
+      check('a step the template could not resolve is kept and marked for review', (job.template.review || []).some((w) => /kind of work|machine/.test(w)) && ops.some((s) => /^To review: /.test(s.details?.notes || '')), JSON.stringify({ review: job.template.review, notes: ops.map((s) => s.details?.notes) }), tag);
+      // The reviewer fixes the plan (Change plan / Plan Job), keeping its location.
+      const fix = await admin.post(`/api/jobs/${job.id}/plan`, { locationId: firstAt, operations: [{ workCenterType: 'SAW', name: 'Saw cut' }, { workCenterType: 'SHEAR', name: 'Shear to size' }], thickness: 0.25 });
+      must('the reviewer corrects the plan', fix.status === 200, err(fix), tag);
+    }
+    const st = await admin.post(`/api/jobs/${job.id}/status`, { status: 'IN_PROCESS' });
+    must('the reviewed job is moved to production', st.status === 200, err(st), tag);
+    ops = await opsOf(job.id);
+    p = await planOf(job.id);
+    check('moving it to production puts its first step on a machine', ops[0].status === 'SCHEDULED' && ops[0].assignedWorkCenterId, JSON.stringify(ops.map((s) => [s.status, s.assignedWorkCenterId])), tag);
+    check('a templated job\'s step at another location waits for the job', ops.filter((s) => s.locationId && s.locationId !== p.locationId).every((s) => s.status === 'PENDING' && !s.assignedWorkCenterId), JSON.stringify(ops.map((s) => [nameOf[s.locationId], s.status])), tag);
+    check('the first step is in that machine\'s list for the location', await inQueue(mgr[p.locationId], ops[0].assignedWorkCenterId, ops[0].id), ops[0].id, tag);
   } else {
     stats.toPlanning += 1;
     const status = (await prisma.job.findUnique({ where: { id: job.id } })).status;
-    check('a job with no usable template goes to planning', status === 'ORDERED' && !p, `${status} ${p?.id || ''}`, tag);
-    if (kind === 'template-cannot-use') check('the answer says why the template could not be used', /kind of work|machine/.test(job.template?.goesToPlanning || ''), JSON.stringify(job.template), tag);
+    check('a job with no standard process goes to planning (New Orders)', status === 'ORDERED' && !p, `${status} ${p?.id || ''}`, tag);
     const steps = plannerSteps(kind);
     const pr = await admin.post(`/api/jobs/${job.id}/plan`, { ...steps, thickness: 0.25 });
     must('the planner plans the job', pr.status === 200, err(pr), tag);
@@ -377,6 +391,7 @@ async function cancelMidTransfer() {
   const line = await prisma.orderLine.findFirst({ where: { orderId: o.orderId } });
   const coil = await stockAt(L1.id, Number(line.qtyOrdered));
   await admin.post(`/api/orders/${o.orderId}/allocate`, { lineId: line.id, coilId: coil.id, qty: Number(line.qtyOrdered) });
+  await admin.post(`/api/jobs/${job.id}/status`, { status: 'IN_PROCESS' });
   const first = (await opsOf(job.id))[0];
   await admin.post(`/api/v1/operations/${first.id}/start`, { operatorId: operatorAt[L1.id].id, workCenterId: first.assignedWorkCenterId });
   await admin.post(`/api/v1/operations/${first.id}/complete`, {});
@@ -390,6 +405,25 @@ async function cancelMidTransfer() {
   check('cancel mid-route: its stock never left the shelf', inv.locationId === L1.id && inv.status !== 'IN_TRANSIT', JSON.stringify([nameOf[inv.locationId], inv.status]));
 }
 
+// A job left in New Orders although sales picked a standard process (JOB-04298-1 on live, 2026-12-10, made before the
+// Planned Jobs rule) is planned from it on request and lands in Planned Jobs; a job with no standard process, or one
+// already planned, is refused.
+async function planOldJobFromTemplate() {
+  const o = await makeOrder('template-local', 998);
+  const job = await prisma.job.findFirst({ where: { orderId: o.orderId } });
+  await prisma.dispatchJob.deleteMany({ where: { jobId: job.id } });
+  await prisma.job.update({ where: { id: job.id }, data: { status: 'ORDERED' } });
+  const r = await admin.post(`/api/jobs/${job.id}/plan/from-template`, {});
+  const after = await prisma.job.findUnique({ where: { id: job.id }, include: { dispatchJob: true } });
+  check('a job left in New Orders with a standard process can be planned from it into Planned Jobs', r.status === 200 && after.status === 'SCHEDULED' && after.dispatchJob?.templateId === TPL.local.id, err(r));
+  const again = await admin.post(`/api/jobs/${job.id}/plan/from-template`, {});
+  check('a job already planned is not planned from its standard process again', again.status === 409, err(again));
+  const plain = await makeOrder('planner-local', 997);
+  const pj = await prisma.job.findFirst({ where: { orderId: plain.orderId } });
+  const none = await admin.post(`/api/jobs/${pj.id}/plan/from-template`, {});
+  check('a job with no standard process is sent to Plan Job', none.status === 409 && /No standard process/.test(none.body?.error || ''), err(none));
+}
+
 // ── run ─────────────────────────────────────────────────────────────────────────────────────────────────────
 const errors = [];
 for (const [i, kind] of plan.entries()) {
@@ -398,6 +432,7 @@ for (const [i, kind] of plan.entries()) {
   }
   if ((i + 1) % 10 === 0) console.log(`${i + 1} orders: ${stats.complete} complete, ${failures.length} failed checks`);
 }
+try { await planOldJobFromTemplate(); } catch (e) { if (!(e instanceof Stop)) errors.push({ order: 'old-job', error: String(e?.stack || e).slice(0, 600) }); }
 try { await cancelMidTransfer(); } catch (e) { if (!(e instanceof Stop)) errors.push({ order: 'cancel', error: String(e?.stack || e).slice(0, 600) }); }
 
 const out = {

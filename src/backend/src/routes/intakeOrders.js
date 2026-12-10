@@ -738,8 +738,9 @@ export async function workOrdersFor(orderId, user, { creditChecked = false } = {
           createdById: user.id,
         },
       }) });
-      // A line with a standard process template skips planning: its job is planned from the template and put on the
-      // machines now. Without one, or when the template cannot be used, the job goes to planning (owner, 2026-12-10).
+      // A line with a standard process template skips planning: its job is planned from the template and lands in
+      // Planned Jobs for review, then a press moves it to production. Without one, or when the template cannot make a
+      // plan, the job goes to New Orders for planning (owner, 2026-12-10).
       let plan = null;
       if (!already && line.processTemplateId) {
         try {
@@ -747,6 +748,9 @@ export async function workOrdersFor(orderId, user, { creditChecked = false } = {
         } catch (error) {
           plan = { planned: false, why: error?.refused || error?.refuse ? error.message : 'The template plan could not be saved' };
           if (!error?.refused && !error?.refuse) console.error('Error planning a job from its template:', error);
+        }
+        if (plan.planned && plan.review?.length) {
+          await prisma.auditLog.create({ data: { category: 'WORKFLOW', eventType: 'TEMPLATE_PLAN_NEEDS_REVIEW', severity: 'WARNING', action: 'UPDATE', userId: user.id, resourceType: 'Job', resourceId: job.id, details: { jobNumber: job.jobNumber, templateId: line.processTemplateId, review: plan.review } } }).catch(() => null);
         }
         if (!plan.planned) {
           await prisma.auditLog.create({ data: { category: 'WORKFLOW', eventType: 'TEMPLATE_PLAN_SKIPPED', severity: 'WARNING', action: 'UPDATE', userId: user.id, resourceType: 'Job', resourceId: job.id, details: { jobNumber: job.jobNumber, templateId: line.processTemplateId, why: plan.why } } }).catch(() => null);
@@ -762,7 +766,7 @@ export async function workOrdersFor(orderId, user, { creditChecked = false } = {
         processes,
         existing: Boolean(already),
         createdAt: job.createdAt?.toISOString(),
-        ...(line.processTemplateId && !already && { template: { id: line.processTemplateId, name: line.processTemplate?.name || null, planned: Boolean(plan?.planned), ...(plan?.planned ? { steps: plan.steps.length, placed: plan.placed } : { goesToPlanning: plan?.why || 'The template could not be used' }) } }),
+        ...(line.processTemplateId && !already && { template: { id: line.processTemplateId, name: line.processTemplate?.name || null, planned: Boolean(plan?.planned), ...(plan?.planned ? { steps: plan.steps.length, review: plan.review || [] } : { goesToPlanning: plan?.why || 'The template could not be used' }) } }),
       });
     }
 

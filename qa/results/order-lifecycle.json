@@ -1,16 +1,16 @@
 {
-  "ran": "2026-12-10T09:07:43.822Z",
-  "seconds": 66,
+  "ran": "2026-12-10T18:30:20.675Z",
+  "seconds": 71,
   "seed": 1210,
-  "tag": "OLMXHC1XT0",
+  "tag": "OLMXHW5CX7",
   "base": "http://localhost:3011",
   "stats": {
     "orders": 100,
     "complete": 100,
     "jobs": 110,
     "jobsShipped": 110,
-    "templated": 60,
-    "toPlanning": 50,
+    "templated": 65,
+    "toPlanning": 45,
     "transfers": 60,
     "stepsRun": 245,
     "invoices": 100,
@@ -32,7 +32,7 @@
         "orders": 10,
         "complete": 10
       },
-      "template-cannot-use": {
+      "template-needs-review": {
         "orders": 5,
         "complete": 5
       },
@@ -58,7 +58,7 @@
       }
     }
   },
-  "passedChecks": 4181,
+  "passedChecks": 4320,
   "failedChecks": 0,
   "checks": {
     "a process's kind of work can be set": {
@@ -71,7 +71,7 @@
       "fail": 0,
       "examples": []
     },
-    "the template list says which templates can go straight to the machines": {
+    "the template list says which templates need a step fixed": {
       "pass": 1,
       "fail": 0,
       "examples": []
@@ -82,17 +82,17 @@
       "examples": []
     },
     "the order is taken at the desk": {
-      "pass": 96,
+      "pass": 98,
       "fail": 0,
       "examples": []
     },
     "the line keeps the template sales picked": {
-      "pass": 96,
+      "pass": 98,
       "fail": 0,
       "examples": []
     },
     "submitting the order makes its work orders": {
-      "pass": 96,
+      "pass": 98,
       "fail": 0,
       "examples": []
     },
@@ -101,23 +101,33 @@
       "fail": 0,
       "examples": []
     },
-    "a templated job skips planning: it is planned from the template": {
-      "pass": 60,
+    "a templated job skips planning: it lands in Planned Jobs, planned from the template": {
+      "pass": 65,
       "fail": 0,
       "examples": []
     },
-    "a templated job's first step is on a machine at once": {
-      "pass": 60,
+    "a templated job waits for review: none of its steps is on a machine yet": {
+      "pass": 65,
+      "fail": 0,
+      "examples": []
+    },
+    "the reviewed job is moved to production": {
+      "pass": 65,
+      "fail": 0,
+      "examples": []
+    },
+    "moving it to production puts its first step on a machine": {
+      "pass": 65,
       "fail": 0,
       "examples": []
     },
     "a templated job's step at another location waits for the job": {
-      "pass": 60,
+      "pass": 65,
       "fail": 0,
       "examples": []
     },
     "the first step is in that machine's list for the location": {
-      "pass": 60,
+      "pass": 65,
       "fail": 0,
       "examples": []
     },
@@ -216,28 +226,28 @@
       "fail": 0,
       "examples": []
     },
-    "a job with no usable template goes to planning": {
-      "pass": 50,
+    "a job with no standard process goes to planning (New Orders)": {
+      "pass": 45,
       "fail": 0,
       "examples": []
     },
     "the planner plans the job": {
-      "pass": 50,
+      "pass": 45,
       "fail": 0,
       "examples": []
     },
     "the planned job is started": {
-      "pass": 50,
+      "pass": 45,
       "fail": 0,
       "examples": []
     },
     "a started job's steps at its location are on machines": {
-      "pass": 50,
+      "pass": 45,
       "fail": 0,
       "examples": []
     },
     "a planned step at another location waits for the job": {
-      "pass": 50,
+      "pass": 45,
       "fail": 0,
       "examples": []
     },
@@ -316,7 +326,12 @@
       "fail": 0,
       "examples": []
     },
-    "the answer says why the template could not be used": {
+    "a step the template could not resolve is kept and marked for review": {
+      "pass": 5,
+      "fail": 0,
+      "examples": []
+    },
+    "the reviewer corrects the plan": {
       "pass": 5,
       "fail": 0,
       "examples": []
@@ -358,6 +373,21 @@
     },
     "work orders are made for the quoted order": {
       "pass": 5,
+      "fail": 0,
+      "examples": []
+    },
+    "a job left in New Orders with a standard process can be planned from it into Planned Jobs": {
+      "pass": 1,
+      "fail": 0,
+      "examples": []
+    },
+    "a job already planned is not planned from its standard process again": {
+      "pass": 1,
+      "fail": 0,
+      "examples": []
+    },
+    "a job with no standard process is sent to Plan Job": {
+      "pass": 1,
       "fail": 0,
       "examples": []
     },

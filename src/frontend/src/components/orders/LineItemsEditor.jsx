@@ -117,7 +117,7 @@ export default function LineItemsEditor({
                           <Chip label={`+${line.processes.length} ops`} size="small" variant="filled" color="info" />
                         )}
                         {line.processTemplateId && (
-                          <Tooltip title="Standard process: the job skips planning and goes straight to the machines">
+                          <Tooltip title="Standard process: the job is planned from it and waits in Planned Jobs for review">
                             <Chip label="Standard" size="small" color="success" variant="outlined" data-testid={`line-standard-${idx + 1}`} />
                           </Tooltip>
                         )}

@@ -58,7 +58,7 @@ export function activityText(a) {
       return parts.join('; ') || 'No change'
     }
     case 'AUTOPILOT_SETTINGS_CHANGED':
-      return `Place work ${MODE_WORDS[d.after?.placeWork] || '?'}, re-plan ${MODE_WORDS[d.after?.schedule] || '?'}`
+      return `Place work ${MODE_WORDS[d.after?.placeWork] || '?'}, re-plan ${MODE_WORDS[d.after?.schedule] || '?'}, expedite at-risk jobs ${MODE_WORDS[d.after?.expedite] || MODE_WORDS.AUTO}`
     case 'JOB_PRIORITY_SET':
       return `${d.jobNumber}: priority ${d.from} to ${d.to}. ${d.reason || ''}`.trim()
     case 'JOB_PINNED':
@@ -66,7 +66,7 @@ export function activityText(a) {
     case 'JOB_UNPINNED':
       return `${d.jobNumber}`
     case 'JOB_EXPEDITED':
-      return `${d.jobNumber}: now priority ${d.priority}`
+      return `${d.jobNumber}: now priority ${d.priority}${d.by === 'autopilot' ? ' (at risk of missing its end time)' : ''}`
     default:
       return ''
   }
@@ -110,6 +110,9 @@ function AutopilotDialog({ open, onClose, onSaved }) {
           {state && row('schedule', 'Keep the schedule up to date',
             'The schedule is redone whenever work changes and at least every half minute while anyone is looking, so every machine list stays in order.',
             'The schedule changes only when someone presses Re-plan now.')}
+          {state && row('expedite', 'Expedite at-risk jobs',
+            'Every job still in production that is overdue or due within 3 hours becomes hot, and every one due within 8 hours at least rush, without anyone accepting a suggestion. No priority is lowered.',
+            'At-risk jobs are only suggested on the Ops Cockpit, and someone accepts the suggestion.')}
           <Typography variant="caption" color="text.secondary">
             Every change the autopilot makes is listed under Activity. A manager can override any job's priority or pin it to the top at any time.
           </Typography>
@@ -337,6 +340,7 @@ export default function MasterSchedulePage() {
           <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 2 }} useFlexGap>
             <Chip label={`Put work on machines: ${MODE_WORDS[data.modes.placeWork]}`} color={data.modes.placeWork === 'AUTO' ? 'success' : 'default'} variant="outlined" />
             <Chip label={`Keep schedule up to date: ${MODE_WORDS[data.modes.schedule]}`} color={data.modes.schedule === 'AUTO' ? 'success' : 'default'} variant="outlined" />
+            <Chip label={`Expedite at-risk jobs: ${MODE_WORDS[data.modes.expedite || 'AUTO']}`} color={(data.modes.expedite || 'AUTO') === 'AUTO' ? 'success' : 'default'} variant="outlined" />
             <Chip icon={<ClockIcon />} label={`Planned ${data.lastPlanned?.at ? fmt(data.lastPlanned.at) : 'not yet'}`} variant="outlined" />
           </Stack>
           <Stack direction="row" spacing={2} flexWrap="wrap" sx={{ mb: 2 }} useFlexGap>

@@ -22,12 +22,12 @@ The estimate pieces on `main` (fa342c6) and how they connected:
 
 | ID | Sev | Finding | Fix |
 |---|---|---|---|
-| D-082 | P1 | Plan Job showed no time, and a planner's own time could not be given | `POST /api/jobs/:id/plan/estimate` (same arithmetic as the master schedule). The box shows each step's standard (set-up, run, recipe or typical), the job's total and a "Your minutes" field. The plan is saved with each step's estimate and its source (RECIPE, TYPICAL, PLANNER). Standard-process plans are timed too, with the line's pieces. The board's job window shows each step's time and the work still to do |
-| D-083 | P1 | Once a step had an estimate it never changed, so corrected recipes never reached planned work | `refreshedEstimate`: a waiting step follows its recipe, the factors and its details on every plan run. Kept as they are: the planner's minutes, and the estimate of a step being worked or finished (actual time is measured against it). Change plan clears the estimate of a step that becomes another kind of work |
-| D-084 | P1 | Recipes could not reach the shop's own kinds of machine | The Work Center field lists the shop's kinds of machine. `recipeFit` also matches by words and common names (a BRAKE recipe covers PRESS_BRAKE, a SAW recipe covers a kind named "Band Saw"), with the exact id first |
-| D-085 | P2 | Nothing compared floor time with estimates | New Measured times tab under Admin, Processing Recipes (`GET /api/processing-recipes/measured`, `lib/measuredTimes.js`). Once five steps planned from a recipe are finished, each kind of machine shows its median actual-to-estimate ratio, with a verdict and a suggested run time. "Open the recipe at N min" fills the recipe in for a person to save. Nothing is changed automatically |
-| D-086 | P3 | The optimizer ignored the plan | `estimateOf` prefers the plan's remaining step minutes (PLAN_STEPS) |
-| D-087 | P3 | Found by this gate: Master Schedule status colours under 4.5 contrast (At risk 3.08, Not started 2.68) | #b45309 and #6d6d6d |
+| D-083 | P1 | Plan Job showed no time, and a planner's own time could not be given | `POST /api/jobs/:id/plan/estimate` (same arithmetic as the master schedule). The box shows each step's standard (set-up, run, recipe or typical), the job's total and a "Your minutes" field. The plan is saved with each step's estimate and its source (RECIPE, TYPICAL, PLANNER). Standard-process plans are timed too, with the line's pieces. The board's job window shows each step's time and the work still to do |
+| D-084 | P1 | Once a step had an estimate it never changed, so corrected recipes never reached planned work | `refreshedEstimate`: a waiting step follows its recipe, the factors and its details on every plan run. Kept as they are: the planner's minutes, and the estimate of a step being worked or finished (actual time is measured against it). Change plan clears the estimate of a step that becomes another kind of work |
+| D-085 | P1 | Recipes could not reach the shop's own kinds of machine | The Work Center field lists the shop's kinds of machine. `recipeFit` also matches by words and common names (a BRAKE recipe covers PRESS_BRAKE, a SAW recipe covers a kind named "Band Saw"), with the exact id first |
+| D-086 | P2 | Nothing compared floor time with estimates | New Measured times tab under Admin, Processing Recipes (`GET /api/processing-recipes/measured`, `lib/measuredTimes.js`). Once five steps planned from a recipe are finished, each kind of machine shows its median actual-to-estimate ratio, with a verdict and a suggested run time. "Open the recipe at N min" fills the recipe in for a person to save. Nothing is changed automatically |
+| D-087 | P3 | The optimizer ignored the plan | `estimateOf` prefers the plan's remaining step minutes (PLAN_STEPS) |
+| D-088 | P3 | Found by this gate: Master Schedule status colours under 4.5 contrast (At risk 3.08, Not started 2.68) | #b45309 and #6d6d6d |
 
 ## Root cause
 
@@ -64,7 +64,7 @@ Misses in the gate, none caused by this change's estimate code:
 
 - Phase 12 "Security 10: secrets" (67 of 68): D-080, also on `main` since PR 110.
 - Screen ratchets `screensWithNoMainHeading` 1 and `smallTargetsOnAPhone` 85: D-079, the Master Schedule screen, also on `main`.
-- Screen ratchet `hardToReadTexts` 1: D-087, Master Schedule colours that show only when a job is in that state. Fixed in this change. Measured again on that screen after the fix: 0 low-contrast pairs. The full gate was not run again after this one colour change: NOT VERIFIED beyond that screen.
+- Screen ratchet `hardToReadTexts` 1: D-088, Master Schedule colours that show only when a job is in that state. Fixed in this change. Measured again on that screen after the fix: 0 low-contrast pairs. The full gate was not run again after this one colour change: NOT VERIFIED beyond that screen.
 
 ## Remaining
 
@@ -83,8 +83,8 @@ Misses in the gate, none caused by this change's estimate code:
 | E. Security and access | PASS | Estimate needs the planning right; anonymous 401; Phase 10 277 of 277 |
 | F. Reliability | PASS | Estimate refresh is inside the existing plan run, which gives way under load; Phase 11 0 deadlocks |
 | G. Performance | PASS | Phase 11 limits met; real-data routes within limits |
-| H. Usability and accessibility | CONDITIONAL | New screens labelled; D-087 fixed and re-measured on its screen; D-079 still open on `main` |
-| I. Documentation | PASS | This report; defect register D-082 to D-087; manual |
+| H. Usability and accessibility | CONDITIONAL | New screens labelled; D-088 fixed and re-measured on its screen; D-079 still open on `main` |
+| I. Documentation | PASS | This report; defect register D-083 to D-088; manual |
 | J. Release readiness | CONDITIONAL | Not merged; live NOT VERIFIED |
 
 Readiness decision: **CONDITIONAL**. It becomes PASS on the owner's merge. No database update is needed.

@@ -2239,7 +2239,7 @@ if (want(7)) {
     const j = await cellJob(c, { planned: false, job: { workCenterId: c.wcs[0].id } });
     const before = (await jobOf(j.id)).priority;
     const e = await A.post('/api/ops-cockpit/recommendations/accept', { recommendation: { id: tag('REC'), title: `Expedite ${j.jobNumber}`, action: 'Raise priority' } });
-    ok('priority went up by one (it used to go down)', e.status === 200 && (await jobOf(j.id)).priority === Math.min(5, before + 1), `${e.status} ${before} -> ${(await jobOf(j.id)).priority}`);
+    ok('priority went up by one, to at least rush (it used to go down)', e.status === 200 && (await jobOf(j.id)).priority === Math.min(5, Math.max(4, before + 1)), `${e.status} ${before} -> ${(await jobOf(j.id)).priority}`);
     const codes = await prisma.workCenter.findMany({ where: { id: { in: [c.wcs[0].id, c.wcs[1].id, wcD.id, wc2.id] } }, select: { id: true, code: true } });
     const code = (id) => codes.find((x) => x.id === id).code;
     const accept = (to) => A.post('/api/ops-cockpit/recommendations/accept', { recommendation: { id: tag('REC'), title: `Rebalance ${code(c.wcs[0].id)} bottleneck`, action: `Move jobs to ${code(to)} (QA)` } });

@@ -38,7 +38,9 @@ export async function placeWaitingSteps(tx, branchId, { jobId, startedOnly = fal
   const locked = await lockedOut(tx, workCenters.map((wc) => wc.id));
   const usable = workCenters.filter((wc) => !locked[wc.id]);
   const plan = planAssignments({
-    jobs: dispatchJobs.map((dj) => ({ id: dj.id, jobNumber: dj.jobNumber, priority: dj.priority, dueDate: dj.dueDate, jobStatus: dj.job?.status, operations: dj.operations.map((o) => ({ ...o, thickness: Number(o.thickness || 0) })) })),
+    // A step done at another location (lib/jobRouting.js) is not placed here: it waits for the job to arrive there,
+    // and a later step here waits behind it.
+    jobs: dispatchJobs.map((dj) => ({ id: dj.id, jobNumber: dj.jobNumber, priority: dj.priority, dueDate: dj.dueDate, jobStatus: dj.job?.status, operations: dj.operations.map((o) => ({ ...o, ...(o.locationId && o.locationId !== branchId && o.status !== 'COMPLETE' && { status: 'ELSEWHERE' }), thickness: Number(o.thickness || 0) })) })),
     workCenters: usable, operators, branchId,
     loads: Object.fromEntries(loadRows.map((r) => [r.assignedWorkCenterId, r._count])),
   });

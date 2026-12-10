@@ -18,6 +18,8 @@
 import { acrossBranches, currentScope } from './branchScope.js';
 import { placeHold, releaseHold } from './holds.js';
 import { recordMovement, record as recordLedger, reverseEvent as reverseLedger } from '../services/ledger.js';
+import { arriveJob, stockForJob } from './jobRouting.js';
+import { placeWaitingSteps } from './dispatchRun.js';
 
 export const RECEIPT_CONDITIONS = ['GOOD', 'SHORT', 'DAMAGED', 'NOT_RECEIVED'];
 export const MAX_TRANSFER_ITEMS = 100;
@@ -101,17 +103,7 @@ export async function shipTransfer(tx, { transferNumber, shipment, userId }) {
   if (coils.some((c) => c.locationId !== from)) refuse(409, 'All items on one transfer must leave from the same location');
   if (from === shipment.toLocationId) refuse(400, 'The items are already at that location');
   if (!actsFor(from)) refuse(403, 'That stock belongs to another location.');
-  const lines = [];
-  for (const id of shipment.coilIds) {
-    const coil = coils.find((c) => c.id === id);
-    const bal = await lockBalance(tx, id);
-    if (!bal) refuse(404, `Stock item ${coil.coilNumber} has no stock record`);
-    if (bal.locationId !== from) refuse(409, `Stock item ${coil.coilNumber} was just moved by someone else. Reload and try again.`);
-    if (bal.status === 'IN_TRANSIT' || bal.inTransit > EPS) refuse(409, `Stock item ${coil.coilNumber} is already on its way to another location`);
-    if (['SHIPPED', 'CONSUMED'].includes(coil.status) || bal.onHand <= EPS) refuse(409, `There is nothing on hand to transfer for ${coil.coilNumber}`);
-    await tx.inventory.update({ where: { coilId: id }, data: { qtyAvailable: 0, qtyInTransit: bal.available, status: 'IN_TRANSIT', lastMovement: new Date() } });
-    lines.push({ coilId: id, qtyShipped: bal.onHand, unit: bal.unit || 'LB' });
-  }
+  const lines = await putInTransit(tx, coils, shipment.coilIds, from);
   const now = new Date();
   const transfer = await tx.stockTransfer.create({
     data: {
@@ -129,10 +121,59 @@ export async function shipTransfer(tx, { transferNumber, shipment, userId }) {
   return transfer;
 }
 
+/** Puts each item on the road: off the sender's shelf, not yet on the receiver's. Returns the transfer's lines. */
+async function putInTransit(tx, coils, coilIds, from) {
+  const lines = [];
+  for (const id of coilIds) {
+    const coil = coils.find((c) => c.id === id);
+    const bal = await lockBalance(tx, id);
+    if (!bal) refuse(404, `Stock item ${coil.coilNumber} has no stock record`);
+    if (bal.locationId !== from) refuse(409, `Stock item ${coil.coilNumber} was just moved by someone else. Reload and try again.`);
+    if (bal.status === 'IN_TRANSIT' || bal.inTransit > EPS) refuse(409, `Stock item ${coil.coilNumber} is already on its way to another location`);
+    if (['SHIPPED', 'CONSUMED'].includes(coil.status) || bal.onHand <= EPS) refuse(409, `There is nothing on hand to transfer for ${coil.coilNumber}`);
+    await tx.inventory.update({ where: { coilId: id }, data: { qtyAvailable: 0, qtyInTransit: bal.available, status: 'IN_TRANSIT', lastMovement: new Date() } });
+    lines.push({ coilId: id, qtyShipped: bal.onHand, unit: bal.unit || 'LB' });
+  }
+  return lines;
+}
+
+/**
+ * Ships a job's transfer that is waiting at the sending dock (READY): the stock reserved for the job that stands
+ * there goes on the road with it (lib/jobRouting.js). The sending location does this. body: { carrier?, reference?, notes? }.
+ */
+export async function shipJobTransfer(tx, { transferId, body = {}, userId }) {
+  const transfer = await tx.stockTransfer.findUnique({ where: { id: transferId } });
+  if (!transfer) refuse(404, 'Transfer not found');
+  if (!transfer.jobId) refuse(409, 'Only a job\'s transfer waits at the dock to be shipped');
+  if (transfer.status !== 'READY') refuse(409, `This transfer is ${transfer.status.toLowerCase()} and cannot be shipped again`, 'ALREADY_FINAL');
+  if (!actsFor(transfer.fromLocationId)) refuse(403, 'Only the location the job is at can ship it.');
+  await tx.$queryRaw`SELECT id FROM "Job" WHERE id = ${transfer.jobId} FOR UPDATE`;
+  const plan = await acrossBranches(() => tx.dispatchJob.findUnique({ where: { jobId: transfer.jobId }, select: { locationId: true } }));
+  if (plan?.locationId !== transfer.fromLocationId) refuse(409, 'The job is no longer at the location this transfer leaves from. Reload and try again.');
+  const coilIds = await acrossBranches(() => stockForJob(tx, { jobId: transfer.jobId, fromLocationId: transfer.fromLocationId }));
+  const coils = coilIds.length ? await acrossBranches(() => tx.coil.findMany({ where: { id: { in: coilIds } }, select: { id: true, coilNumber: true, status: true, locationId: true } })) : [];
+  const lines = await acrossBranches(() => putInTransit(tx, coils, coilIds, transfer.fromLocationId));
+  const claimed = await tx.stockTransfer.updateMany({ where: { id: transfer.id, status: 'READY' }, data: {
+    status: 'SHIPPED', shippedAt: new Date(), shippedById: userId, carrier: text(body.carrier, 120) || null, reference: text(body.reference, 120) || null,
+    ...(text(body.notes, 1000) && { notes: [transfer.notes, text(body.notes, 1000)].filter(Boolean).join(' · ').slice(0, 1000) }),
+  } });
+  if (!claimed.count) refuse(409, 'This transfer was just shipped by someone else. Reload to see it.', 'ALREADY_FINAL');
+  for (const line of lines) {
+    const made = await tx.stockTransferLine.create({ data: { transferId: transfer.id, ...line } });
+    await recordLedger(tx, 'TRANSFER_SHIPPED', 'StockTransferLine', made.id, { userId });
+  }
+  await tx.auditLog.create({ data: {
+    category: 'WORKFLOW', eventType: 'STOCK_TRANSFER_SHIPPED', action: 'UPDATE', userId, resourceType: 'StockTransfer', resourceId: transfer.id,
+    details: { transferNumber: transfer.transferNumber, jobId: transfer.jobId, from: transfer.fromLocationId, to: transfer.toLocationId, items: lines.map((l) => ({ coilId: l.coilId, qty: l.qtyShipped, unit: l.unit })) },
+  } });
+  return { items: lines.length };
+}
+
 export const TRANSFER_INCLUDE = {
   fromLocation: { select: { id: true, code: true, name: true } },
   toLocation: { select: { id: true, code: true, name: true } },
   createdBy: { select: { firstName: true, lastName: true } },
+  job: { select: { id: true, jobNumber: true, status: true, order: { select: { orderNumber: true } } } },
   lines: { orderBy: { createdAt: 'asc' }, include: { coil: { select: { id: true, coilNumber: true, form: true, thicknessIn: true, widthIn: true, lengthIn: true, heat: { select: { heatNumber: true } }, grade: { select: { code: true } } } } } },
 };
 
@@ -143,6 +184,7 @@ export const TRANSFER_INCLUDE = {
 export async function receiveTransfer(tx, { transferId, body, userId }) {
   const transfer = await tx.stockTransfer.findUnique({ where: { id: transferId }, include: { lines: true } });
   if (!transfer) refuse(404, 'Transfer not found');
+  if (transfer.status === 'READY') refuse(409, 'This job has not been shipped yet. The location it is at ships it first.');
   if (transfer.status !== 'SHIPPED') refuse(409, `This transfer is ${transfer.status.toLowerCase()} and cannot be received again`, 'ALREADY_FINAL');
   if (!actsFor(transfer.toLocationId)) refuse(403, 'Only the location the material was sent to can receive it.');
   const arrival = readArrival(body, transfer.lines);
@@ -172,12 +214,15 @@ export async function receiveTransfer(tx, { transferId, body, userId }) {
       await tx.stockTransferLine.update({ where: { id: a.lineId }, data: { qtyReceived: a.qtyReceived, condition: a.condition, notes: a.notes } });
     }
   });
+  // A job's transfer: the job is now at the receiving location and its steps there go on its machines.
+  let placed = null;
+  if (transfer.jobId) placed = await acrossBranches(() => arriveJob(tx, { transfer, place: placeWaitingSteps }));
   const discrepancies = arrival.filter((a) => a.condition !== 'GOOD');
   await tx.auditLog.create({ data: {
     category: 'WORKFLOW', eventType: 'STOCK_TRANSFER_RECEIVED', action: 'UPDATE', userId, resourceType: 'StockTransfer', resourceId: transfer.id,
     details: { transferNumber: transfer.transferNumber, to: transfer.toLocationId, lines: arrival.map(({ coilId, qtyShipped, qtyReceived, condition }) => ({ coilId, qtyShipped, qtyReceived, condition })) },
   } });
-  return { discrepancies: discrepancies.length };
+  return { discrepancies: discrepancies.length, jobId: transfer.jobId || null, placed: placed ? placed.assigned.length : 0, toLocationId: transfer.toLocationId, fromLocationId: transfer.fromLocationId };
 }
 
 /** Calls a shipped transfer back. The sender's branch (or an all-branch role) does this, with a reason. */
@@ -187,6 +232,7 @@ export async function cancelTransfer(tx, { transferId, reason, userId }) {
   const transfer = await tx.stockTransfer.findUnique({ where: { id: transferId }, include: { lines: true } });
   if (!transfer) refuse(404, 'Transfer not found');
   if (transfer.status !== 'SHIPPED') refuse(409, `This transfer is ${transfer.status.toLowerCase()} and cannot be cancelled`, 'ALREADY_FINAL');
+  if (transfer.jobId) refuse(409, 'This transfer carries a job to the location of its next step, so it follows the job\'s plan. To keep the job here, change its plan.');
   if (!actsFor(transfer.fromLocationId)) refuse(403, 'Only the location that sent the material can call it back.');
   const claimed = await tx.stockTransfer.updateMany({ where: { id: transfer.id, status: 'SHIPPED' }, data: { status: 'CANCELLED', cancelledAt: new Date(), cancelledById: userId, cancelReason: why } });
   if (!claimed.count) refuse(409, 'This transfer was just received or cancelled by someone else. Reload to see it.', 'ALREADY_FINAL');

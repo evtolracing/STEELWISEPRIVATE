@@ -35,9 +35,13 @@ test('records reached through a parent are held to the parent\'s branch', () => 
   // A job is seen by the branch that sold it, the branch that plans it, the branch of its machine,
   // and the branch that holds the stock a work order cuts for it (2026-11-23).
   const job = scopedArgs('Job', 'findMany', {}, held).where.AND[0].OR;
-  assert.equal(job.length, 5);
-  assert.deepEqual(job[4], { coilWorkOrders: { some: { sourceCoil: { locationId: { in: [A] } } } } }, 'the branch that cuts for the job sees it');
+  assert.equal(job.length, 7);
+  assert.deepEqual(job[6], { coilWorkOrders: { some: { sourceCoil: { locationId: { in: [A] } } } } }, 'the branch that cuts for the job sees it');
   assert.deepEqual(job[1], { dispatchJob: { locationId: { in: [A] } } }, 'the plan\'s branch sees the job');
+  // A plan that crosses locations (2026-12-10): every location with a step of the job, and the ship-from location, see it.
+  assert.deepEqual(job[2], { dispatchJob: { operations: { some: { locationId: { in: [A] } } } } }, 'a location with a step of the job sees it');
+  assert.deepEqual(job[3], { dispatchJob: { shipFromLocationId: { in: [A] } } }, 'the ship-from location sees the job');
+  assert.deepEqual(scopedArgs('DispatchJob', 'findMany', {}, held).where.AND[0].OR[1], { operations: { some: { locationId: { in: [A] } } } }, 'a location with a step sees the plan');
   assert.deepEqual(scopedArgs('JobInspection', 'findMany', {}, held).where.AND[0].job.OR[1], { dispatchJob: { locationId: { in: [A] } } });
 });
 

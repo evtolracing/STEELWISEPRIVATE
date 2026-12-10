@@ -10,7 +10,8 @@ import { receiveStock, recentReceipts } from '../lib/receiving.js';
 import { TEMPLATE_FORMS, MAX_UPLOAD_ROWS } from '../lib/receivingRules.js';
 import { adjustStock, ADJUST_REASONS } from '../lib/stockChanges.js';
 import { retryOverlap, createNumbered, padded } from '../lib/numbering.js';
-import { readShipment, shipTransfer, receiveTransfer, cancelTransfer, settleShortage, TRANSFER_INCLUDE } from '../lib/transfers.js';
+import { readShipment, shipTransfer, shipJobTransfer, receiveTransfer, cancelTransfer, settleShortage, TRANSFER_INCLUDE } from '../lib/transfers.js';
+import { replanSoon } from '../lib/masterScheduleRun.js';
 import { recordMovement } from '../services/ledger.js';
 
 /** Cost goes only to the roles that manage it. */
@@ -177,10 +178,12 @@ router.post('/transfer', async (req, res) => {
 // GET /api/inventory/transfers?status=&direction=in|out: transfers to or from the user's branches.
 router.get('/transfers', async (req, res) => {
   try {
-    const { status, direction } = req.query;
+    const { status, direction, kind } = req.query;
     const mine = currentScope()?.branches;
     const where = {
       ...(typeof status === 'string' && status && { status: status.toUpperCase() }),
+      ...(kind === 'job' && { jobId: { not: null } }),
+      ...(kind === 'stock' && { jobId: null }),
       ...(mine && direction === 'in' && { toLocationId: { in: mine } }),
       ...(mine && direction === 'out' && { fromLocationId: { in: mine } }),
     };
@@ -215,12 +218,26 @@ router.post('/transfers', async (req, res) => {
   }
 });
 
+// POST /api/inventory/transfers/:id/ship { carrier?, reference?, notes? }: ships a job's transfer waiting at the dock,
+// with the stock reserved for the job (lib/jobRouting.js). The location the job is at does this.
+router.post('/transfers/:id/ship', async (req, res) => {
+  try {
+    const out = await retryOverlap(() => prisma.$transaction((tx) => shipJobTransfer(tx, { transferId: req.params.id, body: req.body || {}, userId: req.user.id })));
+    const t = await prisma.stockTransfer.findUnique({ where: { id: req.params.id }, include: TRANSFER_INCLUDE });
+    res.json({ ...transferReply(t), items: out.items, message: `Transfer ${t.transferNumber} is on its way${t.job ? ` with job ${t.job.jobNumber}` : ''}. ${t.toLocation?.name || 'The receiving location'} receives it when it arrives.` });
+  } catch (error) {
+    refused(res, error, 'ship the transfer');
+  }
+});
+
 // POST /api/inventory/transfers/:id/receive { lines?: [{ coilId, qtyReceived?, condition?, notes? }] }
 router.post('/transfers/:id/receive', async (req, res) => {
   try {
     const out = await retryOverlap(() => prisma.$transaction((tx) => receiveTransfer(tx, { transferId: req.params.id, body: req.body || {}, userId: req.user.id })));
+    // A job arrived: both locations' machine lists change.
+    if (out.jobId) for (const lid of [out.toLocationId, out.fromLocationId]) replanSoon(lid, { userId: req.user.id }).catch(() => null);
     const t = await prisma.stockTransfer.findUnique({ where: { id: req.params.id }, include: TRANSFER_INCLUDE });
-    res.json({ ...transferReply(t), discrepancies: out.discrepancies, ...(out.discrepancies && { warning: `${out.discrepancies} item(s) arrived short, missing or damaged and are on hold until a manager or the inventory manager confirms the count.` }) });
+    res.json({ ...transferReply(t), discrepancies: out.discrepancies, ...(out.jobId && { jobArrived: true, stepsPlaced: out.placed }), ...(out.discrepancies && { warning: `${out.discrepancies} item(s) arrived short, missing or damaged and are on hold until a manager or the inventory manager confirms the count.` }) });
   } catch (error) {
     refused(res, error, 'receive the transfer');
   }

@@ -298,3 +298,16 @@ export function formatMinutes(minutes) {
   return m > 0 ? `${h}h ${m}m` : `${h}h`
 }
 
+
+// ── Standard process templates (owner, 2026-12-10): what sales picks on an order line so the job skips planning ──
+/** Every template, with each step's kind of work and location and whether it can go straight to the machines at locationId. */
+export async function listProcessTemplates({ locationId } = {}) {
+  const params = locationId ? `?locationId=${encodeURIComponent(locationId)}` : ''
+  return fetchJson(`${API_BASE}/processing-recipes/process-templates${params}`, undefined, 'Failed to load the standard processes')
+}
+export async function saveProcessTemplate(id, payload) {
+  return fetchJson(`${API_BASE}/processing-recipes/process-templates${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }, 'The standard process was not saved')
+}
+export async function listOrderProcesses() {
+  return fetchJson(`${API_BASE}/processing-recipes/operations`, undefined, 'Failed to load the processes')
+}

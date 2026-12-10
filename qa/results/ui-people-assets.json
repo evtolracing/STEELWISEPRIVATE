@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-09T11:22:37.085Z",
+  "ranAt": "2026-12-10T10:15:44.531Z",
   "app": "http://localhost:5199",
   "api": "http://localhost:3001",
   "pass": 11,
@@ -42,7 +42,7 @@
         }
       ],
       "crashed": "",
-      "ms": 16363
+      "ms": 16330
     },
     {
       "id": 2,
@@ -86,7 +86,7 @@
         }
       ],
       "crashed": "",
-      "ms": 16517
+      "ms": 16758
     },
     {
       "id": 3,
@@ -115,7 +115,7 @@
         }
       ],
       "crashed": "",
-      "ms": 1630
+      "ms": 1487
     },
     {
       "id": 4,
@@ -149,7 +149,7 @@
         }
       ],
       "crashed": "",
-      "ms": 16989
+      "ms": 16809
     },
     {
       "id": 5,
@@ -203,7 +203,7 @@
         }
       ],
       "crashed": "",
-      "ms": 41533
+      "ms": 41576
     },
     {
       "id": 6,
@@ -211,12 +211,12 @@
       "status": "PASS",
       "checks": [
         {
-          "what": "the visit for Dana Whitfield 1CKK6 is announced",
+          "what": "the visit for Dana Whitfield EEE9G is announced",
           "ok": true,
           "detail": ""
         },
         {
-          "what": "the visit for Felix Brandt 1CKK6 is announced",
+          "what": "the visit for Felix Brandt EEE9G is announced",
           "ok": true,
           "detail": ""
         },
@@ -247,7 +247,7 @@
         }
       ],
       "crashed": "",
-      "ms": 32238
+      "ms": 31868
     },
     {
       "id": 7,
@@ -291,7 +291,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2502
+      "ms": 2818
     },
     {
       "id": 8,
@@ -330,7 +330,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2731
+      "ms": 3082
     },
     {
       "id": 9,
@@ -364,7 +364,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2078
+      "ms": 2173
     },
     {
       "id": 10,
@@ -403,7 +403,7 @@
         }
       ],
       "crashed": "",
-      "ms": 15613
+      "ms": 15864
     },
     {
       "id": 11,
@@ -462,7 +462,7 @@
         }
       ],
       "crashed": "",
-      "ms": 56563
+      "ms": 57090
     }
   ]
 }

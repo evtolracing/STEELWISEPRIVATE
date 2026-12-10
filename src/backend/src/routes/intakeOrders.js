@@ -29,6 +29,7 @@ import { readSpecs, specColumns, specsOfLine } from '../lib/lineSpecs.js';
 import { getSetting } from '../lib/settings.js';
 import { discountFor, discountLines, subtotalOf } from '../lib/demandDiscounts.js';
 import { claimTips, linkTips } from './demandShaping.js';
+import { planFromTemplate } from '../lib/templatePlan.js';
 
 const router = Router();
 
@@ -133,6 +134,8 @@ function mapLineForIntake(line) {
     netPrice: Number(line.extendedPrice || 0),
     discountPct: line.discountPct == null ? null : Number(line.discountPct),
     processes,
+    // The standard process template sales picked: the line's job skips planning (lib/templatePlan.js).
+    processTemplateId: line.processTemplateId || null,
     thicknessIn: line.thicknessIn ? Number(line.thicknessIn) : null,
     widthIn: line.widthIn ? Number(line.widthIn) : null,
     lengthIn: line.lengthIn ? Number(line.lengthIn) : null,
@@ -167,9 +170,13 @@ async function buildIntakeLines(lines) {
   if (!Array.isArray(lines)) return refuse(400, 'lines must be a list');
   if (lines.length > 500) return refuse(400, 'An order can have at most 500 lines');
   const out = [];
+  // Standard process templates named on the lines must be on file and in use.
+  const wantedTemplates = [...new Set(lines.map((l) => l?.processTemplateId).filter(Boolean).map(String))];
+  const templates = wantedTemplates.length ? await prisma.processingTemplate.findMany({ where: { id: { in: wantedTemplates } }, select: { id: true, isActive: true } }) : [];
   for (const [idx, raw] of lines.entries()) {
     const line = raw || {};
     const n = idx + 1;
+    if (line.processTemplateId && !templates.some((t) => t.id === String(line.processTemplateId) && t.isActive)) return refuse(400, `Line ${n}: that process template is not on file or not in use`);
     const qty = positiveQty(line.qty ?? line.qtyOrdered);
     if (qty === null) return refuse(400, `Line ${n}: quantity must be more than zero`);
     const amount = (v, label) => {
@@ -203,6 +210,7 @@ async function buildIntakeLines(lines) {
       lengthIn: line.lengthIn || null,
       // Store processes array in line notes as JSON
       notes: line.processes ? JSON.stringify(line.processes) : null,
+      processTemplateId: line.processTemplateId ? String(line.processTemplateId) : null,
     });
   }
   const priced = out.length > 0 && out.every((l) => l.extendedPrice !== null);
@@ -660,7 +668,7 @@ router.post('/:id/submit', async (req, res) => {
 export async function workOrdersFor(orderId, user, { creditChecked = false } = {}) {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
-      include: { lines: { orderBy: { lineNumber: 'asc' } }, buyer: true },
+      include: { lines: { orderBy: { lineNumber: 'asc' }, include: { processTemplate: true, grade: { select: { code: true } }, product: { select: { name: true, form: true } } } }, buyer: true },
     });
     if (!order || order.orderType !== 'SO') return { status: 404, body: { error: 'Order not found' } };
     if (order.status === 'HOLD' && (await openCreditHold(prisma, order.id))) {
@@ -730,16 +738,31 @@ export async function workOrdersFor(orderId, user, { creditChecked = false } = {
           createdById: user.id,
         },
       }) });
+      // A line with a standard process template skips planning: its job is planned from the template and put on the
+      // machines now. Without one, or when the template cannot be used, the job goes to planning (owner, 2026-12-10).
+      let plan = null;
+      if (!already && line.processTemplateId) {
+        try {
+          plan = await prisma.$transaction((tx) => planFromTemplate(tx, { job, order, line, template: line.processTemplate, userId: user.id }), { timeout: 20000 });
+        } catch (error) {
+          plan = { planned: false, why: error?.refused || error?.refuse ? error.message : 'The template plan could not be saved' };
+          if (!error?.refused && !error?.refuse) console.error('Error planning a job from its template:', error);
+        }
+        if (!plan.planned) {
+          await prisma.auditLog.create({ data: { category: 'WORKFLOW', eventType: 'TEMPLATE_PLAN_SKIPPED', severity: 'WARNING', action: 'UPDATE', userId: user.id, resourceType: 'Job', resourceId: job.id, details: { jobNumber: job.jobNumber, templateId: line.processTemplateId, why: plan.why } } }).catch(() => null);
+        }
+      }
       jobs.push({
         id: job.id,
         jobNumber: job.jobNumber,
         orderId: job.orderId,
         orderLineId: job.orderLineId,
-        status: job.status,
+        status: plan?.planned ? 'SCHEDULED' : job.status,
         operationType: job.operationType,
         processes,
         existing: Boolean(already),
         createdAt: job.createdAt?.toISOString(),
+        ...(line.processTemplateId && !already && { template: { id: line.processTemplateId, name: line.processTemplate?.name || null, planned: Boolean(plan?.planned), ...(plan?.planned ? { steps: plan.steps.length, placed: plan.placed } : { goesToPlanning: plan?.why || 'The template could not be used' }) } }),
       });
     }
 

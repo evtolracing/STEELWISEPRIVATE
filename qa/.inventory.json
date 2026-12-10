@@ -233,6 +233,10 @@
    "file": "src/backend/src/routes/inventory.js"
   },
   {
+   "ep": "POST /api/inventory/transfers/:id/ship",
+   "file": "src/backend/src/routes/inventory.js"
+  },
+  {
    "ep": "POST /api/inventory/transfers/:id/receive",
    "file": "src/backend/src/routes/inventory.js"
   },
@@ -301,7 +305,23 @@
    "file": "src/backend/src/routes/intakeOrders.js"
   },
   {
+   "ep": "POST /api/orders/queue",
+   "file": "src/backend/src/routes/orderQueue.js"
+  },
+  {
+   "ep": "GET /api/orders/queue",
+   "file": "src/backend/src/routes/orderQueue.js"
+  },
+  {
+   "ep": "GET /api/orders/queue/:batchId",
+   "file": "src/backend/src/routes/orderQueue.js"
+  },
+  {
    "ep": "GET /api/orders/online",
+   "file": "src/backend/src/routes/onlineOrders.js"
+  },
+  {
+   "ep": "POST /api/orders/online/accept-many",
    "file": "src/backend/src/routes/onlineOrders.js"
   },
   {
@@ -430,6 +450,22 @@
   },
   {
    "ep": "PUT /api/processing-recipes/operations/:id",
+   "file": "src/backend/src/routes/processingRecipes.js"
+  },
+  {
+   "ep": "GET /api/processing-recipes/process-templates",
+   "file": "src/backend/src/routes/processingRecipes.js"
+  },
+  {
+   "ep": "POST /api/processing-recipes/process-templates",
+   "file": "src/backend/src/routes/processingRecipes.js"
+  },
+  {
+   "ep": "PUT /api/processing-recipes/process-templates/:id",
+   "file": "src/backend/src/routes/processingRecipes.js"
+  },
+  {
+   "ep": "PUT /api/processing-recipes/operations/:id/kind",
    "file": "src/backend/src/routes/processingRecipes.js"
   },
   {
@@ -3546,7 +3582,7 @@
   },
   {
    "name": "Location",
-   "fields": 57,
+   "fields": 59,
    "fks": 3,
    "status": null
   },
@@ -3618,14 +3654,14 @@
   },
   {
    "name": "DispatchJob",
-   "fields": 26,
-   "fks": 3,
+   "fields": 29,
+   "fks": 4,
    "status": null
   },
   {
    "name": "DispatchOperation",
-   "fields": 29,
-   "fks": 3,
+   "fields": 31,
+   "fks": 4,
    "status": "String"
   },
   {
@@ -3654,7 +3690,7 @@
   },
   {
    "name": "Job",
-   "fields": 57,
+   "fields": 58,
    "fks": 7,
    "status": "JobStatus"
   },
@@ -3672,8 +3708,8 @@
   },
   {
    "name": "OrderLine",
-   "fields": 50,
-   "fks": 4,
+   "fields": 52,
+   "fks": 5,
    "status": null
   },
   {
@@ -4344,15 +4380,21 @@
   },
   {
    "name": "ProcessingOperation",
-   "fields": 12,
+   "fields": 13,
    "fks": 0,
    "status": null
   },
   {
    "name": "ProcessingTemplate",
-   "fields": 6,
+   "fields": 7,
    "fks": 0,
    "status": null
+  },
+  {
+   "name": "OrderIntake",
+   "fields": 19,
+   "fks": 0,
+   "status": "String"
   },
   {
    "name": "OnlineOrder",
@@ -4416,8 +4458,8 @@
   },
   {
    "name": "StockTransfer",
-   "fields": 22,
-   "fks": 3,
+   "fields": 24,
+   "fks": 4,
    "status": "String"
   },
   {

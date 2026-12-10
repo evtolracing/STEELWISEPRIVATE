@@ -1,6 +1,6 @@
 {
  "base": "http://localhost:3011",
- "at": "2026-12-09T10:21:57.911Z",
+ "at": "2026-12-10T09:10:03.603Z",
  "endpointsInInventory": 860,
  "endpointsSwept": 860,
  "sections": {
@@ -62,9 +62,11 @@
    "findings": []
   },
   "Platform safeguards: bounded lists, tracing, real figures, database rules": {
-   "pass": true,
-   "summary": "33 checks, 0 problems",
-   "findings": []
+   "pass": false,
+   "summary": "33 checks, 1 problems",
+   "findings": [
+    "E-003 every foreign key has an index: 2 without"
+   ]
   },
   "Error replies do not expose internals": {
    "pass": true,
@@ -122,5 +124,5 @@
    "findings": []
   }
  },
- "pass": true
+ "pass": false
 }

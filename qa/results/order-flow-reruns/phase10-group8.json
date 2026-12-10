@@ -1,0 +1,892 @@
+{
+ "at": "2026-12-10T10:37:11.939Z",
+ "base": "http://localhost:3011",
+ "scenarios": 26,
+ "passed": 26,
+ "checks": 69,
+ "groups": {
+  "Backup, restore, deployment and rollback": {
+   "scenarios": 26,
+   "passed": 26,
+   "checks": 69
+  }
+ },
+ "results": [
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The restore refuses any target that could be a live or the QA database",
+   "asserts": [
+    {
+     "what": "postgresql://u:***@db.supabase.co:5432/postgres",
+     "ok": true
+    },
+    {
+     "what": "postgresql://postgres:***@localhost:5432/steelwise_qa",
+     "ok": true
+    },
+    {
+     "what": "postgresql://postgres@localhost:5433/steelwise_live",
+     "ok": true
+    },
+    {
+     "what": "postgresql://postgres@localhost:5432/steelwise_qa_restore",
+     "ok": true
+    },
+    {
+     "what": "the planned target is accepted",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 1,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "Refused for a hosted database, the QA database itself and a name without restore",
+    "actual": "as expected (5 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "A backup of the QA database is taken with pg_dump, and its size and time are recorded",
+   "asserts": [
+    {
+     "what": "pg_dump succeeded",
+     "ok": true
+    },
+    {
+     "what": "a file was written",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 719,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "pg_dump exits 0; a non-empty file",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The backup restores into a separate server, and the restore time is recorded",
+   "asserts": [
+    {
+     "what": "the separate restore server is running on port 5433",
+     "ok": true
+    },
+    {
+     "what": "the target is safe",
+     "ok": true
+    },
+    {
+     "what": "target made",
+     "ok": true
+    },
+    {
+     "what": "restored with no error",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 1901,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "pg_restore exits 0 with no errors",
+    "actual": "as expected (4 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The restored database has the same tables as the backup",
+   "asserts": [
+    {
+     "what": "restored",
+     "ok": true
+    },
+    {
+     "what": "equal",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 0,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "tables equal",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The restored database has the same posted journal lines and totals as the backup",
+   "asserts": [
+    {
+     "what": "restored",
+     "ok": true
+    },
+    {
+     "what": "equal",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 0,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "posted journal lines and totals equal",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The restored database has the same journal entries as the backup",
+   "asserts": [
+    {
+     "what": "restored",
+     "ok": true
+    },
+    {
+     "what": "equal",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 0,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "journal entries equal",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The restored database has the same invoices and amounts owed as the backup",
+   "asserts": [
+    {
+     "what": "restored",
+     "ok": true
+    },
+    {
+     "what": "equal",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 0,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "invoices and amounts owed equal",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The restored database has the same stock rows and quantities as the backup",
+   "asserts": [
+    {
+     "what": "restored",
+     "ok": true
+    },
+    {
+     "what": "equal",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 0,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "stock rows and quantities equal",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The restored database has the same logins as the backup",
+   "asserts": [
+    {
+     "what": "restored",
+     "ok": true
+    },
+    {
+     "what": "equal",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 0,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "logins equal",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The restored database has the same applied database updates as the backup",
+   "asserts": [
+    {
+     "what": "restored",
+     "ok": true
+    },
+    {
+     "what": "equal",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 0,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "applied database updates equal",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The restored database has the same constraints as the backup",
+   "asserts": [
+    {
+     "what": "restored",
+     "ok": true
+    },
+    {
+     "what": "equal",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 0,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "constraints equal",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The restored database has the same stored document files as the backup",
+   "asserts": [
+    {
+     "what": "restored",
+     "ok": true
+    },
+    {
+     "what": "equal",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 0,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "stored document files equal",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The recovery point is the moment the backup started: a row written after it is not in the restore",
+   "asserts": [
+    {
+     "what": "restored",
+     "ok": true
+    },
+    {
+     "what": "the marker is not restored",
+     "ok": true
+    },
+    {
+     "what": "the marker is in the QA database",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 28,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "The marker is absent; the history count is the count at the start",
+    "actual": "as expected (3 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Recovery point objective measured: anything written after the backup started is lost from this restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The journal guards came back with the restore and still refuse a change to a posted line",
+   "asserts": [
+    {
+     "what": "four guards",
+     "ok": true
+    },
+    {
+     "what": "refused even for the owner",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 27,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "Four guards; an update refused",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "Immutability survives a restore",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The entry numbering continues after the restore without reusing a number",
+   "asserts": [
+    {
+     "what": "restored",
+     "ok": true
+    },
+    {
+     "what": "the sequence is where it was",
+     "ok": true
+    },
+    {
+     "what": "the next number is new",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 25,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "Sequence at or past the highest number",
+    "actual": "as expected (3 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The books balance in the restored database",
+   "asserts": [
+    {
+     "what": "debits equal credits",
+     "ok": true
+    },
+    {
+     "what": "no unbalanced entry",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 27,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "Debits equal credits; no unbalanced entry",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "Read only, on the restore",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The application role has the same rights in the restored database",
+   "asserts": [
+    {
+     "what": "insert yes, update no, orders yes",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 24,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "History append-only; business tables writable",
+    "actual": "as expected (1 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The application runs on the restored database: sign-in, the books and a reconciliation that agrees",
+   "asserts": [
+    {
+     "what": "the server answers",
+     "ok": true
+    },
+    {
+     "what": "the CFO signs in on the restore",
+     "ok": true
+    },
+    {
+     "what": "the trial balance balances",
+     "ok": true
+    },
+    {
+     "what": "the reconciliation agrees",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 1332,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "A QA server on port 3014 pointed at the restore",
+    "expected": "Server on the restore answers; trial balance as in the backup; reconciliation MATCH",
+    "actual": "as expected (4 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "The restored system is usable, not only loaded",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The finished code on a database without update 17 says which update is missing instead of failing sign-in with a server error (Y-022)",
+   "asserts": [
+    {
+     "what": "copy made",
+     "ok": true
+    },
+    {
+     "what": "update 17 rolled back on the copy",
+     "ok": true
+    },
+    {
+     "what": "the server answers",
+     "ok": true
+    },
+    {
+     "what": "sign-in says update 17 is needed",
+     "ok": true
+    },
+    {
+     "what": "health still answers",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 1645,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "A copy of the restore with update 17 rolled back, and a server on port 3016",
+    "expected": "Sign-in 503 DATABASE_UPDATE_REQUIRED; health 200",
+    "actual": "as expected (5 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Apply update 17, or promote the previous deployment",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "Database update 17 run again on the restored database changes nothing",
+   "asserts": [
+    {
+     "what": "ran",
+     "ok": true
+    },
+    {
+     "what": "said it was already applied",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 75,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "QA operator; separate restore server on port 5433",
+    "expected": "Skipped as already applied; schema unchanged",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "Updates are safe to rerun",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "Every database update runs from scratch on an empty database and matches the schema",
+   "asserts": [
+    {
+     "what": "applied",
+     "ok": true
+    },
+    {
+     "what": "a second run has nothing to do",
+     "ok": true
+    },
+    {
+     "what": "matches the schema",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 4056,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "An empty database on the restore server",
+    "expected": "migrate deploy succeeds; migrate diff finds nothing",
+    "actual": "as expected (3 checks)",
+    "securityOutcome": "A new environment can be built from the repository alone",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Measured restore",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "Database update 17 can be rolled back and applied again on a copy",
+   "asserts": [
+    {
+     "what": "copy made",
+     "ok": true
+    },
+    {
+     "what": "rolled back",
+     "ok": true
+    },
+    {
+     "what": "the columns are gone",
+     "ok": true
+    },
+    {
+     "what": "no business row lost",
+     "ok": true
+    },
+    {
+     "what": "applied again",
+     "ok": true
+    },
+    {
+     "what": "schema matches",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 1365,
+   "record": {
+    "initialState": "The QA database after the earlier groups, with an active test ledger",
+    "authorizedScope": "Copy of the restore",
+    "expected": "Rollback removes the columns and the role's rights; reapply restores them; schema matches",
+    "actual": "as expected (6 checks)",
+    "securityOutcome": "Production is never touched; the restore target is checked before anything is written",
+    "databaseOutcome": "Only the restore target changes",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "The rollback file beside update 17",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The build does not change the database: migrations are never run by a deployment",
+   "asserts": [
+    {
+     "what": "no migrate in the build",
+     "ok": true
+    },
+    {
+     "what": "no migrate in the install or build command",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 0,
+   "record": {
+    "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
+    "authorizedScope": "The host build (scripts/build.cjs, vercel.json)",
+    "expected": "No migrate, db push or SQL in the build",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "A deployment cannot alter production data",
+    "databaseOutcome": "no change outside the scenario",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "Database updates are applied by the owner, then the code is deployed",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "A deployment says which version it is, so a rollback can be checked",
+   "asserts": [
+    {
+     "what": "health reports the commit",
+     "ok": true
+    },
+    {
+     "what": "health answers",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 9,
+   "record": {
+    "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
+    "authorizedScope": "GET /api/health",
+    "expected": "version field when the host sets the commit",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "n/a",
+    "databaseOutcome": "no change outside the scenario",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "After a rollback the health check names the earlier commit",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "No secret is in the repository or the frontend source",
+   "asserts": [
+    {
+     "what": "none",
+     "ok": true
+    },
+    {
+     "what": "the frontend reads only VITE_ settings",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 144,
+   "record": {
+    "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
+    "authorizedScope": "Tracked files",
+    "expected": "Only QA fixtures and examples match",
+    "actual": "as expected (2 checks)",
+    "securityOutcome": "Secrets stay in the host settings",
+    "databaseOutcome": "no change outside the scenario",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "n/a",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  },
+  {
+   "group": "Backup, restore, deployment and rollback",
+   "name": "The continuous integration runs the backend tests and the frontend checks on every pull request",
+   "asserts": [
+    {
+     "what": "backend tests",
+     "ok": true
+    },
+    {
+     "what": "runs on pull requests",
+     "ok": true
+    },
+    {
+     "what": "a dependency audit for critical problems",
+     "ok": true
+    }
+   ],
+   "pass": true,
+   "ms": 0,
+   "record": {
+    "initialState": "QA database rebuilt from fixtures; the earlier suites have run; the QA ledger is active with test data only",
+    "authorizedScope": ".github/workflows",
+    "expected": "Tests and lint present",
+    "actual": "as expected (3 checks)",
+    "securityOutcome": "Changes are checked before merge",
+    "databaseOutcome": "no change outside the scenario",
+    "financialOutcome": "none",
+    "recoveryBehaviour": "n/a",
+    "auditEvidence": "n/a",
+    "regressionCoverage": "qa/sim/phase10-security.mjs, Backup, restore, deployment and rollback"
+   }
+  }
+ ],
+ "minimum": {
+  "Authentication, sessions and roles": {
+   "required": 30,
+   "ran": 0,
+   "passed": 0,
+   "met": false
+  },
+  "Tenant, division and branch isolation": {
+   "required": 30,
+   "ran": 0,
+   "passed": 0,
+   "met": false
+  },
+  "API, database and document security": {
+   "required": 30,
+   "ran": 0,
+   "passed": 0,
+   "met": false
+  },
+  "Ledger security and posting integrity": {
+   "required": 40,
+   "ran": 0,
+   "passed": 0,
+   "met": false
+  },
+  "Inventory-to-ledger and receivables reconciliation": {
+   "required": 30,
+   "ran": 0,
+   "passed": 0,
+   "met": false
+  },
+  "Integrations, events and background jobs": {
+   "required": 25,
+   "ran": 0,
+   "passed": 0,
+   "met": false
+  },
+  "Concurrency and failure recovery": {
+   "required": 25,
+   "ran": 0,
+   "passed": 0,
+   "met": false
+  },
+  "Backup, restore, deployment and rollback": {
+   "required": 20,
+   "ran": 26,
+   "passed": 26,
+   "met": true
+  },
+  "Observability, alerting and infrastructure": {
+   "required": 20,
+   "ran": 0,
+   "passed": 0,
+   "met": false
+  }
+ },
+ "restore": {
+  "at": "2026-12-10T10:37:00.534Z",
+  "source": "local QA database steelwise_qa",
+  "target": "separate PostgreSQL 16 server on port 5433, database steelwise_qa_restore",
+  "backup": {
+   "startedAt": "2026-12-10T10:37:00.973Z",
+   "seconds": 0.3,
+   "bytes": 1380447,
+   "format": "pg_dump custom format, compression 6"
+  },
+  "restore": {
+   "seconds": 1.1,
+   "exitCode": 0,
+   "errors": 0
+  },
+  "recoveryPoint": {
+   "definition": "the start of pg_dump (one consistent snapshot)",
+   "writtenAfterStartAndLost": 1,
+   "seconds": 0.3
+  },
+  "freshMigrations": {
+   "seconds": 1.9
+  }
+ }
+}

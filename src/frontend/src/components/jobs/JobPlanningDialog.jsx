@@ -65,6 +65,10 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
   const [operations, setOperations] = useState([])
   const [division, setDivision] = useState('METALS')
   const [locationId, setLocationId] = useState('')
+  // Where the finished job leaves on its shipment: '' = where its last step is done (owner, 2026-12-10).
+  const [shipFromLocationId, setShipFromLocationId] = useState('')
+  // The machines of other locations, for steps done there: { [locationId]: [machines] }.
+  const [otherMachines, setOtherMachines] = useState({})
   const [dueDate, setDueDate] = useState('')
   const [materialCode, setMaterialCode] = useState('')
   const [commodity, setCommodity] = useState('METALS')
@@ -97,6 +101,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
       setOperations([])
       setError(null)
       setLocationId('')
+      setShipFromLocationId('')
       setThickness(''); setWidthIn(''); setLengthIn(''); setGrade(''); setOnFile(null)
       // The material fills itself in from the order line or the stock the work order cuts; nobody retypes it.
       let current = true
@@ -143,6 +148,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
         if (dj) {
           if (dj.division) setDivision(dj.division)
           if (dj.locationId) setLocationId(dj.locationId)
+          setShipFromLocationId(dj.shipFromLocationId || '')
           if (dj.dueDate) setDueDate(dj.dueDate.split('T')[0])
           if (dj.materialCode && dj.materialCode !== 'N/A') setMaterialCode(dj.materialCode)
           if (dj.commodity) setCommodity(dj.commodity)
@@ -157,6 +163,8 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
           id: Date.now() + op.sequence,
           workCenterType: op.requiredWorkCenterType || '',
           workCenterId: op.assignedWorkCenterId || '',
+          // A step done somewhere other than the job's first location keeps its own location.
+          locationId: op.locationId && op.locationId !== dj?.locationId ? op.locationId : '',
           name: op.name || '',
           skillLevel: op.requiredSkillLevel || 'STANDARD',
           details: { qty: op.details?.qty ?? '', lengthIn: op.details?.lengthIn ?? '', widthIn: op.details?.widthIn ?? '', tolerance: op.details?.tolerance || '', notes: op.details?.notes || '' },
@@ -205,13 +213,31 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
     return () => { current = false }
   }, [locationId, open])
 
-  // The machines of a type at the branch the job is planned at. A machine at another branch is not offered.
-  const getWorkCentersForType = (wcType) => {
-    return workCenters.filter((wc) => {
+  // The machines of each other location a step is done at, loaded once per location.
+  const stepLocations = [...new Set(operations.map((op) => op.locationId).filter((id) => id && id !== locationId))]
+  useEffect(() => {
+    if (!open) return undefined
+    let current = true
+    for (const id of stepLocations) {
+      if (otherMachines[id]) continue
+      getWorkCenters(id)
+        .then((wcs) => { if (current) setOtherMachines((was) => ({ ...was, [id]: wcs || [] })) })
+        .catch(() => { if (current) setOtherMachines((was) => ({ ...was, [id]: [] })) })
+    }
+    return () => { current = false }
+  }, [open, stepLocations.join('|')]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The machines of a type at the location a step is done at (the job's location unless the step names its own).
+  // A machine at another location is not offered.
+  const getWorkCentersForType = (wcType, at = '') => {
+    const where = at || locationId
+    const pool = at && at !== locationId ? (otherMachines[at] || []) : workCenters
+    return pool.filter((wc) => {
       const matchesType = !wcType || wc.workCenterType === wcType
-      return matchesType && wc.isOnline !== false && (!locationId || !wc.locationId || wc.locationId === locationId)
+      return matchesType && wc.isOnline !== false && (!where || !wc.locationId || wc.locationId === where)
     })
   }
+  const locationName = (id) => { const l = locations.find((x) => x.id === id); return l ? (l.name || l.code || l.id) : '' }
 
   // The questions a step asks depend on its kind of work: a saw asks a cut length, a slitter a slit width.
   const labelsFor = (typeId, name = '') => {
@@ -252,13 +278,15 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
             updated.name = type.label
           }
           // Auto-select work center if only one matches
-          const matching = getWorkCentersForType(value)
+          const matching = getWorkCentersForType(value, op.locationId)
           if (matching.length === 1) {
             updated.workCenterId = matching[0].id
           } else {
             updated.workCenterId = ''
           }
         }
+        // A step moved to another location loses a machine picked at the old one.
+        if (field === 'locationId') updated.workCenterId = ''
         return updated
       })
     )
@@ -298,6 +326,8 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
         operations: operations.map((op) => ({
           workCenterType: op.workCenterType,
           workCenterId: op.workCenterId || undefined,
+          // The location the step is done at; none: the job's location.
+          locationId: op.locationId || undefined,
           name: op.name || `${op.workCenterType} Operation`,
           skillLevel: op.skillLevel || 'STANDARD',
           details: detailsToSend(op.details, labelsFor(op.workCenterType, op.name)),
@@ -313,6 +343,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
         widthIn: widthIn ? parseFloat(widthIn) : undefined,
         lengthIn: lengthIn ? parseFloat(lengthIn) : undefined,
         locationId,
+        shipFromLocationId: shipFromLocationId || undefined,
         // Spec overrides
         ...jobSpecs,
       }
@@ -402,6 +433,14 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
   // Each template with this company's own work center types; one that needs a kind of work the
   // company has no type for is not offered (it used to be offered and then refused on save).
   const templates = ROUTING_TEMPLATES.map((tpl) => usableTemplate(tpl, workCenterTypes, (typeId) => workCenters.some((wc) => wc.workCenterType === typeId && (!locationId || wc.locationId === locationId))))
+
+  // The locations the plan visits, in order, when it crosses locations: "Route: Phoenix → Tucson · ships from Phoenix".
+  const route = []
+  for (const op of operations) { const at = op.locationId || locationId; if (at && route[route.length - 1] !== at) route.push(at) }
+  const shipsFrom = shipFromLocationId || route[route.length - 1]
+  const routeSummary = route.length > 1 || (shipsFrom && shipsFrom !== route[route.length - 1])
+    ? `Route: ${route.map(locationName).join(' → ')}${shipsFrom ? ` · ships from ${locationName(shipsFrom)}` : ''}`
+    : ''
 
   if (!job) return null
 
@@ -537,6 +576,20 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
               <MenuItem value="" disabled>No locations available</MenuItem>
             )}
           </SearchableTextField>
+          <SearchableTextField
+            label="Ships from"
+            value={shipFromLocationId}
+            onChange={(e) => setShipFromLocationId(e.target.value)}
+            size="small"
+            sx={{ minWidth: 170 }}
+            helperText={shipFromLocationId ? 'The finished job is transferred here' : ''}
+            SelectProps={{ SelectDisplayProps: { 'data-testid': 'plan-ship-from' } }}
+          >
+            <MenuItem value=""><em>Where its last step is done</em></MenuItem>
+            {locations.map((loc) => (
+              <MenuItem key={loc.id} value={loc.id}>{loc.name || loc.code || loc.id}</MenuItem>
+            ))}
+          </SearchableTextField>
           <TextField
             label="Due Date"
             type="date"
@@ -566,6 +619,9 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
               Routing Operations
             </Typography>
             <Chip label={`${operations.length} steps`} size="small" color="primary" variant="outlined" />
+            {routeSummary && (
+              <Typography variant="caption" color="text.secondary" data-testid="plan-route">{routeSummary}</Typography>
+            )}
           </Box>
           <Button
             startIcon={<AddIcon />}
@@ -672,12 +728,12 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
                         size="small"
                         sx={{ minWidth: 180 }}
                         disabled={!op.workCenterType}
-                        helperText={op.workCenterType && getWorkCentersForType(op.workCenterType).length === 0 ? 'No machine of this type at this location' : ''}
+                        helperText={op.workCenterType && getWorkCentersForType(op.workCenterType, op.locationId).length === 0 ? 'No machine of this type at this location' : ''}
                       >
                         <MenuItem value="">
                           <em>Auto-assign</em>
                         </MenuItem>
-                        {getWorkCentersForType(op.workCenterType).map((wc) => (
+                        {getWorkCentersForType(op.workCenterType, op.locationId).map((wc) => (
                           <MenuItem key={wc.id} value={wc.id}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                               <MachineIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
@@ -689,6 +745,20 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
                               )}
                             </Box>
                           </MenuItem>
+                        ))}
+                      </SearchableTextField>
+                      <SearchableTextField
+                        label="Done at"
+                        value={op.locationId || ''}
+                        onChange={(e) => updateOperation(op.id, 'locationId', e.target.value)}
+                        size="small"
+                        sx={{ minWidth: 150 }}
+                        helperText={op.locationId && op.locationId !== locationId ? 'The job is transferred there' : ''}
+                        SelectProps={{ SelectDisplayProps: { 'data-testid': `plan-step-location-${idx + 1}` } }}
+                      >
+                        <MenuItem value=""><em>{locationName(locationId) || 'Job location'}</em></MenuItem>
+                        {locations.filter((l) => l.id !== locationId).map((loc) => (
+                          <MenuItem key={loc.id} value={loc.id}>{loc.name || loc.code || loc.id}</MenuItem>
                         ))}
                       </SearchableTextField>
                       <TextField

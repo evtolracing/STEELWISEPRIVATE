@@ -1,6 +1,6 @@
 # System inventory
 
-Generated 2026-12-09 by `qa/tools/excellence-docs.mjs` at commit baea2ca. Do not edit by hand: change the source and rerun.
+Generated 2026-12-10 by `qa/tools/excellence-docs.mjs` at commit 4db771a. Do not edit by hand: change the source and rerun.
 
 Every figure here is counted from the code or measured in a test run. The module map itself (which files make a module, and its classification) is written by hand in `qa/tools/excellence-modules.mjs`.
 
@@ -9,15 +9,15 @@ Every figure here is counted from the code or measured in a test run. The module
 | Item | Count |
 |---|---:|
 | Modules | 51 |
-| Server route files | 87 |
-| API routes (each address counted; two route files are mounted twice) | 884 |
-| API routes that change data | 488 |
-| Database tables in the schema | 198 |
+| Server route files | 88 |
+| API routes (each address counted; two route files are mounted twice) | 893 |
+| API routes that change data | 494 |
+| Database tables in the schema | 199 |
 | Enumerations | 96 |
-| Migrations | 72 |
+| Migrations | 74 |
 | Screens (routes in the browser) | 140 |
-| Frontend source files | 366 (83,360 lines) |
-| Server route code | 30,733 lines |
+| Frontend source files | 367 (83,772 lines) |
+| Server route code | 31,062 lines |
 | Background jobs, queues, schedules, event bus | 0 |
 | Email or text providers | 0 |
 | Outside services called | 4 (three AI providers, one voice provider) plus partner webhooks |
@@ -151,7 +151,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Screens:** 10 (10 real): /intake, /place-order, /orders/invoices, /orders/closeout, /orders/returns, /orders, /orders/intake, /orders/online-inbox, /orders/credit-holds, /orders/:id
 - **Server:** `src/backend/src/routes/intakeOrders.js`, `src/backend/src/routes/intakePricing.js`, `src/backend/src/routes/intakeProcessing.js`; served at /api/orders/intake, /api/pricing, /api/processing
 - **Routes:** 17, of which 7 change data. Returned a success in a test this session: 16 of 17; of the changing routes, 7 of 7
-- **Tables:** Organization, Order, Location, Quote, Job, OrderLine, Product, PriceLevel, CustomerPricingTier, AuditLog, ProcessingOperation, ProcessingTemplate
+- **Tables:** Organization, Order, Location, Quote, Job, OrderLine, AuditLog, Product, PriceLevel, CustomerPricingTier, ProcessingOperation, ProcessingTemplate
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Customers, products, pricing, tax, credit
 - **Feeds:** Sales orders, jobs
@@ -238,7 +238,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Catalogue, cart, checkout at the system price, my orders
 - **Screens:** 8 (8 real): /shop, /shop/search, /shop/remnants, /shop/products/:id, /shop/cart, /shop/checkout, /shop/orders, /shop/orders/:id
 - **Server:** `src/backend/src/routes/ecom.js`, `src/backend/src/routes/onlineOrders.js`; served at /api/orders/online, /api/ecom, /api/admin/catalog
-- **Routes:** 24, of which 14 change data. Returned a success in a test this session: 23 of 24; of the changing routes, 14 of 14
+- **Routes:** 25, of which 15 change data. Returned a success in a test this session: 23 of 25; of the changing routes, 14 of 15
 - **Tables:** OnlineOrder, Job, Order, Organization, Location, Product, Inventory, AuditLog
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Products, pricing, tax, customers
@@ -329,8 +329,8 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Versioned routings (called BOM recipes in the code: steps, not materials) and processing recipes
 - **Screens:** 3 (3 real): /bom//, /bom//new, /bom//:recipeId
 - **Server:** `src/backend/src/routes/processingRecipes.js`, `src/backend/src/routes/bomV1.js`; served at /api/processing-recipes, /api/v1/bom
-- **Routes:** 20, of which 13 change data. Returned a success in a test this session: 19 of 20; of the changing routes, 13 of 13
-- **Tables:** ProcessingRecipe, RecipeRoutingTemplate, AppSetting, AuditLog, ProcessingOperation, BomRecipe
+- **Routes:** 24, of which 16 change data. Returned a success in a test this session: 19 of 24; of the changing routes, 13 of 16
+- **Tables:** ProcessingRecipe, RecipeRoutingTemplate, AppSetting, AuditLog, ProcessingOperation, WorkCenterType, Location, ProcessingTemplate, WorkCenter, BomRecipe
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Products, work centers
 - **Feeds:** Jobs, planning
@@ -360,7 +360,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Coils, plates, bars and shelf goods by heat and location; holds; corrections; reservation fit rules
 - **Screens:** 4 (3 real, 1 static): /inventory, /units, /units/:id, /inventory/*
 - **Server:** `src/backend/src/routes/coils.js`, `src/backend/src/routes/inventory.js`; served at /api/coils, /api/inventory
-- **Routes:** 25, of which 13 change data. Returned a success in a test this session: 23 of 25; of the changing routes, 12 of 13
+- **Routes:** 26, of which 14 change data. Returned a success in a test this session: 23 of 26; of the changing routes, 12 of 14
 - **Tables:** Coil, MaterialMovement, QCHold, OrderLineAllocation, Heat, Grade, Organization, Location, Product, User, Inventory, AuditLog, StockTransfer
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Products, heats, receiving
@@ -375,7 +375,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** A receipt or an upload makes real stock with heat and location; a receipt against a purchase order line is checked against it
 - **Screens:** 1 (1 real): /receiving
 - **Server:** `src/backend/src/routes/inventory.js`; served at /api/inventory
-- **Routes:** 17, of which 9 change data. Returned a success in a test this session: 17 of 17; of the changing routes, 9 of 9
+- **Routes:** 18, of which 10 change data. Returned a success in a test this session: 17 of 18; of the changing routes, 9 of 10
 - **Tables:** Inventory, Coil, Location, MaterialMovement, StockTransfer
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Products, heats, purchase orders
@@ -405,7 +405,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Purpose:** Send, in transit, receive, short or damaged held, settle, call back
 - **Screens:** 1 (1 real): /transfers
 - **Server:** `src/backend/src/routes/inventory.js`; served at /api/inventory
-- **Routes:** 17, of which 9 change data. Returned a success in a test this session: 17 of 17; of the changing routes, 9 of 9
+- **Routes:** 18, of which 10 change data. Returned a success in a test this session: 17 of 18; of the changing routes, 9 of 10
 - **Tables:** Inventory, Coil, Location, MaterialMovement, StockTransfer
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Stock, branches
@@ -453,7 +453,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Screens:** 5 (5 real): /production/shipping, /order-board, /schedule/master, /schedule, /jobs/:id
 - **Server:** `src/backend/src/routes/jobs.js`, `src/backend/src/lib/jobGates.js`, `src/backend/src/lib/costing.js`; served at /api/jobs, /api/v1/jobs
 - **Routes:** 48, of which 26 change data. Returned a success in a test this session: 35 of 48; of the changing routes, 20 of 26
-- **Tables:** Job, JobBoardPosition, WorkCenter, DispatchOperation, OrderLine, Order, WorkOrder, DispatchJob, WorkCenterType, DispatchTimeLog, AuditLog, User
+- **Tables:** Job, JobBoardPosition, WorkCenter, DispatchOperation, OrderLine, Order, WorkOrder, DispatchJob, WorkCenterType, DispatchTimeLog, AuditLog, Location, User
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Sales orders, routings
 - **Feeds:** Shipping (unfinished jobs hold their lines), quality
@@ -856,7 +856,7 @@ Finding B-014.
 
 | File | Lines | Pieces of state (useState) |
 |---|---:|---:|
-| src/frontend/src/help/manualContent.js | 3560 | 0 |
+| src/frontend/src/help/manualContent.js | 3559 | 0 |
 | src/frontend/src/router/AppRouter.jsx | 1535 | 0 |
 | src/frontend/src/pages/Admin/StaffManagementPage.jsx | 1333 | 35 |
 | src/frontend/src/pages/OpsCockpit/OpsCockpitPage.jsx | 1069 | 14 |
@@ -865,18 +865,18 @@ Finding B-014.
 | src/frontend/src/components/layout/HeaderAIAssistant.jsx | 953 | 12 |
 | src/frontend/src/pages/Maintenance/WorkOrderCenter.jsx | 929 | 12 |
 | src/frontend/src/dashboard/widgets/index.jsx | 920 | 3 |
+| src/frontend/src/components/jobs/JobPlanningDialog.jsx | 873 | 21 |
 | src/frontend/src/components/inventory/InventoryUpload.jsx | 865 | 7 |
 | src/frontend/src/pages/QC/QCInspectionPage.jsx | 833 | 16 |
-| src/frontend/src/components/jobs/JobPlanningDialog.jsx | 803 | 19 |
 | src/frontend/src/pages/Customers/CustomerPreferencesPage.jsx | 802 | 11 |
 | src/frontend/src/apps/shopfloor/WorkCenterSelectPage.jsx | 762 | 15 |
-| src/frontend/src/pages/Admin/RecipeEditorPage.jsx | 734 | 19 |
+| src/frontend/src/pages/Admin/RecipeEditorPage.jsx | 739 | 19 |
 | src/frontend/src/apps/shopfloor/WorkCenterQueuePage.jsx | 724 | 10 |
 | src/frontend/src/pages/Executive/CompressionMetricsDashboard.jsx | 699 | 13 |
 | src/frontend/src/components/layout/PrintQueueDrawer.jsx | 690 | 12 |
 | src/frontend/src/components/MapComponent.jsx | 679 | 4 |
-| src/frontend/src/pages/Maintenance/AssetRegistry.jsx | 654 | 19 |
-| src/backend/src/routes/jobs.js | 1386 | |
+| src/frontend/src/pages/Orders/CSRIntakePage.jsx | 660 | 30 |
+| src/backend/src/routes/jobs.js | 1415 | |
 | src/backend/src/routes/safety.js | 1222 | |
 | src/backend/src/routes/productionQuality.js | 1190 | |
 | src/backend/src/routes/stopWork.js | 991 | |
@@ -884,10 +884,10 @@ Finding B-014.
 | src/backend/src/routes/dispatchRoutes.js | 890 | |
 | src/backend/src/routes/opsCockpit.js | 825 | |
 | src/backend/src/routes/staff.js | 787 | |
-| src/backend/src/routes/intakeOrders.js | 761 | |
+| src/backend/src/routes/intakeOrders.js | 784 | |
 | src/backend/src/routes/bomV1.js | 734 | |
-| src/backend/src/routes/operationsRoutes.js | 711 | |
-| src/backend/src/routes/shipments.js | 671 | |
+| src/backend/src/routes/operationsRoutes.js | 724 | |
+| src/backend/src/routes/shipments.js | 695 | |
 
 ## Other counts from the frontend
 
@@ -896,13 +896,13 @@ Finding B-014.
 | Files over 600 lines | 24 |
 | Files over 1,000 lines | 5 |
 | TypeScript files | 0 |
-| Icon-only buttons | 220 |
-| aria-label attributes | 283 |
+| Icon-only buttons | 222 |
+| aria-label attributes | 287 |
 | Browser alert or confirm calls | 0 in 0 files |
-| Timers started (setInterval, setTimeout) | 52 |
-| Timers cleared | 42 |
+| Timers started (setInterval, setTimeout) | 53 |
+| Timers cleared | 43 |
 | console.log calls | 3 |
-| Dialogs | 171 |
+| Dialogs | 173 |
 | Frontend unit test files | 0 |
 
 ## Not yet placed in a module
@@ -912,6 +912,7 @@ Finding B-014.
 - route file src/backend/src/routes/customerQuality.js
 - route file src/backend/src/routes/freight.js
 - route file src/backend/src/routes/maintenance.js
+- route file src/backend/src/routes/orderQueue.js
 - route file src/backend/src/routes/productionQuality.js
 - route file src/backend/src/routes/safety.js
 - route file src/backend/src/routes/supplierQuality.js

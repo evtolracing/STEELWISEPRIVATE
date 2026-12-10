@@ -18,6 +18,8 @@ P="psql -h $HOST -U $USER_ -v ON_ERROR_STOP=1 -q -At -d $DB"
 for f in rename-seed-names cleanup machines-cnc core-business safety people-assets exec-cq supplier-quality production-quality freight-sim ledger-credit-memos; do
   $P -f "$PACK/$f.sql" >/dev/null 2>&1 || { echo "FAILED loading $f.sql"; $P -f "$PACK/$f.sql" 2>&1 | grep -m3 ERROR; exit 1; }
 done
+# Steps done on the live site through its screens since (qa/tools/live-site-steps.mjs).
+(export DATABASE_URL="postgresql://$USER_:$PGPASSWORD@$HOST:5432/$DB" DIRECT_URL="postgresql://$USER_:$PGPASSWORD@$HOST:5432/$DB"; cd "$root/src/backend" && node "$root/qa/tools/live-site-steps.mjs") || { echo "FAILED: live-site steps"; exit 1; }
 bad=$($P -f "$PACK/check-core-business.sql" 2>&1 | grep -vc '|yes$' || true)
 echo "live copy $DB built; check lines not saying yes: $bad"
 $P -c "SELECT 'orders: ' || count(*) FROM \"Order\"" -c "SELECT 'jobs: ' || count(*) FROM \"Job\"" -c "SELECT 'online orders: ' || count(*) FROM \"OnlineOrder\""

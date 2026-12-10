@@ -9,7 +9,8 @@ import prisma from '../lib/db.js';
 import { AIProviderService } from '../services/ai/AIProviderService.js';
 import { JOB_NUMBER_PATTERN } from '../lib/jobNumbers.js';
 import { rebalance } from '../lib/queueMoves.js';
-import { expediteJobTx, expediteAtRiskJobs, dispatchPriorityFor, promiseRisk, EXPEDITE_SUGGESTED_FOR } from '../lib/jobPriority.js';
+import { expediteJobTx, expediteAtRiskJobs, dispatchPriorityFor, promiseRisk, atRiskPriority, EXPEDITE_SUGGESTED_FOR } from '../lib/jobPriority.js';
+import { autoExpediteAtRisk } from '../lib/masterScheduleRun.js';
 import { jobCustomerName } from '../lib/jobCustomer.js';
 
 const router = Router();
@@ -43,6 +44,9 @@ router.get('/', async (req, res) => {
     const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const endOfDay = new Date(startOfDay);
     endOfDay.setDate(endOfDay.getDate() + 1);
+
+    // With the autopilot's expedite switch on Auto, at-risk jobs are raised before the page is read, so it shows them raised.
+    await autoExpediteAtRisk({ now });
 
     // ── Parallel queries ──────────────────────────────────────────
     // Only the rows the page lists are loaded: open jobs and today's activity.
@@ -153,6 +157,7 @@ router.get('/', async (req, res) => {
     const hotJobs = [];
     const atRiskJobs = [];
     let safeCount = 0;
+    const belowTarget = new Set();
 
     activeJobs.forEach(job => {
       const hrsLeft = hoursFromNow(job.scheduledEnd || job.dueDate);
@@ -164,6 +169,8 @@ router.get('/', async (req, res) => {
         status: job.status,
         risk: getRiskReason(job, hrsLeft),
       };
+      // Whether expediting would still raise it (lib/jobPriority.js atRiskPriority).
+      if ((Number(job.priority) || 3) < (atRiskPriority(promiseRisk(job, now)) || 0)) belowTarget.add(job.jobNumber);
 
       // The same rule decides what "Expedite all at-risk jobs" changes (lib/jobPriority.js promiseRisk).
       const risk = promiseRisk(job, now);
@@ -346,7 +353,8 @@ router.get('/', async (req, res) => {
     // Only work still in production can be worked sooner: a job waiting for inspection, being packed or on hold is
     // not on the Shop Floor, so expediting it changes nothing there (owner, 2026-12-08: JS-00221 was expedited from
     // here while it sat in Waiting QC, and never showed on the Shop Floor).
-    const toExpedite = [...hotJobs, ...atRiskJobs].filter((j) => EXPEDITE_SUGGESTED_FOR.includes(j.status));
+    // A job already raised far enough (by the autopilot, or by hand) is not offered again.
+    const toExpedite = [...hotJobs, ...atRiskJobs].filter((j) => EXPEDITE_SUGGESTED_FOR.includes(j.status) && belowTarget.has(j.id));
     if (toExpedite.length > 0) {
       const hotCount = toExpedite.filter((j) => hotJobs.includes(j)).length;
       const shown = toExpedite.slice(0, 12).map((j) => j.id).join(', ');
@@ -581,7 +589,7 @@ router.post('/recommendations/accept', async (req, res) => {
       }
     } else if (/^Expedite all\b/.test(recommendation.title || '')) {
       // Every at-risk job still in production, as the database has them now (not the list the page was showing).
-      results.push(...await expediteAtRiskJobs(prisma));
+      results.push(...await expediteAtRiskJobs(prisma, new Date(), { userId: req.user?.id || null }));
     } else if (recommendation.title?.includes('Expedite')) {
       // Expedite: bump priority of the specific job
       const jobMatch = recommendation.title.match(JOB_NUMBER_PATTERN);

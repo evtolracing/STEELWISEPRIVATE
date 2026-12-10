@@ -84,23 +84,32 @@ export async function expediteJobTx(tx, jobId, { atLeast } = {}) {
 /**
  * Expedite every at-risk job still in production (owner, 2026-12-10: "WE NEED TO MAKE SURE ALL AT RISK JOBS ARE
  * EXPEDIDTED"). The list is read from the database now, not taken from the page. Overdue jobs and jobs due within
- * 3 hours become HOT, jobs due within 8 hours at least RUSH; no priority is lowered. Each job is its own transaction.
+ * 3 hours become HOT, jobs due within 8 hours at least RUSH; no priority is lowered. A job already there is left alone,
+ * so running it again changes nothing. Each job is its own transaction, and each change is in the audit log
+ * (JOB_EXPEDITED, with who: a person's id, or none and by 'autopilot').
+ * Returns the jobs it raised: [{ action: 'expedited', jobNumber, newPriority, status }].
  */
-export async function expediteAtRiskJobs(prisma, now = new Date()) {
+export async function expediteAtRiskJobs(prisma, now = new Date(), { by = 'person', userId = null } = {}) {
   const cutoff = new Date(new Date(now).getTime() + AT_RISK_WITHIN_HOURS * 3600000);
   const jobs = await prisma.job.findMany({
-    where: {
-      status: { in: EXPEDITE_SUGGESTED_FOR },
-      scheduledEnd: { lte: cutoff },
-    },
-    select: { id: true, scheduledEnd: true },
+    where: { status: { in: EXPEDITE_SUGGESTED_FOR }, scheduledEnd: { lte: cutoff }, priority: { lt: HOT } },
+    select: { id: true, scheduledEnd: true, priority: true, dispatchJob: { select: { locationId: true } } },
     orderBy: [{ scheduledEnd: 'asc' }, { id: 'asc' }],
   });
   const results = [];
   for (const job of jobs) {
     const atLeast = atRiskPriority(promiseRisk(job, now));
-    if (!atLeast) continue;
-    results.push(await prisma.$transaction((tx) => expediteJobTx(tx, job.id, { atLeast })));
+    if (!atLeast || (Number(job.priority) || 3) >= atLeast) continue;
+    const r = await prisma.$transaction((tx) => expediteJobTx(tx, job.id, { atLeast }));
+    if (r.action !== 'expedited' || r.alreadyAt || r.alreadyHot) continue;
+    results.push(r);
+    await prisma.auditLog.create({
+      data: {
+        category: 'WORKFLOW', eventType: 'JOB_EXPEDITED', severity: 'INFO', action: 'UPDATE', userId,
+        resourceType: 'Job', resourceId: job.id,
+        details: { jobNumber: r.jobNumber, priority: r.newPriority, from: Number(job.priority) || 3, status: r.status, by, reason: 'at risk of missing its end time', ...(job.dispatchJob?.locationId ? { locationId: job.dispatchJob.locationId } : {}) },
+      },
+    }).catch((e) => console.error(JSON.stringify({ level: 'error', msg: 'expedite_audit_failed', kind: e?.name || 'Error' })));
   }
   return results;
 }

@@ -32,10 +32,13 @@ import { SCHEDULABLE_JOB_STATUSES } from './dispatchPlan.js';
 import { placeWaitingSteps } from './dispatchRun.js';
 import { planLocation, planChanges } from './masterSchedule.js';
 import { estimateStep } from './stepEstimate.js';
+import { expediteAtRiskJobs } from './jobPriority.js';
 
 export const AUTOPILOT_KEY = 'autopilot.modes';
-export const AUTOPILOT_DEFAULTS = { placeWork: 'AUTO', schedule: 'AUTO' };
-export const AUTOPILOT_CHOICES = { placeWork: ['AUTO', 'MANUAL'], schedule: ['AUTO', 'MANUAL'] };
+// expedite (owner, 2026-12-10: "yes do that run them", on making "Expedite all at-risk jobs" run by itself): every job
+// still in production that is overdue or due within 8 hours is raised without anyone accepting a suggestion.
+export const AUTOPILOT_DEFAULTS = { placeWork: 'AUTO', schedule: 'AUTO', expedite: 'AUTO' };
+export const AUTOPILOT_CHOICES = { placeWork: ['AUTO', 'MANUAL'], schedule: ['AUTO', 'MANUAL'], expedite: ['AUTO', 'MANUAL'] };
 /** A plan older than this is redone when a machine's list or the Master Schedule is read. */
 export const FRESH_MS = Number(process.env.MASTER_SCHEDULE_FRESH_MS) > 0 ? Number(process.env.MASTER_SCHEDULE_FRESH_MS) : 30_000;
 /** The longest a plan run waits for a row or lock that someone else holds before it gives way (milliseconds). */
@@ -225,10 +228,36 @@ export async function changedSince(locationId, since, db = prisma) {
   return Boolean(op || dj || job);
 }
 
+let expediting = null;
+let lastExpedite = 0;
+/**
+ * With the expedite switch on Auto, raises every at-risk job still in production (lib/jobPriority.js
+ * expediteAtRiskJobs). At most once per FRESH_MS in this server copy unless force is set, one run at a time.
+ * Never throws. Returns the jobs raised, or null when it did not run.
+ */
+export async function autoExpediteAtRisk({ db = prisma, now = new Date(), force = false } = {}) {
+  try {
+    if (expediting) return await expediting;
+    if (!force && Date.now() - lastExpedite < FRESH_MS) return null;
+    const modes = await autopilotModes(db);
+    if (modes.expedite !== 'AUTO') return null;
+    lastExpedite = Date.now();
+    expediting = expediteAtRiskJobs(db, now, { by: 'autopilot' });
+    return await expediting;
+  } catch (e) {
+    console.error(JSON.stringify({ level: 'error', msg: 'auto_expedite_failed', kind: e?.name || 'Error', detail: String(e?.message || '').slice(0, 200) }));
+    return null;
+  } finally {
+    expediting = null;
+  }
+}
+
 /** Redoes the plan when it is older than FRESH_MS, or when something was saved since and the schedule is on Auto. Never throws: a list still shows. */
 export async function ensureFresh(locationId, { db = prisma, now = new Date() } = {}) {
   try {
     if (!locationId) return null;
+    // At-risk jobs are raised first, so the plan made next already puts them ahead.
+    await autoExpediteAtRisk({ db, now });
     const modes = await autopilotModes(db);
     if (modes.schedule !== 'AUTO' && modes.placeWork !== 'AUTO') return null;
     // A run of this location already going in this server copy is waited for, then looked at again.

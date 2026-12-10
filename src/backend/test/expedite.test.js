@@ -9,6 +9,7 @@ import { expediteJobTx, expeditedPriority, dispatchPriorityFor, HOT, RUSH, promi
 import { PRIORITY_ORDER } from '../src/lib/dispatchPlan.js';
 import { CHANGES, readProposal } from '../src/services/ai/assistantActions.js';
 import { runTool } from '../src/services/ai/assistantTools.js';
+import { autoExpediteAtRisk } from '../src/lib/masterScheduleRun.js';
 
 const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 
@@ -134,7 +135,7 @@ test('the assistant does not propose expediting a hot or finished job', async ()
 test('the Ops Cockpit suggests expediting only jobs still in production (owner, 2026-12-08)', () => {
   assert.deepEqual(EXPEDITE_SUGGESTED_FOR, ['ORDERED', 'SCHEDULED', 'IN_PROCESS']);
   const cockpit = src('routes/opsCockpit.js');
-  assert.match(cockpit, /\[\.\.\.hotJobs, \.\.\.atRiskJobs\]\.filter\(\(j\) => EXPEDITE_SUGGESTED_FOR\.includes\(j\.status\)\)/);
+  assert.match(cockpit, /\[\.\.\.hotJobs, \.\.\.atRiskJobs\]\.filter\(\(j\) => EXPEDITE_SUGGESTED_FOR\.includes\(j\.status\) && belowTarget\.has\(j\.id\)\)/);
 });
 
 // Owner, 2026-12-10: "WE NEED TO MAKE SURE ALL AT RISK JOBS ARE EXPEDIDTED". The cockpit offered two hot jobs, one at a time.
@@ -142,7 +143,7 @@ test('the Ops Cockpit offers every at-risk job, not the first two', () => {
   const cockpit = src('routes/opsCockpit.js');
   assert.doesNotMatch(cockpit, /\.slice\(0, 2\)\.forEach/, 'no cut to two');
   assert.match(cockpit, /title: `Expedite all \$\{toExpedite\.length\}/);
-  assert.match(cockpit, /\/\^Expedite all\\b\/\.test\(recommendation\.title[^)]*\)\) \{\s*\/\/[^\n]*\n\s*results\.push\(\.\.\.await expediteAtRiskJobs\(prisma\)\)/, 'accepting it expedites from the database, before the one-job branch');
+  assert.match(cockpit, /\/\^Expedite all\\b\/\.test\(recommendation\.title[^)]*\)\) \{\s*\/\/[^\n]*\n\s*results\.push\(\.\.\.await expediteAtRiskJobs\(prisma, /, 'accepting it expedites from the database, before the one-job branch');
   assert.ok(cockpit.indexOf('/^Expedite all') < cockpit.indexOf("recommendation.title?.includes('Expedite')"));
   assert.match(cockpit, /const risk = promiseRisk\(job, now\)/, 'the page and the accept use one at-risk rule');
 });
@@ -179,11 +180,14 @@ test('expediting all at-risk jobs reads them from the database and raises each o
     late: { id: 'late', jobNumber: 'JOB-1', status: 'ORDERED', priority: 3, scheduledEnd: h(-5) },
     soon: { id: 'soon', jobNumber: 'JOB-2', status: 'IN_PROCESS', priority: 1, scheduledEnd: h(6) },
     due: { id: 'due', jobNumber: 'JOB-3', status: 'SCHEDULED', priority: 4, scheduledEnd: h(2) },
+    there: { id: 'there', jobNumber: 'JOB-4', status: 'SCHEDULED', priority: 4, scheduledEnd: h(7) },
   };
-  const plans = { late: { priority: 'NORMAL' }, soon: { priority: 'NORMAL' }, due: { priority: 'RUSH' } };
+  const plans = { late: { priority: 'NORMAL' }, soon: { priority: 'NORMAL' }, due: { priority: 'RUSH' }, there: { priority: 'RUSH' } };
   let asked;
+  const audits = [];
   const prisma = {
-    job: { findMany: async (q) => { asked = q; return Object.values(jobs).map(({ id, scheduledEnd }) => ({ id, scheduledEnd })); } },
+    job: { findMany: async (q) => { asked = q; return Object.values(jobs).map(({ id, scheduledEnd, priority }) => ({ id, scheduledEnd, priority, dispatchJob: { locationId: 'L1' } })); } },
+    auditLog: { create: async ({ data }) => { audits.push(data); return data; } },
     $transaction: async (fn) => {
       // One transaction per job; route each call to that job's stand-in.
       let current;
@@ -198,12 +202,43 @@ test('expediting all at-risk jobs reads them from the database and raises each o
       return fn(tx);
     },
   };
-  const results = await expediteAtRiskJobs(prisma, now);
+  const results = await expediteAtRiskJobs(prisma, now, { by: 'autopilot' });
   assert.deepEqual(asked.where.status, { in: ['ORDERED', 'SCHEDULED', 'IN_PROCESS'] }, 'only work still in production');
+  assert.deepEqual(asked.where.priority, { lt: HOT }, 'hot jobs are not read');
+  assert.equal(jobs.there.priority, 4, 'a job already at rush, due in 7 hours, is left alone');
+  assert.deepEqual(audits.map((a) => [a.eventType, a.details.jobNumber, a.details.by, a.details.locationId]), [['JOB_EXPEDITED', 'JOB-1', 'autopilot', 'L1'], ['JOB_EXPEDITED', 'JOB-2', 'autopilot', 'L1'], ['JOB_EXPEDITED', 'JOB-3', 'autopilot', 'L1']], 'each raise is in the activity list');
   assert.equal(asked.where.scheduledEnd.lte.toISOString(), h(8).toISOString(), 'everything due within 8 hours');
   assert.equal(results.length, 3);
   assert.deepEqual([jobs.late.priority, plans.late.priority], [HOT, 'HOT'], 'overdue becomes hot');
   assert.deepEqual([jobs.soon.priority, plans.soon.priority], [RUSH, 'RUSH'], 'due within 8 hours becomes at least rush');
   assert.deepEqual([jobs.due.priority, plans.due.priority], [HOT, 'HOT'], 'due within 3 hours becomes hot');
   assert.ok(Object.values(jobs).every((j) => ['ORDERED', 'IN_PROCESS', 'SCHEDULED'].includes(j.status)), 'no stage changes');
+});
+
+// Owner, 2026-12-10: "yes do that run them": at-risk jobs are expedited by themselves, behind an Autopilot switch.
+test('the autopilot expedites at-risk jobs only when its expedite switch is on Auto', async () => {
+  const now = new Date('2026-12-10T12:00:00Z');
+  const fakeDb = (mode) => {
+    const db = { reads: 0 };
+    db.appSetting = { findUnique: async () => (mode ? { value: { expedite: mode } } : null) };
+    db.job = { findMany: async () => { db.reads += 1; return []; } };
+    return db;
+  };
+  const off = fakeDb('MANUAL');
+  assert.equal(await autoExpediteAtRisk({ db: off, now, force: true }), null);
+  assert.equal(off.reads, 0, 'switched to Manual: nothing is read or raised');
+  const on = fakeDb(null);
+  assert.deepEqual(await autoExpediteAtRisk({ db: on, now, force: true }), [], 'the switch starts on Auto');
+  assert.equal(on.reads, 1);
+  assert.equal(await autoExpediteAtRisk({ db: on, now }), null, 'at most once per half minute unless forced');
+  assert.equal(on.reads, 1);
+});
+
+test('the autopilot expedite runs from the scheduled run, before each machine list and schedule is planned, and before the Ops Cockpit is read', () => {
+  assert.match(src('lib/integrationReport.js'), /autoExpediteAtRisk\(\{ force: true \}\)/);
+  const run = src('lib/masterScheduleRun.js');
+  const fresh = run.slice(run.indexOf('export async function ensureFresh'));
+  assert.ok(fresh.indexOf('await autoExpediteAtRisk(') > -1 && fresh.indexOf('await autoExpediteAtRisk(') < fresh.indexOf('replanSoon('), 'raised before the plan is redone');
+  const cockpit = src('routes/opsCockpit.js');
+  assert.ok(cockpit.indexOf('await autoExpediteAtRisk(') > -1 && cockpit.indexOf('await autoExpediteAtRisk(') < cockpit.indexOf('prisma.job.findMany('), 'raised before the page reads the jobs');
 });

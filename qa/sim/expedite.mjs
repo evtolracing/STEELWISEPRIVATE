@@ -26,7 +26,12 @@ const admin = await prisma.user.findFirst({ where: { email: QA_USERS.admin }, se
 const mkJob = async (priority = 3) => { const job = await prisma.job.create({ data: { jobNumber: `JOB-QAEX-${N}${made.jobs.length}`, status: 'ORDERED', priority, operationType: 'SAW', createdById: admin.id } }); made.jobs.push(job.id); return job; };
 const jobOf = (id) => prisma.job.findUnique({ where: { id }, select: { status: true, priority: true, dispatchJob: { select: { priority: true } } } });
 const cockpitExpedite = (job) => call('POST', '/api/ops-cockpit/recommendations/accept', { recommendation: { id: 1, title: `Expedite ${job.jobNumber} (QA customer)`, action: 'Prioritize in queue, assign dedicated operator' } });
+// The autopilot's own expedite (check 8) is switched off until then, so the suggestion and its accept can be seen.
+const modesBefore = (await call('GET', '/api/v1/dispatch/autopilot')).body?.modes;
+const setExpedite = (mode) => call('PUT', '/api/v1/dispatch/autopilot', { expedite: mode });
 try {
+  const sw = await setExpedite('MANUAL');
+  if (sw.status !== 200) throw new Error(`Could not switch the autopilot expedite off: ${sw.status} ${sw.body?.error || ''}`);
   await prisma.workCenterType.create({ data: { id: SAW, label: `QA ${SAW}`, divisions: [], isActive: true } });
   const saw = await prisma.workCenter.create({ data: { code: `QAEX-${N}`, name: 'QA expedite saw', type: SAW, locationId: a.id, isActive: true } }); made.wcs.push(saw.id);
   const plan = (job) => call('POST', `/api/jobs/${job.id}/plan`, { operations: [{ workCenterType: SAW, name: 'Cut' }], locationId: a.id, thickness: 0.25 });
@@ -109,12 +114,38 @@ try {
   check('accepting it again raises nothing further', (await jobOf(soon.id)).priority === 4, JSON.stringify(await jobOf(soon.id)));
   for (const j of [...late, soon, later]) await prisma.job.update({ where: { id: j.id }, data: { scheduledEnd: null } });
 
+  // 8. With the autopilot's expedite switch on Auto, at-risk jobs are raised without anyone accepting anything
+  // (owner, 2026-12-10: "yes do that run them").
+  const autoLate = await mkJob(3); await plan(autoLate); await prisma.job.update({ where: { id: autoLate.id }, data: { scheduledEnd: new Date('2001-03-01T00:00:00Z') } });
+  const autoSoon = await mkJob(1); await prisma.job.update({ where: { id: autoSoon.id }, data: { scheduledEnd: hoursAhead(7) } });
+  const autoQc = await mkJob(3); await prisma.job.update({ where: { id: autoQc.id }, data: { status: 'WAITING_QC', scheduledEnd: new Date('2001-03-01T00:00:00Z') } });
+  await call('GET', '/api/ops-cockpit');
+  check('with the switch on Manual, reading the cockpit raises nothing', (await jobOf(autoLate.id)).priority === 3 && (await jobOf(autoSoon.id)).priority === 1);
+  const on8 = await setExpedite('AUTO');
+  // The autopilot looks at most every half minute per server copy, so a run just before may make it wait that long.
+  let raised = null;
+  for (let i = 0; i < 9 && !raised; i += 1) {
+    if (i) await new Promise((r) => { setTimeout(r, 5000); });
+    await call('GET', '/api/ops-cockpit');
+    const [l, s8] = [await jobOf(autoLate.id), await jobOf(autoSoon.id)];
+    if (l.priority === 5) raised = { l, s8 };
+  }
+  check('switched to Auto, the overdue job becomes HOT on the job and the Shop Floor, and keeps its stage', on8.status === 200 && raised?.l.dispatchJob?.priority === 'HOT' && raised?.l.status === 'SCHEDULED', `${on8.status} ${JSON.stringify(raised)}`);
+  check('and the job due in 7 hours becomes RUSH', raised?.s8.priority === 4 && raised?.s8.status === 'ORDERED', JSON.stringify(raised?.s8));
+  check('a job in Waiting QC is left alone', (await jobOf(autoQc.id)).priority === 3);
+  const auto8 = await prisma.auditLog.findFirst({ where: { eventType: 'JOB_EXPEDITED', resourceId: autoLate.id, userId: null } });
+  check('the autopilot\'s raise is in the activity list', auto8?.details?.by === 'autopilot' && auto8?.details?.priority === 5, JSON.stringify(auto8?.details));
+  const ck8 = await call('GET', '/api/ops-cockpit');
+  check('the cockpit no longer suggests expediting jobs the autopilot already raised', !(ck8.body?.recommendations || []).some((r) => (r.jobs || []).some((n) => [autoLate.jobNumber, autoSoon.jobNumber].includes(n))), JSON.stringify((ck8.body?.recommendations || []).filter((r) => r.jobs).map((r) => r.jobs.length)));
+  for (const j of [autoLate, autoSoon, autoQc]) await prisma.job.update({ where: { id: j.id }, data: { scheduledEnd: null } });
+
   // 5. A priority edit on the job reaches the Shop Floor too.
   const j5 = await mkJob(3); await plan(j5);
   const r5 = await call('PATCH', `/api/jobs/${j5.id}`, { priority: 'HOT' });
   const after5 = await jobOf(j5.id);
   check('a priority edit reaches the plan', r5.status === 200 && after5.dispatchJob?.priority === 'HOT', `${r5.status} ${JSON.stringify(after5)}`);
 } finally {
+  if (modesBefore) await call('PUT', '/api/v1/dispatch/autopilot', modesBefore).catch(() => {});
   if (!KEEP) {
     await prisma.job.deleteMany({ where: { id: { in: made.jobs } } }).catch((e) => console.log('cleanup jobs', e.message.slice(-120)));
     await prisma.workCenter.deleteMany({ where: { id: { in: made.wcs } } }).catch((e) => console.log('cleanup machines', e.message.slice(-120)));

@@ -178,8 +178,9 @@ test('step estimates: the recipe for the kind of machine, scaled by pieces and m
 });
 
 test('the autopilot switches start on Auto and accept only their own values', () => {
-  assert.deepEqual(AUTOPILOT_DEFAULTS, { placeWork: 'AUTO', schedule: 'AUTO' });
-  assert.deepEqual(readAutopilotModes({ schedule: 'manual' }).data, { placeWork: 'AUTO', schedule: 'MANUAL' });
+  assert.deepEqual(AUTOPILOT_DEFAULTS, { placeWork: 'AUTO', schedule: 'AUTO', expedite: 'AUTO' });
+  assert.deepEqual(readAutopilotModes({ schedule: 'manual' }).data, { placeWork: 'AUTO', schedule: 'MANUAL', expedite: 'AUTO' });
+  assert.deepEqual(readAutopilotModes({ expedite: 'manual' }).data, { placeWork: 'AUTO', schedule: 'AUTO', expedite: 'MANUAL' });
   assert.match(readAutopilotModes({ schedule: 'SOMETIMES' }).error, /AUTO or MANUAL/);
   assert.match(readAutopilotModes({ launch: 'AUTO' }).error, /no switch/);
   assert.ok(AUTOPILOT_OWNERS.has('PRODUCTION_MANAGER') && !AUTOPILOT_OWNERS.has('SCHEDULER') && !AUTOPILOT_OWNERS.has('OPERATOR_SAW'));

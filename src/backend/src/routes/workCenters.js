@@ -3,6 +3,7 @@ import { Router } from 'express';
 import prisma from '../lib/db.js';
 import { acrossBranches } from '../lib/branchScope.js';
 import { capacityError, typeError, changeError } from '../lib/workCenterGuard.js';
+import { replanAfterMachine, replanSoon } from '../lib/masterScheduleRun.js';
 
 const router = Router();
 
@@ -123,6 +124,9 @@ router.patch('/:id', async (req, res) => {
         location: true,
       },
     });
+    // Its working minutes a day, going offline or moving changes the plan of its location (and of the one it left).
+    await replanAfterMachine(workCenter.id, { userId: req.user?.id || null });
+    if (existing.locationId && existing.locationId !== workCenter.locationId) await replanSoon(existing.locationId, { userId: req.user?.id || null });
     
     res.json(workCenter);
   } catch (error) {

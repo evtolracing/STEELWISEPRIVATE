@@ -46,6 +46,7 @@ import {
   Refresh as RefreshIcon,
   AccessTime as TimeIcon,
   LocalFireDepartment as HotIcon,
+  PushPin as PinIcon,
   Speed as RushIcon,
   Star as VipIcon,
   Schedule as ScheduleIcon,
@@ -383,6 +384,11 @@ function WorkCenterQueuePage() {
                                 {priority.icon && (
                                   <priority.icon sx={{ fontSize: 14, color: priority.color }} />
                                 )}
+                                {op.job?.pin && (
+                                  <Tooltip title={`Pinned to the top by a manager: ${op.job.pin.reason}`}>
+                                    <PinIcon sx={{ fontSize: 14 }} color="primary" aria-label="Pinned to the top" data-testid="queue-row-pinned" />
+                                  </Tooltip>
+                                )}
                               </Stack>
                               <JobFacility job={op.job} />
                               <Typography variant="caption" color="text.secondary">
@@ -412,6 +418,14 @@ function WorkCenterQueuePage() {
                             >
                               {formatDueDate(op.job?.dueDate)}
                             </Typography>
+                            {/* The master schedule: the latest this step can start and still ship on time. */}
+                            {op.startBy && op.status !== 'IN_PROCESS' && (
+                              <Typography variant="caption" display="block" color={new Date(op.startBy) < new Date() ? 'error.main' : 'text.secondary'} data-testid="queue-row-start-by">
+                                Start by {new Date(op.startBy).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                              </Typography>
+                            )}
+                            {op.job?.scheduleStatus === 'LATE' && <Chip label="Will miss ship date" size="small" color="error" sx={{ mt: 0.5, fontSize: '0.65rem' }} />}
+                            {op.job?.scheduleStatus === 'AT_RISK' && <Chip label="At risk" size="small" color="warning" sx={{ mt: 0.5, fontSize: '0.65rem' }} />}
                           </TableCell>
                           <TableCell>
                             <Chip

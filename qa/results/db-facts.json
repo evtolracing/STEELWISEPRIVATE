@@ -1,8 +1,8 @@
 {
- "at": "2026-12-07T23:20:32.694Z",
+ "at": "2026-12-09T11:09:13.390Z",
  "database": "postgresql://localhost:5432/steelwise_qa",
  "tables": 199,
- "totalRows": 79296,
+ "totalRows": 79607,
  "emptyTables": [
   "ApprovalDecision",
   "ApprovalRequest",
@@ -112,7 +112,7 @@
   },
   {
    "table": "AppSetting",
-   "rows": 5
+   "rows": 34
   },
   {
    "table": "ApprovalDecision",
@@ -136,7 +136,7 @@
   },
   {
    "table": "AuditLog",
-   "rows": 19442
+   "rows": 19629
   },
   {
    "table": "BomOperation",
@@ -156,7 +156,7 @@
   },
   {
    "table": "Coil",
-   "rows": 2030
+   "rows": 2038
   },
   {
    "table": "CommodityPrice",
@@ -312,7 +312,7 @@
   },
   {
    "table": "Inventory",
-   "rows": 2030
+   "rows": 2038
   },
   {
    "table": "InventoryAdjustment",
@@ -336,15 +336,15 @@
   },
   {
    "table": "Invoice",
-   "rows": 1458
+   "rows": 1464
   },
   {
    "table": "InvoiceLine",
-   "rows": 1477
+   "rows": 1483
   },
   {
    "table": "Job",
-   "rows": 805
+   "rows": 808
   },
   {
    "table": "JobBoardPosition",
@@ -428,7 +428,7 @@
   },
   {
    "table": "MaterialMovement",
-   "rows": 3736
+   "rows": 3755
   },
   {
    "table": "MeterReading",
@@ -460,7 +460,7 @@
   },
   {
    "table": "OrderLineAllocation",
-   "rows": 150
+   "rows": 145
   },
   {
    "table": "Organization",
@@ -500,7 +500,7 @@
   },
   {
    "table": "Payment",
-   "rows": 1238
+   "rows": 1239
   },
   {
    "table": "PosSession",
@@ -524,7 +524,7 @@
   },
   {
    "table": "PrintQueueJob",
-   "rows": 472
+   "rows": 470
   },
   {
    "table": "ProcessingOperation",
@@ -572,7 +572,7 @@
   },
   {
    "table": "RateWindow",
-   "rows": 1135
+   "rows": 1123
   },
   {
    "table": "RecipeRoutingTemplate",
@@ -584,7 +584,7 @@
   },
   {
    "table": "RequestKey",
-   "rows": 119
+   "rows": 118
   },
   {
    "table": "RfidScanEvent",
@@ -856,7 +856,7 @@
   },
   {
    "table": "User",
-   "rows": 1020
+   "rows": 1026
   },
   {
    "table": "UserDivision",
@@ -880,7 +880,7 @@
   },
   {
    "table": "WebhookDelivery",
-   "rows": 3975
+   "rows": 4023
   },
   {
    "table": "WorkCenter",
@@ -892,15 +892,15 @@
   },
   {
    "table": "WorkOrder",
-   "rows": 140
+   "rows": 143
   },
   {
    "table": "WorkOrderOutput",
-   "rows": 172
+   "rows": 177
   },
   {
    "table": "_prisma_migrations",
-   "rows": 70
+   "rows": 72
   }
  ],
  "indexes": 748,
@@ -1702,7 +1702,7 @@
   "invoice total differs from subtotal + tax + freight": 0,
   "invoice paid amount differs from its payments": 1,
   "orders with no lines (not draft or cancelled), outside seed and fixture orders": 4,
-  "jobs with no order and no order line": 195,
+  "jobs with no order and no order line": 198,
   "stock items (coils) with no heat": 11,
   "stock items with no location": 0,
   "shipments delivered with no proof of delivery name": 52,

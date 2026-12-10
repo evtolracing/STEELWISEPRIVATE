@@ -2,7 +2,7 @@
 -- Paste all of this into SQL Editor > New query and click Run.
 -- It runs as one transaction: if anything fails, nothing changes.
 -- Migrations already applied are skipped, so running it twice is safe.
--- Contains: 20261209090000_order_intake_queue
+-- Contains: 20261210080000_order_intake_queue
 
 BEGIN;
 
@@ -17,14 +17,14 @@ CREATE TABLE IF NOT EXISTS "_prisma_migrations" (
     "applied_steps_count" INTEGER NOT NULL DEFAULT 0
 );
 
--- 20261209090000_order_intake_queue
-DO $m_4940b849$
+-- 20261210080000_order_intake_queue
+DO $m_c699e935$
 BEGIN
-  IF EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE "migration_name" = '20261209090000_order_intake_queue' AND "finished_at" IS NOT NULL) THEN
-    RAISE NOTICE 'Skipping 20261209090000_order_intake_queue (already applied)';
+  IF EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE "migration_name" = '20261210080000_order_intake_queue' AND "finished_at" IS NOT NULL) THEN
+    RAISE NOTICE 'Skipping 20261210080000_order_intake_queue (already applied)';
     RETURN;
   END IF;
-  EXECUTE $body_4940b849$-- Order intake queue (owner, 2026-12-09: "fix it all", after the 10,000-orders-at-once test).
+  EXECUTE $body_c699e935$-- Order intake queue (owner, 2026-12-09: "fix it all", after the 10,000-orders-at-once test).
 -- One new table, nothing existing is changed:
 --   OrderIntake  one row for each order handed in through POST /api/orders/queue, and for each web order
 --                accepted in bulk from the Online Orders inbox. The request that hands them in only saves
@@ -74,10 +74,10 @@ DROP POLICY IF EXISTS steelwise_app ON "OrderIntake";
 CREATE POLICY steelwise_app ON "OrderIntake" FOR ALL TO PUBLIC
   USING (current_user NOT IN ('anon', 'authenticated'))
   WITH CHECK (current_user NOT IN ('anon', 'authenticated'));
-$body_4940b849$;
+$body_c699e935$;
   INSERT INTO "_prisma_migrations" ("id", "checksum", "finished_at", "migration_name", "applied_steps_count")
-  VALUES (gen_random_uuid()::text, '056ba252423068f2335e40526fc649de348a6c4422feefda16e985eb93c193c9', now(), '20261209090000_order_intake_queue', 1);
-END $m_4940b849$;
+  VALUES (gen_random_uuid()::text, '056ba252423068f2335e40526fc649de348a6c4422feefda16e985eb93c193c9', now(), '20261210080000_order_intake_queue', 1);
+END $m_c699e935$;
 
 -- Row Level Security on every table (blocks Supabase's public API keys).
 DO $rls$

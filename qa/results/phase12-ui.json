@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-07T23:28:39.680Z",
+  "ranAt": "2026-12-09T11:15:59.165Z",
   "app": "http://localhost:5199",
   "api": "http://localhost:3001",
   "passed": 4,
@@ -83,7 +83,7 @@
         }
       ],
       "crashed": "",
-      "ms": 12951
+      "ms": 10585
     },
     {
       "id": 2,
@@ -101,7 +101,7 @@
           "detail": ""
         },
         {
-          "what": "\"Transfers Between Branches\" is listed",
+          "what": "\"Transfers Between Locations\" is listed",
           "ok": true,
           "detail": ""
         },
@@ -132,7 +132,7 @@
         }
       ],
       "crashed": "",
-      "ms": 6140
+      "ms": 4443
     },
     {
       "id": 3,
@@ -151,7 +151,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2180
+      "ms": 1749
     },
     {
       "id": 4,
@@ -170,7 +170,7 @@
         }
       ],
       "crashed": "",
-      "ms": 1856
+      "ms": 1562
     }
   ]
 }

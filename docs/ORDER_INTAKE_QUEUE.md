@@ -1,6 +1,6 @@
 # Order intake queue: many orders at once
 
-Added 2026-12-09 (D-066 to D-070). For an import, a partner system or a busy hour: thousands of orders are taken in
+Added 2026-12-09 (D-067 to D-071). For an import, a partner system or a busy hour: thousands of orders are taken in
 seconds and made a few at a time, each exactly once, with their work orders.
 
 ## Hand orders in

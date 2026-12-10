@@ -42,8 +42,8 @@ failed, no server error.
 
 ## Database change
 
-`20261209090000_order_intake_queue` (SQL Editor file
-`src/backend/prisma/upgrades/sql-editor/20261209090000_order_intake_queue.sql`): one new table `OrderIntake`, with
+`20261210080000_order_intake_queue` (SQL Editor file
+`src/backend/prisma/upgrades/sql-editor/20261210080000_order_intake_queue.sql`): one new table `OrderIntake`, with
 grants for `steelwise_runtime` and the `steelwise_app` row-level policy. Nothing existing is changed. Run twice on a copy
 of the QA database: both runs COMMIT, the migration is recorded once, row-level security is on.
 

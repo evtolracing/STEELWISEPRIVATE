@@ -113,6 +113,9 @@ export async function runTasks({ by = 'schedule' } = {}) {
   const orderQueue = await processQueue({ limit: 500, budgetMs: 20_000 }).catch((error) => ({ error: String(error?.message || error).split('\n').pop().slice(0, 200) }));
   const oldKeys = await prisma.requestKey.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 60 * 60_000) } } });
   const oldWindows = await sweepRateWindows();
+  // Every location's master schedule is redone, so ship dates coming closer show even where nobody opened a list (2026-12-09).
+  const { replanAll } = await import('./masterScheduleRun.js');
+  const schedule = await replanAll({ budgetMs: 15_000 }).catch((e) => ({ error: e?.name || 'Error' }));
   // Each failing system check raises its alert (Y-010). An alert already raised in the last 15 minutes is not repeated.
   const { systemChecks } = await import('./opsChecks.js');
   const { raiseAlert } = await import('./alerts.js');
@@ -123,7 +126,7 @@ export async function runTasks({ by = 'schedule' } = {}) {
   // (an import, a data pack, a chart whose locked limits changed) is stored and alerted on here (2026-12-07).
   const { scanCharts } = await import('../services/spcWatch.js');
   const spc = await scanCharts().catch((error) => ({ error: String(error?.message || error).slice(0, 200) }));
-  const result = { at: new Date().toISOString(), by, ms: Date.now() - started, webhooks, orderQueue, requestKeysCleared: oldKeys.count, rateWindowsCleared: oldWindows, checksFailing: health.checks.filter((x) => !x.ok).map((x) => x.key), alertsRaised: alerts.filter((a) => a.stored).length, spc };
+  const result = { at: new Date().toISOString(), by, ms: Date.now() - started, webhooks, orderQueue, requestKeysCleared: oldKeys.count, rateWindowsCleared: oldWindows, schedule: { locations: schedule.locations ?? null, planned: schedule.planned ?? null, ...(schedule.error ? { error: schedule.error } : {}) }, checksFailing: health.checks.filter((x) => !x.ok).map((x) => x.key), alertsRaised: alerts.filter((a) => a.stored).length, spc };
   await putSetting('tasks.lastRun', result).catch(() => {});
   return result;
 }

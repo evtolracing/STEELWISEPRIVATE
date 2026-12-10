@@ -1,6 +1,6 @@
 # Module dependency map
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit a20a81d. Do not edit by hand: change the source and rerun.
+Generated 2026-12-09 by `qa/tools/excellence-docs.mjs` at commit baea2ca. Do not edit by hand: change the source and rerun.
 
 Two views. The first is the business flow, written by hand in the module map. The second is measured: which tables more than one module touches, and which shared code files the route files import. A change to a shared table or a shared file needs the tests of every module listed beside it.
 
@@ -64,7 +64,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 
 | Table | Modules | Count |
 |---|---|---:|
-| AuditLog | Sign-in and sessions; Users, roles and branches; Settings, tax rates and online settings; Customers; Order entry; Sales orders; Pricing and customer tiers; Counter quick sale; Web store; Routings and processing recipes; Stock items and stock levels; Purchase orders and supply position; Jobs, job board and schedule; Coil work orders; Planning and optimization; Quality inspections; Shipping; Returns; Partner API; AI assistant and voice; Operations cockpit and dashboards | 21 |
+| AuditLog | Sign-in and sessions; Users, roles and branches; Settings, tax rates and online settings; Customers; Order entry; Sales orders; Pricing and customer tiers; Counter quick sale; Web store; Routings and processing recipes; Stock items and stock levels; Purchase orders and supply position; Jobs, job board and schedule; Coil work orders; Dispatch, work centers and shop-floor operations; Planning and optimization; Quality inspections; Shipping; Returns; Partner API; AI assistant and voice; Operations cockpit and dashboards | 22 |
 | Location | Sign-in and sessions; Users, roles and branches; Staff and operators; Settings, tax rates and online settings; RFQs and quotes; Order entry; Web store; Stock items and stock levels; Receiving; Purchase orders and supply position; Interbranch transfers; Dispatch, work centers and shop-floor operations; Shipping; Operations cockpit and dashboards | 14 |
 | Order | Users, roles and branches; RFQs and quotes; Order entry; Sales orders; Counter quick sale; Web store; Purchase orders and supply position; Jobs, job board and schedule; Shipping; Returns; Partner API; Operations cockpit and dashboards | 12 |
 | Job | Order entry; Web store; Customer specifications; Jobs, job board and schedule; Coil work orders; Dispatch, work centers and shop-floor operations; Planning and optimization; Quality inspections; Material tracking, packages and drop tags; Shipping; Operations cockpit and dashboards | 11 |
@@ -82,6 +82,7 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | Shipment | Sales orders; Shipping; Partner API; Operations cockpit and dashboards | 4 |
 | Invoice | Counter quick sale; Shipping; Returns; Partner API | 4 |
 | DispatchOperation | Jobs, job board and schedule; Dispatch, work centers and shop-floor operations; Quality inspections; Operations cockpit and dashboards | 4 |
+| DispatchJob | Jobs, job board and schedule; Coil work orders; Dispatch, work centers and shop-floor operations; Quality inspections | 4 |
 | DispatchTimeLog | Staff and operators; Jobs, job board and schedule; Dispatch, work centers and shop-floor operations | 3 |
 | RFQ | RFQs and quotes; Partner API; Operations cockpit and dashboards | 3 |
 | OrderLineAllocation | Sales orders; Stock items and stock levels; Shipping | 3 |
@@ -89,7 +90,6 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | Heat | Products, grades and heats; Stock items and stock levels; Documents | 3 |
 | QCHold | Stock items and stock levels; Returns; Operations cockpit and dashboards | 3 |
 | StockTransfer | Stock items and stock levels; Receiving; Interbranch transfers | 3 |
-| DispatchJob | Jobs, job board and schedule; Coil work orders; Quality inspections | 3 |
 | AppSetting | Settings, tax rates and online settings; Routings and processing recipes | 2 |
 | CustomerPreference | Customers; Customer specifications | 2 |
 | CustomerPricingTier | Customers; Order entry | 2 |
@@ -106,20 +106,21 @@ Two views. The first is the business flow, written by hand in the module map. Th
 
 | File | Imported by (route files) | Count |
 |---|---|---:|
-| lib/db.js | adminLocations.js, aiAssistant.js, analyticsV1.js, assets.js, auth.js, bomV1.js, coils.js, compressionMetrics.js, … | 71 |
+| lib/db.js | adminLocations.js, aiAssistant.js, analyticsV1.js, assets.js, auth.js, bomV1.js, coils.js, compressionMetrics.js, … | 72 |
 | lib/roleStore.js | auth.js, coils.js, customers.js, dispatchRoutes.js, dropTagRoutes.js, grades.js, heats.js, intakeOrders.js, … | 23 |
 | lib/numbering.js | customerQuality.js, intakeOrders.js, inventory.js, invoices.js, maintenance.js, maintenanceOrders.js, orders.js, productionQuality.js, … | 19 |
-| lib/branchScope.js | adminLocations.js, auth.js, contractors.js, contractors.js, demandShaping.js, dispatchRoutes.js, documents.js, ecom.js, … | 17 |
+| lib/branchScope.js | adminLocations.js, auth.js, contractors.js, contractors.js, demandShaping.js, dispatchRoutes.js, documents.js, ecom.js, … | 18 |
 | lib/fieldRules.js | assets.js, contractors.js, grades.js, heats.js, maintenance.js, maintenanceOrders.js, products.js, training.js, … | 10 |
 | lib/dbText.js | bomV1.js, customers.js, intakePricing.js, inventory.js, orderHubStore.js, processingRecipes.js, quickSale.js, staff.js, … | 9 |
+| lib/settings.js | compressionMetrics.js, demandShaping.js, intakeOrders.js, masterScheduleRoutes.js, onlineSettings.js, operationsRoutes.js, processingRecipes.js | 7 |
 | middleware/auth.js | admin.js, auth.js, adminRoutes.js, roles.js, userAccess.js, users.js | 6 |
 | services/ledger.js | coils.js, inventory.js, ledger.js, quickSale.js, returns.js, shipments.js | 6 |
-| lib/settings.js | compressionMetrics.js, demandShaping.js, intakeOrders.js, onlineSettings.js, operationsRoutes.js, processingRecipes.js | 6 |
 | lib/workflowRules.js | intakeOrders.js, inventory.js, jobs.js, orders.js, rfqs.js, shipments.js | 6 |
 | services/webhookService.js | integrations.js, orders.js, carrierRoutes.js, customerRoutes.js, webhookRoutes.js, shipments.js | 6 |
 | middleware/partnerAuth.js | adminRoutes.js, carrierRoutes.js, common.js, customerRoutes.js, partnerAuthRoutes.js, supplierRoutes.js | 6 |
 | services/billing.js | creditRequests.js, invoices.js, quickSale.js, returns.js, shipments.js | 5 |
 | lib/workCenterGuard.js | dispatchRoutes.js, jobs.js, operationsRoutes.js, optimizationV1.js, workCenters.js | 5 |
+| lib/masterScheduleRun.js | dispatchRoutes.js, jobs.js, masterScheduleRoutes.js, operationsRoutes.js, workCenters.js | 5 |
 | lib/productionView.js | dispatchRoutes.js, jobs.js, materialTrackingRoutes.js, qcRoutes.js, workOrders.js | 5 |
 | lib/jobGates.js | jobs.js, materialTrackingRoutes.js, operationsRoutes.js, qcRoutes.js, workOrders.js | 5 |
 | services/ai/AIProviderService.js | ai.js, aiAssistant.js, opsCockpit.js, safety.js | 4 |
@@ -137,28 +138,30 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | lib/outbound.js | ai.js, aiAssistant.js, tts.js | 3 |
 | lib/passwords.js | auth.js, adminRoutes.js, users.js | 3 |
 | lib/userAdminRules.js | auth.js, userAccess.js, users.js | 3 |
+| lib/roleAccess.js | auth.js, masterScheduleRoutes.js, shipments.js | 3 |
 | lib/peopleAssetsRules.js | contractors.js, maintenance.js, training.js | 3 |
 | services/dropTagService.js | contractors.js, dropTagRoutes.js, materialTrackingRoutes.js | 3 |
+| lib/dispatchPlan.js | dispatchRoutes.js, jobs.js, masterScheduleRoutes.js | 3 |
 | lib/customerPricing.js | ecom.js, intakePricing.js, quickSale.js | 3 |
 | lib/billingRules.js | intakeOrders.js, onlineOrders.js, quickSale.js | 3 |
 | lib/lineSpecs.js | intakeOrders.js, quotes.js, rfqs.js | 3 |
 | lib/stockChanges.js | inventory.js, returns.js, workOrders.js | 3 |
+| lib/jobPriority.js | jobs.js, masterScheduleRoutes.js, opsCockpit.js | 3 |
 | lib/jobCustomer.js | jobs.js, materialTrackingRoutes.js, opsCockpit.js | 3 |
-| lib/roleAccess.js | auth.js, shipments.js | 2 |
 | lib/qualityRoute.js | customerQuality.js, supplierQuality.js | 2 |
 | lib/eightDRules.js | customerQuality.js, supplierQuality.js | 2 |
 | lib/eightDStore.js | customerQuality.js, supplierQuality.js | 2 |
 | lib/supplierQualityRules.js | customerQuality.js, supplierQuality.js | 2 |
 | lib/priceRules.js | customers.js, intakePricing.js | 2 |
-| lib/dispatchPlan.js | dispatchRoutes.js, jobs.js | 2 |
 | lib/dispatchRun.js | dispatchRoutes.js, jobs.js | 2 |
+| lib/masterSchedule.js | dispatchRoutes.js, masterScheduleRoutes.js | 2 |
 | lib/workCenterKindRules.js | dispatchRoutes.js, qcRoutes.js | 2 |
 | lib/timeEntries.js | dispatchRoutes.js, operationsRoutes.js | 2 |
 | lib/planDetails.js | dispatchRoutes.js, jobs.js | 2 |
 | lib/listing.js | inventory.js, orders.js | 2 |
 | services/printAutomationService.js | jobs.js, printQueue.js | 2 |
-| lib/jobPriority.js | jobs.js, opsCockpit.js | 2 |
 | lib/jobHistory.js | jobs.js, shipments.js | 2 |
+| lib/capacityPlan.js | masterScheduleRoutes.js, optimizationV1.js | 2 |
 | lib/productionRules.js | operationsRoutes.js, qcRoutes.js | 2 |
 | lib/queueMoves.js | opsCockpit.js, optimizationV1.js | 2 |
 | lib/orderCloseout.js | orders.js, returns.js | 2 |
@@ -203,7 +206,6 @@ Two views. The first is the business flow, written by hand in the module map. Th
 | services/ledgerCutover.js | ledger.js | 1 |
 | lib/ledgerRules.js | ledger.js | 1 |
 | lib/cutoffRules.js | onlineSettings.js | 1 |
-| lib/capacityPlan.js | optimizationV1.js | 1 |
 | middleware/partnerRateLimit.js | common.js | 1 |
 | middleware/requestKeys.js | common.js | 1 |
 | services/portalService.js | portal.js | 1 |

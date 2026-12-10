@@ -102,7 +102,7 @@ export async function systemChecks({ now = new Date() } = {}) {
   await add('database connections suit the host', 'DATABASE_CONNECTION_SETUP', async () => connectionSetupCheck(process.env.DATABASE_URL));
 
   // Orders handed in through the intake queue are made within minutes; one still waiting after 15 minutes means no
-  // drain is running (OB-003). The queue's table arrives with database update 20261209090000.
+  // drain is running (OB-003). The queue's table arrives with database update 20261210080000.
   await add('order queue moving', 'ORDER_QUEUE_LATE', async () => {
     try {
       const { queueStats } = await import('../services/orderIntake.js');

@@ -11,8 +11,11 @@ import { getSetting } from '../lib/settings.js'
 import { lockedOut } from '../lib/workCenterGuard.js'
 import { timeEntryQuery, timeEntryRow, clockOf } from '../lib/timeEntries.js'
 import { operationStartError, operationCompleteError, operationPauseError, workCenterEligibility, operatorEligibility, concurrentStepError } from '../lib/productionRules.js'
+import { replanAfterChanges } from '../lib/masterScheduleRun.js'
 
 const router = express.Router()
+// After a change to a step, its location's master schedule is redone before the answer goes out (lib/masterScheduleRun.js).
+router.use(replanAfterChanges('step'))
 
 // ============================================================================
 // UTILITY FUNCTIONS

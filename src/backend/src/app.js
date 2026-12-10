@@ -66,6 +66,7 @@ import onlineSettingsRoutes from './routes/onlineSettings.js';
 import demandShapingRoutes from './routes/demandShaping.js';
 import compressionMetricsRoutes from './routes/compressionMetrics.js';
 import dispatchRoutes from './routes/dispatchRoutes.js';
+import masterScheduleRoutes from './routes/masterScheduleRoutes.js';
 import operationsRoutes from './routes/operationsRoutes.js';
 import orderHubRoutes from './routes/orderHubRoutes.js';
 import aiOrderHubRoutes from './routes/aiOrderHubRoutes.js';
@@ -293,6 +294,8 @@ app.use('/api/v1/shipments', shippingV1Routes);
 app.use('/api/v1/events', eventsV1Routes);
 app.use('/api/v1/jobs', jobRoutes);
 app.use('/api/v1/work-centers', workCenterRoutes);
+// The master schedule, manager overrides and the Autopilot switches (2026-12-09), under the dispatch permission.
+app.use('/api/v1/dispatch', masterScheduleRoutes);
 app.use('/api/v1/dispatch', dispatchRoutes);
 app.use('/api/v1/operations', operationsRoutes);
 

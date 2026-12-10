@@ -1,0 +1,124 @@
+{
+ "tag": "QA-OB-MXFW67QF",
+ "at": "2026-12-09T08:54:17.969Z",
+ "api": "http://localhost:3001",
+ "orders": 200,
+ "web": {
+  "seconds": 1.742,
+  "counts": {
+   "DONE": 41,
+   "FAILED": 9
+  }
+ },
+ "queue": {
+  "handInSeconds": 0.074,
+  "finishedSeconds": 4.16,
+  "ordersPerSecond": 47.8,
+  "counts": {
+   "DONE": 199,
+   "FAILED": 0,
+   "WAITING": 0,
+   "ORDER_MADE": 0
+  },
+  "jobs": 199
+ },
+ "bigCustomer": {
+  "openOrders": 20000,
+  "p50": 355,
+  "fewOrdersP50": 29
+ },
+ "checks": [
+  {
+   "name": "qa-operator@qa.test may not hand orders in or accept web orders in bulk",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "qa-cust-a@qa.test may not hand orders in or accept web orders in bulk",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the hand-in of 200 orders answers 202 for every request",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a bad order is refused at once with its reason and the rest are accepted",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the hand-in takes under 10 seconds (0.1 s)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a resend of the same request with its Idempotency-Key is answered from the first and queues nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "every queued order is made within 120 s (4 s)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "every queued order is done, none failed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "each order is in the database exactly once",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "each order has its one work order on the Order Board",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "another person cannot read someone else's hand-in",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the bulk accept answers 202 and leaves the web order without a customer in the inbox",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "more than 1,000 web orders in one request is refused with the limit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the bulk accept finishes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a web order accepted by a person and by the bulk accept at the same moment has one sales order (OB-005)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a bulk row that lost to the person says so, and nothing else failed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "every accepted web order is on the Order Board",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a new order for a customer with 20,000 open orders is about as fast as for one with a few (median 355 ms against 29 ms)",
+   "ok": false,
+   "detail": "{\"small\":{\"n\":15,\"p50\":29},\"large\":{\"n\":15,\"p50\":355}}"
+  }
+ ],
+ "passed": 17,
+ "failed": 1
+}

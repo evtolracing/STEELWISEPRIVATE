@@ -1,6 +1,6 @@
 # System inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit a20a81d. Do not edit by hand: change the source and rerun.
+Generated 2026-12-09 by `qa/tools/excellence-docs.mjs` at commit baea2ca. Do not edit by hand: change the source and rerun.
 
 Every figure here is counted from the code or measured in a test run. The module map itself (which files make a module, and its classification) is written by hand in `qa/tools/excellence-modules.mjs`.
 
@@ -9,15 +9,15 @@ Every figure here is counted from the code or measured in a test run. The module
 | Item | Count |
 |---|---:|
 | Modules | 51 |
-| Server route files | 86 |
-| API routes (each address counted; two route files are mounted twice) | 876 |
-| API routes that change data | 483 |
+| Server route files | 87 |
+| API routes (each address counted; two route files are mounted twice) | 884 |
+| API routes that change data | 488 |
 | Database tables in the schema | 198 |
 | Enumerations | 96 |
-| Migrations | 70 |
-| Screens (routes in the browser) | 139 |
-| Frontend source files | 362 (82,655 lines) |
-| Server route code | 30,429 lines |
+| Migrations | 72 |
+| Screens (routes in the browser) | 140 |
+| Frontend source files | 366 (83,360 lines) |
+| Server route code | 30,733 lines |
 | Background jobs, queues, schedules, event bus | 0 |
 | Email or text providers | 0 |
 | Outside services called | 4 (three AI providers, one voice provider) plus partner webhooks |
@@ -450,7 +450,7 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 - **Status:** IMPLEMENTED AND VERIFIED
 - **Basis:** Simulation: every job; sweep "Shop floor records" (50 checks); qa/sim/phase7-manufacturing.mjs groups 1, 4, 5 and 7; unit tests on moves, gates and history; browser suite (shop)
 - **Purpose:** Shop jobs: create, plan, move through the shop, every move recorded against a person and passed through one quality and open-steps gate
-- **Screens:** 4 (4 real): /production/shipping, /order-board, /schedule, /jobs/:id
+- **Screens:** 5 (5 real): /production/shipping, /order-board, /schedule/master, /schedule, /jobs/:id
 - **Server:** `src/backend/src/routes/jobs.js`, `src/backend/src/lib/jobGates.js`, `src/backend/src/lib/costing.js`; served at /api/jobs, /api/v1/jobs
 - **Routes:** 48, of which 26 change data. Returned a success in a test this session: 35 of 48; of the changing routes, 20 of 26
 - **Tables:** Job, JobBoardPosition, WorkCenter, DispatchOperation, OrderLine, Order, WorkOrder, DispatchJob, WorkCenterType, DispatchTimeLog, AuditLog, User
@@ -479,11 +479,11 @@ IMPLEMENTED AND VERIFIED means the module's critical behaviour was run successfu
 
 - **Status:** IMPLEMENTED AND VERIFIED
 - **Basis:** qa/sim/phase7-manufacturing.mjs groups 3, 4 and 7 (59 verified scenarios); qa/sim/phase2-integrity.mjs; unit tests; qa/sim/ui-phase7.cjs; timed at 85 branches
-- **Purpose:** Work-center kinds, queues, the scheduling run, start, pause and finish a step, time entries
+- **Purpose:** Work-center kinds, queues, the master schedule and autopilot (start-by order, manager priority and pins), the scheduling run, start, pause and finish a step, time entries
 - **Screens:** 3 (3 real): /time-tracking, /shopfloor, /shopfloor/:workCenterId
-- **Server:** `src/backend/src/routes/dispatchRoutes.js`, `src/backend/src/routes/operationsRoutes.js`, `src/backend/src/routes/workCenters.js`, `src/backend/src/lib/productionRules.js`, `src/backend/src/lib/dispatchPlan.js`, `src/backend/src/lib/workCenterGuard.js`; served at /api/work-centers, /api/v1/work-centers, /api/v1/dispatch, /api/v1/operations
-- **Routes:** 35, of which 16 change data. Returned a success in a test this session: 32 of 35; of the changing routes, 16 of 16
-- **Tables:** WorkCenter, Location, Job, WorkCenterType, DispatchDivision, DispatchOperation, Operator, DispatchTimeLog
+- **Server:** `src/backend/src/routes/dispatchRoutes.js`, `src/backend/src/routes/masterScheduleRoutes.js`, `src/backend/src/routes/operationsRoutes.js`, `src/backend/src/routes/workCenters.js`, `src/backend/src/lib/productionRules.js`, `src/backend/src/lib/dispatchPlan.js`, `src/backend/src/lib/workCenterGuard.js`, `src/backend/src/lib/masterSchedule.js`, `src/backend/src/lib/masterScheduleRun.js`, `src/backend/src/lib/stepEstimate.js`; served at /api/work-centers, /api/v1/work-centers, /api/v1/dispatch, /api/v1/operations
+- **Routes:** 43, of which 21 change data. Returned a success in a test this session: 40 of 43; of the changing routes, 21 of 21
+- **Tables:** WorkCenter, Location, Job, DispatchJob, AuditLog, WorkCenterType, DispatchDivision, DispatchOperation, Operator, DispatchTimeLog
 - **Who may change it:** see permissions-matrix.md
 - **Depends on:** Jobs, staff, maintenance (lockout)
 - **Feeds:** Jobs, time and labor, quality
@@ -857,7 +857,7 @@ Finding B-014.
 | File | Lines | Pieces of state (useState) |
 |---|---:|---:|
 | src/frontend/src/help/manualContent.js | 3560 | 0 |
-| src/frontend/src/router/AppRouter.jsx | 1523 | 0 |
+| src/frontend/src/router/AppRouter.jsx | 1535 | 0 |
 | src/frontend/src/pages/Admin/StaffManagementPage.jsx | 1333 | 35 |
 | src/frontend/src/pages/OpsCockpit/OpsCockpitPage.jsx | 1069 | 14 |
 | src/frontend/src/components/jobs/ModernJobCard.jsx | 1001 | 6 |
@@ -865,28 +865,28 @@ Finding B-014.
 | src/frontend/src/components/layout/HeaderAIAssistant.jsx | 953 | 12 |
 | src/frontend/src/pages/Maintenance/WorkOrderCenter.jsx | 929 | 12 |
 | src/frontend/src/dashboard/widgets/index.jsx | 920 | 3 |
-| src/frontend/src/components/inventory/InventoryUpload.jsx | 853 | 7 |
+| src/frontend/src/components/inventory/InventoryUpload.jsx | 865 | 7 |
 | src/frontend/src/pages/QC/QCInspectionPage.jsx | 833 | 16 |
 | src/frontend/src/components/jobs/JobPlanningDialog.jsx | 803 | 19 |
 | src/frontend/src/pages/Customers/CustomerPreferencesPage.jsx | 802 | 11 |
 | src/frontend/src/apps/shopfloor/WorkCenterSelectPage.jsx | 762 | 15 |
 | src/frontend/src/pages/Admin/RecipeEditorPage.jsx | 734 | 19 |
-| src/frontend/src/apps/shopfloor/WorkCenterQueuePage.jsx | 710 | 10 |
+| src/frontend/src/apps/shopfloor/WorkCenterQueuePage.jsx | 724 | 10 |
 | src/frontend/src/pages/Executive/CompressionMetricsDashboard.jsx | 699 | 13 |
 | src/frontend/src/components/layout/PrintQueueDrawer.jsx | 690 | 12 |
 | src/frontend/src/components/MapComponent.jsx | 679 | 4 |
 | src/frontend/src/pages/Maintenance/AssetRegistry.jsx | 654 | 19 |
-| src/backend/src/routes/jobs.js | 1383 | |
+| src/backend/src/routes/jobs.js | 1386 | |
 | src/backend/src/routes/safety.js | 1222 | |
 | src/backend/src/routes/productionQuality.js | 1190 | |
 | src/backend/src/routes/stopWork.js | 991 | |
 | src/backend/src/routes/supplierQuality.js | 960 | |
-| src/backend/src/routes/dispatchRoutes.js | 872 | |
+| src/backend/src/routes/dispatchRoutes.js | 890 | |
 | src/backend/src/routes/opsCockpit.js | 825 | |
 | src/backend/src/routes/staff.js | 787 | |
 | src/backend/src/routes/intakeOrders.js | 761 | |
 | src/backend/src/routes/bomV1.js | 734 | |
-| src/backend/src/routes/operationsRoutes.js | 708 | |
+| src/backend/src/routes/operationsRoutes.js | 711 | |
 | src/backend/src/routes/shipments.js | 671 | |
 
 ## Other counts from the frontend
@@ -897,12 +897,12 @@ Finding B-014.
 | Files over 1,000 lines | 5 |
 | TypeScript files | 0 |
 | Icon-only buttons | 220 |
-| aria-label attributes | 276 |
+| aria-label attributes | 283 |
 | Browser alert or confirm calls | 0 in 0 files |
-| Timers started (setInterval, setTimeout) | 51 |
-| Timers cleared | 41 |
+| Timers started (setInterval, setTimeout) | 52 |
+| Timers cleared | 42 |
 | console.log calls | 3 |
-| Dialogs | 169 |
+| Dialogs | 171 |
 | Frontend unit test files | 0 |
 
 ## Not yet placed in a module

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T22:28:16.442Z",
+ "at": "2026-12-09T10:24:48.068Z",
  "identity": {
   "db": "steelwise_qa",
   "usr": "postgres",
@@ -10,7 +10,7 @@
  },
  "counts": {
   "tables": 199,
-  "columns": 3104,
+  "columns": 3114,
   "primaryKeys": 199,
   "foreignKeys": 228,
   "uniqueIndexes": 114,
@@ -25,7 +25,7 @@
   "partitionedTables": 0,
   "policies": 0,
   "enums": 96,
-  "migrationsApplied": 70,
+  "migrationsApplied": 72,
   "migrationsFailed": 0
  },
  "other": {
@@ -52,7 +52,7 @@
   "partitionedTables": [],
   "policies": [],
   "enums": 96,
-  "migrationsApplied": 70,
+  "migrationsApplied": 72,
   "migrationsFailed": 0
  },
  "tables": [
@@ -66,7 +66,7 @@
    "name": "AppSetting",
    "rls": false,
    "bytes": 32768,
-   "rows": 1
+   "rows": 3
   },
   {
    "name": "ApprovalDecision",
@@ -101,8 +101,8 @@
   {
    "name": "AuditLog",
    "rls": false,
-   "bytes": 3334144,
-   "rows": 5094
+   "bytes": 3350528,
+   "rows": 5162
   },
   {
    "name": "BomOperation",
@@ -131,8 +131,8 @@
   {
    "name": "Coil",
    "rls": false,
-   "bytes": 745472,
-   "rows": 952
+   "bytes": 802816,
+   "rows": 961
   },
   {
    "name": "CommodityPrice",
@@ -179,7 +179,7 @@
   {
    "name": "DemandSuggestionEvent",
    "rls": false,
-   "bytes": 434176,
+   "bytes": 442368,
    "rows": 1242
   },
   {
@@ -191,19 +191,19 @@
   {
    "name": "DispatchJob",
    "rls": false,
-   "bytes": 270336,
+   "bytes": 393216,
    "rows": 184
   },
   {
    "name": "DispatchOperation",
    "rls": false,
-   "bytes": 303104,
+   "bytes": 425984,
    "rows": 224
   },
   {
    "name": "DispatchTimeLog",
    "rls": false,
-   "bytes": 196608,
+   "bytes": 204800,
    "rows": 151
   },
   {
@@ -365,8 +365,8 @@
   {
    "name": "Inventory",
    "rls": false,
-   "bytes": 532480,
-   "rows": 952
+   "bytes": 565248,
+   "rows": 961
   },
   {
    "name": "InventoryAdjustment",
@@ -401,20 +401,20 @@
   {
    "name": "Invoice",
    "rls": false,
-   "bytes": 491520,
-   "rows": 456
+   "bytes": 450560,
+   "rows": 457
   },
   {
    "name": "InvoiceLine",
    "rls": false,
-   "bytes": 434176,
-   "rows": 473
+   "bytes": 368640,
+   "rows": 474
   },
   {
    "name": "Job",
    "rls": false,
-   "bytes": 540672,
-   "rows": 558
+   "bytes": 532480,
+   "rows": 561
   },
   {
    "name": "JobBoardPosition",
@@ -425,7 +425,7 @@
   {
    "name": "JobInspection",
    "rls": false,
-   "bytes": 344064,
+   "bytes": 335872,
    "rows": 216
   },
   {
@@ -539,8 +539,8 @@
   {
    "name": "MaterialMovement",
    "rls": false,
-   "bytes": 1056768,
-   "rows": 1240
+   "bytes": 1032192,
+   "rows": 1255
   },
   {
    "name": "MeterReading",
@@ -575,19 +575,19 @@
   {
    "name": "Order",
    "rls": false,
-   "bytes": 671744,
+   "bytes": 720896,
    "rows": 1040
   },
   {
    "name": "OrderLine",
    "rls": false,
-   "bytes": 598016,
+   "bytes": 679936,
    "rows": 1066
   },
   {
    "name": "OrderLineAllocation",
    "rls": false,
-   "bytes": 204800,
+   "bytes": 237568,
    "rows": 115
   },
   {
@@ -647,7 +647,7 @@
   {
    "name": "Payment",
    "rls": false,
-   "bytes": 278528,
+   "bytes": 237568,
    "rows": 265
   },
   {
@@ -683,8 +683,8 @@
   {
    "name": "PrintQueueJob",
    "rls": false,
-   "bytes": 622592,
-   "rows": 341
+   "bytes": 606208,
+   "rows": 339
   },
   {
    "name": "ProcessingOperation",
@@ -713,13 +713,13 @@
   {
    "name": "QCHold",
    "rls": false,
-   "bytes": 155648,
+   "bytes": 163840,
    "rows": 60
   },
   {
    "name": "Quote",
    "rls": false,
-   "bytes": 163840,
+   "bytes": 147456,
    "rows": 57
   },
   {
@@ -731,19 +731,19 @@
   {
    "name": "QuoteLine",
    "rls": false,
-   "bytes": 122880,
+   "bytes": 131072,
    "rows": 41
   },
   {
    "name": "RFQ",
    "rls": false,
-   "bytes": 122880,
+   "bytes": 131072,
    "rows": 61
   },
   {
    "name": "RFQLine",
    "rls": false,
-   "bytes": 98304,
+   "bytes": 114688,
    "rows": 46
   },
   {
@@ -756,7 +756,7 @@
    "name": "RateWindow",
    "rls": false,
    "bytes": 81920,
-   "rows": 94
+   "rows": 87
   },
   {
    "name": "RecipeRoutingTemplate",
@@ -773,7 +773,7 @@
   {
    "name": "RequestKey",
    "rls": false,
-   "bytes": 180224,
+   "bytes": 163840,
    "rows": 24
   },
   {
@@ -785,7 +785,7 @@
   {
    "name": "Role",
    "rls": false,
-   "bytes": 131072,
+   "bytes": 139264,
    "rows": 49
   },
   {
@@ -1037,13 +1037,13 @@
   {
    "name": "Shipment",
    "rls": false,
-   "bytes": 450560,
+   "bytes": 385024,
    "rows": 451
   },
   {
    "name": "ShipmentItem",
    "rls": false,
-   "bytes": 409600,
+   "bytes": 385024,
    "rows": 420
   },
   {
@@ -1085,7 +1085,7 @@
   {
    "name": "StockTransfer",
    "rls": false,
-   "bytes": 180224,
+   "bytes": 172032,
    "rows": 63
   },
   {
@@ -1175,7 +1175,7 @@
   {
    "name": "TraceEvent",
    "rls": false,
-   "bytes": 245760,
+   "bytes": 253952,
    "rows": 83
   },
   {
@@ -1217,8 +1217,8 @@
   {
    "name": "WebhookDelivery",
    "rls": false,
-   "bytes": 2039808,
-   "rows": 1182
+   "bytes": 2416640,
+   "rows": 1190
   },
   {
    "name": "WorkCenter",
@@ -1235,20 +1235,20 @@
   {
    "name": "WorkOrder",
    "rls": false,
-   "bytes": 172032,
-   "rows": 76
+   "bytes": 155648,
+   "rows": 79
   },
   {
    "name": "WorkOrderOutput",
    "rls": false,
-   "bytes": 114688,
-   "rows": 63
+   "bytes": 122880,
+   "rows": 68
   },
   {
    "name": "_prisma_migrations",
    "rls": false,
    "bytes": 65536,
-   "rows": 70
+   "rows": 72
   }
  ],
  "columns": [
@@ -5213,6 +5213,66 @@
    "s": null
   },
   {
+   "t": "DispatchJob",
+   "c": "pinnedAt",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "DispatchJob",
+   "c": "pinReason",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "DispatchJob",
+   "c": "pinnedById",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "DispatchJob",
+   "c": "pinUntil",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "DispatchJob",
+   "c": "plannedFinish",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "DispatchJob",
+   "c": "scheduleStatus",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
    "t": "DispatchOperation",
    "c": "id",
    "type": "text",
@@ -5421,6 +5481,46 @@
    "def": null,
    "p": null,
    "s": null
+  },
+  {
+   "t": "DispatchOperation",
+   "c": "estimatedMinutes",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": true,
+   "def": null,
+   "p": 32,
+   "s": 0
+  },
+  {
+   "t": "DispatchOperation",
+   "c": "estimateSource",
+   "type": "text",
+   "udt": "text",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "DispatchOperation",
+   "c": "startBy",
+   "type": "timestamp without time zone",
+   "udt": "timestamp",
+   "nullable": true,
+   "def": null,
+   "p": null,
+   "s": null
+  },
+  {
+   "t": "DispatchOperation",
+   "c": "queueRank",
+   "type": "integer",
+   "udt": "int4",
+   "nullable": true,
+   "def": null,
+   "p": 32,
+   "s": 0
   },
   {
    "t": "DispatchTimeLog",
@@ -38863,7 +38963,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"AuditLog_pkey\" ON public.\"AuditLog\" USING btree (id)",
-   "bytes": 401408,
+   "bytes": 409600,
    "cols": [
     "id"
    ],
@@ -38875,7 +38975,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"AuditLog_resourceType_resourceId_idx\" ON public.\"AuditLog\" USING btree (\"resourceType\", \"resourceId\")",
-   "bytes": 311296,
+   "bytes": 286720,
    "cols": [
     "resourceType",
     "resourceId"
@@ -38901,7 +39001,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"AuditLog_userId_timestamp_idx\" ON public.\"AuditLog\" USING btree (\"userId\", \"timestamp\")",
-   "bytes": 598016,
+   "bytes": 606208,
    "cols": [
     "userId",
     "timestamp"
@@ -39521,7 +39621,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"DemandSuggestionEvent_pkey\" ON public.\"DemandSuggestionEvent\" USING btree (id)",
-   "bytes": 98304,
+   "bytes": 106496,
    "cols": [
     "id"
    ],
@@ -39593,7 +39693,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"DispatchJob_orderId_idx\" ON public.\"DispatchJob\" USING btree (\"orderId\")",
-   "bytes": 32768,
+   "bytes": 40960,
    "cols": [
     "orderId"
    ],
@@ -39714,7 +39814,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"DispatchTimeLog_pkey\" ON public.\"DispatchTimeLog\" USING btree (id)",
-   "bytes": 32768,
+   "bytes": 40960,
    "cols": [
     "id"
    ],
@@ -41094,7 +41194,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"Invoice_orderId_idx\" ON public.\"Invoice\" USING btree (\"orderId\")",
-   "bytes": 57344,
+   "bytes": 49152,
    "cols": [
     "orderId"
    ],
@@ -41106,7 +41206,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"Invoice_pkey\" ON public.\"Invoice\" USING btree (id)",
-   "bytes": 49152,
+   "bytes": 57344,
    "cols": [
     "id"
    ],
@@ -41130,7 +41230,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"InvoiceLine_invoiceId_idx\" ON public.\"InvoiceLine\" USING btree (\"invoiceId\")",
-   "bytes": 49152,
+   "bytes": 57344,
    "cols": [
     "invoiceId"
    ],
@@ -41226,7 +41326,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"Job_pkey\" ON public.\"Job\" USING btree (id)",
-   "bytes": 65536,
+   "bytes": 57344,
    "cols": [
     "id"
    ],
@@ -42240,7 +42340,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"MaterialMovement_pkey\" ON public.\"MaterialMovement\" USING btree (id)",
-   "bytes": 98304,
+   "bytes": 106496,
    "cols": [
     "id"
    ],
@@ -42651,7 +42751,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"Order_pkey\" ON public.\"Order\" USING btree (id)",
-   "bytes": 81920,
+   "bytes": 90112,
    "cols": [
     "id"
    ],
@@ -42699,7 +42799,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"OrderLine_orderId_idx\" ON public.\"OrderLine\" USING btree (\"orderId\")",
-   "bytes": 81920,
+   "bytes": 90112,
    "cols": [
     "orderId"
    ],
@@ -42735,7 +42835,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"OrderLine_returnOfLineId_idx\" ON public.\"OrderLine\" USING btree (\"returnOfLineId\")",
-   "bytes": 16384,
+   "bytes": 32768,
    "cols": [
     "returnOfLineId"
    ],
@@ -42747,7 +42847,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"OrderLineAllocation_coilId_idx\" ON public.\"OrderLineAllocation\" USING btree (\"coilId\")",
-   "bytes": 32768,
+   "bytes": 40960,
    "cols": [
     "coilId"
    ],
@@ -42759,7 +42859,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"OrderLineAllocation_orderLineId_idx\" ON public.\"OrderLineAllocation\" USING btree (\"orderLineId\")",
-   "bytes": 40960,
+   "bytes": 16384,
    "cols": [
     "orderLineId"
    ],
@@ -46185,7 +46285,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"Shipment_pkey\" ON public.\"Shipment\" USING btree (id)",
-   "bytes": 49152,
+   "bytes": 57344,
    "cols": [
     "id"
    ],
@@ -46197,7 +46297,7 @@
    "uniq": true,
    "pk": false,
    "def": "CREATE UNIQUE INDEX \"Shipment_shipmentNumber_key\" ON public.\"Shipment\" USING btree (\"shipmentNumber\")",
-   "bytes": 49152,
+   "bytes": 40960,
    "cols": [
     "shipmentNumber"
    ],
@@ -47438,7 +47538,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"WebhookDelivery_eventId_idx\" ON public.\"WebhookDelivery\" USING btree (\"eventId\")",
-   "bytes": 65536,
+   "bytes": 81920,
    "cols": [
     "eventId"
    ],
@@ -47450,7 +47550,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"WebhookDelivery_nextRetryAt_idx\" ON public.\"WebhookDelivery\" USING btree (\"nextRetryAt\")",
-   "bytes": 73728,
+   "bytes": 98304,
    "cols": [
     "nextRetryAt"
    ],
@@ -47462,7 +47562,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"WebhookDelivery_pkey\" ON public.\"WebhookDelivery\" USING btree (id)",
-   "bytes": 139264,
+   "bytes": 155648,
    "cols": [
     "id"
    ],
@@ -47474,7 +47574,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"WebhookDelivery_status_idx\" ON public.\"WebhookDelivery\" USING btree (status)",
-   "bytes": 40960,
+   "bytes": 49152,
    "cols": [
     "status"
    ],
@@ -47486,7 +47586,7 @@
    "uniq": false,
    "pk": false,
    "def": "CREATE INDEX \"WebhookDelivery_status_nextRetryAt_idx\" ON public.\"WebhookDelivery\" USING btree (status, \"nextRetryAt\")",
-   "bytes": 106496,
+   "bytes": 122880,
    "cols": [
     "status",
     "nextRetryAt"
@@ -47499,7 +47599,7 @@
    "uniq": true,
    "pk": false,
    "def": "CREATE UNIQUE INDEX \"WebhookDelivery_webhookId_eventId_key\" ON public.\"WebhookDelivery\" USING btree (\"webhookId\", \"eventId\")",
-   "bytes": 286720,
+   "bytes": 352256,
    "cols": [
     "webhookId",
     "eventId"
@@ -47548,7 +47648,7 @@
    "uniq": true,
    "pk": true,
    "def": "CREATE UNIQUE INDEX \"WorkCenter_pkey\" ON public.\"WorkCenter\" USING btree (id)",
-   "bytes": 40960,
+   "bytes": 49152,
    "cols": [
     "id"
    ],
@@ -47720,7 +47820,7 @@
    "column": "tenantId",
    "nullable": true,
    "target": null,
-   "rows": 5094,
+   "rows": 5162,
    "set": 6,
    "orphans": null
   },
@@ -47729,7 +47829,7 @@
    "column": "targetUserId",
    "nullable": true,
    "target": "User",
-   "rows": 5094,
+   "rows": 5162,
    "set": 0,
    "orphans": null
   },
@@ -47738,8 +47838,8 @@
    "column": "resourceId",
    "nullable": true,
    "target": null,
-   "rows": 5094,
-   "set": 5093,
+   "rows": 5162,
+   "set": 5161,
    "orphans": null
   },
   {
@@ -47747,7 +47847,7 @@
    "column": "sessionId",
    "nullable": true,
    "target": null,
-   "rows": 5094,
+   "rows": 5162,
    "set": 0,
    "orphans": null
   },
@@ -47756,7 +47856,7 @@
    "column": "correlationId",
    "nullable": true,
    "target": null,
-   "rows": 5094,
+   "rows": 5162,
    "set": 0,
    "orphans": null
   },
@@ -47982,6 +48082,15 @@
    "nullable": true,
    "target": "Order",
    "rows": 1242,
+   "set": 0,
+   "orphans": null
+  },
+  {
+   "table": "DispatchJob",
+   "column": "pinnedById",
+   "nullable": true,
+   "target": null,
+   "rows": 184,
    "set": 0,
    "orphans": null
   },
@@ -48485,7 +48594,7 @@
    "column": "operatorId",
    "nullable": true,
    "target": "User",
-   "rows": 558,
+   "rows": 561,
    "set": 0,
    "orphans": null
   },
@@ -49097,8 +49206,8 @@
    "column": "jobId",
    "nullable": true,
    "target": "Job",
-   "rows": 341,
-   "set": 330,
+   "rows": 339,
+   "set": 328,
    "orphans": 1
   },
   {
@@ -49106,8 +49215,8 @@
    "column": "locationId",
    "nullable": true,
    "target": "Location",
-   "rows": 341,
-   "set": 341,
+   "rows": 339,
+   "set": 339,
    "orphans": 0
   },
   {
@@ -50726,13 +50835,13 @@
    "column": "eventId",
    "nullable": false,
    "target": null,
-   "rows": 1182,
-   "set": 1182,
+   "rows": 1190,
+   "set": 1190,
    "orphans": null
   }
  ],
  "audit": {
-  "referenceColumnsWithNoForeignKey": 338,
+  "referenceColumnsWithNoForeignKey": 339,
   "ofWhichTargetKnown": 153,
   "ofWhichHaveOrphans": [
    "DispatchTimeLog.jobId → Job: 151 of 151",
@@ -50745,7 +50854,7 @@
    "IntakeOrder.locationId → Location: 2 of 2",
    "InventoryUnit.locationId → Location: 15 of 15",
    "Package.packageId → Package: 16 of 16",
-   "PrintQueueJob.jobId → Job: 1 of 330",
+   "PrintQueueJob.jobId → Job: 1 of 328",
    "RfidScanEvent.inventoryId → Inventory: 5 of 5"
   ],
   "floatingPointColumns": [

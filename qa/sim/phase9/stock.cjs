@@ -134,7 +134,11 @@ module.exports = async (s) => {
     await dialog.getByLabel(/Heat or lot number/).fill(w.heat.heatNumber); await dialog.getByLabel(/Heat or lot number/).blur();
     await has(page, new RegExp(`On file: .*grade ${w.heat.grade.code}`), 8000);
     const loc = dialog.getByLabel(/^Location/); if (await loc.isEnabled().catch(() => false)) { await loc.click(); await page.getByRole('option').first().click(); }
-    const save = dialog.getByRole('button', { name: 'Receive item', exact: true }); await until(() => save.isEnabled(), 4000); await save.dblclick().catch(() => {});
+    // The receiver picks the form: none is assumed since 2026-12-08 (D-065), so the save stays off until one is chosen.
+    const save = dialog.getByRole('button', { name: 'Receive item', exact: true });
+    t.check('the save stays off until a form is picked', await save.isDisabled());
+    await dialog.getByLabel(/^Form/).click(); await page.getByRole('option', { name: 'Plate', exact: true }).click();
+    await until(() => save.isEnabled(), 4000); await save.dblclick().catch(() => {});
     t.check('the screen says it was received', await has(page, `${number} received`, 10000));
     const stored = await prisma.coil.findMany({ where: { coilNumber: number } });
     t.check('exactly one item is in the database, at 1,234 lb', stored.length === 1 && Number(stored[0].netWeightLb) === 1234, stored.map((x) => x.netWeightLb).join(','));

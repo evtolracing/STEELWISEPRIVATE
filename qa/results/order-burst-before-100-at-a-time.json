@@ -1,0 +1,38 @@
+{
+ "orders": {
+  "label": "create order",
+  "n": 10000,
+  "inFlight": 100,
+  "wallSeconds": 85.3,
+  "perSecond": 117.2,
+  "byStatus": {
+   "201": 10000
+  },
+  "p50": 857,
+  "p95": 962,
+  "p99": 1015,
+  "max": 1138,
+  "sampleErrors": []
+ },
+ "workOrders": {
+  "label": "create work orders",
+  "n": 10000,
+  "inFlight": 100,
+  "wallSeconds": 18.8,
+  "perSecond": 532.6,
+  "byStatus": {
+   "200": 592,
+   "409": 9408
+  },
+  "p50": 186,
+  "p95": 224,
+  "p99": 250,
+  "max": 303,
+  "sampleErrors": [
+   "{\"error\":\"This order is on credit hold. A manager releases it before work orders can be created.\"}",
+   "{\"error\":\"This order is on credit hold. A manager releases it before work orders can be created.\"}",
+   "{\"error\":\"This order is on credit hold. A manager releases it before work orders can be created.\"}"
+  ]
+ },
+ "totalSeconds": 104.1
+}

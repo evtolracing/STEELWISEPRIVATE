@@ -280,48 +280,80 @@ router.get('/:id', async (req, res) => {
   }
 });
 
+/**
+ * Makes a new order from a POST /api/orders body. Returns { status, body }: 201 with the order, or the refusal.
+ * Shared by the route and by the intake queue (services/orderIntake.js), so an order handed in through the queue
+ * is checked and saved exactly as one entered on the screen. `within(tx, order)` runs in the same transaction as
+ * the save: the queue marks its row done there, so a crash cannot leave a saved order the queue would make again.
+ */
+/** The first refusals of a new order: its type and its starting status. { error } or null. */
+export function orderStartRefusal(body = {}) {
+  const orderType = body.orderType || 'SO';
+  if (!ORDER_TYPES.includes(orderType)) return { error: `orderType must be one of: ${ORDER_TYPES.join(', ')}` };
+  if (orderType === 'RETURN') return { error: 'Returns are created on the returns page (POST /api/returns), against the order being returned' };
+  if (!['DRAFT', 'PENDING', 'CONFIRMED'].includes(body.status || 'DRAFT')) return { error: 'A new order must be DRAFT, PENDING or CONFIRMED' };
+  return null;
+}
+
+export async function createOrderFromBody(body = {}, user, { within = null } = {}) {
+  const start = orderStartRefusal(body);
+  if (start) return { status: 400, body: start };
+  const orderType = body.orderType || 'SO';
+  const status = body.status || 'DRAFT';
+  const checked = checkOrderBody(body);
+  if (checked.error) return { status: checked.status, body: { error: checked.error } };
+  const { header, built, totals } = checked;
+  const refError = await checkRefs(header.data);
+  if (refError) return { status: 400, body: { error: refError } };
+  if (await inactiveBuyer(header.data.buyerId)) return { status: 409, body: { error: INACTIVE, code: 'CUSTOMER_INACTIVE' } };
+  if (checked.noLines) return { status: 400, body: { error: NO_LINES, code: 'NO_LINES' } };
+
+  // Rule 32: a sales order that would put the account over its credit limit is saved on hold.
+  const gate = orderType === 'SO'
+    ? await statusAfterCreditCheck(prisma, { customerId: header.data.buyerId, orderTotal: totals.data.totalAmount, wanted: status })
+    : { status, creditHold: null };
+
+  const data = (orderNumber) => ({
+    data: {
+      ...header.data, ...totals.data, orderType, status: gate.status, orderNumber,
+      createdById: user.id,
+      lines: { create: built.lines },
+    },
+    include: { lines: true, buyer: true },
+  });
+  const order = await createNumbered({
+    count: () => prisma.order.count(),
+    format: padded(orderType),
+    create: (orderNumber) => (within
+      ? prisma.$transaction(async (tx) => { const made = await tx.order.create(data(orderNumber)); await within(tx, made); return made; })
+      : prisma.order.create(data(orderNumber))),
+  });
+  if (gate.creditHold) await recordCreditHold(prisma, { orderId: order.id, orderNumber: order.orderNumber, creditHold: gate.creditHold, user });
+  return { status: 201, body: gate.creditHold ? { ...order, creditHold: gate.creditHold, warning: gate.creditHold.message } : order };
+}
+
+/**
+ * The checks of an order body that need no database: header, lines and totals. Returns { header, built, totals,
+ * noLines } or { status, error }; noLines (an order past draft with no lines) is refused by the caller after the
+ * customer checks, in the order the route always refused them. The intake queue runs them before it accepts a row, so a malformed order is refused at
+ * once instead of failing later in the queue.
+ */
+export function checkOrderBody(body = {}) {
+  const status = body.status || 'DRAFT';
+  const header = pickHeader(body);
+  if (header.error) return header;
+  const built = buildLines(body.lines);
+  if (built.error) return built;
+  const totals = buildTotals(body, built.lines);
+  if (totals.error) return totals;
+  if (!header.data.buyerId && !header.data.sellerId && !built.lines.length) return fail(400, 'An order needs a customer or at least one line');
+  return { header, built, totals, noLines: status !== 'DRAFT' && !built.lines.length };
+}
+
 router.post('/', async (req, res) => {
   try {
-    const body = req.body || {};
-    const orderType = body.orderType || 'SO';
-    if (!ORDER_TYPES.includes(orderType)) return res.status(400).json({ error: `orderType must be one of: ${ORDER_TYPES.join(', ')}` });
-    if (orderType === 'RETURN') return res.status(400).json({ error: 'Returns are created on the returns page (POST /api/returns), against the order being returned' });
-    const status = body.status || 'DRAFT';
-    if (!['DRAFT', 'PENDING', 'CONFIRMED'].includes(status)) return res.status(400).json({ error: 'A new order must be DRAFT, PENDING or CONFIRMED' });
-
-    const header = pickHeader(body);
-    if (header.error) return res.status(header.status).json({ error: header.error });
-    const built = buildLines(body.lines);
-    if (built.error) return res.status(built.status).json({ error: built.error });
-    const totals = buildTotals(body, built.lines);
-    if (totals.error) return res.status(totals.status).json({ error: totals.error });
-    if (!header.data.buyerId && !header.data.sellerId && !built.lines.length) {
-      return res.status(400).json({ error: 'An order needs a customer or at least one line' });
-    }
-    const refError = await checkRefs(header.data);
-    if (refError) return res.status(400).json({ error: refError });
-    if (await inactiveBuyer(header.data.buyerId)) return res.status(409).json({ error: INACTIVE, code: 'CUSTOMER_INACTIVE' });
-    if (status !== 'DRAFT' && !built.lines.length) return res.status(400).json({ error: NO_LINES, code: 'NO_LINES' });
-
-    // Rule 32: a sales order that would put the account over its credit limit is saved on hold.
-    const gate = orderType === 'SO'
-      ? await statusAfterCreditCheck(prisma, { customerId: header.data.buyerId, orderTotal: totals.data.totalAmount, wanted: status })
-      : { status, creditHold: null };
-
-    const order = await createNumbered({
-      count: () => prisma.order.count(),
-      format: padded(orderType),
-      create: (orderNumber) => prisma.order.create({
-        data: {
-          ...header.data, ...totals.data, orderType, status: gate.status, orderNumber,
-          createdById: req.user.id,
-          lines: { create: built.lines },
-        },
-        include: { lines: true, buyer: true },
-      }),
-    });
-    if (gate.creditHold) await recordCreditHold(prisma, { orderId: order.id, orderNumber: order.orderNumber, creditHold: gate.creditHold, user: req.user });
-    res.status(201).json(gate.creditHold ? { ...order, creditHold: gate.creditHold, warning: gate.creditHold.message } : order);
+    const made = await createOrderFromBody(req.body || {}, req.user);
+    res.status(made.status).json(made.body);
   } catch (error) {
     if (error?.code === 'P2003' || error?.name === 'PrismaClientValidationError') {
       return res.status(400).json({ error: 'Order has a field that is not valid (check product, grade and unit values)' });

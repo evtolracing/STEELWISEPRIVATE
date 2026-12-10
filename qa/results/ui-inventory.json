@@ -1,7 +1,7 @@
 {
  "app": "http://localhost:5199",
- "at": "2026-12-07T22:31:13.085Z",
- "checks": 36,
+ "at": "2026-12-09T10:27:20.564Z",
+ "checks": 38,
  "failed": 0,
  "results": [
   {
@@ -155,7 +155,17 @@
    "detail": ""
   },
   {
+   "name": "receiving: no form is chosen for the receiver, and nothing is received until one is",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "name": "receiving: the form receives a real stock item and lists it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "receiving: the item is saved in the form chosen, not as a coil",
    "ok": true,
    "detail": ""
   },

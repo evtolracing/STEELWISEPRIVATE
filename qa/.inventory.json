@@ -1601,6 +1601,38 @@
    "file": "src/backend/src/routes/workCenters.js"
   },
   {
+   "ep": "GET /api/v1/dispatch/master-schedule",
+   "file": "src/backend/src/routes/masterScheduleRoutes.js"
+  },
+  {
+   "ep": "POST /api/v1/dispatch/master-schedule/replan",
+   "file": "src/backend/src/routes/masterScheduleRoutes.js"
+  },
+  {
+   "ep": "POST /api/v1/dispatch/jobs/:jobId/priority",
+   "file": "src/backend/src/routes/masterScheduleRoutes.js"
+  },
+  {
+   "ep": "POST /api/v1/dispatch/jobs/:jobId/pin",
+   "file": "src/backend/src/routes/masterScheduleRoutes.js"
+  },
+  {
+   "ep": "DELETE /api/v1/dispatch/jobs/:jobId/pin",
+   "file": "src/backend/src/routes/masterScheduleRoutes.js"
+  },
+  {
+   "ep": "GET /api/v1/dispatch/autopilot",
+   "file": "src/backend/src/routes/masterScheduleRoutes.js"
+  },
+  {
+   "ep": "PUT /api/v1/dispatch/autopilot",
+   "file": "src/backend/src/routes/masterScheduleRoutes.js"
+  },
+  {
+   "ep": "GET /api/v1/dispatch/autopilot/activity",
+   "file": "src/backend/src/routes/masterScheduleRoutes.js"
+  },
+  {
    "ep": "GET /api/v1/dispatch/work-center-types",
    "file": "src/backend/src/routes/dispatchRoutes.js"
   },
@@ -3586,13 +3618,13 @@
   },
   {
    "name": "DispatchJob",
-   "fields": 20,
+   "fields": 26,
    "fks": 3,
    "status": null
   },
   {
    "name": "DispatchOperation",
-   "fields": 25,
+   "fields": 29,
    "fks": 3,
    "status": "String"
   },
@@ -5454,6 +5486,7 @@
   "production/shop-floor",
   "production/shipping",
   "order-board",
+  "schedule/master",
   "schedule",
   "jobs/:id",
   "receiving",

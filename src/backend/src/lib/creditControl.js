@@ -8,7 +8,7 @@
  */
 import prisma from './db.js';
 import { accountTier } from './customerPricing.js';
-import { balanceOf } from './billingRules.js';
+import { balanceOf, money } from './billingRules.js';
 import { COMMITTED_STATUSES, OPEN_EXPOSURE_STATUSES, creditPosition, uninvoiced, creditHoldMessage } from './creditRules.js';
 
 export { COMMITTED_STATUSES, creditHoldMessage };
@@ -27,22 +27,51 @@ async function accountFamily(db, topId) {
   return ids;
 }
 
+/**
+ * What the account's open orders still add to its credit exposure: for each open sales order, its total less
+ * what has been invoiced on it, never below zero (creditRules.uninvoiced).
+ *
+ * The database adds it up (2026-12-09). Before, every open order of the account was read on every new order,
+ * with its invoices: a customer with 21,000 open orders took about 1 second per new order (18 a second instead
+ * of 325), measured in the 10,000-order burst test. Now it is one sum, plus one row for each open order that is
+ * already partly invoiced, however many open orders the account has. The total is the same: an order's total
+ * less its uninvoiced part is the smaller of its total and its invoiced amount, so
+ * sum(uninvoiced) = sum(totals) - sum(min(total, invoiced)) over the partly invoiced orders.
+ * Branch scope applies exactly as before, because every read still goes through the client given.
+ */
+export async function openExposure(db, buyers, orderId = null) {
+  const open = { orderType: 'SO', buyerId: { in: buyers }, status: { in: OPEN_EXPOSURE_STATUSES }, ...(orderId && { id: { not: orderId } }),
+    // An order of zero or less adds nothing (uninvoiced never goes below zero), so it is left out of the sum.
+    totalAmount: { gt: 0 } };
+  const [all, invoiced] = await Promise.all([
+    db.order.aggregate({ where: open, _sum: { totalAmount: true } }),
+    db.invoice.groupBy({ by: ['orderId'], where: { status: { not: 'CANCELLED' }, kind: 'INVOICE', order: open }, _sum: { totalAmount: true } }),
+  ]);
+  let total = money(all._sum.totalAmount || 0);
+  const partly = invoiced.filter((r) => r.orderId && Number(r._sum.totalAmount || 0) !== 0);
+  if (partly.length) {
+    const totals = await db.order.findMany({ where: { ...open, id: { in: partly.map((r) => r.orderId) } }, select: { id: true, totalAmount: true } });
+    const byId = new Map(totals.map((o) => [o.id, o.totalAmount]));
+    for (const r of partly) {
+      if (!byId.has(r.orderId)) continue;
+      total = money(total - (money(byId.get(r.orderId)) - uninvoiced(byId.get(r.orderId), r._sum.totalAmount || 0)));
+    }
+  }
+  return Math.max(total, 0);
+}
+
 /** Where the account stands if this order is committed. null when the customer has no credit limit. */
 export async function creditCheck(db, { customerId, orderId = null, orderTotal = 0 }) {
   if (!customerId) return null;
   const tier = await accountTier(customerId);
   if (!tier || tier.creditLimit === null || tier.creditLimit === undefined) return null;
   const buyers = await accountFamily(db, tier.customerId);
-  const [invoices, orders] = await Promise.all([
+  const [invoices, openOrders] = await Promise.all([
     // Summed by the database: an account's invoices only grow, and reading each one made every order slower.
     db.invoice.aggregate({ where: { status: { not: 'CANCELLED' }, order: { buyerId: { in: buyers } } }, _sum: { totalAmount: true, paidAmount: true } }),
-    db.order.findMany({
-      where: { orderType: 'SO', buyerId: { in: buyers }, status: { in: OPEN_EXPOSURE_STATUSES }, ...(orderId && { id: { not: orderId } }) },
-      select: { totalAmount: true, invoices: { where: { status: { not: 'CANCELLED' }, kind: 'INVOICE' }, select: { totalAmount: true } } },
-    }),
+    openExposure(db, buyers, orderId),
   ]);
   const owed = balanceOf({ totalAmount: invoices._sum.totalAmount || 0, paidAmount: invoices._sum.paidAmount || 0 });
-  const openOrders = orders.reduce((sum, o) => sum + uninvoiced(o.totalAmount, o.invoices.reduce((n, i) => n + Number(i.totalAmount), 0)), 0);
   return { accountId: tier.customerId, ...creditPosition({ limit: Number(tier.creditLimit), owed, openOrders, thisOrder: Number(orderTotal) || 0 }) };
 }
 

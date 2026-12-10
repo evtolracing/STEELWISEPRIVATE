@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-07T23:16:13.879Z",
+  "ranAt": "2026-12-09T11:05:44.116Z",
   "app": "http://localhost:5199",
   "api": "http://localhost:3001",
   "passed": 13,
@@ -43,7 +43,7 @@
         }
       ],
       "crashed": "",
-      "ms": 4219
+      "ms": 3154
     },
     {
       "id": 2,
@@ -67,7 +67,7 @@
         }
       ],
       "crashed": "",
-      "ms": 6339
+      "ms": 6136
     },
     {
       "id": 3,
@@ -86,7 +86,7 @@
         }
       ],
       "crashed": "",
-      "ms": 6795
+      "ms": 6227
     },
     {
       "id": 4,
@@ -120,7 +120,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2760
+      "ms": 2249
     },
     {
       "id": 5,
@@ -184,7 +184,7 @@
         }
       ],
       "crashed": "",
-      "ms": 10085
+      "ms": 8842
     },
     {
       "id": 6,
@@ -208,7 +208,7 @@
         }
       ],
       "crashed": "",
-      "ms": 3307
+      "ms": 2888
     },
     {
       "id": 7,
@@ -252,7 +252,7 @@
         }
       ],
       "crashed": "",
-      "ms": 4763
+      "ms": 4303
     },
     {
       "id": 8,
@@ -286,7 +286,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2200
+      "ms": 2108
     },
     {
       "id": 9,
@@ -305,7 +305,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2223
+      "ms": 1968
     },
     {
       "id": 10,
@@ -354,7 +354,7 @@
         }
       ],
       "crashed": "",
-      "ms": 3689
+      "ms": 3492
     },
     {
       "id": 11,
@@ -367,7 +367,7 @@
           "detail": ""
         },
         {
-          "what": "the overview says it is the branch view",
+          "what": "the overview says it is the location view",
           "ok": true,
           "detail": ""
         },
@@ -377,7 +377,7 @@
           "detail": ""
         },
         {
-          "what": "the trial balance says it is limited to the branch",
+          "what": "the trial balance says it is limited to the location",
           "ok": true,
           "detail": ""
         },
@@ -388,7 +388,7 @@
         }
       ],
       "crashed": "",
-      "ms": 3011
+      "ms": 2636
     },
     {
       "id": 12,
@@ -432,7 +432,7 @@
         }
       ],
       "crashed": "",
-      "ms": 3618
+      "ms": 2951
     },
     {
       "id": 13,
@@ -456,7 +456,7 @@
         }
       ],
       "crashed": "",
-      "ms": 1832
+      "ms": 1476
     }
   ]
 }

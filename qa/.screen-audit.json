@@ -1,8 +1,8 @@
 {
- "screens": 139,
+ "screens": 140,
  "tally": {
   "STATIC": 5,
-  "REAL": 134
+  "REAL": 135
  },
  "unlabelled": [],
  "mixed": [],
@@ -384,6 +384,12 @@
    "onMenu": true,
    "verdict": "REAL",
    "file": "pages/ModernOrderBoardPage.jsx"
+  },
+  {
+   "route": "schedule/master",
+   "onMenu": true,
+   "verdict": "REAL",
+   "file": "pages/MasterSchedulePage.jsx"
   },
   {
    "route": "schedule",

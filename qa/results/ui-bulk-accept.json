@@ -1,0 +1,58 @@
+{
+ "at": "2026-12-09T08:53:34.722Z",
+ "tag": "QA-UBA-MXFW51DS",
+ "passed": 10,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "a web order with a customer has a checkbox",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a web order without a customer cannot be picked for bulk accept",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the select-all box picks the six that can be accepted",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Accept all waiting shows how many wait in all",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the confirmation says how many and what happens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the progress note ends with all six accepted",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the six are accepted in the database with their work orders; the one without a customer still waits",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the inbox shows them as accepted afterwards (no checkbox left)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Accept all waiting can be pressed again once the accept is done",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no script error on the page",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

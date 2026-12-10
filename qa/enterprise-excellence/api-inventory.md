@@ -1,8 +1,8 @@
 # API inventory
 
-Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit a20a81d. Do not edit by hand: change the source and rerun.
+Generated 2026-12-09 by `qa/tools/excellence-docs.mjs` at commit baea2ca. Do not edit by hand: change the source and rerun.
 
-876 routes in 86 route files, served at 88 mount points. 483 change data.
+884 routes in 87 route files, served at 89 mount points. 488 change data.
 
 ## What the columns mean
 
@@ -15,10 +15,10 @@ Generated 2026-12-07 by `qa/tools/excellence-docs.mjs` at commit a20a81d. Do not
 
 | Measure | Count |
 |---|---:|
-| Routes that returned a success in a test | 731 of 876 |
-| Changing routes that returned a success in a test | 382 of 483 |
+| Routes that returned a success in a test | 742 of 884 |
+| Changing routes that returned a success in a test | 390 of 488 |
 | Changing handlers with two or more database writes and no transaction | 26 |
-| Read routes with a list query that has no row limit | 88 |
+| Read routes with a list query that has no row limit | 89 |
 | Handlers with no try/catch of their own | 463 (many use a shared wrapper) |
 | Routes that use raw SQL | 13 |
 | Calls the screens make that have no server route | 0 |
@@ -36,7 +36,7 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `POST /api/work-orders/make-missing-jobs` | 4 | workOrders.js:79 |
 | `POST /api/returns/credit-requests/:id/reject` | 3 | creditRequests.js:227 |
 | `POST /api/returns/credit-requests/:id/cancel` | 2 | creditRequests.js:239 |
-| `DELETE /api/v1/dispatch/work-center-types/:id` | 2 | dispatchRoutes.js:180 |
+| `DELETE /api/v1/dispatch/work-center-types/:id` | 2 | dispatchRoutes.js:182 |
 | `POST /api/safety/hours` | 2 | safety.js:232 |
 | `PATCH /api/safety/incidents/:id` | 2 | safety.js:339 |
 | `PUT /api/safety/incidents/:id/investigation` | 4 | safety.js:383 |
@@ -86,10 +86,10 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `GET /api/returns/summary` | returns.js:123 |
 | `GET /api/tax-rates` | taxRates.js:8 |
 | `GET /api/customers/preferences/list` | customers.js:86 |
-| `GET /api/work-centers` | workCenters.js:9 |
-| `GET /api/work-centers/:id/schedule` | workCenters.js:129 |
-| `GET /api/jobs/overview` | jobs.js:258 |
-| `GET /api/jobs/sla-risk` | jobs.js:368 |
+| `GET /api/work-centers` | workCenters.js:10 |
+| `GET /api/work-centers/:id/schedule` | workCenters.js:133 |
+| `GET /api/jobs/overview` | jobs.js:261 |
+| `GET /api/jobs/sla-risk` | jobs.js:371 |
 | `GET /api/documents/entity/:entityType/:entityId` | documents.js:222 |
 | `GET /api/pos/quick-sale/daily-stats` | quickSale.js:314 |
 | `GET /api/v1/bom/recipes` | bomV1.js:126 |
@@ -97,19 +97,20 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `GET /api/v1/analytics/rfq-funnel` | analyticsV1.js:126 |
 | `GET /api/v1/analytics/work-centers/utilization` | analyticsV1.js:227 |
 | `GET /api/v1/events/exceptions/stats` | eventsV1.js:91 |
-| `GET /api/v1/jobs/overview` | jobs.js:258 |
-| `GET /api/v1/jobs/sla-risk` | jobs.js:368 |
-| `GET /api/v1/work-centers` | workCenters.js:9 |
-| `GET /api/v1/work-centers/:id/schedule` | workCenters.js:129 |
-| `GET /api/v1/dispatch/work-center-types` | dispatchRoutes.js:77 |
-| `GET /api/v1/dispatch/locations` | dispatchRoutes.js:437 |
-| `GET /api/v1/dispatch/work-centers` | dispatchRoutes.js:457 |
-| `GET /api/v1/dispatch/operators` | dispatchRoutes.js:486 |
-| `GET /api/v1/dispatch/queue` | dispatchRoutes.js:598 |
-| `GET /api/v1/dispatch/stats` | dispatchRoutes.js:720 |
-| `GET /api/v1/operations/long-running` | operationsRoutes.js:124 |
-| `GET /api/v1/operations/time-entries` | operationsRoutes.js:159 |
-| `GET /api/v1/operations/:id/time-logs` | operationsRoutes.js:531 |
+| `GET /api/v1/jobs/overview` | jobs.js:261 |
+| `GET /api/v1/jobs/sla-risk` | jobs.js:371 |
+| `GET /api/v1/work-centers` | workCenters.js:10 |
+| `GET /api/v1/work-centers/:id/schedule` | workCenters.js:133 |
+| `GET /api/v1/dispatch/master-schedule` | masterScheduleRoutes.js:64 |
+| `GET /api/v1/dispatch/work-center-types` | dispatchRoutes.js:79 |
+| `GET /api/v1/dispatch/locations` | dispatchRoutes.js:441 |
+| `GET /api/v1/dispatch/work-centers` | dispatchRoutes.js:461 |
+| `GET /api/v1/dispatch/operators` | dispatchRoutes.js:490 |
+| `GET /api/v1/dispatch/queue` | dispatchRoutes.js:604 |
+| `GET /api/v1/dispatch/stats` | dispatchRoutes.js:738 |
+| `GET /api/v1/operations/long-running` | operationsRoutes.js:127 |
+| `GET /api/v1/operations/time-entries` | operationsRoutes.js:162 |
+| `GET /api/v1/operations/:id/time-logs` | operationsRoutes.js:534 |
 | `GET /api/safety/lookups` | safety.js:130 |
 | `GET /api/safety/incidents/:id` | safety.js:318 |
 | `GET /api/safety/inspection-templates` | safety.js:548 |
@@ -440,7 +441,7 @@ Mounted at /api/processing. Tables: ProcessingOperation, ProcessingTemplate.
 | `GET /api/processing/operations/:id` |  |  |  |  |  |  |
 | `GET /api/processing/templates` | yes |  |  | yes |  |  |
 
-### orders.js (10 routes, 513 lines)
+### orders.js (10 routes, 514 lines)
 
 Mounted at /api/orders. Tables: Order, OrderLine, OrderLineAllocation, Inventory, Coil, AuditLog, Shipment, User.
 
@@ -701,7 +702,7 @@ Mounted at /api/quotes. Tables: Quote, RFQ, Location, Order.
 | `POST /api/quotes/:id/reject` | yes | 4 | yes |  |  |  |
 | `POST /api/quotes/:id/accept` | yes |  |  |  |  |  |
 
-### workCenters.js (10 routes, 169 lines)
+### workCenters.js (10 routes, 173 lines)
 
 Mounted at /api/work-centers, /api/v1/work-centers. Tables: WorkCenter, Location, Job.
 
@@ -718,7 +719,7 @@ Mounted at /api/work-centers, /api/v1/work-centers. Tables: WorkCenter, Location
 | `PATCH /api/v1/work-centers/:id` | yes | 1 |  |  |  |  |
 | `GET /api/v1/work-centers/:id/schedule` | yes |  |  | yes |  |  |
 
-### jobs.js (48 routes, 1383 lines)
+### jobs.js (48 routes, 1386 lines)
 
 Mounted at /api/jobs, /api/v1/jobs. Tables: Job, JobBoardPosition, WorkCenter, DispatchOperation, OrderLine, Order, WorkOrder, DispatchJob, WorkCenterType, DispatchTimeLog, AuditLog, User.
 
@@ -901,7 +902,22 @@ Mounted at /api/v1/events. Tables: ExceptionEvent.
 | `POST /api/v1/events/exceptions/:id/acknowledge` |  | 1 |  |  |  |  |
 | `GET /api/v1/events/exceptions/stats` | yes |  |  | yes |  |  |
 
-### dispatchRoutes.js (16 routes, 872 lines)
+### masterScheduleRoutes.js (8 routes, 275 lines)
+
+Mounted at /api/v1/dispatch. Tables: WorkCenter, DispatchJob, AuditLog.
+
+| Route | Tested OK | Writes | Tx | No limit | Record | Own guard |
+|---|:-:|---:|:-:|:-:|:-:|---|
+| `GET /api/v1/dispatch/master-schedule` | yes |  |  | yes |  |  |
+| `POST /api/v1/dispatch/master-schedule/replan` | yes |  |  |  |  |  |
+| `POST /api/v1/dispatch/jobs/:jobId/priority` | yes |  | yes |  |  |  |
+| `POST /api/v1/dispatch/jobs/:jobId/pin` | yes | 1 |  |  |  |  |
+| `DELETE /api/v1/dispatch/jobs/:jobId/pin` | yes | 1 |  |  |  |  |
+| `GET /api/v1/dispatch/autopilot` | yes |  |  |  |  |  |
+| `PUT /api/v1/dispatch/autopilot` | yes | 1 |  |  | yes |  |
+| `GET /api/v1/dispatch/autopilot/activity` | yes |  |  |  |  |  |
+
+### dispatchRoutes.js (16 routes, 890 lines)
 
 Mounted at /api/v1/dispatch. Tables: WorkCenterType, WorkCenter, DispatchDivision, Location, DispatchOperation, Operator, Job.
 
@@ -924,7 +940,7 @@ Mounted at /api/v1/dispatch. Tables: WorkCenterType, WorkCenter, DispatchDivisio
 | `GET /api/v1/dispatch/queue` | yes |  |  | yes |  |  |
 | `GET /api/v1/dispatch/stats` | yes |  |  | yes |  |  |
 
-### operationsRoutes.js (9 routes, 708 lines)
+### operationsRoutes.js (9 routes, 711 lines)
 
 Mounted at /api/v1/operations. Tables: DispatchOperation, DispatchTimeLog, Operator, WorkCenter, Job, WorkCenterType.
 
@@ -1035,7 +1051,7 @@ Mounted at /api/safety. Tables: Location, User, WorkCenter, SafetyInspectionTemp
 | `POST /api/safety/permits/:id/activate` | yes |  |  |  |  |  |
 | `POST /api/safety/permits/:id/suspend` | yes |  |  |  |  |  |
 | `POST /api/safety/permits/:id/resume` | yes |  |  |  |  |  |
-| `POST /api/safety/permits/:id/close` |  |  |  |  |  |  |
+| `POST /api/safety/permits/:id/close` | yes |  |  |  |  |  |
 | `POST /api/safety/permits/:id/cancel` |  |  |  |  |  |  |
 | `POST /api/safety/permits/:id/signoffs` | yes | 2 |  |  |  |  |
 | `GET /api/safety/observations` | yes |  |  |  |  |  |
@@ -1294,7 +1310,7 @@ Mounted at /api/customer-quality. Tables: CustomerClaim, CorrectiveActionRequest
 | `GET /api/customer-quality/cars/:id` | yes |  |  |  |  |  |
 | `POST /api/customer-quality/cars` | yes | 2 | yes |  |  |  |
 | `PUT /api/customer-quality/cars/:id` | yes |  | yes |  |  |  |
-| `POST /api/customer-quality/cars/:id/claims` |  | 1 |  |  |  |  |
+| `POST /api/customer-quality/cars/:id/claims` | yes | 1 |  |  |  |  |
 | `DELETE /api/customer-quality/cars/:id/claims/:claimId` |  | 1 |  |  |  |  |
 | `POST /api/customer-quality/cars/:id/actions` | yes | 1 |  |  |  |  |
 | `PUT /api/customer-quality/cars/:id/actions/:actionId` | yes | 1 |  |  |  |  |
@@ -1304,7 +1320,7 @@ Mounted at /api/customer-quality. Tables: CustomerClaim, CorrectiveActionRequest
 | `POST /api/customer-quality/cars/:id/steps/:step/reopen` |  |  | yes |  |  |  |
 | `POST /api/customer-quality/cars/:id/verification` |  |  | yes |  |  |  |
 | `POST /api/customer-quality/cars/:id/close` |  |  | yes |  |  |  |
-| `POST /api/customer-quality/cars/:id/cancel` |  |  | yes |  |  |  |
+| `POST /api/customer-quality/cars/:id/cancel` | yes |  | yes |  |  |  |
 | `POST /api/customer-quality/cars/:id/scar` | yes | 3 |  |  |  |  |
 
 ### productionQuality.js (33 routes, 1190 lines)

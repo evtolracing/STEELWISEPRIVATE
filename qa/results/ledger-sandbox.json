@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T23:15:01.421Z",
+ "at": "2026-12-09T11:04:40.996Z",
  "base": "http://localhost:3011",
  "scenarios": 7,
  "passed": 7,
@@ -34,7 +34,7 @@
     }
    ],
    "pass": true,
-   "ms": 55
+   "ms": 36
   },
   {
    "group": "Finance ledger sandbox",
@@ -94,7 +94,7 @@
     }
    ],
    "pass": true,
-   "ms": 196
+   "ms": 139
   },
   {
    "group": "Finance ledger sandbox",
@@ -130,7 +130,7 @@
     }
    ],
    "pass": true,
-   "ms": 47
+   "ms": 34
   },
   {
    "group": "Finance ledger sandbox",
@@ -149,12 +149,12 @@
      "ok": true
     },
     {
-     "what": "the invoice opened before the start (INV-000451) made no revenue in the books",
+     "what": "the invoice opened before the start (INV-000452) made no revenue in the books",
      "ok": true
     }
    ],
    "pass": true,
-   "ms": 26
+   "ms": 17
   },
   {
    "group": "Finance ledger sandbox",
@@ -242,7 +242,7 @@
     }
    ],
    "pass": true,
-   "ms": 640
+   "ms": 430
   },
   {
    "group": "Finance ledger sandbox",
@@ -270,7 +270,7 @@
     }
    ],
    "pass": true,
-   "ms": 27
+   "ms": 22
   },
   {
    "group": "Finance ledger sandbox",
@@ -302,7 +302,7 @@
     }
    ],
    "pass": true,
-   "ms": 84
+   "ms": 63
   }
  ]
 }

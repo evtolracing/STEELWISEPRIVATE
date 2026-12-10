@@ -49,6 +49,7 @@ echo "== shop floor to shipping"; node qa/sim/ui-floor-to-ship.cjs 2>&1 | tail -
 echo "== time tracking"; node qa/sim/ui-time-tracking.cjs 2>&1 | tail -6
 echo "== production screens"; node qa/sim/ui-production-overview.cjs 2>&1 | tail -6
 echo "== processing time factors"; node qa/sim/ui-processing-times.cjs 2>&1 | tail -4
+echo "== master schedule screen"; node qa/sim/ui-master-schedule.cjs 2>&1 | tail -4
 echo "== cancel demo jobs (database update, on a copy)"; PGPASSWORD=${PGPASSWORD:-password} qa/sim/db-cancel-demo-jobs.sh 2>&1 | tail -6
 echo "== first five locations (database update, on a copy)"; PGPASSWORD=${PGPASSWORD:-password} qa/sim/db-first-five-locations.sh 2>&1 | tail -8
 echo "== retire test data (database update, on a copy)"; PGPASSWORD=${PGPASSWORD:-password} qa/sim/db-retire-test-data.sh 2>&1 | tail -8
@@ -69,6 +70,7 @@ echo "== work order job: a new work order makes a job to be planned"; node qa/si
 echo "== plan details: material filled in, and what to do at each step"; node qa/sim/plan-details.mjs --base http://localhost:3011 2>&1 | grep "✗\|plan details"
 echo "== AI actions: Ops Cockpit, AI schedule, dispatch, daily run and suggestions, end to end"; node qa/sim/ai-actions.mjs --base http://localhost:3011 --out qa/results/ai-actions.json 2>&1 | grep "✗\|AI actions"
 echo "== expedite: an expedited job is raised in priority and stays in production (D-053)"; node qa/sim/expedite.mjs --base http://localhost:3011 --out qa/results/expedite.json 2>&1 | grep "✗\|expedite:"
+echo "== master schedule: machine lists by start-by time, manager priority and pins, autopilot switch"; node qa/sim/master-schedule.mjs --base http://localhost:3011 --out qa/results/master-schedule.json 2>&1 | grep "✗\|Master schedule:"
 echo "== start to floor: a started job is in a machine queue"; node qa/sim/start-to-floor.mjs --base http://localhost:3011 2>&1 | grep "✗\|start to floor"
 echo "== assistant: lookups and confirmed changes as the person"; node qa/sim/assistant-lookups.mjs 2>&1 | grep "FAIL\|passed"
 echo "== board arrange: cards arranged and moved on the workflow board"; node qa/sim/board-arrange.mjs --base http://localhost:3011 2>&1 | grep "✗\|board arrange"
@@ -111,6 +113,19 @@ echo "== module walk-throughs"
   for t in ui-order-flow ui-view-controls ui-readiness-tickets ui-floor-to-ship ui-safety ui-people-assets ui-supplier-quality ui-production-quality ui-spc ui-freight-sim ui-exec-cq; do
     node "qa/sim/$t.cjs" --app http://localhost:5199 --api http://localhost:3001 > "$LOGS/$t.log" 2>&1 && echo "✓ $t: $(tail -1 "$LOGS/$t.log")" || { echo "✗ $t:"; grep "✗\|FAIL" "$LOGS/$t.log" | head -5; tail -2 "$LOGS/$t.log"; }
   done
+  fuser -k 3001/tcp >/dev/null 2>&1 || true
+)
+# 10,000 orders at once (owner, 2026-12-09): the intake queue, bulk accept of web orders and the credit check of a
+# customer with thousands of open orders, on a database of its own (it leaves thousands of orders behind).
+echo "== orders arriving at once (OB-001 to OB-005)"
+(
+  unset SERVER_DATABASE_URL
+  export QA_DATABASE_URL="${DATABASE_URL%/*}/steelwise_qa_burst"; export DATABASE_URL="$QA_DATABASE_URL" DIRECT_URL="$QA_DATABASE_URL"
+  fuser -k 3001/tcp >/dev/null 2>&1 || true
+  qa/tools/rebuild-qa-db.sh > "$LOGS/rebuild-burst.log" 2>&1 || { echo "✗ the burst database was not built, see $LOGS/rebuild-burst.log"; exit 0; }
+  (PORT=3001 nohup qa/tools/start-qa-server.sh > "$LOGS/server-3001-burst.log" 2>&1 &); wait_for http://localhost:3001/api/health || exit 0
+  node qa/sim/order-burst.mjs --api http://localhost:3001 --orders 2000 --web 500 > "$LOGS/order-burst.log" 2>&1 && echo "✓ order-burst: $(tail -1 "$LOGS/order-burst.log")" || { echo "✗ order-burst:"; grep "✗" "$LOGS/order-burst.log" | head -5; tail -2 "$LOGS/order-burst.log"; }
+  node qa/sim/ui-bulk-accept.cjs --app http://localhost:5199 --api http://localhost:3001 > "$LOGS/ui-bulk-accept.log" 2>&1 && echo "✓ ui-bulk-accept: $(tail -1 "$LOGS/ui-bulk-accept.log")" || { echo "✗ ui-bulk-accept:"; grep "✗" "$LOGS/ui-bulk-accept.log" | head -5; }
   fuser -k 3001/tcp >/dev/null 2>&1 || true
 )
 echo "== calls the tests made"; node qa/tools/exercised.mjs "$LOGS/server-3011.log" "$LOGS/server-3001.log" "$LOGS/server-3001-modules.log" | sed -n '/"distinct"/,$p'

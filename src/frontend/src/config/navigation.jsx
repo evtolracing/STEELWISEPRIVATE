@@ -149,6 +149,7 @@ export const navSections = [
     title: 'Production',
     items: [
       { path: '/planning', label: 'Planning', icon: PlanningIcon },
+      { path: '/schedule/master', label: 'Master Schedule', icon: ScheduleIcon },
       { path: '/schedule', label: 'Schedule', icon: ScheduleIcon },
       { path: '/work-orders', label: 'Work Orders', icon: WorkOrderIcon },
       { path: '/shopfloor', label: 'Shop Floor', icon: WorkCenterIcon },

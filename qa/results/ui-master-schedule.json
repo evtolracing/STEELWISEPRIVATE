@@ -1,0 +1,91 @@
+{
+  "suite": "ui-master-schedule",
+  "at": "2026-12-09T10:33:37.877Z",
+  "checks": [
+    {
+      "name": "the Master Schedule screen opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "it opens at the manager's own location",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the autopilot switches show",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the timeline shows the saw",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the saw's list is in start-by order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "marking a job hot says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the hot job moves to the top of the list on screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pinning a job says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the pinned job goes ahead of the hot job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the pinned job shows the pin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the Autopilot switches open and the production manager may save them",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the activity list shows the pin and the priority with their reasons",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the Master Schedule screen raised no errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the floor sees the pin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the floor sees when each job must start",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the pinned job is first on the floor too",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the Shop Floor list raised no errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

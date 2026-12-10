@@ -12,8 +12,10 @@ import { v4 as uuidv4 } from 'uuid'
 import prisma from '../lib/db.js'
 import { divisions as DEFAULT_DIVISIONS } from '../data/dispatchData.js'
 import { changeError } from '../lib/workCenterGuard.js'
-import { SCHEDULABLE_JOB_STATUSES, PRIORITY_ORDER, SKILL_ORDER } from '../lib/dispatchPlan.js'
+import { SCHEDULABLE_JOB_STATUSES, SKILL_ORDER } from '../lib/dispatchPlan.js'
 import { placeWaitingSteps } from '../lib/dispatchRun.js'
+import { ensureFresh, replanSoon, replanAfterMachine } from '../lib/masterScheduleRun.js'
+import { compareSteps, pinHolds, priorityNumber } from '../lib/masterSchedule.js'
 
 import { currentScope, acrossBranches, mayWorkAt } from '../lib/branchScope.js'
 import { branchWorkCenterCode, typedWorkCenterCode } from '../lib/workCenterCode.js'
@@ -437,6 +439,8 @@ router.patch('/work-centers/:id', async (req, res) => {
       data: updateData,
       include: { location: { select: { id: true, code: true, name: true } } },
     })
+    // A machine going offline or coming back changes the plan of its location.
+    await replanAfterMachine(wc.id, { userId: req.user?.id || null })
 
     res.json({ success: true, data: mapPrismaWC(wc) })
   } catch (error) {
@@ -651,6 +655,8 @@ router.post('/run', async (req, res) => {
       const notPlanned = await tx.job.count({ where: { status: 'ORDERED', order: { locationId: branch.id } } })
       return { assigned, plan, notPlanned }
     }, { timeout: 60000, maxWait: 20000 })
+    // The newly placed steps take their place in the master schedule at once.
+    await replanSoon(branch.id, { userId: req.user?.id || null })
 
   res.json({
     success: true,
@@ -685,6 +691,10 @@ router.get('/queue', async (req, res) => {
   }
   
   try {
+    // The machine's list follows the master schedule: it is redone first when it is older than half a minute
+    // (lib/masterScheduleRun.js), so a ship date coming closer or a new hot job shows without anyone pressing a button.
+    const machine = await prisma.workCenter.findUnique({ where: { id: String(workCenterId) }, select: { locationId: true } }).catch(() => null)
+    await ensureFresh(machine?.locationId || (locationId ? String(locationId) : null))
     // Build where clause for Prisma query
     // Steps of a cancelled, held or finished job are not work to do, so they are not in the queue.
     const opWhere = {
@@ -696,27 +706,25 @@ router.get('/queue', async (req, res) => {
     const rawOps = await prisma.dispatchOperation.findMany({
       where: opWhere,
       // The job's whole plan comes with each step, for the lights on the shop floor card.
-      include: { dispatchJob: { include: { order: { select: { orderNumber: true } }, location: { select: { name: true } }, operations: { select: { id: true, sequence: true, status: true, name: true, details: true, assignedWorkCenterId: true, assignedWorkCenter: { select: { name: true } } } } } }, timeLogs: { select: { startAt: true, endAt: true } } },
+      include: { dispatchJob: { include: { job: { select: { priority: true } }, order: { select: { orderNumber: true } }, location: { select: { name: true } }, operations: { select: { id: true, sequence: true, status: true, name: true, details: true, assignedWorkCenterId: true, assignedWorkCenter: { select: { name: true } } } } } }, timeLogs: { select: { startAt: true, endAt: true } } },
       orderBy: { sequence: 'asc' },
     })
     
-    // Sort: IN_PROCESS first, then by priority, then by due date
+    // The order is the master schedule's (its place on this machine, 1 at the top). A step the plan has not placed
+    // yet (the schedule is switched to Manual, or it was added a moment ago) is ordered by the same rules
+    // (lib/masterSchedule.js): the step being worked, pinned jobs, priority, start by time, ship date.
+    const nowT = Date.now()
+    const asStep = (op) => ({ op, job: { ...op.dispatchJob, priority: op.dispatchJob?.job?.priority }, startBy: op.startBy ? new Date(op.startBy).getTime() : null })
     const queue = rawOps
       .map((op) => ({
         ...op,
         thickness: Number(op.thickness || 0),
       }))
       .sort((a, b) => {
-        if (a.status === 'IN_PROCESS' && b.status !== 'IN_PROCESS') return -1
-        if (b.status === 'IN_PROCESS' && a.status !== 'IN_PROCESS') return 1
-        
-        const prioA = PRIORITY_ORDER[a.dispatchJob?.priority] ?? 99
-        const prioB = PRIORITY_ORDER[b.dispatchJob?.priority] ?? 99
-        if (prioA !== prioB) return prioA - prioB
-        
-        const dueA = new Date(a.dispatchJob?.dueDate || '2099-12-31')
-        const dueB = new Date(b.dispatchJob?.dueDate || '2099-12-31')
-        return dueA - dueB
+        const ra = Number.isInteger(a.queueRank) ? a.queueRank : null
+        const rb = Number.isInteger(b.queueRank) ? b.queueRank : null
+        if (ra != null && rb != null) return ra - rb || compareSteps(asStep(a), asStep(b), nowT)
+        return compareSteps(asStep(a), asStep(b), nowT)
       })
     
     // Enrich with job data
@@ -738,6 +746,11 @@ router.get('/queue', async (req, res) => {
         assignedOperatorId: op.assignedOperatorId,
         scheduledStart: op.scheduledStart,
         scheduledEnd: op.scheduledEnd,
+        // The master schedule: the latest this step can start and the job still ship on time, its estimate and its place.
+        startBy: op.startBy,
+        estimatedMinutes: op.estimatedMinutes,
+        estimateSource: op.estimateSource,
+        queueRank: op.queueRank,
         actualStart: op.actualStart,
         actualEnd: op.actualEnd,
         // The clock: time already closed, and when the open entry started (the screen counts on from there).
@@ -762,6 +775,11 @@ router.get('/queue', async (req, res) => {
               thickness: Number(job.thickness || 0),
               dueDate: job.dueDate,
               priority: job.priority,
+              // Priority 1 (low) to 5 (hot), a manager's pin to the top, and what the plan says about the ship date.
+              priorityNumber: priorityNumber(job.job?.priority),
+              pin: pinHolds(job, nowT) ? { at: job.pinnedAt, reason: job.pinReason, until: job.pinUntil } : null,
+              plannedFinish: job.plannedFinish,
+              scheduleStatus: job.scheduleStatus,
               customerName: job.customerName,
               jobNumber: job.jobNumber,
               // The facility the job is at (its plan's branch), shown under the job number on the shop floor.

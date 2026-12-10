@@ -1,10 +1,10 @@
 {
- "at": "2026-12-07T23:40:19.568Z",
+ "at": "2026-12-09T11:27:02.500Z",
  "effects": [
   "src/frontend/src/apps/bom/BomRecipeEditorPage.jsx:90",
   "src/frontend/src/apps/bom/BomRecipeListPage.jsx:40",
   "src/frontend/src/apps/shopfloor/CreateWorkCenterDialog.jsx:101",
-  "src/frontend/src/apps/shopfloor/WorkCenterQueuePage.jsx:180",
+  "src/frontend/src/apps/shopfloor/WorkCenterQueuePage.jsx:181",
   "src/frontend/src/components/MapComponent.jsx:143",
   "src/frontend/src/components/common/SearchInput.jsx:21",
   "src/frontend/src/components/jobs/JobPlanningDialog.jsx:87",
@@ -36,10 +36,10 @@
  "phase9": {
   "iconButtonsWithNoName": 0,
   "fieldsWithNoName": 0,
-  "pagesMissingAMainHeading": 0,
+  "pagesMissingAMainHeading": 1,
   "pagesWhereNoTitleCouldBeFound": 1,
   "sampleButtonsWithNoActionAndNoNotice": 0,
-  "clickOnlyRowsAndCards": 0,
+  "clickOnlyRowsAndCards": 1,
   "browserPopUpBoxes": 0
  }
 }

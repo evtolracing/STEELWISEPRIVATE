@@ -374,14 +374,13 @@ const manualModules = [
         title: 'How to Review Online Orders',
         blocks: [
           { type: 'steps', items: [
-            'Online orders appear in the "Online Inbox" under Order Intake.',
-            'New orders have a blue "NEW" badge.',
-            'Click on an order to review the details.',
-            'Verify the customer information, items, pricing, and delivery date.',
-            'If everything looks good, click "Confirm Order" to move it to production.',
-            'If something needs attention (pricing review, availability issue), click "Flag for Review" and add a note.',
+            'Web store orders appear in "Online Inbox" under Orders, marked NEEDS REVIEW.',
+            'Click the eye to see what the customer asked for: items, amounts and delivery.',
+            'Accept (the green tick) makes the sales order and its work orders, so it goes under New Orders on the Order Board. An order over the customer\'s credit limit waits on credit hold instead.',
+            'Hold (pause) or Reject (red cross) asks for a reason, which stays on the web order.',
             'If the order was a quote request, prepare the quote and send it back to the customer.',
           ]},
+          { type: 'text', value: 'Many web orders at once: tick the ones to accept (the box in the header ticks every one shown) and press "Accept selected", or press "Accept all waiting" to accept every web order waiting for review. Orders on hold stay on hold. They are accepted a few at a time, so thousands take a few minutes; a bar shows how far it has got and you can keep working. A web order with no customer account cannot be ticked: accept it on its own and choose the customer. If someone accepts one of the same orders by hand at the same moment, it gets one sales order, not two.' },
         ],
       },
       {

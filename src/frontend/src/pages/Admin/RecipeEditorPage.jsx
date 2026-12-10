@@ -53,6 +53,7 @@ import {
   estimateRecipeTime, formatMinutes,
 } from '../../services/processingRecipesApi'
 import TimeFactorsPanel from '../../components/processing/TimeFactorsPanel'
+import StandardProcessesPanel from '../../components/processing/StandardProcessesPanel'
 import { SearchableSelect } from '../../components/common/SearchableSelect'
 
 // ─── CONSTANTS ───────────────────────────────────────────────────────────────
@@ -110,7 +111,7 @@ const EMPTY_RECIPE = {
 
 export default function RecipeEditorPage() {
   const navigate = useNavigate()
-  const [tab, setTab] = useState(0) // 0 = Recipes, 1 = Routing Templates, 2 = Time factors
+  const [tab, setTab] = useState(0) // 0 = Recipes, 1 = Routing Templates, 2 = Time factors, 3 = Standard processes
   const [, setFactorsVersion] = useState(0)
   useEffect(() => { refreshTimeFactors().then(() => setFactorsVersion(v => v + 1)) }, [])
   const MATERIAL_MODIFIERS = getTimeFactors().material
@@ -280,10 +281,14 @@ export default function RecipeEditorPage() {
         <Tab label={`Recipes (${recipes.length})`} icon={<TimerIcon />} iconPosition="start" />
         <Tab label={`Routing Templates (${templates.length})`} icon={<SpeedIcon />} iconPosition="start" />
         <Tab label="Time factors" icon={<TimerIcon />} iconPosition="start" />
+        <Tab label="Standard processes" icon={<SpeedIcon />} iconPosition="start" data-testid="tab-standard-processes" />
       </Tabs>
 
       {/* Tab 2: Time factors and minutes per process */}
       {tab === 2 && <TimeFactorsPanel onSaved={() => setFactorsVersion(v => v + 1)} />}
+
+      {/* Tab 3: Standard processes sales picks on an order line (jobs skip planning) */}
+      {tab === 3 && <StandardProcessesPanel />}
 
       {/* Tab 0: Recipes list */}
       {tab === 0 && (

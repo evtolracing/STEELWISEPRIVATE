@@ -5,6 +5,10 @@
  * shelf, not yet on the receiver's. The receiving branch receives it here and says what arrived. What
  * was short, missing or damaged goes on hold with the reason; a manager or the inventory manager
  * settles a shortage (written off, or found). The sender can call back a transfer not yet received.
+ *
+ * A job whose plan moves it to another location (owner, 2026-12-10) shows here too: when its work at one location is
+ * done, its transfer waits at that location's dock ("Waiting to ship"). The sending location ships it, with the stock
+ * reserved for the job; the receiving location receives it, and the job's next steps go on its machines.
  */
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -19,8 +23,8 @@ import { activateOnKey } from '../../utils/activateOnKey'
 const listOf = (b) => (Array.isArray(b) ? b : b?.data || [])
 
 const CONDITIONS = [['GOOD', 'Arrived whole'], ['SHORT', 'Short'], ['DAMAGED', 'Damaged'], ['NOT_RECEIVED', 'Did not arrive']]
-const STATUS_COLOR = { SHIPPED: 'info', RECEIVED: 'success', CANCELLED: 'default' }
-const STATUS_LABEL = { SHIPPED: 'In transit', RECEIVED: 'Received', CANCELLED: 'Cancelled' }
+const STATUS_COLOR = { READY: 'warning', SHIPPED: 'info', RECEIVED: 'success', CANCELLED: 'default' }
+const STATUS_LABEL = { READY: 'Waiting to ship', SHIPPED: 'In transit', RECEIVED: 'Received', CANCELLED: 'Cancelled' }
 const when = (d) => (d ? new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '')
 const branch = (l) => (l ? `${l.code}${l.name && l.name !== l.code ? `: ${l.name}` : ''}` : '')
 const qty = (n, unit) => `${Number(n || 0).toLocaleString()} ${String(unit || 'LB').toLowerCase()}`
@@ -112,14 +116,24 @@ export default function TransfersPage() {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const params = tab === 'in' ? 'direction=in&status=SHIPPED' : tab === 'out' ? 'direction=out' : ''
-      setRows(listOf(await call(`/api/inventory/transfers?${params}&limit=100`)))
+      const params = tab === 'in' ? 'direction=in' : tab === 'out' ? 'direction=out' : ''
+      const got = listOf(await call(`/api/inventory/transfers?${params}&limit=100`))
+      // Coming in: what is on the road, and jobs still waiting at the other location's dock to be sent here.
+      setRows(tab === 'in' ? got.filter((t) => ['SHIPPED', 'READY'].includes(t.status)) : got)
       setError('')
     } catch (e) { setError(e.message) }
     setLoading(false)
   }, [tab])
   useEffect(() => { load() }, [load])
 
+  const shipJob = async () => {
+    setActionError('')
+    try {
+      const out = await call(`/api/inventory/transfers/${open.id}/ship`, 'POST', {})
+      setSnack({ severity: 'success', msg: out.message || `Transfer ${out.transferNumber} is on its way` })
+      setOpen(out); load()
+    } catch (e) { setSnack({ severity: 'error', msg: e.message }) }
+  }
   const refreshOpen = async (id) => { try { setOpen(await call(`/api/inventory/transfers/${id}`)) } catch { setOpen(null) } }
   const runAction = async () => {
     setActionError('')
@@ -152,13 +166,14 @@ export default function TransfersPage() {
         {loading && <LinearProgress />}
         <TableContainer>
           <Table size="small" aria-label="Transfers">
-            <TableHead><TableRow><TableCell>Transfer</TableCell><TableCell>From</TableCell><TableCell>To</TableCell><TableCell align="right">Items</TableCell><TableCell align="right">Sent</TableCell><TableCell>Shipped</TableCell><TableCell>Status</TableCell><TableCell>Found at receipt</TableCell></TableRow></TableHead>
+            <TableHead><TableRow><TableCell>Transfer</TableCell><TableCell>Job</TableCell><TableCell>From</TableCell><TableCell>To</TableCell><TableCell align="right">Items</TableCell><TableCell align="right">Sent</TableCell><TableCell>Shipped</TableCell><TableCell>Status</TableCell><TableCell>Found at receipt</TableCell></TableRow></TableHead>
             <TableBody>
               {rows.map((t) => {
                 const odd = (t.lines || []).filter((l) => l.condition && !['GOOD', 'SETTLED_FOUND'].includes(l.condition))
                 return (
                   <TableRow tabIndex={0} onKeyDown={activateOnKey} key={t.id} hover sx={{ cursor: 'pointer' }} onClick={() => setOpen(t)}>
                     <TableCell>{t.transferNumber}</TableCell>
+                    <TableCell>{t.job ? `${t.job.jobNumber}${t.job.order?.orderNumber ? ` (${t.job.order.orderNumber})` : ''}` : ''}</TableCell>
                     <TableCell>{branch(t.fromLocation)}</TableCell>
                     <TableCell>{branch(t.toLocation)}</TableCell>
                     <TableCell align="right">{(t.lines || []).length}</TableCell>
@@ -169,7 +184,7 @@ export default function TransfersPage() {
                   </TableRow>
                 )
               })}
-              {!loading && !error && rows.length === 0 && <TableRow><TableCell colSpan={8} align="center" sx={{ py: 5 }}>{tab === 'in' ? 'Nothing is on its way to your location.' : 'No transfers.'}</TableCell></TableRow>}
+              {!loading && !error && rows.length === 0 && <TableRow><TableCell colSpan={9} align="center" sx={{ py: 5 }}>{tab === 'in' ? 'Nothing is on its way to your location.' : 'No transfers.'}</TableCell></TableRow>}
             </TableBody>
           </Table>
         </TableContainer>
@@ -178,8 +193,15 @@ export default function TransfersPage() {
       <Dialog open={Boolean(open) && !receiving} onClose={() => setOpen(null)} maxWidth="md" fullWidth>
         <DialogTitle>Transfer {open?.transferNumber}: {branch(open?.fromLocation)} to {branch(open?.toLocation)}</DialogTitle>
         <DialogContent>
+          {open?.job && (
+            <Alert severity={open.status === 'READY' ? 'warning' : 'info'} sx={{ mb: 2 }} data-testid="job-transfer">
+              Job {open.job.jobNumber}{open.job.order?.orderNumber ? ` of order ${open.job.order.orderNumber}` : ''} travels on this transfer{open.notes ? `: ${open.notes}` : ''}.
+              {open.status === 'READY' ? ` It is waiting at ${branch(open.fromLocation)} to be shipped, with the stock reserved for it.` : ''}
+              {open.status === 'SHIPPED' ? ` When ${branch(open.toLocation)} receives it, its next steps go on that location's machines.` : ''}
+            </Alert>
+          )}
           <Typography variant="body2" sx={{ mb: 1 }}>
-            {STATUS_LABEL[open?.status] || open?.status}. Sent {when(open?.shippedAt)}{open?.carrier ? ` by ${open.carrier}` : ''}{open?.reference ? `, reference ${open.reference}` : ''}.
+            {STATUS_LABEL[open?.status] || open?.status}.{open?.shippedAt ? ` Sent ${when(open.shippedAt)}${open?.carrier ? ` by ${open.carrier}` : ''}${open?.reference ? `, reference ${open.reference}` : ''}.` : ''}
             {open?.receivedAt ? ` Received ${when(open.receivedAt)}.` : ''}{open?.cancelReason ? ` Called back: ${open.cancelReason}` : ''}
           </Typography>
           <Table size="small" aria-label="Transfer items">
@@ -201,9 +223,10 @@ export default function TransfersPage() {
           </Table>
         </DialogContent>
         <DialogActions>
-          {open?.status === 'SHIPPED' && <Button color="warning" onClick={() => { setAction({ kind: 'cancel' }); setNote(''); setActionError('') }}>Call back</Button>}
+          {open?.status === 'SHIPPED' && !open?.job && <Button color="warning" onClick={() => { setAction({ kind: 'cancel' }); setNote(''); setActionError('') }}>Call back</Button>}
           <Box sx={{ flex: 1 }} />
           <Button onClick={() => setOpen(null)}>Close</Button>
+          {open?.status === 'READY' && <Button variant="contained" onClick={shipJob} data-testid="ship-job-transfer">Ship it</Button>}
           {open?.status === 'SHIPPED' && <Button variant="contained" onClick={() => setReceiving(open)}>Receive</Button>}
         </DialogActions>
       </Dialog>

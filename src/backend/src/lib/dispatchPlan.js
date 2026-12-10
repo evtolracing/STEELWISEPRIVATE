@@ -69,7 +69,7 @@ export function planAssignments({ jobs, workCenters, operators, loads = {}, bran
   for (const { op, job } of pending) {
     const say = (reason) => unassigned.push({ operationId: op.id, jobNumber: job.jobNumber || null, sequence: op.sequence, name: op.name, reason });
     const earlierOpen = job.operations.find((o) => o.sequence < op.sequence && !(o.status === 'COMPLETE' || o.status === 'SCHEDULED' || o.status === 'IN_PROCESS' || placed.has(o.id)));
-    if (earlierOpen) { say(`Step ${earlierOpen.sequence} of this job has no work center yet`); continue; }
+    if (earlierOpen) { say(earlierOpen.status === 'ELSEWHERE' ? `Step ${earlierOpen.sequence} of this job is done at another location first` : `Step ${earlierOpen.sequence} of this job has no work center yet`); continue; }
     const fits = workCenters.filter((wc) => !workCenterMismatch(wc, op));
     if (!fits.length) {
       const ofType = workCenters.filter((wc) => wc.type === op.requiredWorkCenterType);

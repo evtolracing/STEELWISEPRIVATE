@@ -580,7 +580,9 @@ model Location {
   dropTagListings       DropTagListing[]       @relation("ListingOrigin")
   operatorsHome         Operator[]             @relation("OperatorHomeLocation")
 
-  dispatchJobs DispatchJob[] @relation("DispatchJobLocation")
+  dispatchJobs         DispatchJob[]       @relation("DispatchJobLocation")
+  shipFromDispatchJobs DispatchJob[]       @relation("DispatchJobShipFrom")
+  dispatchOperations   DispatchOperation[] @relation("DispatchOperationLocation")
 
   rfqsOwned   RFQ[]   @relation("RFQBranch")
   quotesOwned Quote[] @relation("QuoteBranch")
@@ -947,40 +949,46 @@ enum ShiftStatus {
 // ============================================================================
 
 model DispatchJob {
-  id             String    @id @default(uuid())
-  jobId          String    @unique
-  jobNumber      String
-  orderId        String?
-  materialCode   String?
-  commodity      String    @default("METALS")
-  form           String    @default("PLATE")
-  grade          String?
-  thickness      Decimal   @default(0.5)
-  division       String    @default("METALS")
-  locationId     String
-  dueDate        DateTime?
-  priority       String    @default("NORMAL")
-  customerName   String?
+  id                 String    @id @default(uuid())
+  jobId              String    @unique
+  jobNumber          String
+  orderId            String?
+  materialCode       String?
+  commodity          String    @default("METALS")
+  form               String    @default("PLATE")
+  grade              String?
+  thickness          Decimal   @default(0.5)
+  division           String    @default("METALS")
+  locationId         String
+  dueDate            DateTime?
+  priority           String    @default("NORMAL")
+  customerName       String?
   /// A manager pinned this job to the top of its machines' lists (lib/masterSchedule.js): when, why, who, and until when (null = until taken off).
-  pinnedAt       DateTime?
-  pinReason      String?
-  pinnedById     String?
-  pinUntil       DateTime?
+  pinnedAt           DateTime?
+  pinReason          String?
+  pinnedById         String?
+  pinUntil           DateTime?
   /// The master schedule's answer for the job: when its last step is planned to finish, and ON_TIME, AT_RISK, LATE, NO_DATE, NOT_ON_MACHINES or DONE.
-  plannedFinish  DateTime?
-  scheduleStatus String?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  plannedFinish      DateTime?
+  scheduleStatus     String?
+  /// The standard process template the plan was made from (sales picked it on the order line), null when a planner planned it.
+  templateId         String?
+  /// Where the finished job leaves on its shipment, when that is not where its last step is done (lib/jobRouting.js).
+  shipFromLocationId String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   job        Job                 @relation(fields: [jobId], references: [id], onDelete: Cascade)
   operations DispatchOperation[]
 
-  order    Order?   @relation("DispatchJobOrder", fields: [orderId], references: [id], onDelete: SetNull)
-  location Location @relation("DispatchJobLocation", fields: [locationId], references: [id], onDelete: Restrict)
+  order            Order?    @relation("DispatchJobOrder", fields: [orderId], references: [id], onDelete: SetNull)
+  location         Location  @relation("DispatchJobLocation", fields: [locationId], references: [id], onDelete: Restrict)
+  shipFromLocation Location? @relation("DispatchJobShipFrom", fields: [shipFromLocationId], references: [id], onDelete: SetNull)
 
   @@index([locationId])
   @@index([jobNumber])
   @@index([orderId])
+  @@index([shipFromLocationId])
 }
 
 model DispatchOperation {
@@ -1011,6 +1019,9 @@ model DispatchOperation {
   /// What to do at this step: { qty, lengthIn, widthIn, tolerance, notes } (lib/planDetails.js).
   details                Json?
   reworkOfInspectionId   String? // set on a rework step: the failed inspection it answers (L-020)
+  /// The location the step is done at. null: wherever the job is (plans made before 2026-12-10). The job itself is at
+  /// DispatchJob.locationId and moves to the next step's location on a job transfer (lib/jobRouting.js).
+  locationId             String?
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
@@ -1019,8 +1030,10 @@ model DispatchOperation {
   timeLogs           DispatchTimeLog[]
 
   assignedWorkCenter WorkCenter? @relation("DispatchOperationWorkCenter", fields: [assignedWorkCenterId], references: [id], onDelete: SetNull)
+  location           Location?   @relation("DispatchOperationLocation", fields: [locationId], references: [id], onDelete: SetNull)
 
   @@unique([dispatchJobId, sequence])
+  @@index([locationId])
   @@index([reworkOfInspectionId])
   @@index([dispatchJobId])
   @@index([assignedWorkCenterId])
@@ -1177,6 +1190,7 @@ model Job {
   // Coil work orders raised for this job (finding L-024): its material, scrap and yield.
   coilWorkOrders WorkOrder[]       @relation("WorkOrderForJob")
   boardPosition  JobBoardPosition?
+  transfers      StockTransfer[]   @relation("JobTransfers")
 
   @@index([recipeId])
   @@index([assignedToId])
@@ -1282,6 +1296,9 @@ model OrderLine {
   /// For a return line: the sales order line it returns, and RESTOCK or SCRAP.
   returnOfLineId      String?
   returnDisposition   String?
+  /// The standard process template sales picked for the line. Its job is planned from it and goes straight to the
+  /// machines; a line without one goes to planning (owner, 2026-12-10).
+  processTemplateId   String?
 
   // Spec overrides (inherit from QuoteLine → CustomerPreference)
   gradeOverride     String?
@@ -1306,17 +1323,19 @@ model OrderLine {
   dropTags      DropTag[]
   packages      Package[]
 
-  invoiceLines InvoiceLine[]      @relation("InvoiceLineOrderLine")
-  jobs         Job[]              @relation("JobOrderLine")
-  returnOfLine OrderLine?         @relation("OrderLineReturns", fields: [returnOfLineId], references: [id], onDelete: Restrict)
-  returnLines  OrderLine[]        @relation("OrderLineReturns")
-  workOrders   WorkOrder[]        @relation("WorkOrderLine")
-  receipts     MaterialMovement[] @relation("MovementOrderLine")
+  invoiceLines    InvoiceLine[]       @relation("InvoiceLineOrderLine")
+  jobs            Job[]               @relation("JobOrderLine")
+  returnOfLine    OrderLine?          @relation("OrderLineReturns", fields: [returnOfLineId], references: [id], onDelete: Restrict)
+  processTemplate ProcessingTemplate? @relation("OrderLineTemplate", fields: [processTemplateId], references: [id], onDelete: SetNull)
+  returnLines     OrderLine[]         @relation("OrderLineReturns")
+  workOrders      WorkOrder[]         @relation("WorkOrderLine")
+  receipts        MaterialMovement[]  @relation("MovementOrderLine")
 
   @@index([returnOfLineId])
   @@index([gradeId])
   @@index([orderId])
   @@index([productId])
+  @@index([processTemplateId])
 }
 
 model OrderLineAllocation {
@@ -5277,20 +5296,24 @@ model ProcessingOperation {
   priceUnit        String   @default("EA")
   machines         Json     @default("[]")
   params           Json     @default("[]")
+  /// The kind of work (work center type) the scheduler puts this process on. null: found from its machines or name.
+  workCenterTypeId String?
   isActive         Boolean  @default(true)
   updatedAt        DateTime @updatedAt
 
   @@index([division, type])
 }
 
-/// A reusable sequence of processing operations. steps: [{ processId, seq }].
+/// A reusable sequence of processing operations: a standard process sales can pick on an order line.
+/// steps: [{ processId, seq, workCenterType?, locationId? }] (a step's location: null = the order's location).
 model ProcessingTemplate {
-  id        String   @id
-  name      String
-  division  String
-  steps     Json     @default("[]")
-  isActive  Boolean  @default(true)
-  updatedAt DateTime @updatedAt
+  id         String      @id
+  name       String
+  division   String
+  steps      Json        @default("[]")
+  isActive   Boolean     @default(true)
+  updatedAt  DateTime    @updatedAt
+  orderLines OrderLine[] @relation("OrderLineTemplate")
 
   @@index([division])
 }
@@ -5514,7 +5537,10 @@ model StockTransfer {
   transferNumber String              @unique
   fromLocationId String
   toLocationId   String
+  /// READY (a job's transfer waiting at the sending dock) -> SHIPPED -> RECEIVED, or CANCELLED.
   status         String              @default("SHIPPED")
+  /// A job transfer: the job travels to the location of its next step, with the stock reserved for it (lib/jobRouting.js).
+  jobId          String?
   carrier        String?
   reference      String?
   notes          String?
@@ -5532,10 +5558,12 @@ model StockTransfer {
   toLocation     Location            @relation("TransferTo", fields: [toLocationId], references: [id])
   createdBy      User                @relation("StockTransferCreator", fields: [createdById], references: [id])
   lines          StockTransferLine[]
+  job            Job?                @relation("JobTransfers", fields: [jobId], references: [id], onDelete: SetNull)
 
   @@index([fromLocationId, status])
   @@index([toLocationId, status])
   @@index([createdById])
+  @@index([jobId])
 }
 
 model StockTransferLine {

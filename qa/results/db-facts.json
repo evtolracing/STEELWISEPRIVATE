@@ -1,8 +1,8 @@
 {
- "at": "2026-12-09T11:09:13.390Z",
+ "at": "2026-12-10T10:41:02.700Z",
  "database": "postgresql://localhost:5432/steelwise_qa",
- "tables": 199,
- "totalRows": 79607,
+ "tables": 200,
+ "totalRows": 66010,
  "emptyTables": [
   "ApprovalDecision",
   "ApprovalRequest",
@@ -13,9 +13,13 @@
   "ContractorInvitation",
   "CorrectiveActionRequest",
   "CustomerClaim",
+  "CustomerPreference",
   "CustomerTagRequirement",
   "Division",
+  "DocumentBlob",
   "DowntimeRecord",
+  "DropTag",
+  "DropTagListing",
   "EightDStep",
   "ForecastSnapshot",
   "FreightCarrier",
@@ -26,6 +30,7 @@
   "InspectionPlan",
   "InspectionRecord",
   "InventoryAdjustment",
+  "JobBoardPosition",
   "LabelTemplate",
   "LedgerExportBatch",
   "LedgerExportItem",
@@ -37,7 +42,11 @@
   "MaintenanceTask",
   "MeterReading",
   "Nonconformance",
+  "OrderIntake",
   "PMSchedule",
+  "PMTemplate",
+  "Package",
+  "PackageItem",
   "PosSession",
   "PricingAnalytics",
   "PricingOverride",
@@ -100,6 +109,7 @@
   "SupplierScorecard",
   "TagIdentifier",
   "TestResult",
+  "TraceEvent",
   "UserDivision",
   "UserPermissionOverride",
   "UserPrimaryRole",
@@ -112,7 +122,7 @@
   },
   {
    "table": "AppSetting",
-   "rows": 34
+   "rows": 29
   },
   {
    "table": "ApprovalDecision",
@@ -124,7 +134,7 @@
   },
   {
    "table": "Asset",
-   "rows": 289
+   "rows": 6
   },
   {
    "table": "AssetComponent",
@@ -132,19 +142,19 @@
   },
   {
    "table": "AssetType",
-   "rows": 2
+   "rows": 1
   },
   {
    "table": "AuditLog",
-   "rows": 19629
+   "rows": 13937
   },
   {
    "table": "BomOperation",
-   "rows": 23
+   "rows": 44
   },
   {
    "table": "BomRecipe",
-   "rows": 15
+   "rows": 28
   },
   {
    "table": "CarAction",
@@ -156,7 +166,7 @@
   },
   {
    "table": "Coil",
-   "rows": 2038
+   "rows": 1595
   },
   {
    "table": "CommodityPrice",
@@ -176,11 +186,11 @@
   },
   {
    "table": "CustomerPreference",
-   "rows": 3
+   "rows": 0
   },
   {
    "table": "CustomerPricingTier",
-   "rows": 71
+   "rows": 59
   },
   {
    "table": "CustomerTagRequirement",
@@ -188,23 +198,23 @@
   },
   {
    "table": "DemandSuggestionEvent",
-   "rows": 1268
+   "rows": 1245
   },
   {
    "table": "DispatchDivision",
-   "rows": 3
+   "rows": 2
   },
   {
    "table": "DispatchJob",
-   "rows": 307
+   "rows": 561
   },
   {
    "table": "DispatchOperation",
-   "rows": 462
+   "rows": 833
   },
   {
    "table": "DispatchTimeLog",
-   "rows": 387
+   "rows": 690
   },
   {
    "table": "Division",
@@ -212,15 +222,15 @@
   },
   {
    "table": "Document",
-   "rows": 6
-  },
-  {
-   "table": "DocumentBlob",
    "rows": 1
   },
   {
+   "table": "DocumentBlob",
+   "rows": 0
+  },
+  {
    "table": "DocumentCounter",
-   "rows": 18
+   "rows": 15
   },
   {
    "table": "DocumentLink",
@@ -232,11 +242,11 @@
   },
   {
    "table": "DropTag",
-   "rows": 11
+   "rows": 0
   },
   {
    "table": "DropTagListing",
-   "rows": 1
+   "rows": 0
   },
   {
    "table": "EightDStep",
@@ -264,11 +274,11 @@
   },
   {
    "table": "Grade",
-   "rows": 69
+   "rows": 68
   },
   {
    "table": "Heat",
-   "rows": 19
+   "rows": 15
   },
   {
    "table": "IncomingInspection",
@@ -312,7 +322,7 @@
   },
   {
    "table": "Inventory",
-   "rows": 2038
+   "rows": 1595
   },
   {
    "table": "InventoryAdjustment",
@@ -336,31 +346,31 @@
   },
   {
    "table": "Invoice",
-   "rows": 1464
+   "rows": 1274
   },
   {
    "table": "InvoiceLine",
-   "rows": 1483
+   "rows": 1277
   },
   {
    "table": "Job",
-   "rows": 808
+   "rows": 951
   },
   {
    "table": "JobBoardPosition",
-   "rows": 5
+   "rows": 0
   },
   {
    "table": "JobInspection",
-   "rows": 334
+   "rows": 338
   },
   {
    "table": "JournalEntry",
-   "rows": 5893
+   "rows": 5382
   },
   {
    "table": "JournalLine",
-   "rows": 12184
+   "rows": 11016
   },
   {
    "table": "LabelTemplate",
@@ -372,7 +382,7 @@
   },
   {
    "table": "LedgerEvent",
-   "rows": 3609
+   "rows": 4982
   },
   {
    "table": "LedgerExportBatch",
@@ -396,11 +406,11 @@
   },
   {
    "table": "LedgerReconciliation",
-   "rows": 17
+   "rows": 28
   },
   {
    "table": "Location",
-   "rows": 168
+   "rows": 85
   },
   {
    "table": "MaintenanceAttachment",
@@ -428,7 +438,7 @@
   },
   {
    "table": "MaterialMovement",
-   "rows": 3755
+   "rows": 3003
   },
   {
    "table": "MeterReading",
@@ -440,31 +450,35 @@
   },
   {
    "table": "OnlineOrder",
-   "rows": 109
+   "rows": 138
   },
   {
    "table": "Operator",
-   "rows": 128
+   "rows": 178
   },
   {
    "table": "OperatorSkill",
-   "rows": 131
+   "rows": 188
   },
   {
    "table": "Order",
-   "rows": 2909
+   "rows": 2512
+  },
+  {
+   "table": "OrderIntake",
+   "rows": 0
   },
   {
    "table": "OrderLine",
-   "rows": 2938
+   "rows": 2510
   },
   {
    "table": "OrderLineAllocation",
-   "rows": 145
+   "rows": 20
   },
   {
    "table": "Organization",
-   "rows": 434
+   "rows": 358
   },
   {
    "table": "PMSchedule",
@@ -472,35 +486,35 @@
   },
   {
    "table": "PMTemplate",
-   "rows": 1
+   "rows": 0
   },
   {
    "table": "Package",
-   "rows": 17
+   "rows": 0
   },
   {
    "table": "PackageItem",
-   "rows": 13
+   "rows": 0
   },
   {
    "table": "Partner",
-   "rows": 9
+   "rows": 1
   },
   {
    "table": "PartnerApiKey",
-   "rows": 22
+   "rows": 2
   },
   {
    "table": "PartnerApiLog",
-   "rows": 179
+   "rows": 1
   },
   {
    "table": "PartnerWebhook",
-   "rows": 17
+   "rows": 1
   },
   {
    "table": "Payment",
-   "rows": 1239
+   "rows": 1269
   },
   {
    "table": "PosSession",
@@ -524,7 +538,7 @@
   },
   {
    "table": "PrintQueueJob",
-   "rows": 470
+   "rows": 249
   },
   {
    "table": "ProcessingOperation",
@@ -540,15 +554,15 @@
   },
   {
    "table": "Product",
-   "rows": 1415
+   "rows": 1410
   },
   {
    "table": "QCHold",
-   "rows": 62
+   "rows": 4
   },
   {
    "table": "Quote",
-   "rows": 173
+   "rows": 249
   },
   {
    "table": "QuoteAcceptance",
@@ -556,15 +570,15 @@
   },
   {
    "table": "QuoteLine",
-   "rows": 157
+   "rows": 230
   },
   {
    "table": "RFQ",
-   "rows": 178
+   "rows": 249
   },
   {
    "table": "RFQLine",
-   "rows": 163
+   "rows": 230
   },
   {
    "table": "RFQSource",
@@ -572,7 +586,7 @@
   },
   {
    "table": "RateWindow",
-   "rows": 1123
+   "rows": 899
   },
   {
    "table": "RecipeRoutingTemplate",
@@ -584,7 +598,7 @@
   },
   {
    "table": "RequestKey",
-   "rows": 118
+   "rows": 113
   },
   {
    "table": "RfidScanEvent",
@@ -760,11 +774,11 @@
   },
   {
    "table": "Shipment",
-   "rows": 1332
+   "rows": 1015
   },
   {
    "table": "ShipmentItem",
-   "rows": 1303
+   "rows": 971
   },
   {
    "table": "ShipmentStop",
@@ -792,11 +806,11 @@
   },
   {
    "table": "StockTransfer",
-   "rows": 215
+   "rows": 106
   },
   {
    "table": "StockTransferLine",
-   "rows": 221
+   "rows": 106
   },
   {
    "table": "StopWorkAudit",
@@ -852,11 +866,11 @@
   },
   {
    "table": "TraceEvent",
-   "rows": 89
+   "rows": 0
   },
   {
    "table": "User",
-   "rows": 1026
+   "rows": 901
   },
   {
    "table": "UserDivision",
@@ -880,30 +894,30 @@
   },
   {
    "table": "WebhookDelivery",
-   "rows": 4023
+   "rows": 2
   },
   {
    "table": "WorkCenter",
-   "rows": 404
+   "rows": 454
   },
   {
    "table": "WorkCenterType",
-   "rows": 56
+   "rows": 96
   },
   {
    "table": "WorkOrder",
-   "rows": 143
+   "rows": 188
   },
   {
    "table": "WorkOrderOutput",
-   "rows": 177
+   "rows": 244
   },
   {
    "table": "_prisma_migrations",
-   "rows": 72
+   "rows": 74
   }
  ],
- "indexes": 748,
+ "indexes": 756,
  "views": [],
  "triggers": [
   "\"JournalEntry\".JournalEntry_guard",
@@ -957,6 +971,9 @@
   "MaintenanceAuditLog.newState",
   "MaintenanceAuditLog.previousState",
   "OnlineOrder.items",
+  "OrderIntake.payload",
+  "OrderIntake.result",
+  "OrderIntake.scope",
   "OrderLine.certRequirements",
   "PMTemplate.conditionThreshold",
   "PMTemplate.defaultParts",
@@ -1081,8 +1098,8 @@
  ],
  "fkNoIndex": [],
  "constraintCounts": {
-  "foreign key": 228,
-  "primary key": 199,
+  "foreign key": 232,
+  "primary key": 200,
   "check": 92
  },
  "checkConstraints": [
@@ -1528,7 +1545,7 @@
    "table": "StockTransfer",
    "name": "StockTransfer_status_known",
    "kind": "check",
-   "def": "CHECK ((status = ANY (ARRAY['SHIPPED'::text, 'RECEIVED'::text, 'CANCELLED'::text])))"
+   "def": "CHECK (((status = ANY (ARRAY['READY'::text, 'SHIPPED'::text, 'RECEIVED'::text, 'CANCELLED'::text])) AND ((status <> 'READY'::text) OR (\"jobId\" IS NOT NULL))))"
   },
   {
    "table": "StockTransferLine",
@@ -1692,26 +1709,26 @@
   "credit memos larger than the invoice they credit": 0,
   "two live invoices for the same shipment": 0,
   "quotes or requests whose branch does not exist": 0,
-  "orders with no branch": 64,
+  "orders with no branch": 62,
   "order lines shipped more than ordered": 0,
-  "order line shipped quantity differs from its dispatched shipment items": 48,
-  "order line shipped quantity differs from its dispatched shipment items, outside the demo seed orders": 1,
-  "counter quick sale lines with no stock movement, because the product has no shelf stock on file at the branch (B-025)": 6,
+  "order line shipped quantity differs from its dispatched shipment items": 47,
+  "order line shipped quantity differs from its dispatched shipment items, outside the demo seed orders": 0,
+  "counter quick sale lines with no stock movement, because the product has no shelf stock on file at the branch (B-025)": 0,
   "invoice paid amount differs from its payments, outside the demo seed invoices": 0,
   "invoices paid more than their total": 0,
   "invoice total differs from subtotal + tax + freight": 0,
   "invoice paid amount differs from its payments": 1,
   "orders with no lines (not draft or cancelled), outside seed and fixture orders": 4,
-  "jobs with no order and no order line": 198,
-  "stock items (coils) with no heat": 11,
+  "jobs with no order and no order line": 171,
+  "stock items (coils) with no heat": 0,
   "stock items with no location": 0,
-  "shipments delivered with no proof of delivery name": 52,
-  "users with no home branch": 20,
+  "shipments delivered with no proof of delivery name": 47,
+  "users with no home branch": 12,
   "invoices and credit memos with no record of who raised them, outside the demo seed": 0,
-  "shipments delivered with neither a name nor a reason for none (allowed only for deliveries recorded before Phase 8)": 48,
+  "shipments delivered with neither a name nor a reason for none (allowed only for deliveries recorded before Phase 8)": 47,
   "dispatched shipments whose stock movements add up to more than the shipment carries": 0,
   "shipments still on the dock for a cancelled order": 0,
-  "shipments on the road or delivered with no invoice (each is listed for billing in the integration report)": 15,
+  "shipments on the road or delivered with no invoice (each is listed for billing in the integration report)": 4,
   "packages with more than one live tag": 0,
   "returns whose missing credit was settled more than once": 0,
   "stock movements for a shipment with a cost that is negative": 0

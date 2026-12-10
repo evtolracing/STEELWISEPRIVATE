@@ -18,6 +18,11 @@ import { arrangeRows, boardOrderError, positionsFor } from '../lib/boardOrder.js
 import { workOrderLines, jobFacility, productionRow, filterRows, unplacedRows, stageCounts, machineCounts, bookedMachineId, planLights, STAGES, CLOSED as PRODUCTION_CLOSED } from '../lib/productionView.js';
 import { jobCustomerName } from '../lib/jobCustomer.js';
 import { replanAfterChanges } from '../lib/masterScheduleRun.js';
+import { readStepLocations, openJobTransfer, locationNames, routeOf, stepLocationId, OPEN_JOB_TRANSFER } from '../lib/jobRouting.js';
+// The job's transfer under way, for the facility line on its card (lib/productionView.js jobFacility).
+const OPEN_TRANSFER = { where: { status: { in: OPEN_JOB_TRANSFER } }, take: 1, select: { status: true, transferNumber: true, toLocationId: true, toLocation: { select: { name: true } } } };
+import { acrossBranches } from '../lib/branchScope.js';
+import { planFromTemplate } from '../lib/templatePlan.js';
 
 const router = Router();
 // After a change to a job, its location's master schedule is redone before the answer goes out (lib/masterScheduleRun.js).
@@ -212,6 +217,7 @@ router.get('/', async (req, res) => {
     // A job's card lights one light per plan step, and the Schedule books a job on the machine of the step it is on,
     // so every list carries the steps.
     include.coilWorkOrders = JOB_WORK_ORDERS;
+    include.transfers = OPEN_TRANSFER;
     include.dispatchJob = { select: { locationId: true, location: place, operations: { select: { sequence: true, status: true, name: true, details: true, assignedWorkCenterId: true, assignedWorkCenter: { select: { name: true, locationId: true, location: place } } } } } };
     const orderBy = [{ priority: 'desc' }, { scheduledStart: 'asc' }, { id: 'asc' }];
     // The reply is capped so a board never downloads the whole job history.
@@ -245,7 +251,7 @@ router.get('/', async (req, res) => {
     if (jobs.length < total) res.setHeader('X-Result-Limited', 'true');
 
     const mapped = jobs.map((job) => {
-      const { dispatchJob, coilWorkOrders, createdBy: _createdBy, ...rest } = job;
+      const { dispatchJob, coilWorkOrders, createdBy: _createdBy, transfers: _transfers, ...rest } = job;
       const planSteps = planLights(dispatchJob?.operations || []);
       const workOrders = workOrderLines(coilWorkOrders);
       const facility = jobFacility(job);
@@ -285,6 +291,7 @@ router.get('/overview', async (req, res) => {
           createdBy: { select: { homeLocation: place } },
           workCenter: machine,
           coilWorkOrders: JOB_WORK_ORDERS,
+          transfers: OPEN_TRANSFER,
           dispatchJob: { select: { locationId: true, division: true, customerName: true, location: place, operations: { select: { name: true, sequence: true, status: true, details: true, assignedWorkCenterId: true, assignedWorkCenter: machine } } } },
         },
       }),
@@ -478,6 +485,7 @@ router.get('/:id', async (req, res) => {
         // Where the job is, for the facility under its number (jobFacility).
         dispatchJob: { select: { locationId: true, location: { select: { id: true, name: true } }, operations: { select: { sequence: true, status: true, assignedWorkCenter: { select: { locationId: true, location: { select: { id: true, name: true } } } } } } } },
         coilWorkOrders: JOB_WORK_ORDERS,
+        transfers: OPEN_TRANSFER,
       },
     });
     
@@ -485,7 +493,7 @@ router.get('/:id', async (req, res) => {
       return res.status(404).json({ error: 'Job not found' });
     }
     
-    const { dispatchJob: _plan, coilWorkOrders: _wos, ...rest } = job;
+    const { dispatchJob: _plan, coilWorkOrders: _wos, transfers: _transfers, ...rest } = job;
     res.json({ ...mapJobForFrontend(rest), ...jobFacility(job) });
   } catch (error) {
     console.error('Error fetching job:', error);
@@ -657,6 +665,28 @@ router.get('/:id/plan/defaults', async (req, res) => {
   }
 });
 
+// POST /api/jobs/:id/plan/from-template: plans a job still in New Orders from the standard process sales picked on its
+// line, so it lands in Planned Jobs for review (owner, 2026-12-10: "jobs with plan selected by sales should land in
+// planned jobs to review then push the button to go to production"). For a job made before that rule, or one whose
+// template could not make a plan then. Refused when the job is not in New Orders or its line has no standard process.
+router.post('/:id/plan/from-template', async (req, res) => {
+  try {
+    const job = await prisma.job.findUnique({ where: { id: req.params.id } });
+    if (!job) return res.status(404).json({ error: 'Job not found' });
+    if (job.status !== 'ORDERED') return res.status(409).json({ error: `Job ${job.jobNumber} is not in New Orders, so it is planned already` });
+    const line = job.orderLineId ? await acrossBranches(() => prisma.orderLine.findUnique({ where: { id: job.orderLineId }, include: { processTemplate: true, grade: { select: { code: true } }, product: { select: { name: true, form: true } } } })) : null;
+    if (!line?.processTemplateId) return res.status(409).json({ error: `No standard process was picked on the order line of ${job.jobNumber}. Plan it in Plan Job.` });
+    const order = await acrossBranches(() => prisma.order.findUnique({ where: { id: job.orderId }, include: { buyer: true } }));
+    const plan = await prisma.$transaction((tx) => planFromTemplate(tx, { job, order, line, template: line.processTemplate, userId: req.user?.id }), { timeout: 20000 });
+    if (!plan.planned) return res.status(409).json({ error: plan.why });
+    res.json({ data: { jobNumber: job.jobNumber, status: 'SCHEDULED', steps: plan.steps.length, review: plan.review } });
+  } catch (error) {
+    if (sendRefusal(res, error)) return;
+    console.error('Error planning a job from its standard process:', error);
+    res.status(500).json({ error: 'Failed to plan the job from its standard process' });
+  }
+});
+
 router.get('/:id/plan', async (req, res) => {
   try {
     const { id } = req.params;
@@ -699,12 +729,21 @@ router.get('/:id/plan', async (req, res) => {
       scheduledEnd: op.scheduledEnd,
       details: op.details || null,
       detail: stepDetailText(op.details) || null,
+      locationId: stepLocationId(op, dispatchJob),
     }));
+    // Where the job is, the locations its plan visits, and its transfer that is under way (lib/jobRouting.js).
+    const transfer = await openJobTransfer(prisma, id);
+    const route = routeOf(dispatchJob.operations, dispatchJob);
+    const names = await locationNames(prisma, [...route, dispatchJob.locationId, dispatchJob.shipFromLocationId, transfer?.toLocationId]);
 
     res.json({
       exists: true,
       dispatchJob: mappedJob,
-      operations: mappedOps,
+      operations: mappedOps.map((op) => ({ ...op, locationName: names[op.locationId] || null })),
+      atLocation: { id: dispatchJob.locationId, name: names[dispatchJob.locationId] || null },
+      route: route.map((lid) => ({ id: lid, name: names[lid] || null })),
+      shipFrom: dispatchJob.shipFromLocationId ? { id: dispatchJob.shipFromLocationId, name: names[dispatchJob.shipFromLocationId] || null } : null,
+      transfer: transfer && { id: transfer.id, transferNumber: transfer.transferNumber, status: transfer.status, toLocationId: transfer.toLocationId, toName: names[transfer.toLocationId] || null },
     });
   } catch (error) {
     console.error('Error fetching job plan:', error);
@@ -842,6 +881,7 @@ router.post('/:id/plan', async (req, res) => {
       locationId,
       widthIn,
       lengthIn,
+      shipFromLocationId,
     } = req.body;
 
     // Validate operations array
@@ -935,18 +975,27 @@ router.post('/:id/plan', async (req, res) => {
     // A plan is replaced only while none of its steps has been worked: recorded time is never deleted.
     const worked = await prisma.dispatchOperation.count({ where: { dispatchJob: { jobId: id }, OR: [{ status: { in: ['IN_PROCESS', 'COMPLETE'] } }, { timeLogs: { some: {} } }] } });
     if (worked) return res.status(409).json({ error: 'Work has been recorded against this plan, so it cannot be replaced. Finish the open steps instead.' });
-    const branchId = locationId || planned?.workCenter?.locationId || planned?.order?.locationId || req.user?.homeLocationId;
-    if (!branchId) return res.status(400).json({ error: 'Choose the location this job will be worked at' });
+    const homeId = locationId || planned?.workCenter?.locationId || planned?.order?.locationId || req.user?.homeLocationId;
+    if (!homeId) return res.status(400).json({ error: 'Choose the location this job will be worked at' });
+    // Each step may be done at a location of its own (lib/jobRouting.js); the job starts at its first step's location
+    // and is transferred to the next one when the work there is done.
+    const activeLocations = await acrossBranches(() => prisma.location.findMany({ where: { isActive: true }, select: { id: true } }));
+    const routed = readStepLocations(operations, String(homeId), activeLocations);
+    if (routed.error) return res.status(400).json({ error: routed.error });
+    if (shipFromLocationId && !activeLocations.some((l) => l.id === String(shipFromLocationId))) return res.status(400).json({ error: 'The ship-from location is not on file or not in use' });
+    const branchId = routed.firstLocationId;
     // A machine the planner picked for a step is kept: the step goes into that machine's queue. Until 2026-12-05
     // the pick was thrown away and every step waited for Run Dispatch, so a started job never reached the floor.
     const chosenIds = [...new Set(operations.map((op) => (op.workCenterId ? String(op.workCenterId) : null)).filter(Boolean))];
     if (chosenIds.length) {
-      const machines = await prisma.workCenter.findMany({ where: { id: { in: chosenIds }, locationId: String(branchId) }, select: { id: true, name: true, type: true, isActive: true } });
+      const machines = await acrossBranches(() => prisma.workCenter.findMany({ where: { id: { in: chosenIds }, locationId: { in: [...new Set(routed.stepLocations)] } }, select: { id: true, name: true, type: true, isActive: true, locationId: true } }));
       const byId = new Map(machines.map((m) => [m.id, m]));
       const locked = await lockedOut(prisma, machines.map((m) => m.id));
       for (const [i, op] of operations.entries()) {
         if (!op.workCenterId) continue;
-        const why = chosenMachineError({ machine: byId.get(String(op.workCenterId)), kind: op.workCenterType, at: `Step ${i + 1}`, lockedReason: locked[String(op.workCenterId)] });
+        const m = byId.get(String(op.workCenterId));
+        // A machine must be at the step's own location.
+        const why = chosenMachineError({ machine: m && m.locationId === routed.stepLocations[i] ? m : null, kind: op.workCenterType, at: `Step ${i + 1}`, lockedReason: locked[String(op.workCenterId)] });
         if (why) return res.status(400).json({ error: why });
       }
     }
@@ -989,6 +1038,7 @@ router.post('/:id/plan', async (req, res) => {
         thickness: known.thickness,
         division: division || 'METALS',
         locationId: branchId,
+        shipFromLocationId: shipFromLocationId ? String(shipFromLocationId) : null,
         dueDate: dueDate ? new Date(dueDate) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         priority: dispatchPriorityFor(job.priority),
         customerName: job.order?.buyer?.name || (job.instructions ? job.instructions.split(' - ')[0] : 'Customer'),
@@ -1003,6 +1053,7 @@ router.post('/:id/plan', async (req, res) => {
             thickness: known.thickness,
             materialCode: known.material,
             details: stepDetails[idx] || undefined,
+            locationId: routed.stepLocations[idx],
             ...newStepPlacement(op.workCenterId ? String(op.workCenterId) : null),
           })),
         },
@@ -1039,6 +1090,7 @@ router.post('/:id/plan', async (req, res) => {
         assignedOperatorId: op.assignedOperatorId,
         scheduledStart: op.scheduledStart,
         scheduledEnd: op.scheduledEnd,
+        locationId: op.locationId,
       })),
       ...placementOf(placed),
     });

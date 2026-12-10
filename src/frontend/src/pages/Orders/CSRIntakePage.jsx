@@ -60,6 +60,21 @@ function getTomorrowDate() {
   return d.toISOString().split('T')[0]
 }
 
+/**
+ * Where the new work orders went: a line with a standard process is planned from it and waits in Planned Jobs for review, any other goes to planning
+ * (New Orders on the Order Board). A standard process that could not be used says why (owner, 2026-12-10).
+ */
+function workOrderNote(jobs) {
+  const reviewed = jobs.filter((w) => w.template?.planned).length
+  const failed = jobs.filter((w) => w.template && !w.template.planned)
+  const planning = jobs.length - reviewed
+  const parts = []
+  if (reviewed) parts.push(`${reviewed} ${reviewed === 1 ? 'is' : 'are'} planned from the standard process and in Planned Jobs for review.`)
+  if (planning) parts.push(`${planning} work order${planning === 1 ? ' is' : 's are'} in New Orders on the Order Board.`)
+  if (failed.length) parts.push(`The standard process could not be used for ${failed.map((w) => w.jobNumber).join(', ')}: ${failed[0].template.goesToPlanning}`)
+  return parts.join(' ')
+}
+
 export default function CSRIntakePage() {
   const navigate = useNavigate()
 
@@ -265,11 +280,12 @@ export default function CSRIntakePage() {
     setProcessingOpen(true)
   }, [])
 
-  const handleSaveProcessing = useCallback((steps) => {
+  const handleSaveProcessing = useCallback((steps, templateId = null) => {
     if (processingIdx === null) return
     setLines(prev => {
       const next = [...prev]
-      if (next[processingIdx]) next[processingIdx] = { ...next[processingIdx], processes: steps }
+      // The standard process picked is kept on the line: its job skips planning (owner, 2026-12-10).
+      if (next[processingIdx]) next[processingIdx] = { ...next[processingIdx], processes: steps, processTemplateId: steps.length ? templateId : null }
       return next
     })
   }, [processingIdx])
@@ -358,7 +374,7 @@ export default function CSRIntakePage() {
       const slow = Boolean(sent?.warning || sent?.workOrdersError)
       setSnack(sent?.warning ? { open: true, msg: sent.warning, severity: 'warning' }
         : sent?.workOrdersError ? { open: true, msg: `Order submitted, but its work orders were not made: ${sent.workOrdersError} Use "Create Work Orders" on the order.`, severity: 'warning' }
-        : { open: true, msg: `Order ${sent?.data?.orderNumber || ''} submitted. ${made} work order${made === 1 ? ' is' : 's are'} in New Orders on the Order Board.${shapingNote(savedRes)}`, severity: 'success' })
+        : { open: true, msg: `Order ${sent?.data?.orderNumber || ''} submitted. ${workOrderNote(sent?.workOrders || [])}${shapingNote(savedRes)}`, severity: (sent?.workOrders || []).some((w) => w.template && !w.template.planned) ? 'warning' : 'success' })
       setTimeout(() => navigate(`/orders/${id}`), slow ? 3500 : 1500)
     } catch (e) {
       setSnack({ open: true, msg: e?.message || 'Submit failed', severity: 'error' })
@@ -631,6 +647,7 @@ export default function CSRIntakePage() {
         onSave={handleSaveProcessing}
         division={division}
         existingProcesses={processingIdx !== null ? (lines[processingIdx]?.processes || []) : []}
+        existingTemplateId={processingIdx !== null ? (lines[processingIdx]?.processTemplateId || null) : null}
       />
 
       {/* Snackbar */}

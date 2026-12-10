@@ -1,0 +1,416 @@
+{
+  "ran": "2026-12-10T18:30:20.675Z",
+  "seconds": 71,
+  "seed": 1210,
+  "tag": "OLMXHW5CX7",
+  "base": "http://localhost:3011",
+  "stats": {
+    "orders": 100,
+    "complete": 100,
+    "jobs": 110,
+    "jobsShipped": 110,
+    "templated": 65,
+    "toPlanning": 45,
+    "transfers": 60,
+    "stepsRun": 245,
+    "invoices": 100,
+    "invoiceTotal": 101490.7,
+    "byKind": {
+      "template-local": {
+        "orders": 25,
+        "complete": 25
+      },
+      "template-two-line": {
+        "orders": 10,
+        "complete": 10
+      },
+      "template-to-L02": {
+        "orders": 15,
+        "complete": 15
+      },
+      "template-round-trip": {
+        "orders": 10,
+        "complete": 10
+      },
+      "template-needs-review": {
+        "orders": 5,
+        "complete": 5
+      },
+      "planner-local": {
+        "orders": 10,
+        "complete": 10
+      },
+      "planner-L02-L03-ship-L02": {
+        "orders": 10,
+        "complete": 10
+      },
+      "planner-ship-from-L01": {
+        "orders": 5,
+        "complete": 5
+      },
+      "quote-to-order": {
+        "orders": 5,
+        "complete": 5
+      },
+      "planner-local-L02": {
+        "orders": 5,
+        "complete": 5
+      }
+    }
+  },
+  "passedChecks": 4320,
+  "failedChecks": 0,
+  "checks": {
+    "a process's kind of work can be set": {
+      "pass": 3,
+      "fail": 0,
+      "examples": []
+    },
+    "a standard process template can be made": {
+      "pass": 4,
+      "fail": 0,
+      "examples": []
+    },
+    "the template list says which templates need a step fixed": {
+      "pass": 1,
+      "fail": 0,
+      "examples": []
+    },
+    "sales sees the templates on order entry": {
+      "pass": 1,
+      "fail": 0,
+      "examples": []
+    },
+    "the order is taken at the desk": {
+      "pass": 98,
+      "fail": 0,
+      "examples": []
+    },
+    "the line keeps the template sales picked": {
+      "pass": 98,
+      "fail": 0,
+      "examples": []
+    },
+    "submitting the order makes its work orders": {
+      "pass": 98,
+      "fail": 0,
+      "examples": []
+    },
+    "the line's stock is reserved": {
+      "pass": 110,
+      "fail": 0,
+      "examples": []
+    },
+    "a templated job skips planning: it lands in Planned Jobs, planned from the template": {
+      "pass": 65,
+      "fail": 0,
+      "examples": []
+    },
+    "a templated job waits for review: none of its steps is on a machine yet": {
+      "pass": 65,
+      "fail": 0,
+      "examples": []
+    },
+    "the reviewed job is moved to production": {
+      "pass": 65,
+      "fail": 0,
+      "examples": []
+    },
+    "moving it to production puts its first step on a machine": {
+      "pass": 65,
+      "fail": 0,
+      "examples": []
+    },
+    "a templated job's step at another location waits for the job": {
+      "pass": 65,
+      "fail": 0,
+      "examples": []
+    },
+    "the first step is in that machine's list for the location": {
+      "pass": 65,
+      "fail": 0,
+      "examples": []
+    },
+    "the step has a machine": {
+      "pass": 245,
+      "fail": 0,
+      "examples": []
+    },
+    "a step is worked on a machine at its own location": {
+      "pass": 245,
+      "fail": 0,
+      "examples": []
+    },
+    "the operator starts the step": {
+      "pass": 245,
+      "fail": 0,
+      "examples": []
+    },
+    "the operator finishes the step": {
+      "pass": 245,
+      "fail": 0,
+      "examples": []
+    },
+    "a job whose steps are all done waits for inspection": {
+      "pass": 110,
+      "fail": 0,
+      "examples": []
+    },
+    "inspection is opened": {
+      "pass": 110,
+      "fail": 0,
+      "examples": []
+    },
+    "inspection is passed": {
+      "pass": 110,
+      "fail": 0,
+      "examples": []
+    },
+    "the packed job is ready to ship": {
+      "pass": 110,
+      "fail": 0,
+      "examples": []
+    },
+    "the dock where the job is sees the order ready to ship, whichever location sold it": {
+      "pass": 100,
+      "fail": 0,
+      "examples": []
+    },
+    "a shipment from a dock where the job is not is refused": {
+      "pass": 100,
+      "fail": 0,
+      "examples": []
+    },
+    "the dock where the job is makes the shipment": {
+      "pass": 100,
+      "fail": 0,
+      "examples": []
+    },
+    "the shipment is dispatched": {
+      "pass": 100,
+      "fail": 0,
+      "examples": []
+    },
+    "dispatch raises the invoice": {
+      "pass": 100,
+      "fail": 0,
+      "examples": []
+    },
+    "the shipment is delivered": {
+      "pass": 100,
+      "fail": 0,
+      "examples": []
+    },
+    "every line shipped in full": {
+      "pass": 100,
+      "fail": 0,
+      "examples": []
+    },
+    "every job is shipped": {
+      "pass": 100,
+      "fail": 0,
+      "examples": []
+    },
+    "the order is complete": {
+      "pass": 100,
+      "fail": 0,
+      "examples": []
+    },
+    "the invoices bill what the order sold": {
+      "pass": 100,
+      "fail": 0,
+      "examples": []
+    },
+    "no job transfer is left open": {
+      "pass": 100,
+      "fail": 0,
+      "examples": []
+    },
+    "a job with no standard process goes to planning (New Orders)": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "the planner plans the job": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "the planned job is started": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "a started job's steps at its location are on machines": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "a planned step at another location waits for the job": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "a job transfer to the next step's location is made when the work here is done": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "a step cannot start before its job arrives": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "the sending location sees the job transfer as outgoing": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "the receiving location sees the job transfer as incoming": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "the next location can open the job before it arrives": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "a job transfer cannot be received before it is shipped": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "only the location the job is at ships it": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "the sending location ships the job transfer": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "the stock reserved for the job travels with it": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "a job transfer is not called back from the stock screen": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "the receiving location receives the job": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "the job is at the receiving location after receipt": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "its stock is on the receiving location's books": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "its next step goes on a machine at the receiving location": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "the step is in that machine's list at the receiving location": {
+      "pass": 45,
+      "fail": 0,
+      "examples": []
+    },
+    "a step the template could not resolve is kept and marked for review": {
+      "pass": 5,
+      "fail": 0,
+      "examples": []
+    },
+    "the reviewer corrects the plan": {
+      "pass": 5,
+      "fail": 0,
+      "examples": []
+    },
+    "a job ready to ship gets its transfer to the ship-from location": {
+      "pass": 15,
+      "fail": 0,
+      "examples": []
+    },
+    "the finished job is shipped to its ship-from location": {
+      "pass": 15,
+      "fail": 0,
+      "examples": []
+    },
+    "the ship-from location receives the finished job": {
+      "pass": 15,
+      "fail": 0,
+      "examples": []
+    },
+    "the finished job is at its ship-from location": {
+      "pass": 15,
+      "fail": 0,
+      "examples": []
+    },
+    "a request for quote is taken": {
+      "pass": 5,
+      "fail": 0,
+      "examples": []
+    },
+    "the quote is priced": {
+      "pass": 5,
+      "fail": 0,
+      "examples": []
+    },
+    "the accepted quote becomes an order": {
+      "pass": 5,
+      "fail": 0,
+      "examples": []
+    },
+    "work orders are made for the quoted order": {
+      "pass": 5,
+      "fail": 0,
+      "examples": []
+    },
+    "a job left in New Orders with a standard process can be planned from it into Planned Jobs": {
+      "pass": 1,
+      "fail": 0,
+      "examples": []
+    },
+    "a job already planned is not planned from its standard process again": {
+      "pass": 1,
+      "fail": 0,
+      "examples": []
+    },
+    "a job with no standard process is sent to Plan Job": {
+      "pass": 1,
+      "fail": 0,
+      "examples": []
+    },
+    "cancel mid-route: the job transfer is waiting": {
+      "pass": 1,
+      "fail": 0,
+      "examples": []
+    },
+    "cancel mid-route: the job can be cancelled": {
+      "pass": 1,
+      "fail": 0,
+      "examples": []
+    },
+    "cancel mid-route: its transfer waiting at the dock is called off": {
+      "pass": 1,
+      "fail": 0,
+      "examples": []
+    },
+    "cancel mid-route: its stock never left the shelf": {
+      "pass": 1,
+      "fail": 0,
+      "examples": []
+    }
+  },
+  "errors": []
+}

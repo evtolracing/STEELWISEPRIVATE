@@ -70,7 +70,7 @@ function workOrderNote(jobs) {
   const planning = jobs.length - straight
   const parts = []
   if (straight) parts.push(`${straight} went straight to the machines on their standard process.`)
-  if (planning) parts.push(`${planning} ${planning === 1 ? 'is' : 'are'} in New Orders on the Order Board for planning.`)
+  if (planning) parts.push(`${planning} work order${planning === 1 ? ' is' : 's are'} in New Orders on the Order Board.`)
   if (failed.length) parts.push(`The standard process could not be used for ${failed.map((w) => w.jobNumber).join(', ')}: ${failed[0].template.goesToPlanning}`)
   return parts.join(' ')
 }

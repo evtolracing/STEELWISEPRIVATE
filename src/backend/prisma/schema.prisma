@@ -988,6 +988,7 @@ model DispatchJob {
   @@index([locationId])
   @@index([jobNumber])
   @@index([orderId])
+  @@index([shipFromLocationId])
 }
 
 model DispatchOperation {
@@ -1334,6 +1335,7 @@ model OrderLine {
   @@index([gradeId])
   @@index([orderId])
   @@index([productId])
+  @@index([processTemplateId])
 }
 
 model OrderLineAllocation {

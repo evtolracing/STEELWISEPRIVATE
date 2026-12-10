@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-09T11:27:19.757Z",
- "commit": "ref: refs/heads/claude/project-thread-dpywdy",
+ "generated": "2026-12-10T10:21:33.682Z",
+ "commit": "ref: refs/heads/claude/project-thread-sn5qn9",
  "schema": {
   "models": [
    {
@@ -1275,7 +1275,7 @@
    {
     "name": "DispatchJob",
     "table": "DispatchJob",
-    "fields": 22,
+    "fields": 24,
     "fk": [
      {
       "field": "jobId",
@@ -1294,6 +1294,12 @@
       "to": "Location",
       "onDelete": "Restrict",
       "optional": false
+     },
+     {
+      "field": "shipFromLocationId",
+      "to": "Location",
+      "onDelete": "SetNull",
+      "optional": true
      }
     ],
     "unique": [
@@ -1302,7 +1308,8 @@
     "indexes": [
      "locationId",
      "jobNumber",
-     "orderId"
+     "orderId",
+     "shipFromLocationId"
     ],
     "status": null,
     "scope": {
@@ -1323,7 +1330,7 @@
    {
     "name": "DispatchOperation",
     "table": "DispatchOperation",
-    "fields": 25,
+    "fields": 26,
     "fk": [
      {
       "field": "dispatchJobId",
@@ -1342,12 +1349,19 @@
       "to": "WorkCenter",
       "onDelete": "SetNull",
       "optional": true
+     },
+     {
+      "field": "locationId",
+      "to": "Location",
+      "onDelete": "SetNull",
+      "optional": true
      }
     ],
     "unique": [
      "dispatchJobId,sequence"
     ],
     "indexes": [
+     "locationId",
      "reworkOfInspectionId",
      "dispatchJobId",
      "assignedWorkCenterId",
@@ -1356,7 +1370,7 @@
     "status": null,
     "scope": {
      "organization": false,
-     "location": false,
+     "location": true,
      "division": false,
      "customer": false
     },
@@ -1684,7 +1698,7 @@
    {
     "name": "OrderLine",
     "table": "OrderLine",
-    "fields": 37,
+    "fields": 38,
     "fk": [
      {
       "field": "gradeId",
@@ -1709,6 +1723,12 @@
       "to": "OrderLine",
       "onDelete": "Restrict",
       "optional": true
+     },
+     {
+      "field": "processTemplateId",
+      "to": "ProcessingTemplate",
+      "onDelete": "SetNull",
+      "optional": true
      }
     ],
     "unique": [],
@@ -1716,7 +1736,8 @@
      "returnOfLineId",
      "gradeId",
      "orderId",
-     "productId"
+     "productId",
+     "processTemplateId"
     ],
     "status": null,
     "scope": {
@@ -5524,7 +5545,7 @@
    {
     "name": "ProcessingOperation",
     "table": "ProcessingOperation",
-    "fields": 12,
+    "fields": 13,
     "fk": [],
     "unique": [
      "code"
@@ -5573,6 +5594,32 @@
      "createdAt": false,
      "updatedAt": true,
      "createdBy": false
+    }
+   },
+   {
+    "name": "OrderIntake",
+    "table": "OrderIntake",
+    "fields": 19,
+    "fk": [],
+    "unique": [],
+    "indexes": [
+     "status,createdAt",
+     "batchId,position"
+    ],
+    "status": null,
+    "scope": {
+     "organization": false,
+     "location": false,
+     "division": false,
+     "customer": false
+    },
+    "money": [],
+    "quantity": [],
+    "floats": [],
+    "audit": {
+     "createdAt": true,
+     "updatedAt": true,
+     "createdBy": true
     }
    },
    {
@@ -5863,7 +5910,7 @@
    {
     "name": "StockTransfer",
     "table": "StockTransfer",
-    "fields": 18,
+    "fields": 19,
     "fk": [
      {
       "field": "fromLocationId",
@@ -5882,6 +5929,12 @@
       "to": "User",
       "onDelete": "default",
       "optional": false
+     },
+     {
+      "field": "jobId",
+      "to": "Job",
+      "onDelete": "SetNull",
+      "optional": true
      }
     ],
     "unique": [
@@ -5890,7 +5943,8 @@
     "indexes": [
      "fromLocationId,status",
      "toLocationId,status",
-     "createdById"
+     "createdById",
+     "jobId"
     ],
     "status": null,
     "scope": {
@@ -8526,6 +8580,24 @@
     "alters": 10,
     "checks": 0,
     "indexes": 0
+   },
+   {
+    "name": "20261210080000_order_intake_queue",
+    "lines": 51,
+    "creates": 1,
+    "drops": 0,
+    "alters": 1,
+    "checks": 1,
+    "indexes": 3
+   },
+   {
+    "name": "20261210090000_order_flow_routing",
+    "lines": 44,
+    "creates": 0,
+    "drops": 1,
+    "alters": 12,
+    "checks": 1,
+    "indexes": 4
    }
   ],
   "sqlEditor": [
@@ -8606,6 +8678,8 @@
    "src/backend/prisma/upgrades/sql-editor/20261207190000_demo_orders_paid_history_invoices.sql",
    "src/backend/prisma/upgrades/sql-editor/20261208020000_location_wording.sql",
    "src/backend/prisma/upgrades/sql-editor/20261209100000_master_schedule.sql",
+   "src/backend/prisma/upgrades/sql-editor/20261210080000_order_intake_queue.sql",
+   "src/backend/prisma/upgrades/sql-editor/20261210090000_order_flow_routing.sql",
    "src/backend/prisma/upgrades/sql-editor/fix-rls-app-access.sql",
    "src/backend/prisma/upgrades/supabase-sql-editor-upgrade.sql",
    "src/backend/prisma/upgrades/working-inventory/check-before.sql",
@@ -8853,6 +8927,10 @@
    {
     "name": "CarAction_actionType_check",
     "rule": "\"actionType\" IN ('CONTAINMENT','CORRECTIVE','PREVENTIVE')"
+   },
+   {
+    "name": "StockTransfer_status_known",
+    "rule": "\"status\" IN ('READY', 'SHIPPED', 'RECEIVED', 'CANCELLED') AND (\"status\" <> 'READY' OR \"jobId\" IS NOT NULL)"
    }
   ],
   "dbViews": [],
@@ -8921,7 +8999,9 @@
    "Payment",
    "LATERAL",
    "WorkOrder",
-   "LedgerExportBatch"
+   "LedgerExportBatch",
+   "OrderIntake",
+   "SKIP"
   ]
  },
  "backend": {
@@ -8974,6 +9054,11 @@
    {
     "prefix": "/api/orders/intake",
     "file": "src/backend/src/routes/intakeOrders.js",
+    "router": "default"
+   },
+   {
+    "prefix": "/api/orders/queue",
+    "file": "src/backend/src/routes/orderQueue.js",
     "router": "default"
    },
    {
@@ -16464,7 +16549,7 @@
     "mock": 0
    },
    "src/backend/src/routes/intakeOrders.js": {
-    "lines": 761,
+    "lines": 784,
     "routers": [
      "router"
     ],
@@ -16473,7 +16558,7 @@
       "router": "router",
       "method": "POST",
       "path": "/",
-      "line": 249,
+      "line": 257,
       "lines": 83,
       "guards": [],
       "models": [
@@ -16499,7 +16584,7 @@
       "router": "router",
       "method": "GET",
       "path": "/",
-      "line": 331,
+      "line": 339,
       "lines": 38,
       "guards": [],
       "models": [
@@ -16524,7 +16609,7 @@
       "router": "router",
       "method": "GET",
       "path": "/branches",
-      "line": 368,
+      "line": 376,
       "lines": 16,
       "guards": [],
       "models": [
@@ -16549,7 +16634,7 @@
       "router": "router",
       "method": "GET",
       "path": "/summary",
-      "line": 383,
+      "line": 391,
       "lines": 29,
       "guards": [],
       "models": [
@@ -16575,7 +16660,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id",
-      "line": 411,
+      "line": 419,
       "lines": 17,
       "guards": [],
       "models": [
@@ -16600,7 +16685,7 @@
       "router": "router",
       "method": "PATCH",
       "path": "/:id",
-      "line": 427,
+      "line": 435,
       "lines": 139,
       "guards": [],
       "models": [
@@ -16628,15 +16713,16 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/submit",
-      "line": 565,
-      "lines": 135,
+      "line": 573,
+      "lines": 150,
       "guards": [],
       "models": [
        "Order",
-       "Job"
+       "Job",
+       "AuditLog"
       ],
-      "writes": 3,
-      "transaction": false,
+      "writes": 4,
+      "transaction": true,
       "findMany": 1,
       "bounded": 0,
       "listsNoTake": 0,
@@ -16647,14 +16733,14 @@
       "scopesOrg": false,
       "scopesLocation": false,
       "scopesCustomer": false,
-      "audit": false,
+      "audit": true,
       "inMemory": false
      },
      {
       "router": "router",
       "method": "POST",
       "path": "/:id/create-work-orders",
-      "line": 699,
+      "line": 722,
       "lines": 13,
       "guards": [],
       "models": [],
@@ -16689,7 +16775,8 @@
      "src/backend/src/lib/lineSpecs.js",
      "src/backend/src/lib/settings.js",
      "src/backend/src/lib/demandDiscounts.js",
-     "src/backend/src/routes/demandShaping.js"
+     "src/backend/src/routes/demandShaping.js",
+     "src/backend/src/lib/templatePlan.js"
     ],
     "moduleLevelState": [],
     "usesPrisma": true,
@@ -17095,7 +17182,7 @@
     "mock": 0
    },
    "src/backend/src/routes/inventory.js": {
-    "lines": 421,
+    "lines": 438,
     "routers": [
      "router"
     ],
@@ -17104,7 +17191,7 @@
       "router": "router",
       "method": "GET",
       "path": "/",
-      "line": 26,
+      "line": 27,
       "lines": 29,
       "guards": [],
       "models": [
@@ -17129,7 +17216,7 @@
       "router": "router",
       "method": "GET",
       "path": "/search",
-      "line": 54,
+      "line": 55,
       "lines": 18,
       "guards": [],
       "models": [],
@@ -17152,7 +17239,7 @@
       "router": "router",
       "method": "GET",
       "path": "/summary",
-      "line": 71,
+      "line": 72,
       "lines": 20,
       "guards": [],
       "models": [
@@ -17177,7 +17264,7 @@
       "router": "router",
       "method": "POST",
       "path": "/receive",
-      "line": 90,
+      "line": 91,
       "lines": 60,
       "guards": [],
       "models": [
@@ -17206,7 +17293,7 @@
       "router": "router",
       "method": "POST",
       "path": "/transfer",
-      "line": 149,
+      "line": 150,
       "lines": 26,
       "guards": [],
       "models": [
@@ -17231,8 +17318,8 @@
       "router": "router",
       "method": "GET",
       "path": "/transfers",
-      "line": 174,
-      "lines": 21,
+      "line": 175,
+      "lines": 23,
       "guards": [],
       "models": [
        "StockTransfer"
@@ -17256,7 +17343,7 @@
       "router": "router",
       "method": "GET",
       "path": "/transfers/:id",
-      "line": 194,
+      "line": 197,
       "lines": 11,
       "guards": [],
       "models": [
@@ -17281,8 +17368,8 @@
       "router": "router",
       "method": "POST",
       "path": "/transfers",
-      "line": 204,
-      "lines": 10,
+      "line": 207,
+      "lines": 11,
       "guards": [],
       "models": [],
       "writes": 0,
@@ -17303,8 +17390,8 @@
      {
       "router": "router",
       "method": "POST",
-      "path": "/transfers/:id/receive",
-      "line": 213,
+      "path": "/transfers/:id/ship",
+      "line": 217,
       "lines": 11,
       "guards": [],
       "models": [
@@ -17328,8 +17415,33 @@
      {
       "router": "router",
       "method": "POST",
+      "path": "/transfers/:id/receive",
+      "line": 227,
+      "lines": 13,
+      "guards": [],
+      "models": [
+       "StockTransfer"
+      ],
+      "writes": 0,
+      "transaction": true,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": true,
+      "raw": false,
+      "usesUser": true,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "POST",
       "path": "/transfers/:id/settle",
-      "line": 223,
+      "line": 239,
       "lines": 13,
       "guards": [],
       "models": [],
@@ -17352,7 +17464,7 @@
       "router": "router",
       "method": "POST",
       "path": "/transfers/:id/cancel",
-      "line": 235,
+      "line": 251,
       "lines": 12,
       "guards": [],
       "models": [
@@ -17377,7 +17489,7 @@
       "router": "router",
       "method": "POST",
       "path": "/adjust",
-      "line": 246,
+      "line": 262,
       "lines": 33,
       "guards": [],
       "models": [
@@ -17402,7 +17514,7 @@
       "router": "router",
       "method": "GET",
       "path": "/locations",
-      "line": 278,
+      "line": 294,
       "lines": 16,
       "guards": [],
       "models": [
@@ -17427,7 +17539,7 @@
       "router": "router",
       "method": "POST",
       "path": "/receipts",
-      "line": 293,
+      "line": 309,
       "lines": 17,
       "guards": [],
       "models": [],
@@ -17450,7 +17562,7 @@
       "router": "router",
       "method": "GET",
       "path": "/receipts",
-      "line": 309,
+      "line": 325,
       "lines": 12,
       "guards": [],
       "models": [],
@@ -17473,7 +17585,7 @@
       "router": "router",
       "method": "POST",
       "path": "/bulk-upload",
-      "line": 320,
+      "line": 336,
       "lines": 37,
       "guards": [],
       "models": [],
@@ -17496,7 +17608,7 @@
       "router": "router",
       "method": "GET",
       "path": "/templates/:type",
-      "line": 356,
+      "line": 372,
       "lines": 50,
       "guards": [],
       "models": [],
@@ -17529,6 +17641,7 @@
      "src/backend/src/lib/stockChanges.js",
      "src/backend/src/lib/numbering.js",
      "src/backend/src/lib/transfers.js",
+     "src/backend/src/lib/masterScheduleRun.js",
      "src/backend/src/services/ledger.js"
     ],
     "moduleLevelState": [],
@@ -17749,7 +17862,7 @@
     "mock": 0
    },
    "src/backend/src/routes/jobs.js": {
-    "lines": 1386,
+    "lines": 1415,
     "routers": [
      "router"
     ],
@@ -17758,8 +17871,8 @@
       "router": "router",
       "method": "GET",
       "path": "/",
-      "line": 161,
-      "lines": 101,
+      "line": 165,
+      "lines": 102,
       "guards": [],
       "models": [
        "Job"
@@ -17783,8 +17896,8 @@
       "router": "router",
       "method": "GET",
       "path": "/overview",
-      "line": 261,
-      "lines": 76,
+      "line": 266,
+      "lines": 77,
       "guards": [],
       "models": [
        "Job",
@@ -17811,7 +17924,7 @@
       "router": "router",
       "method": "PUT",
       "path": "/board-order",
-      "line": 336,
+      "line": 342,
       "lines": 36,
       "guards": [],
       "models": [
@@ -17837,7 +17950,7 @@
       "router": "router",
       "method": "GET",
       "path": "/sla-risk",
-      "line": 371,
+      "line": 377,
       "lines": 75,
       "guards": [],
       "models": [
@@ -17862,8 +17975,8 @@
       "router": "router",
       "method": "GET",
       "path": "/:id",
-      "line": 445,
-      "lines": 41,
+      "line": 451,
+      "lines": 42,
       "guards": [],
       "models": [
        "Job"
@@ -17887,7 +18000,7 @@
       "router": "router",
       "method": "POST",
       "path": "/",
-      "line": 485,
+      "line": 492,
       "lines": 104,
       "guards": [],
       "models": [
@@ -17915,7 +18028,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id/material",
-      "line": 588,
+      "line": 595,
       "lines": 12,
       "guards": [],
       "models": [
@@ -17940,7 +18053,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id/cost",
-      "line": 599,
+      "line": 606,
       "lines": 29,
       "guards": [],
       "models": [
@@ -17967,7 +18080,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id/plan/defaults",
-      "line": 627,
+      "line": 634,
       "lines": 13,
       "guards": [],
       "models": [
@@ -17992,8 +18105,8 @@
       "router": "router",
       "method": "GET",
       "path": "/:id/plan",
-      "line": 639,
-      "lines": 70,
+      "line": 646,
+      "lines": 79,
       "guards": [],
       "models": [
        "Job",
@@ -18018,7 +18131,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id/plan/change",
-      "line": 708,
+      "line": 724,
       "lines": 31,
       "guards": [],
       "models": [
@@ -18046,7 +18159,7 @@
       "router": "router",
       "method": "PUT",
       "path": "/:id/plan/change",
-      "line": 738,
+      "line": 754,
       "lines": 68,
       "guards": [],
       "models": [
@@ -18076,19 +18189,20 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/plan",
-      "line": 805,
-      "lines": 213,
+      "line": 821,
+      "lines": 226,
       "guards": [],
       "models": [
        "WorkCenterType",
        "Job",
        "DispatchOperation",
+       "Location",
        "WorkCenter",
        "DispatchJob"
       ],
       "writes": 3,
       "transaction": true,
-      "findMany": 3,
+      "findMany": 4,
       "bounded": 0,
       "listsNoTake": 2,
       "validates": true,
@@ -18105,7 +18219,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/status",
-      "line": 1017,
+      "line": 1046,
       "lines": 49,
       "guards": [],
       "models": [
@@ -18130,7 +18244,7 @@
       "router": "router",
       "method": "PATCH",
       "path": "/:id",
-      "line": 1065,
+      "line": 1094,
       "lines": 3,
       "guards": [],
       "models": [],
@@ -18153,7 +18267,7 @@
       "router": "router",
       "method": "PATCH",
       "path": "/:id/status",
-      "line": 1067,
+      "line": 1096,
       "lines": 40,
       "guards": [],
       "models": [
@@ -18178,7 +18292,7 @@
       "router": "router",
       "method": "PUT",
       "path": "/:id",
-      "line": 1106,
+      "line": 1135,
       "lines": 3,
       "guards": [],
       "models": [],
@@ -18201,7 +18315,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/assign",
-      "line": 1108,
+      "line": 1137,
       "lines": 37,
       "guards": [],
       "models": [
@@ -18227,7 +18341,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/start",
-      "line": 1144,
+      "line": 1173,
       "lines": 30,
       "guards": [],
       "models": [
@@ -18252,7 +18366,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/expedite",
-      "line": 1173,
+      "line": 1202,
       "lines": 18,
       "guards": [],
       "models": [
@@ -18277,7 +18391,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/complete",
-      "line": 1190,
+      "line": 1219,
       "lines": 38,
       "guards": [],
       "models": [
@@ -18302,7 +18416,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/ship",
-      "line": 1227,
+      "line": 1256,
       "lines": 57,
       "guards": [],
       "models": [
@@ -18327,7 +18441,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id/history",
-      "line": 1283,
+      "line": 1312,
       "lines": 15,
       "guards": [],
       "models": [
@@ -18352,7 +18466,7 @@
       "router": "router",
       "method": "GET",
       "path": "/stats/summary",
-      "line": 1297,
+      "line": 1326,
       "lines": 36,
       "guards": [],
       "models": [
@@ -18393,7 +18507,9 @@
      "src/backend/src/lib/boardOrder.js",
      "src/backend/src/lib/productionView.js",
      "src/backend/src/lib/jobCustomer.js",
-     "src/backend/src/lib/masterScheduleRun.js"
+     "src/backend/src/lib/masterScheduleRun.js",
+     "src/backend/src/lib/jobRouting.js",
+     "src/backend/src/lib/branchScope.js"
     ],
     "moduleLevelState": [],
     "usesPrisma": true,
@@ -20548,7 +20664,7 @@
     "mock": 0
    },
    "src/backend/src/routes/onlineOrders.js": {
-    "lines": 264,
+    "lines": 304,
     "routers": [
      "router"
     ],
@@ -20557,7 +20673,7 @@
       "router": "router",
       "method": "GET",
       "path": "/",
-      "line": 55,
+      "line": 56,
       "lines": 35,
       "guards": [],
       "models": [
@@ -20583,23 +20699,46 @@
      {
       "router": "router",
       "method": "POST",
+      "path": "/accept-many",
+      "line": 90,
+      "lines": 12,
+      "guards": [],
+      "models": [],
+      "writes": 0,
+      "transaction": false,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": true,
+      "raw": false,
+      "usesUser": true,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "POST",
       "path": "/:id/accept",
-      "line": 89,
-      "lines": 109,
+      "line": 101,
+      "lines": 128,
       "guards": [],
       "models": [
+       "OnlineOrder",
        "Organization",
        "Location",
        "Product",
-       "Order",
-       "OnlineOrder"
+       "Order"
       ],
       "writes": 2,
       "transaction": true,
       "findMany": 1,
       "bounded": 0,
       "listsNoTake": 0,
-      "validates": true,
+      "validates": false,
       "tryCatch": true,
       "raw": false,
       "usesUser": true,
@@ -20613,7 +20752,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/work-orders",
-      "line": 197,
+      "line": 228,
       "lines": 17,
       "guards": [],
       "models": [
@@ -20638,7 +20777,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/hold",
-      "line": 213,
+      "line": 244,
       "lines": 15,
       "guards": [],
       "models": [
@@ -20663,7 +20802,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/reject",
-      "line": 227,
+      "line": 258,
       "lines": 16,
       "guards": [],
       "models": [
@@ -20690,7 +20829,8 @@
      "src/backend/src/lib/db.js",
      "src/backend/src/routes/intakeOrders.js",
      "src/backend/src/lib/orderTax.js",
-     "src/backend/src/lib/billingRules.js"
+     "src/backend/src/lib/billingRules.js",
+     "src/backend/src/services/orderIntake.js"
     ],
     "moduleLevelState": [],
     "usesPrisma": true,
@@ -20858,7 +20998,7 @@
     "mock": 0
    },
    "src/backend/src/routes/operationsRoutes.js": {
-    "lines": 711,
+    "lines": 724,
     "routers": [
      "router"
     ],
@@ -20867,7 +21007,7 @@
       "router": "router",
       "method": "GET",
       "path": "/",
-      "line": 57,
+      "line": 58,
       "lines": 71,
       "guards": [],
       "models": [
@@ -20892,7 +21032,7 @@
       "router": "router",
       "method": "GET",
       "path": "/long-running",
-      "line": 127,
+      "line": 128,
       "lines": 36,
       "guards": [],
       "models": [
@@ -20919,7 +21059,7 @@
       "router": "router",
       "method": "GET",
       "path": "/time-entries",
-      "line": 162,
+      "line": 163,
       "lines": 28,
       "guards": [],
       "models": [
@@ -20946,7 +21086,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id",
-      "line": 189,
+      "line": 190,
       "lines": 101,
       "guards": [],
       "models": [
@@ -20976,12 +21116,13 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/start",
-      "line": 289,
-      "lines": 99,
+      "line": 290,
+      "lines": 107,
       "guards": [],
       "models": [
        "DispatchOperation",
        "Operator",
+       "DispatchJob",
        "DispatchTimeLog"
       ],
       "writes": 3,
@@ -21003,7 +21144,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/pause",
-      "line": 387,
+      "line": 396,
       "lines": 53,
       "guards": [],
       "models": [
@@ -21029,8 +21170,8 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/complete",
-      "line": 439,
-      "lines": 96,
+      "line": 448,
+      "lines": 100,
       "guards": [],
       "models": [
        "DispatchOperation",
@@ -21058,7 +21199,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id/time-logs",
-      "line": 534,
+      "line": 547,
       "lines": 54,
       "guards": [],
       "models": [
@@ -21086,7 +21227,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/reassign",
-      "line": 587,
+      "line": 600,
       "lines": 70,
       "guards": [],
       "models": [
@@ -21118,7 +21259,8 @@
      "src/backend/src/lib/workCenterGuard.js",
      "src/backend/src/lib/timeEntries.js",
      "src/backend/src/lib/productionRules.js",
-     "src/backend/src/lib/masterScheduleRun.js"
+     "src/backend/src/lib/masterScheduleRun.js",
+     "src/backend/src/lib/jobRouting.js"
     ],
     "moduleLevelState": [],
     "usesPrisma": true,
@@ -21468,8 +21610,93 @@
     "todo": 0,
     "mock": 0
    },
+   "src/backend/src/routes/orderQueue.js": {
+    "lines": 61,
+    "routers": [
+     "router"
+    ],
+    "endpoints": [
+     {
+      "router": "router",
+      "method": "POST",
+      "path": "/",
+      "line": 19,
+      "lines": 13,
+      "guards": [],
+      "models": [],
+      "writes": 0,
+      "transaction": false,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": true,
+      "raw": false,
+      "usesUser": true,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "GET",
+      "path": "/",
+      "line": 31,
+      "lines": 8,
+      "guards": [],
+      "models": [],
+      "writes": 0,
+      "transaction": false,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": true,
+      "raw": false,
+      "usesUser": false,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "GET",
+      "path": "/:batchId",
+      "line": 38,
+      "lines": 12,
+      "guards": [],
+      "models": [],
+      "writes": 0,
+      "transaction": false,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": true,
+      "raw": false,
+      "usesUser": true,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     }
+    ],
+    "imports": [
+     "src/backend/src/services/orderIntake.js",
+     "src/backend/src/routes/orders.js"
+    ],
+    "moduleLevelState": [],
+    "usesPrisma": false,
+    "todo": 0,
+    "mock": 0
+   },
    "src/backend/src/routes/orders.js": {
-    "lines": 514,
+    "lines": 546,
     "routers": [
      "router"
     ],
@@ -21622,13 +21849,13 @@
       "method": "GET",
       "path": "/:id",
       "line": 249,
-      "lines": 22,
+      "lines": 81,
       "guards": [],
       "models": [
        "Order"
       ],
-      "writes": 0,
-      "transaction": false,
+      "writes": 2,
+      "transaction": true,
       "findMany": 0,
       "bounded": 0,
       "listsNoTake": 0,
@@ -21646,17 +21873,16 @@
       "router": "router",
       "method": "POST",
       "path": "/",
-      "line": 270,
-      "lines": 68,
+      "line": 329,
+      "lines": 31,
       "guards": [],
       "models": [
-       "Order",
        "OrderLineAllocation",
        "Inventory",
        "Coil"
       ],
-      "writes": 4,
-      "transaction": true,
+      "writes": 3,
+      "transaction": false,
       "findMany": 1,
       "bounded": 0,
       "listsNoTake": 1,
@@ -21674,7 +21900,7 @@
       "router": "router",
       "method": "PUT",
       "path": "/:id",
-      "line": 337,
+      "line": 359,
       "lines": 95,
       "guards": [],
       "models": [
@@ -21702,7 +21928,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/allocate",
-      "line": 431,
+      "line": 453,
       "lines": 67,
       "guards": [],
       "models": [
@@ -23710,7 +23936,7 @@
     "mock": 0
    },
    "src/backend/src/routes/processingRecipes.js": {
-    "lines": 191,
+    "lines": 281,
     "routers": [
      "router"
     ],
@@ -23719,7 +23945,7 @@
       "router": "router",
       "method": "GET",
       "path": "/",
-      "line": 69,
+      "line": 70,
       "lines": 15,
       "guards": [],
       "models": [
@@ -23744,7 +23970,7 @@
       "router": "router",
       "method": "GET",
       "path": "/routing-templates",
-      "line": 83,
+      "line": 84,
       "lines": 15,
       "guards": [],
       "models": [
@@ -23770,7 +23996,7 @@
       "router": "router",
       "method": "GET",
       "path": "/time-factors",
-      "line": 97,
+      "line": 98,
       "lines": 7,
       "guards": [],
       "models": [],
@@ -23793,7 +24019,7 @@
       "router": "router",
       "method": "PUT",
       "path": "/time-factors",
-      "line": 103,
+      "line": 104,
       "lines": 14,
       "guards": [],
       "models": [
@@ -23819,7 +24045,7 @@
       "router": "router",
       "method": "GET",
       "path": "/operations",
-      "line": 116,
+      "line": 117,
       "lines": 6,
       "guards": [],
       "models": [
@@ -23844,16 +24070,18 @@
       "router": "router",
       "method": "PUT",
       "path": "/operations/:id",
-      "line": 121,
-      "lines": 17,
+      "line": 122,
+      "lines": 55,
       "guards": [],
       "models": [
        "ProcessingOperation",
-       "AuditLog"
+       "AuditLog",
+       "WorkCenterType",
+       "Location"
       ],
       "writes": 2,
       "transaction": true,
-      "findMany": 0,
+      "findMany": 3,
       "bounded": 0,
       "listsNoTake": 0,
       "validates": true,
@@ -23869,8 +24097,113 @@
      {
       "router": "router",
       "method": "GET",
+      "path": "/process-templates",
+      "line": 176,
+      "lines": 23,
+      "guards": [],
+      "models": [
+       "ProcessingTemplate",
+       "ProcessingOperation",
+       "WorkCenterType",
+       "Location",
+       "WorkCenter"
+      ],
+      "writes": 0,
+      "transaction": false,
+      "findMany": 5,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": false,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": true,
+      "scopesOrg": false,
+      "scopesLocation": true,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "POST",
+      "path": "/process-templates",
+      "line": 198,
+      "lines": 10,
+      "guards": [],
+      "models": [
+       "ProcessingTemplate"
+      ],
+      "writes": 1,
+      "transaction": false,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": true,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": false,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "PUT",
+      "path": "/process-templates/:id",
+      "line": 207,
+      "lines": 11,
+      "guards": [],
+      "models": [
+       "ProcessingTemplate"
+      ],
+      "writes": 1,
+      "transaction": false,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": true,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": false,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "PUT",
+      "path": "/operations/:id/kind",
+      "line": 217,
+      "lines": 10,
+      "guards": [],
+      "models": [
+       "ProcessingOperation",
+       "WorkCenterType"
+      ],
+      "writes": 1,
+      "transaction": false,
+      "findMany": 0,
+      "bounded": 0,
+      "listsNoTake": 0,
+      "validates": true,
+      "tryCatch": false,
+      "raw": false,
+      "usesUser": false,
+      "scopesOrg": false,
+      "scopesLocation": false,
+      "scopesCustomer": false,
+      "audit": false,
+      "inMemory": false
+     },
+     {
+      "router": "router",
+      "method": "GET",
       "path": "/:id",
-      "line": 137,
+      "line": 226,
       "lines": 7,
       "guards": [],
       "models": [
@@ -23895,7 +24228,7 @@
       "router": "router",
       "method": "POST",
       "path": "/",
-      "line": 143,
+      "line": 232,
       "lines": 10,
       "guards": [],
       "models": [
@@ -23920,7 +24253,7 @@
       "router": "router",
       "method": "PUT",
       "path": "/:id",
-      "line": 152,
+      "line": 241,
       "lines": 13,
       "guards": [],
       "models": [
@@ -23945,7 +24278,7 @@
       "router": "router",
       "method": "DELETE",
       "path": "/:id",
-      "line": 164,
+      "line": 253,
       "lines": 6,
       "guards": [],
       "models": [
@@ -23970,7 +24303,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/activate",
-      "line": 169,
+      "line": 258,
       "lines": 7,
       "guards": [],
       "models": [
@@ -23996,7 +24329,8 @@
      "src/backend/src/lib/db.js",
      "src/backend/src/lib/dbText.js",
      "src/backend/src/lib/settings.js",
-     "src/backend/src/lib/processingTimeFactors.js"
+     "src/backend/src/lib/processingTimeFactors.js",
+     "src/backend/src/lib/templatePlan.js"
     ],
     "moduleLevelState": [],
     "usesPrisma": true,
@@ -28484,7 +28818,7 @@
     "mock": 0
    },
    "src/backend/src/routes/shipments.js": {
-    "lines": 671,
+    "lines": 695,
     "routers": [
      "router"
     ],
@@ -28493,7 +28827,7 @@
       "router": "router",
       "method": "GET",
       "path": "/",
-      "line": 136,
+      "line": 138,
       "lines": 37,
       "guards": [],
       "models": [
@@ -28518,8 +28852,8 @@
       "router": "router",
       "method": "GET",
       "path": "/ready-orders",
-      "line": 172,
-      "lines": 24,
+      "line": 174,
+      "lines": 37,
       "guards": [],
       "models": [
        "Order"
@@ -28527,7 +28861,7 @@
       "writes": 0,
       "transaction": false,
       "findMany": 1,
-      "bounded": 1,
+      "bounded": 2,
       "listsNoTake": 0,
       "validates": false,
       "tryCatch": false,
@@ -28543,7 +28877,7 @@
       "router": "router",
       "method": "GET",
       "path": "/shippable",
-      "line": 195,
+      "line": 210,
       "lines": 32,
       "guards": [],
       "models": [
@@ -28568,7 +28902,7 @@
       "router": "router",
       "method": "GET",
       "path": "/job-plans",
-      "line": 226,
+      "line": 241,
       "lines": 11,
       "guards": [],
       "models": [
@@ -28593,7 +28927,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id",
-      "line": 236,
+      "line": 251,
       "lines": 27,
       "guards": [],
       "models": [
@@ -28620,7 +28954,7 @@
       "router": "router",
       "method": "POST",
       "path": "/",
-      "line": 262,
+      "line": 277,
       "lines": 41,
       "guards": [],
       "models": [
@@ -28646,7 +28980,7 @@
       "router": "router",
       "method": "PUT",
       "path": "/:id",
-      "line": 302,
+      "line": 317,
       "lines": 8,
       "guards": [],
       "models": [
@@ -28671,7 +29005,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id/items",
-      "line": 309,
+      "line": 324,
       "lines": 7,
       "guards": [],
       "models": [
@@ -28697,7 +29031,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/items",
-      "line": 315,
+      "line": 330,
       "lines": 10,
       "guards": [],
       "models": [
@@ -28722,8 +29056,8 @@
       "router": "router",
       "method": "DELETE",
       "path": "/:id/items/:itemId",
-      "line": 324,
-      "lines": 254,
+      "line": 339,
+      "lines": 263,
       "guards": [],
       "models": [
        "ShipmentItem",
@@ -28741,8 +29075,8 @@
       "writes": 14,
       "transaction": true,
       "findMany": 4,
-      "bounded": 1,
-      "listsNoTake": 2,
+      "bounded": 2,
+      "listsNoTake": 1,
       "validates": false,
       "tryCatch": true,
       "raw": false,
@@ -28757,7 +29091,7 @@
       "router": "router",
       "method": "PUT",
       "path": "/:id/dispatch",
-      "line": 577,
+      "line": 601,
       "lines": 5,
       "guards": [],
       "models": [],
@@ -28780,7 +29114,7 @@
       "router": "router",
       "method": "PUT",
       "path": "/:id/deliver",
-      "line": 581,
+      "line": 605,
       "lines": 5,
       "guards": [],
       "models": [],
@@ -28803,7 +29137,7 @@
       "router": "router",
       "method": "PUT",
       "path": "/:id/lost",
-      "line": 585,
+      "line": 609,
       "lines": 5,
       "guards": [],
       "models": [],
@@ -28826,7 +29160,7 @@
       "router": "router",
       "method": "PATCH",
       "path": "/:id/status",
-      "line": 589,
+      "line": 613,
       "lines": 8,
       "guards": [],
       "models": [],
@@ -28849,7 +29183,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id/documents",
-      "line": 596,
+      "line": 620,
       "lines": 8,
       "guards": [],
       "models": [],
@@ -28881,7 +29215,8 @@
      "src/backend/src/services/webhookService.js",
      "src/backend/src/lib/branchScope.js",
      "src/backend/src/lib/shippingDocuments.js",
-     "src/backend/src/services/ledger.js"
+     "src/backend/src/services/ledger.js",
+     "src/backend/src/lib/jobRouting.js"
     ],
     "moduleLevelState": [],
     "usesPrisma": true,
@@ -32422,7 +32757,7 @@
     "file": "src/backend/src/routes/roles.js",
     "mount": "/api/users/roles",
     "exercised": {
-     "ok": 25,
+     "ok": 24,
      "refused": 3,
      "error": 0
     }
@@ -33729,7 +34064,7 @@
     "file": "src/backend/src/routes/coils.js",
     "mount": "/api/coils",
     "exercised": {
-     "ok": 153,
+     "ok": 149,
      "refused": 13,
      "error": 0
     }
@@ -33944,8 +34279,8 @@
     "file": "src/backend/src/routes/coils.js",
     "mount": "/api/coils",
     "exercised": {
-     "ok": 48,
-     "refused": 22,
+     "ok": 49,
+     "refused": 21,
      "error": 0
     }
    },
@@ -33978,8 +34313,8 @@
     "file": "src/backend/src/routes/coils.js",
     "mount": "/api/coils",
     "exercised": {
-     "ok": 35,
-     "refused": 14,
+     "ok": 34,
+     "refused": 15,
      "error": 0
     }
    },
@@ -33987,7 +34322,7 @@
     "router": "router",
     "method": "GET",
     "path": "/",
-    "line": 26,
+    "line": 27,
     "lines": 29,
     "guards": [],
     "models": [
@@ -34021,7 +34356,7 @@
     "router": "router",
     "method": "GET",
     "path": "/search",
-    "line": 54,
+    "line": 55,
     "lines": 18,
     "guards": [],
     "models": [],
@@ -34053,7 +34388,7 @@
     "router": "router",
     "method": "GET",
     "path": "/summary",
-    "line": 71,
+    "line": 72,
     "lines": 20,
     "guards": [],
     "models": [
@@ -34087,7 +34422,7 @@
     "router": "router",
     "method": "POST",
     "path": "/receive",
-    "line": 90,
+    "line": 91,
     "lines": 60,
     "guards": [],
     "models": [
@@ -34125,7 +34460,7 @@
     "router": "router",
     "method": "POST",
     "path": "/transfer",
-    "line": 149,
+    "line": 150,
     "lines": 26,
     "guards": [],
     "models": [
@@ -34159,8 +34494,8 @@
     "router": "router",
     "method": "GET",
     "path": "/transfers",
-    "line": 174,
-    "lines": 21,
+    "line": 175,
+    "lines": 23,
     "guards": [],
     "models": [
      "StockTransfer"
@@ -34193,7 +34528,7 @@
     "router": "router",
     "method": "GET",
     "path": "/transfers/:id",
-    "line": 194,
+    "line": 197,
     "lines": 11,
     "guards": [],
     "models": [
@@ -34227,8 +34562,8 @@
     "router": "router",
     "method": "POST",
     "path": "/transfers",
-    "line": 204,
-    "lines": 10,
+    "line": 207,
+    "lines": 11,
     "guards": [],
     "models": [],
     "writes": 0,
@@ -34258,9 +34593,39 @@
    {
     "router": "router",
     "method": "POST",
-    "path": "/transfers/:id/receive",
-    "line": 213,
+    "path": "/transfers/:id/ship",
+    "line": 217,
     "lines": 11,
+    "guards": [],
+    "models": [
+     "StockTransfer"
+    ],
+    "writes": 0,
+    "transaction": true,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": false,
+    "tryCatch": true,
+    "raw": false,
+    "usesUser": true,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/inventory/transfers/:id/ship",
+    "key": "POST /api/inventory/transfers/:id/ship",
+    "file": "src/backend/src/routes/inventory.js",
+    "mount": "/api/inventory",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "POST",
+    "path": "/transfers/:id/receive",
+    "line": 227,
+    "lines": 13,
     "guards": [],
     "models": [
      "StockTransfer"
@@ -34293,7 +34658,7 @@
     "router": "router",
     "method": "POST",
     "path": "/transfers/:id/settle",
-    "line": 223,
+    "line": 239,
     "lines": 13,
     "guards": [],
     "models": [],
@@ -34325,7 +34690,7 @@
     "router": "router",
     "method": "POST",
     "path": "/transfers/:id/cancel",
-    "line": 235,
+    "line": 251,
     "lines": 12,
     "guards": [],
     "models": [
@@ -34359,7 +34724,7 @@
     "router": "router",
     "method": "POST",
     "path": "/adjust",
-    "line": 246,
+    "line": 262,
     "lines": 33,
     "guards": [],
     "models": [
@@ -34384,8 +34749,8 @@
     "file": "src/backend/src/routes/inventory.js",
     "mount": "/api/inventory",
     "exercised": {
-     "ok": 150,
-     "refused": 71,
+     "ok": 146,
+     "refused": 75,
      "error": 0
     }
    },
@@ -34393,7 +34758,7 @@
     "router": "router",
     "method": "GET",
     "path": "/locations",
-    "line": 278,
+    "line": 294,
     "lines": 16,
     "guards": [],
     "models": [
@@ -34427,7 +34792,7 @@
     "router": "router",
     "method": "POST",
     "path": "/receipts",
-    "line": 293,
+    "line": 309,
     "lines": 17,
     "guards": [],
     "models": [],
@@ -34450,8 +34815,8 @@
     "file": "src/backend/src/routes/inventory.js",
     "mount": "/api/inventory",
     "exercised": {
-     "ok": 1055,
-     "refused": 72,
+     "ok": 1053,
+     "refused": 75,
      "error": 0
     }
    },
@@ -34459,7 +34824,7 @@
     "router": "router",
     "method": "GET",
     "path": "/receipts",
-    "line": 309,
+    "line": 325,
     "lines": 12,
     "guards": [],
     "models": [],
@@ -34482,7 +34847,7 @@
     "file": "src/backend/src/routes/inventory.js",
     "mount": "/api/inventory",
     "exercised": {
-     "ok": 44,
+     "ok": 45,
      "refused": 3,
      "error": 0
     }
@@ -34491,7 +34856,7 @@
     "router": "router",
     "method": "POST",
     "path": "/bulk-upload",
-    "line": 320,
+    "line": 336,
     "lines": 37,
     "guards": [],
     "models": [],
@@ -34523,7 +34888,7 @@
     "router": "router",
     "method": "GET",
     "path": "/templates/:type",
-    "line": 356,
+    "line": 372,
     "lines": 50,
     "guards": [],
     "models": [],
@@ -34555,7 +34920,7 @@
     "router": "router",
     "method": "POST",
     "path": "/",
-    "line": 249,
+    "line": 257,
     "lines": 83,
     "guards": [],
     "models": [
@@ -34590,7 +34955,7 @@
     "router": "router",
     "method": "GET",
     "path": "/",
-    "line": 331,
+    "line": 339,
     "lines": 38,
     "guards": [],
     "models": [
@@ -34624,7 +34989,7 @@
     "router": "router",
     "method": "GET",
     "path": "/branches",
-    "line": 368,
+    "line": 376,
     "lines": 16,
     "guards": [],
     "models": [
@@ -34658,7 +35023,7 @@
     "router": "router",
     "method": "GET",
     "path": "/summary",
-    "line": 383,
+    "line": 391,
     "lines": 29,
     "guards": [],
     "models": [
@@ -34693,7 +35058,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id",
-    "line": 411,
+    "line": 419,
     "lines": 17,
     "guards": [],
     "models": [
@@ -34727,7 +35092,7 @@
     "router": "router",
     "method": "PATCH",
     "path": "/:id",
-    "line": 427,
+    "line": 435,
     "lines": 139,
     "guards": [],
     "models": [
@@ -34764,15 +35129,16 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/submit",
-    "line": 565,
-    "lines": 135,
+    "line": 573,
+    "lines": 150,
     "guards": [],
     "models": [
      "Order",
-     "Job"
+     "Job",
+     "AuditLog"
     ],
-    "writes": 3,
-    "transaction": false,
+    "writes": 4,
+    "transaction": true,
     "findMany": 1,
     "bounded": 0,
     "listsNoTake": 0,
@@ -34783,7 +35149,7 @@
     "scopesOrg": false,
     "scopesLocation": false,
     "scopesCustomer": false,
-    "audit": false,
+    "audit": true,
     "inMemory": false,
     "full": "/api/orders/intake/:id/submit",
     "key": "POST /api/orders/intake/:id/submit",
@@ -34799,7 +35165,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/create-work-orders",
-    "line": 699,
+    "line": 722,
     "lines": 13,
     "guards": [],
     "models": [],
@@ -34829,9 +35195,93 @@
    },
    {
     "router": "router",
+    "method": "POST",
+    "path": "/",
+    "line": 19,
+    "lines": 13,
+    "guards": [],
+    "models": [],
+    "writes": 0,
+    "transaction": false,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": false,
+    "tryCatch": true,
+    "raw": false,
+    "usesUser": true,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/orders/queue",
+    "key": "POST /api/orders/queue",
+    "file": "src/backend/src/routes/orderQueue.js",
+    "mount": "/api/orders/queue",
+    "exercised": null
+   },
+   {
+    "router": "router",
     "method": "GET",
     "path": "/",
-    "line": 55,
+    "line": 31,
+    "lines": 8,
+    "guards": [],
+    "models": [],
+    "writes": 0,
+    "transaction": false,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": false,
+    "tryCatch": true,
+    "raw": false,
+    "usesUser": false,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/orders/queue",
+    "key": "GET /api/orders/queue",
+    "file": "src/backend/src/routes/orderQueue.js",
+    "mount": "/api/orders/queue",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "GET",
+    "path": "/:batchId",
+    "line": 38,
+    "lines": 12,
+    "guards": [],
+    "models": [],
+    "writes": 0,
+    "transaction": false,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": false,
+    "tryCatch": true,
+    "raw": false,
+    "usesUser": true,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/orders/queue/:batchId",
+    "key": "GET /api/orders/queue/:batchId",
+    "file": "src/backend/src/routes/orderQueue.js",
+    "mount": "/api/orders/queue",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "GET",
+    "path": "/",
+    "line": 56,
     "lines": 35,
     "guards": [],
     "models": [
@@ -34866,23 +35316,51 @@
    {
     "router": "router",
     "method": "POST",
+    "path": "/accept-many",
+    "line": 90,
+    "lines": 12,
+    "guards": [],
+    "models": [],
+    "writes": 0,
+    "transaction": false,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": false,
+    "tryCatch": true,
+    "raw": false,
+    "usesUser": true,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/orders/online/accept-many",
+    "key": "POST /api/orders/online/accept-many",
+    "file": "src/backend/src/routes/onlineOrders.js",
+    "mount": "/api/orders/online",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "POST",
     "path": "/:id/accept",
-    "line": 89,
-    "lines": 109,
+    "line": 101,
+    "lines": 128,
     "guards": [],
     "models": [
+     "OnlineOrder",
      "Organization",
      "Location",
      "Product",
-     "Order",
-     "OnlineOrder"
+     "Order"
     ],
     "writes": 2,
     "transaction": true,
     "findMany": 1,
     "bounded": 0,
     "listsNoTake": 0,
-    "validates": true,
+    "validates": false,
     "tryCatch": true,
     "raw": false,
     "usesUser": true,
@@ -34905,7 +35383,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/work-orders",
-    "line": 197,
+    "line": 228,
     "lines": 17,
     "guards": [],
     "models": [
@@ -34939,7 +35417,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/hold",
-    "line": 213,
+    "line": 244,
     "lines": 15,
     "guards": [],
     "models": [
@@ -34973,7 +35451,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/reject",
-    "line": 227,
+    "line": 258,
     "lines": 16,
     "guards": [],
     "models": [
@@ -35416,7 +35894,7 @@
     "file": "src/backend/src/routes/ecom.js",
     "mount": "/api/ecom",
     "exercised": {
-     "ok": 1437,
+     "ok": 1436,
      "refused": 1,
      "error": 0
     }
@@ -36230,7 +36708,7 @@
     "router": "router",
     "method": "GET",
     "path": "/",
-    "line": 69,
+    "line": 70,
     "lines": 15,
     "guards": [],
     "models": [
@@ -36264,7 +36742,7 @@
     "router": "router",
     "method": "GET",
     "path": "/routing-templates",
-    "line": 83,
+    "line": 84,
     "lines": 15,
     "guards": [],
     "models": [
@@ -36299,7 +36777,7 @@
     "router": "router",
     "method": "GET",
     "path": "/time-factors",
-    "line": 97,
+    "line": 98,
     "lines": 7,
     "guards": [],
     "models": [],
@@ -36331,7 +36809,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/time-factors",
-    "line": 103,
+    "line": 104,
     "lines": 14,
     "guards": [],
     "models": [
@@ -36366,7 +36844,7 @@
     "router": "router",
     "method": "GET",
     "path": "/operations",
-    "line": 116,
+    "line": 117,
     "lines": 6,
     "guards": [],
     "models": [
@@ -36400,16 +36878,18 @@
     "router": "router",
     "method": "PUT",
     "path": "/operations/:id",
-    "line": 121,
-    "lines": 17,
+    "line": 122,
+    "lines": 55,
     "guards": [],
     "models": [
      "ProcessingOperation",
-     "AuditLog"
+     "AuditLog",
+     "WorkCenterType",
+     "Location"
     ],
     "writes": 2,
     "transaction": true,
-    "findMany": 0,
+    "findMany": 3,
     "bounded": 0,
     "listsNoTake": 0,
     "validates": true,
@@ -36434,8 +36914,133 @@
    {
     "router": "router",
     "method": "GET",
+    "path": "/process-templates",
+    "line": 176,
+    "lines": 23,
+    "guards": [],
+    "models": [
+     "ProcessingTemplate",
+     "ProcessingOperation",
+     "WorkCenterType",
+     "Location",
+     "WorkCenter"
+    ],
+    "writes": 0,
+    "transaction": false,
+    "findMany": 5,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": false,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": true,
+    "scopesOrg": false,
+    "scopesLocation": true,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/processing-recipes/process-templates",
+    "key": "GET /api/processing-recipes/process-templates",
+    "file": "src/backend/src/routes/processingRecipes.js",
+    "mount": "/api/processing-recipes",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "POST",
+    "path": "/process-templates",
+    "line": 198,
+    "lines": 10,
+    "guards": [],
+    "models": [
+     "ProcessingTemplate"
+    ],
+    "writes": 1,
+    "transaction": false,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": true,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": false,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/processing-recipes/process-templates",
+    "key": "POST /api/processing-recipes/process-templates",
+    "file": "src/backend/src/routes/processingRecipes.js",
+    "mount": "/api/processing-recipes",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "PUT",
+    "path": "/process-templates/:id",
+    "line": 207,
+    "lines": 11,
+    "guards": [],
+    "models": [
+     "ProcessingTemplate"
+    ],
+    "writes": 1,
+    "transaction": false,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": true,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": false,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/processing-recipes/process-templates/:id",
+    "key": "PUT /api/processing-recipes/process-templates/:id",
+    "file": "src/backend/src/routes/processingRecipes.js",
+    "mount": "/api/processing-recipes",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "PUT",
+    "path": "/operations/:id/kind",
+    "line": 217,
+    "lines": 10,
+    "guards": [],
+    "models": [
+     "ProcessingOperation",
+     "WorkCenterType"
+    ],
+    "writes": 1,
+    "transaction": false,
+    "findMany": 0,
+    "bounded": 0,
+    "listsNoTake": 0,
+    "validates": true,
+    "tryCatch": false,
+    "raw": false,
+    "usesUser": false,
+    "scopesOrg": false,
+    "scopesLocation": false,
+    "scopesCustomer": false,
+    "audit": false,
+    "inMemory": false,
+    "full": "/api/processing-recipes/operations/:id/kind",
+    "key": "PUT /api/processing-recipes/operations/:id/kind",
+    "file": "src/backend/src/routes/processingRecipes.js",
+    "mount": "/api/processing-recipes",
+    "exercised": null
+   },
+   {
+    "router": "router",
+    "method": "GET",
     "path": "/:id",
-    "line": 137,
+    "line": 226,
     "lines": 7,
     "guards": [],
     "models": [
@@ -36469,7 +37074,7 @@
     "router": "router",
     "method": "POST",
     "path": "/",
-    "line": 143,
+    "line": 232,
     "lines": 10,
     "guards": [],
     "models": [
@@ -36503,7 +37108,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id",
-    "line": 152,
+    "line": 241,
     "lines": 13,
     "guards": [],
     "models": [
@@ -36537,7 +37142,7 @@
     "router": "router",
     "method": "DELETE",
     "path": "/:id",
-    "line": 164,
+    "line": 253,
     "lines": 6,
     "guards": [],
     "models": [
@@ -36571,7 +37176,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/activate",
-    "line": 169,
+    "line": 258,
     "lines": 7,
     "guards": [],
     "models": [
@@ -36632,7 +37237,7 @@
     "file": "src/backend/src/routes/demandShaping.js",
     "mount": "/api/demand-shaping",
     "exercised": {
-     "ok": 72,
+     "ok": 73,
      "refused": 4,
      "error": 0
     }
@@ -37533,13 +38138,13 @@
     "method": "GET",
     "path": "/:id",
     "line": 249,
-    "lines": 22,
+    "lines": 81,
     "guards": [],
     "models": [
      "Order"
     ],
-    "writes": 0,
-    "transaction": false,
+    "writes": 2,
+    "transaction": true,
     "findMany": 0,
     "bounded": 0,
     "listsNoTake": 0,
@@ -37566,17 +38171,16 @@
     "router": "router",
     "method": "POST",
     "path": "/",
-    "line": 270,
-    "lines": 68,
+    "line": 329,
+    "lines": 31,
     "guards": [],
     "models": [
-     "Order",
      "OrderLineAllocation",
      "Inventory",
      "Coil"
     ],
-    "writes": 4,
-    "transaction": true,
+    "writes": 3,
+    "transaction": false,
     "findMany": 1,
     "bounded": 0,
     "listsNoTake": 1,
@@ -37603,7 +38207,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id",
-    "line": 337,
+    "line": 359,
     "lines": 95,
     "guards": [],
     "models": [
@@ -37631,8 +38235,8 @@
     "file": "src/backend/src/routes/orders.js",
     "mount": "/api/orders",
     "exercised": {
-     "ok": 1136,
-     "refused": 33,
+     "ok": 1134,
+     "refused": 35,
      "error": 0
     }
    },
@@ -37640,7 +38244,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/allocate",
-    "line": 431,
+    "line": 453,
     "lines": 67,
     "guards": [],
     "models": [
@@ -38738,7 +39342,7 @@
     "router": "router",
     "method": "GET",
     "path": "/",
-    "line": 136,
+    "line": 138,
     "lines": 37,
     "guards": [],
     "models": [
@@ -38772,8 +39376,8 @@
     "router": "router",
     "method": "GET",
     "path": "/ready-orders",
-    "line": 172,
-    "lines": 24,
+    "line": 174,
+    "lines": 37,
     "guards": [],
     "models": [
      "Order"
@@ -38781,7 +39385,7 @@
     "writes": 0,
     "transaction": false,
     "findMany": 1,
-    "bounded": 1,
+    "bounded": 2,
     "listsNoTake": 0,
     "validates": false,
     "tryCatch": false,
@@ -38806,7 +39410,7 @@
     "router": "router",
     "method": "GET",
     "path": "/shippable",
-    "line": 195,
+    "line": 210,
     "lines": 32,
     "guards": [],
     "models": [
@@ -38840,7 +39444,7 @@
     "router": "router",
     "method": "GET",
     "path": "/job-plans",
-    "line": 226,
+    "line": 241,
     "lines": 11,
     "guards": [],
     "models": [
@@ -38874,7 +39478,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id",
-    "line": 236,
+    "line": 251,
     "lines": 27,
     "guards": [],
     "models": [
@@ -38910,7 +39514,7 @@
     "router": "router",
     "method": "POST",
     "path": "/",
-    "line": 262,
+    "line": 277,
     "lines": 41,
     "guards": [],
     "models": [
@@ -38945,7 +39549,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id",
-    "line": 302,
+    "line": 317,
     "lines": 8,
     "guards": [],
     "models": [
@@ -38979,7 +39583,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/items",
-    "line": 309,
+    "line": 324,
     "lines": 7,
     "guards": [],
     "models": [
@@ -39014,7 +39618,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/items",
-    "line": 315,
+    "line": 330,
     "lines": 10,
     "guards": [],
     "models": [
@@ -39048,8 +39652,8 @@
     "router": "router",
     "method": "DELETE",
     "path": "/:id/items/:itemId",
-    "line": 324,
-    "lines": 254,
+    "line": 339,
+    "lines": 263,
     "guards": [],
     "models": [
      "ShipmentItem",
@@ -39067,8 +39671,8 @@
     "writes": 14,
     "transaction": true,
     "findMany": 4,
-    "bounded": 1,
-    "listsNoTake": 2,
+    "bounded": 2,
+    "listsNoTake": 1,
     "validates": false,
     "tryCatch": true,
     "raw": false,
@@ -39092,7 +39696,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id/dispatch",
-    "line": 577,
+    "line": 601,
     "lines": 5,
     "guards": [],
     "models": [],
@@ -39115,8 +39719,8 @@
     "file": "src/backend/src/routes/shipments.js",
     "mount": "/api/shipments",
     "exercised": {
-     "ok": 695,
-     "refused": 72,
+     "ok": 697,
+     "refused": 70,
      "error": 0
     }
    },
@@ -39124,7 +39728,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id/deliver",
-    "line": 581,
+    "line": 605,
     "lines": 5,
     "guards": [],
     "models": [],
@@ -39156,7 +39760,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id/lost",
-    "line": 585,
+    "line": 609,
     "lines": 5,
     "guards": [],
     "models": [],
@@ -39188,7 +39792,7 @@
     "router": "router",
     "method": "PATCH",
     "path": "/:id/status",
-    "line": 589,
+    "line": 613,
     "lines": 8,
     "guards": [],
     "models": [],
@@ -39220,7 +39824,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/documents",
-    "line": 596,
+    "line": 620,
     "lines": 8,
     "guards": [],
     "models": [],
@@ -39723,7 +40327,7 @@
     "file": "src/backend/src/routes/ledger.js",
     "mount": "/api/ledger",
     "exercised": {
-     "ok": 430,
+     "ok": 442,
      "refused": 60,
      "error": 0
     }
@@ -42525,8 +43129,8 @@
     "router": "router",
     "method": "GET",
     "path": "/",
-    "line": 161,
-    "lines": 101,
+    "line": 165,
+    "lines": 102,
     "guards": [],
     "models": [
      "Job"
@@ -42550,7 +43154,7 @@
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/jobs",
     "exercised": {
-     "ok": 255,
+     "ok": 254,
      "refused": 7,
      "error": 0
     }
@@ -42559,8 +43163,8 @@
     "router": "router",
     "method": "GET",
     "path": "/overview",
-    "line": 261,
-    "lines": 76,
+    "line": 266,
+    "lines": 77,
     "guards": [],
     "models": [
      "Job",
@@ -42596,7 +43200,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/board-order",
-    "line": 336,
+    "line": 342,
     "lines": 36,
     "guards": [],
     "models": [
@@ -42631,7 +43235,7 @@
     "router": "router",
     "method": "GET",
     "path": "/sla-risk",
-    "line": 371,
+    "line": 377,
     "lines": 75,
     "guards": [],
     "models": [
@@ -42665,8 +43269,8 @@
     "router": "router",
     "method": "GET",
     "path": "/:id",
-    "line": 445,
-    "lines": 41,
+    "line": 451,
+    "lines": 42,
     "guards": [],
     "models": [
      "Job"
@@ -42699,7 +43303,7 @@
     "router": "router",
     "method": "POST",
     "path": "/",
-    "line": 485,
+    "line": 492,
     "lines": 104,
     "guards": [],
     "models": [
@@ -42736,7 +43340,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/material",
-    "line": 588,
+    "line": 595,
     "lines": 12,
     "guards": [],
     "models": [
@@ -42770,7 +43374,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/cost",
-    "line": 599,
+    "line": 606,
     "lines": 29,
     "guards": [],
     "models": [
@@ -42806,7 +43410,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/plan/defaults",
-    "line": 627,
+    "line": 634,
     "lines": 13,
     "guards": [],
     "models": [
@@ -42840,8 +43444,8 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/plan",
-    "line": 639,
-    "lines": 70,
+    "line": 646,
+    "lines": 79,
     "guards": [],
     "models": [
      "Job",
@@ -42875,7 +43479,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/plan/change",
-    "line": 708,
+    "line": 724,
     "lines": 31,
     "guards": [],
     "models": [
@@ -42912,7 +43516,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id/plan/change",
-    "line": 738,
+    "line": 754,
     "lines": 68,
     "guards": [],
     "models": [
@@ -42951,19 +43555,20 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/plan",
-    "line": 805,
-    "lines": 213,
+    "line": 821,
+    "lines": 226,
     "guards": [],
     "models": [
      "WorkCenterType",
      "Job",
      "DispatchOperation",
+     "Location",
      "WorkCenter",
      "DispatchJob"
     ],
     "writes": 3,
     "transaction": true,
-    "findMany": 3,
+    "findMany": 4,
     "bounded": 0,
     "listsNoTake": 2,
     "validates": true,
@@ -42989,7 +43594,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/status",
-    "line": 1017,
+    "line": 1046,
     "lines": 49,
     "guards": [],
     "models": [
@@ -43014,8 +43619,8 @@
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/jobs",
     "exercised": {
-     "ok": 537,
-     "refused": 201,
+     "ok": 539,
+     "refused": 199,
      "error": 0
     }
    },
@@ -43023,7 +43628,7 @@
     "router": "router",
     "method": "PATCH",
     "path": "/:id",
-    "line": 1065,
+    "line": 1094,
     "lines": 3,
     "guards": [],
     "models": [],
@@ -43055,7 +43660,7 @@
     "router": "router",
     "method": "PATCH",
     "path": "/:id/status",
-    "line": 1067,
+    "line": 1096,
     "lines": 40,
     "guards": [],
     "models": [
@@ -43080,8 +43685,8 @@
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/jobs",
     "exercised": {
-     "ok": 7,
-     "refused": 15,
+     "ok": 5,
+     "refused": 17,
      "error": 0
     }
    },
@@ -43089,7 +43694,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id",
-    "line": 1106,
+    "line": 1135,
     "lines": 3,
     "guards": [],
     "models": [],
@@ -43121,7 +43726,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/assign",
-    "line": 1108,
+    "line": 1137,
     "lines": 37,
     "guards": [],
     "models": [
@@ -43156,7 +43761,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/start",
-    "line": 1144,
+    "line": 1173,
     "lines": 30,
     "guards": [],
     "models": [
@@ -43190,7 +43795,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/expedite",
-    "line": 1173,
+    "line": 1202,
     "lines": 18,
     "guards": [],
     "models": [
@@ -43224,7 +43829,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/complete",
-    "line": 1190,
+    "line": 1219,
     "lines": 38,
     "guards": [],
     "models": [
@@ -43258,7 +43863,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/ship",
-    "line": 1227,
+    "line": 1256,
     "lines": 57,
     "guards": [],
     "models": [
@@ -43292,7 +43897,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/history",
-    "line": 1283,
+    "line": 1312,
     "lines": 15,
     "guards": [],
     "models": [
@@ -43326,7 +43931,7 @@
     "router": "router",
     "method": "GET",
     "path": "/stats/summary",
-    "line": 1297,
+    "line": 1326,
     "lines": 36,
     "guards": [],
     "models": [
@@ -45295,8 +45900,8 @@
     "router": "router",
     "method": "GET",
     "path": "/",
-    "line": 161,
-    "lines": 101,
+    "line": 165,
+    "lines": 102,
     "guards": [],
     "models": [
      "Job"
@@ -45329,8 +45934,8 @@
     "router": "router",
     "method": "GET",
     "path": "/overview",
-    "line": 261,
-    "lines": 76,
+    "line": 266,
+    "lines": 77,
     "guards": [],
     "models": [
      "Job",
@@ -45366,7 +45971,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/board-order",
-    "line": 336,
+    "line": 342,
     "lines": 36,
     "guards": [],
     "models": [
@@ -45401,7 +46006,7 @@
     "router": "router",
     "method": "GET",
     "path": "/sla-risk",
-    "line": 371,
+    "line": 377,
     "lines": 75,
     "guards": [],
     "models": [
@@ -45435,8 +46040,8 @@
     "router": "router",
     "method": "GET",
     "path": "/:id",
-    "line": 445,
-    "lines": 41,
+    "line": 451,
+    "lines": 42,
     "guards": [],
     "models": [
      "Job"
@@ -45469,7 +46074,7 @@
     "router": "router",
     "method": "POST",
     "path": "/",
-    "line": 485,
+    "line": 492,
     "lines": 104,
     "guards": [],
     "models": [
@@ -45506,7 +46111,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/material",
-    "line": 588,
+    "line": 595,
     "lines": 12,
     "guards": [],
     "models": [
@@ -45540,7 +46145,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/cost",
-    "line": 599,
+    "line": 606,
     "lines": 29,
     "guards": [],
     "models": [
@@ -45576,7 +46181,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/plan/defaults",
-    "line": 627,
+    "line": 634,
     "lines": 13,
     "guards": [],
     "models": [
@@ -45610,8 +46215,8 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/plan",
-    "line": 639,
-    "lines": 70,
+    "line": 646,
+    "lines": 79,
     "guards": [],
     "models": [
      "Job",
@@ -45645,7 +46250,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/plan/change",
-    "line": 708,
+    "line": 724,
     "lines": 31,
     "guards": [],
     "models": [
@@ -45682,7 +46287,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id/plan/change",
-    "line": 738,
+    "line": 754,
     "lines": 68,
     "guards": [],
     "models": [
@@ -45721,19 +46326,20 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/plan",
-    "line": 805,
-    "lines": 213,
+    "line": 821,
+    "lines": 226,
     "guards": [],
     "models": [
      "WorkCenterType",
      "Job",
      "DispatchOperation",
+     "Location",
      "WorkCenter",
      "DispatchJob"
     ],
     "writes": 3,
     "transaction": true,
-    "findMany": 3,
+    "findMany": 4,
     "bounded": 0,
     "listsNoTake": 2,
     "validates": true,
@@ -45759,7 +46365,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/status",
-    "line": 1017,
+    "line": 1046,
     "lines": 49,
     "guards": [],
     "models": [
@@ -45793,7 +46399,7 @@
     "router": "router",
     "method": "PATCH",
     "path": "/:id",
-    "line": 1065,
+    "line": 1094,
     "lines": 3,
     "guards": [],
     "models": [],
@@ -45825,7 +46431,7 @@
     "router": "router",
     "method": "PATCH",
     "path": "/:id/status",
-    "line": 1067,
+    "line": 1096,
     "lines": 40,
     "guards": [],
     "models": [
@@ -45859,7 +46465,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id",
-    "line": 1106,
+    "line": 1135,
     "lines": 3,
     "guards": [],
     "models": [],
@@ -45891,7 +46497,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/assign",
-    "line": 1108,
+    "line": 1137,
     "lines": 37,
     "guards": [],
     "models": [
@@ -45926,7 +46532,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/start",
-    "line": 1144,
+    "line": 1173,
     "lines": 30,
     "guards": [],
     "models": [
@@ -45960,7 +46566,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/expedite",
-    "line": 1173,
+    "line": 1202,
     "lines": 18,
     "guards": [],
     "models": [
@@ -45994,7 +46600,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/complete",
-    "line": 1190,
+    "line": 1219,
     "lines": 38,
     "guards": [],
     "models": [
@@ -46028,7 +46634,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/ship",
-    "line": 1227,
+    "line": 1256,
     "lines": 57,
     "guards": [],
     "models": [
@@ -46062,7 +46668,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/history",
-    "line": 1283,
+    "line": 1312,
     "lines": 15,
     "guards": [],
     "models": [
@@ -46096,7 +46702,7 @@
     "router": "router",
     "method": "GET",
     "path": "/stats/summary",
-    "line": 1297,
+    "line": 1326,
     "lines": 36,
     "guards": [],
     "models": [
@@ -47078,7 +47684,7 @@
     "file": "src/backend/src/routes/dispatchRoutes.js",
     "mount": "/api/v1/dispatch",
     "exercised": {
-     "ok": 43,
+     "ok": 48,
      "refused": 5,
      "error": 0
     }
@@ -47122,7 +47728,7 @@
     "router": "router",
     "method": "GET",
     "path": "/",
-    "line": 57,
+    "line": 58,
     "lines": 71,
     "guards": [],
     "models": [
@@ -47156,7 +47762,7 @@
     "router": "router",
     "method": "GET",
     "path": "/long-running",
-    "line": 127,
+    "line": 128,
     "lines": 36,
     "guards": [],
     "models": [
@@ -47192,7 +47798,7 @@
     "router": "router",
     "method": "GET",
     "path": "/time-entries",
-    "line": 162,
+    "line": 163,
     "lines": 28,
     "guards": [],
     "models": [
@@ -47228,7 +47834,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id",
-    "line": 189,
+    "line": 190,
     "lines": 101,
     "guards": [],
     "models": [
@@ -47267,12 +47873,13 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/start",
-    "line": 289,
-    "lines": 99,
+    "line": 290,
+    "lines": 107,
     "guards": [],
     "models": [
      "DispatchOperation",
      "Operator",
+     "DispatchJob",
      "DispatchTimeLog"
     ],
     "writes": 3,
@@ -47303,7 +47910,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/pause",
-    "line": 387,
+    "line": 396,
     "lines": 53,
     "guards": [],
     "models": [
@@ -47329,8 +47936,8 @@
     "file": "src/backend/src/routes/operationsRoutes.js",
     "mount": "/api/v1/operations",
     "exercised": {
-     "ok": 5,
-     "refused": 8,
+     "ok": 7,
+     "refused": 6,
      "error": 0
     }
    },
@@ -47338,8 +47945,8 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/complete",
-    "line": 439,
-    "lines": 96,
+    "line": 448,
+    "lines": 100,
     "guards": [],
     "models": [
      "DispatchOperation",
@@ -47376,7 +47983,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/time-logs",
-    "line": 534,
+    "line": 547,
     "lines": 54,
     "guards": [],
     "models": [
@@ -47413,7 +48020,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/reassign",
-    "line": 587,
+    "line": 600,
     "lines": 70,
     "guards": [],
     "models": [
@@ -56882,7 +57489,7 @@
     "file": "src/backend/src/routes/productionQuality.js",
     "mount": "/api/production-quality",
     "exercised": {
-     "ok": 22,
+     "ok": 24,
      "refused": 5,
      "error": 0
     }
@@ -60356,7 +60963,7 @@
     "file": "src/backend/src/routes/printQueue.js",
     "mount": "/api/print-queue",
     "exercised": {
-     "ok": 2728,
+     "ok": 2730,
      "refused": 5,
      "error": 0
     }
@@ -62216,6 +62823,7 @@
     "MASTER_SCHEDULE_FRESH_MS",
     "MASTER_SCHEDULE_LOCK_WAIT_MS",
     "NODE_ENV",
+    "ORDER_QUEUE_TOGETHER",
     "PARTNER_JWT_SECRET",
     "PASSWORD_CHECKS_AT_ONCE",
     "PORT",
@@ -62318,6 +62926,7 @@
      "src/backend/src/services/dropTagListingService.js",
      "src/backend/src/services/forecastService.js",
      "src/backend/src/services/ledger.js",
+     "src/backend/src/services/orderIntake.js",
      "src/backend/src/services/peopleAssets.js",
      "src/backend/src/services/scanService.js",
      "src/backend/src/services/simulationService.js"
@@ -62440,6 +63049,7 @@
      "src/backend/src/lib/alerts.js",
      "src/backend/src/lib/creditControl.js",
      "src/backend/src/lib/jobHistory.js",
+     "src/backend/src/lib/jobRouting.js",
      "src/backend/src/lib/masterScheduleRun.js",
      "src/backend/src/lib/qualityRoute.js",
      "src/backend/src/lib/stockChanges.js",
@@ -62452,6 +63062,7 @@
      "src/backend/src/routes/customers.js",
      "src/backend/src/routes/ecom.js",
      "src/backend/src/routes/freight.js",
+     "src/backend/src/routes/intakeOrders.js",
      "src/backend/src/routes/intakePricing.js",
      "src/backend/src/routes/jobs.js",
      "src/backend/src/routes/ledger.js",
@@ -62594,8 +63205,10 @@
    },
    "Location": {
     "read": [
+     "src/backend/src/lib/jobRouting.js",
      "src/backend/src/lib/orderTax.js",
      "src/backend/src/lib/receiving.js",
+     "src/backend/src/lib/templatePlan.js",
      "src/backend/src/routes/adminLocations.js",
      "src/backend/src/routes/auth.js",
      "src/backend/src/routes/coils.js",
@@ -62606,10 +63219,12 @@
      "src/backend/src/routes/ecom.js",
      "src/backend/src/routes/intakeOrders.js",
      "src/backend/src/routes/inventory.js",
+     "src/backend/src/routes/jobs.js",
      "src/backend/src/routes/masterScheduleRoutes.js",
      "src/backend/src/routes/onlineOrders.js",
      "src/backend/src/routes/onlineSettings.js",
      "src/backend/src/routes/orders.js",
+     "src/backend/src/routes/processingRecipes.js",
      "src/backend/src/routes/purchaseOrders.js",
      "src/backend/src/routes/quickSale.js",
      "src/backend/src/routes/quotes.js",
@@ -62640,6 +63255,7 @@
    },
    "Inventory": {
     "read": [
+     "src/backend/src/lib/jobRouting.js",
      "src/backend/src/lib/receiving.js",
      "src/backend/src/lib/transfers.js",
      "src/backend/src/routes/adminLocations.js",
@@ -62860,15 +63476,20 @@
     "read": [
      "src/backend/src/lib/dispatchRun.js",
      "src/backend/src/lib/jobGates.js",
+     "src/backend/src/lib/jobRouting.js",
      "src/backend/src/lib/masterScheduleRun.js",
+     "src/backend/src/lib/transfers.js",
      "src/backend/src/routes/adminLocations.js",
      "src/backend/src/routes/jobs.js",
      "src/backend/src/routes/masterScheduleRoutes.js",
+     "src/backend/src/routes/operationsRoutes.js",
      "src/backend/src/routes/qcRoutes.js",
      "src/backend/src/routes/workOrders.js"
     ],
     "write": [
      "src/backend/src/lib/jobPriority.js",
+     "src/backend/src/lib/jobRouting.js",
+     "src/backend/src/lib/templatePlan.js",
      "src/backend/src/routes/jobs.js",
      "src/backend/src/routes/masterScheduleRoutes.js"
     ]
@@ -62923,11 +63544,13 @@
    "WorkCenterType": {
     "read": [
      "src/backend/src/lib/costing.js",
+     "src/backend/src/lib/templatePlan.js",
      "src/backend/src/lib/workCenterGuard.js",
      "src/backend/src/routes/bomV1.js",
      "src/backend/src/routes/dispatchRoutes.js",
      "src/backend/src/routes/jobs.js",
      "src/backend/src/routes/operationsRoutes.js",
+     "src/backend/src/routes/processingRecipes.js",
      "src/backend/src/routes/productionQuality.js",
      "src/backend/src/routes/qcRoutes.js",
      "src/backend/src/routes/staff.js",
@@ -62942,6 +63565,7 @@
      "src/backend/src/lib/dispatchRun.js",
      "src/backend/src/lib/masterScheduleRun.js",
      "src/backend/src/lib/queueMoves.js",
+     "src/backend/src/lib/templatePlan.js",
      "src/backend/src/routes/adminLocations.js",
      "src/backend/src/routes/aiAssistant.js",
      "src/backend/src/routes/analyticsV1.js",
@@ -62952,6 +63576,7 @@
      "src/backend/src/routes/operationsRoutes.js",
      "src/backend/src/routes/opsCockpit.js",
      "src/backend/src/routes/optimizationV1.js",
+     "src/backend/src/routes/processingRecipes.js",
      "src/backend/src/routes/productionQuality.js",
      "src/backend/src/routes/safety.js",
      "src/backend/src/routes/staff.js",
@@ -62973,6 +63598,7 @@
      "src/backend/src/lib/jobHistory.js",
      "src/backend/src/lib/jobNumbers.js",
      "src/backend/src/lib/jobPriority.js",
+     "src/backend/src/lib/jobRouting.js",
      "src/backend/src/lib/masterScheduleRun.js",
      "src/backend/src/lib/orderCloseout.js",
      "src/backend/src/lib/queueMoves.js",
@@ -63054,6 +63680,7 @@
      "src/backend/src/services/cockpitService.js",
      "src/backend/src/services/digitalTwinService.js",
      "src/backend/src/services/dropTagService.js",
+     "src/backend/src/services/orderIntake.js",
      "src/backend/src/services/portalService.js",
      "src/backend/src/services/rmaService.js",
      "src/backend/src/services/simulationService.js"
@@ -63104,6 +63731,7 @@
    "OrderLineAllocation": {
     "read": [
      "src/backend/src/lib/holds.js",
+     "src/backend/src/lib/jobRouting.js",
      "src/backend/src/lib/orderCloseout.js",
      "src/backend/src/lib/shippingDocuments.js",
      "src/backend/src/lib/stockChanges.js",
@@ -64022,6 +64650,7 @@
    },
    "ProcessingOperation": {
     "read": [
+     "src/backend/src/lib/templatePlan.js",
      "src/backend/src/routes/intakeProcessing.js",
      "src/backend/src/routes/processingRecipes.js",
      "src/backend/src/services/ecomService.js"
@@ -64033,10 +64662,21 @@
    },
    "ProcessingTemplate": {
     "read": [
-     "src/backend/src/routes/intakeProcessing.js"
+     "src/backend/src/routes/intakeOrders.js",
+     "src/backend/src/routes/intakeProcessing.js",
+     "src/backend/src/routes/processingRecipes.js"
     ],
     "write": [
+     "src/backend/src/routes/processingRecipes.js",
      "src/backend/src/seeds/demo/index.js"
+    ]
+   },
+   "OrderIntake": {
+    "read": [
+     "src/backend/src/services/orderIntake.js"
+    ],
+    "write": [
+     "src/backend/src/services/orderIntake.js"
     ]
    },
    "OnlineOrder": {
@@ -64044,6 +64684,7 @@
      "src/backend/src/routes/compressionMetrics.js",
      "src/backend/src/routes/onlineOrders.js",
      "src/backend/src/services/ecomService.js",
+     "src/backend/src/services/orderIntake.js",
      "src/backend/src/services/portalService.js"
     ],
     "write": [
@@ -64131,6 +64772,7 @@
    },
    "StockTransfer": {
     "read": [
+     "src/backend/src/lib/jobRouting.js",
      "src/backend/src/lib/transfers.js",
      "src/backend/src/routes/adminLocations.js",
      "src/backend/src/routes/documents.js",
@@ -64138,6 +64780,8 @@
      "src/backend/src/services/digitalTwinService.js"
     ],
     "write": [
+     "src/backend/src/lib/jobGates.js",
+     "src/backend/src/lib/jobRouting.js",
      "src/backend/src/lib/transfers.js",
      "src/backend/src/routes/documents.js"
     ]
@@ -66111,7 +66755,7 @@
    },
    {
     "file": "components/jobs/JobFacility.jsx",
-    "lines": 27,
+    "lines": 33,
     "reachable": true,
     "useState": 0,
     "useEffect": 0,
@@ -66129,10 +66773,10 @@
    },
    {
     "file": "components/jobs/JobPlanningDialog.jsx",
-    "lines": 803,
+    "lines": 873,
     "reachable": true,
-    "useState": 19,
-    "useEffect": 3,
+    "useState": 21,
+    "useEffect": 4,
     "ts": false,
     "dialogs": 1,
     "tables": 0,
@@ -66651,7 +67295,7 @@
    },
    {
     "file": "components/orders/LineItemsEditor.jsx",
-    "lines": 171,
+    "lines": 176,
     "reachable": true,
     "useState": 0,
     "useEffect": 0,
@@ -66813,9 +67457,9 @@
    },
    {
     "file": "components/orders/ProcessingMenuBuilder.jsx",
-    "lines": 157,
+    "lines": 173,
     "reachable": true,
-    "useState": 4,
+    "useState": 5,
     "useEffect": 1,
     "ts": false,
     "dialogs": 1,
@@ -66894,6 +67538,24 @@
     "tables": 0,
     "forms": 0,
     "ariaLabels": 1,
+    "iconButtons": 2,
+    "consoleLog": 0,
+    "todo": 0,
+    "alerts": 0,
+    "timers": 0,
+    "clears": 0
+   },
+   {
+    "file": "components/processing/StandardProcessesPanel.jsx",
+    "lines": 126,
+    "reachable": true,
+    "useState": 8,
+    "useEffect": 2,
+    "ts": false,
+    "dialogs": 1,
+    "tables": 1,
+    "forms": 2,
+    "ariaLabels": 3,
     "iconButtons": 2,
     "consoleLog": 0,
     "todo": 0,
@@ -67407,7 +68069,7 @@
    },
    {
     "file": "help/manualContent.js",
-    "lines": 3560,
+    "lines": 3559,
     "reachable": true,
     "useState": 0,
     "useEffect": 0,
@@ -67659,7 +68321,7 @@
    },
    {
     "file": "pages/Admin/RecipeEditorPage.jsx",
-    "lines": 734,
+    "lines": 739,
     "reachable": true,
     "useState": 19,
     "useEffect": 2,
@@ -69081,7 +69743,7 @@
    },
    {
     "file": "pages/Orders/CSRIntakePage.jsx",
-    "lines": 643,
+    "lines": 660,
     "reachable": true,
     "useState": 30,
     "useEffect": 3,
@@ -69135,21 +69797,21 @@
    },
    {
     "file": "pages/Orders/OnlineInboxPage.jsx",
-    "lines": 325,
+    "lines": 415,
     "reachable": true,
-    "useState": 10,
-    "useEffect": 1,
+    "useState": 15,
+    "useEffect": 2,
     "ts": false,
-    "dialogs": 2,
+    "dialogs": 3,
     "tables": 2,
     "forms": 3,
-    "ariaLabels": 3,
+    "ariaLabels": 4,
     "iconButtons": 8,
     "consoleLog": 0,
     "todo": 0,
     "alerts": 0,
-    "timers": 0,
-    "clears": 0
+    "timers": 1,
+    "clears": 1
    },
    {
     "file": "pages/Orders/OrderCloseoutPage.jsx",
@@ -69243,7 +69905,7 @@
    },
    {
     "file": "pages/Orders/onlineInbox.js",
-    "lines": 21,
+    "lines": 42,
     "reachable": true,
     "useState": 0,
     "useEffect": 0,
@@ -69855,7 +70517,7 @@
    },
    {
     "file": "pages/Transfers/TransfersPage.jsx",
-    "lines": 238,
+    "lines": 261,
     "reachable": true,
     "useState": 14,
     "useEffect": 2,
@@ -70377,7 +71039,7 @@
    },
    {
     "file": "services/intakeOnlineOrdersApi.js",
-    "lines": 51,
+    "lines": 72,
     "reachable": true,
     "useState": 0,
     "useEffect": 0,
@@ -70701,7 +71363,7 @@
    },
    {
     "file": "services/processingRecipesApi.js",
-    "lines": 301,
+    "lines": 314,
     "reachable": true,
     "useState": 0,
     "useEffect": 0,
@@ -71319,6 +71981,12 @@
     "mocks": 0
    },
    {
+    "file": "src/backend/test/jobRouting.test.js",
+    "tests": 8,
+    "importsDb": false,
+    "mocks": 0
+   },
+   {
     "file": "src/backend/test/ledgerChart.test.js",
     "tests": 7,
     "importsDb": false,
@@ -71376,6 +72044,12 @@
     "file": "src/backend/test/onlineToBoard.test.js",
     "tests": 4,
     "importsDb": false,
+    "mocks": 0
+   },
+   {
+    "file": "src/backend/test/orderBurst.test.js",
+    "tests": 18,
+    "importsDb": true,
     "mocks": 0
    },
    {
@@ -71613,6 +72287,12 @@
     "mocks": 0
    },
    {
+    "file": "src/backend/test/templatePlan.test.js",
+    "tests": 4,
+    "importsDb": false,
+    "mocks": 0
+   },
+   {
     "file": "src/backend/test/timeTracking.test.js",
     "tests": 11,
     "importsDb": false,
@@ -71786,6 +72466,16 @@
     "file": "qa/sim/master-schedule.mjs",
     "lines": 210,
     "checks": 43
+   },
+   {
+    "file": "qa/sim/order-burst.mjs",
+    "lines": 144,
+    "checks": 17
+   },
+   {
+    "file": "qa/sim/order-lifecycle.mjs",
+    "lines": 413,
+    "checks": 45
    },
    {
     "file": "qa/sim/p10-probe.mjs",
@@ -72029,7 +72719,7 @@
    },
    {
     "file": "qa/sim/phase7-manufacturing.mjs",
-    "lines": 2308,
+    "lines": 2322,
     "checks": 0
    },
    {
@@ -72206,6 +72896,11 @@
     "file": "qa/sim/ui-audit.cjs",
     "lines": 292,
     "checks": 0
+   },
+   {
+    "file": "qa/sim/ui-bulk-accept.cjs",
+    "lines": 75,
+    "checks": 12
    },
    {
     "file": "qa/sim/ui-cleanup.cjs",
@@ -73331,19 +74026,19 @@
   ]
  },
  "exercised": {
-  "at": "2026-12-09T11:26:41.021Z",
+  "at": "2026-12-10T10:20:45.166Z",
   "sources": [
    {
     "file": "server-3011.log",
-    "requests": 23970
+    "requests": 23987
    },
    {
     "file": "server-3001.log",
-    "requests": 15068
+    "requests": 15066
    },
    {
     "file": "server-3001-modules.log",
-    "requests": 2267
+    "requests": 2270
    }
   ],
   "distinct": 3955

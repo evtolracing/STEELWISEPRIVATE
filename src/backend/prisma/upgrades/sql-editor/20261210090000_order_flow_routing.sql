@@ -18,13 +18,13 @@ CREATE TABLE IF NOT EXISTS "_prisma_migrations" (
 );
 
 -- 20261210090000_order_flow_routing
-DO $m_98752901$
+DO $m_5e1c1149$
 BEGIN
   IF EXISTS (SELECT 1 FROM "_prisma_migrations" WHERE "migration_name" = '20261210090000_order_flow_routing' AND "finished_at" IS NOT NULL) THEN
     RAISE NOTICE 'Skipping 20261210090000_order_flow_routing (already applied)';
     RETURN;
   END IF;
-  EXECUTE $body_98752901$-- Order flow across locations and standard process templates (owner, 2026-12-10: "if planning includes going to
+  EXECUTE $body_5e1c1149$-- Order flow across locations and standard process templates (owner, 2026-12-10: "if planning includes going to
 -- another location then the job needs to move accordingly in transfers and throughout the system and shipped";
 -- "if the order has standard process from a template sales needs to be able to select that process template and
 -- the jobs skip planning and go straight to the machines through the scheduler").
@@ -46,6 +46,8 @@ ALTER TABLE "ProcessingOperation" ADD COLUMN IF NOT EXISTS "workCenterTypeId" TE
 
 CREATE INDEX IF NOT EXISTS "DispatchOperation_locationId_idx" ON "DispatchOperation"("locationId");
 CREATE INDEX IF NOT EXISTS "StockTransfer_jobId_idx" ON "StockTransfer"("jobId");
+CREATE INDEX IF NOT EXISTS "DispatchJob_shipFromLocationId_idx" ON "DispatchJob"("shipFromLocationId");
+CREATE INDEX IF NOT EXISTS "OrderLine_processTemplateId_idx" ON "OrderLine"("processTemplateId");
 
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'DispatchOperation_locationId_fkey') THEN
@@ -65,10 +67,10 @@ END $$;
 -- A job's transfer waits at the sending dock (READY) until that location ships it. Only a job transfer can be READY.
 ALTER TABLE "StockTransfer" DROP CONSTRAINT IF EXISTS "StockTransfer_status_known";
 ALTER TABLE "StockTransfer" ADD CONSTRAINT "StockTransfer_status_known" CHECK ("status" IN ('READY', 'SHIPPED', 'RECEIVED', 'CANCELLED') AND ("status" <> 'READY' OR "jobId" IS NOT NULL));
-$body_98752901$;
+$body_5e1c1149$;
   INSERT INTO "_prisma_migrations" ("id", "checksum", "finished_at", "migration_name", "applied_steps_count")
-  VALUES (gen_random_uuid()::text, 'f82d1def7f464790464e1caa0a432c8010867caedbd7122f09f14756b73aa750', now(), '20261210090000_order_flow_routing', 1);
-END $m_98752901$;
+  VALUES (gen_random_uuid()::text, '544eebb39fee34444af62a3a06cee060ed5987eafd632dde73d62379921f38c1', now(), '20261210090000_order_flow_routing', 1);
+END $m_5e1c1149$;
 
 -- Row Level Security on every table (blocks Supabase's public API keys).
 DO $rls$

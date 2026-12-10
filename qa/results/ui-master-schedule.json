@@ -1,6 +1,6 @@
 {
   "suite": "ui-master-schedule",
-  "at": "2026-12-09T10:33:37.877Z",
+  "at": "2026-12-10T09:22:21.029Z",
   "checks": [
     {
       "name": "the Master Schedule screen opens",

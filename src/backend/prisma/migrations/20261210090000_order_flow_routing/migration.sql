@@ -20,6 +20,8 @@ ALTER TABLE "ProcessingOperation" ADD COLUMN IF NOT EXISTS "workCenterTypeId" TE
 
 CREATE INDEX IF NOT EXISTS "DispatchOperation_locationId_idx" ON "DispatchOperation"("locationId");
 CREATE INDEX IF NOT EXISTS "StockTransfer_jobId_idx" ON "StockTransfer"("jobId");
+CREATE INDEX IF NOT EXISTS "DispatchJob_shipFromLocationId_idx" ON "DispatchJob"("shipFromLocationId");
+CREATE INDEX IF NOT EXISTS "OrderLine_processTemplateId_idx" ON "OrderLine"("processTemplateId");
 
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'DispatchOperation_locationId_fkey') THEN

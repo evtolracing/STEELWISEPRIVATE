@@ -1,6 +1,6 @@
 {
  "app": "http://localhost:5199",
- "at": "2026-12-09T10:58:19.090Z",
+ "at": "2026-12-10T09:48:51.052Z",
  "who": "qa-admin@qa.test",
  "screens": 134,
  "tally": {
@@ -88,7 +88,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/units",
-   "textLength": 4831,
+   "textLength": 4740,
    "hasParam": false
   },
   {
@@ -118,7 +118,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/",
-   "textLength": 2766,
+   "textLength": 2772,
    "hasParam": false
   },
   {
@@ -128,7 +128,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/ops-cockpit",
-   "textLength": 25404,
+   "textLength": 25683,
    "hasParam": false
   },
   {
@@ -138,7 +138,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/heats",
-   "textLength": 3581,
+   "textLength": 3583,
    "hasParam": false
   },
   {
@@ -164,7 +164,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/units",
-   "textLength": 4831,
+   "textLength": 4740,
    "hasParam": false
   },
   {
@@ -194,7 +194,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/work-orders",
-   "textLength": 8526,
+   "textLength": 8522,
    "hasParam": false
   },
   {
@@ -230,7 +230,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/shipping",
-   "textLength": 10824,
+   "textLength": 11015,
    "hasParam": false
   },
   {
@@ -256,7 +256,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/pricing",
-   "textLength": 6907,
+   "textLength": 6912,
    "hasParam": false
   },
   {
@@ -266,7 +266,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/sales/rfq-inbox",
-   "textLength": 3837,
+   "textLength": 3857,
    "hasParam": false
   },
   {
@@ -276,7 +276,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/commercial/demand-shaping",
-   "textLength": 2813,
+   "textLength": 2812,
    "hasParam": false
   },
   {
@@ -286,7 +286,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/qc",
-   "textLength": 11817,
+   "textLength": 11818,
    "hasParam": false
   },
   {
@@ -296,7 +296,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/qc",
-   "textLength": 11817,
+   "textLength": 11818,
    "hasParam": false
   },
   {
@@ -306,7 +306,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/sqm/receiving",
-   "textLength": 6442,
+   "textLength": 5629,
    "hasParam": false
   },
   {
@@ -376,7 +376,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/customer-quality/rma",
-   "textLength": 5307,
+   "textLength": 5339,
    "hasParam": false
   },
   {
@@ -486,7 +486,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/qc",
-   "textLength": 11817,
+   "textLength": 11818,
    "hasParam": false
   },
   {
@@ -622,7 +622,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/planning/workflow",
-   "textLength": 36055,
+   "textLength": 36100,
    "hasParam": false
   },
   {
@@ -652,7 +652,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/order-board",
-   "textLength": 27397,
+   "textLength": 27378,
    "hasParam": false
   },
   {
@@ -672,7 +672,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/schedule",
-   "textLength": 21304,
+   "textLength": 21305,
    "hasParam": false
   },
   {
@@ -687,8 +687,8 @@
    "apiFailures": [
     "GET /api/jobs/00000000-0000-4000-8000-000000000000/history → 404",
     "GET /api/jobs/00000000-0000-4000-8000-000000000000 → 404",
-    "GET /api/jobs/00000000-0000-4000-8000-000000000000/history → 404",
-    "GET /api/jobs/00000000-0000-4000-8000-000000000000 → 404"
+    "GET /api/jobs/00000000-0000-4000-8000-000000000000 → 404",
+    "GET /api/jobs/00000000-0000-4000-8000-000000000000/history → 404"
    ],
    "status": "OK",
    "landedOn": "/jobs/00000000-0000-4000-8000-000000000000",
@@ -702,7 +702,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/receiving",
-   "textLength": 29062,
+   "textLength": 28920,
    "hasParam": false
   },
   {
@@ -722,7 +722,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/transfers",
-   "textLength": 2257,
+   "textLength": 2263,
    "hasParam": false
   },
   {
@@ -732,7 +732,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/purchase-orders",
-   "textLength": 3713,
+   "textLength": 3742,
    "hasParam": false
   },
   {
@@ -752,7 +752,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/material-tracking/packaging",
-   "textLength": 31483,
+   "textLength": 31488,
    "hasParam": false
   },
   {
@@ -762,7 +762,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/material-tracking/packages",
-   "textLength": 3368,
+   "textLength": 3364,
    "hasParam": false
   },
   {
@@ -772,7 +772,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/material-tracking/tags",
-   "textLength": 2713,
+   "textLength": 2721,
    "hasParam": false
   },
   {
@@ -782,7 +782,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/material-tracking/staging",
-   "textLength": 20420,
+   "textLength": 20426,
    "hasParam": false
   },
   {
@@ -870,7 +870,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/freight/tracking",
-   "textLength": 17913,
+   "textLength": 18013,
    "hasParam": false
   },
   {
@@ -880,7 +880,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/freight/exceptions",
-   "textLength": 13161,
+   "textLength": 13162,
    "hasParam": false
   },
   {
@@ -906,7 +906,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/sales/rfq-inbox",
-   "textLength": 3837,
+   "textLength": 3857,
    "hasParam": false
   },
   {
@@ -916,7 +916,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/sales/rfq-inbox",
-   "textLength": 3837,
+   "textLength": 3857,
    "hasParam": false
   },
   {
@@ -926,7 +926,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/sales/rfq-inbox",
-   "textLength": 3837,
+   "textLength": 3857,
    "hasParam": true
   },
   {
@@ -946,7 +946,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/sales/rfq-inbox",
-   "textLength": 3837,
+   "textLength": 3857,
    "hasParam": true
   },
   {
@@ -956,7 +956,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/executive/cockpit",
-   "textLength": 4473,
+   "textLength": 4471,
    "hasParam": false
   },
   {
@@ -966,7 +966,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/executive/simulation",
-   "textLength": 6906,
+   "textLength": 6908,
    "hasParam": false
   },
   {
@@ -996,7 +996,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/executive/digital-twin",
-   "textLength": 26315,
+   "textLength": 26314,
    "hasParam": false
   },
   {
@@ -1006,7 +1006,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/executive/compression-metrics",
-   "textLength": 6808,
+   "textLength": 6807,
    "hasParam": false
   },
   {
@@ -1016,7 +1016,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/shipping",
-   "textLength": 10824,
+   "textLength": 11015,
    "hasParam": false
   },
   {
@@ -1042,7 +1042,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/time-tracking",
-   "textLength": 27487,
+   "textLength": 27638,
    "hasParam": false
   },
   {
@@ -1082,7 +1082,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/freight/tracking",
-   "textLength": 17913,
+   "textLength": 18013,
    "hasParam": false
   },
   {
@@ -1102,7 +1102,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/orders/invoices",
-   "textLength": 9906,
+   "textLength": 10006,
    "hasParam": false
   },
   {
@@ -1112,7 +1112,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/orders/closeout",
-   "textLength": 5583,
+   "textLength": 5633,
    "hasParam": false
   },
   {
@@ -1122,7 +1122,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/orders/returns",
-   "textLength": 5950,
+   "textLength": 5982,
    "hasParam": false
   },
   {
@@ -1132,7 +1132,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/orders",
-   "textLength": 5627,
+   "textLength": 5669,
    "hasParam": false
   },
   {
@@ -1162,7 +1162,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/orders/online-inbox",
-   "textLength": 8700,
+   "textLength": 8819,
    "hasParam": false
   },
   {
@@ -1258,7 +1258,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/admin/partners",
-   "textLength": 2901,
+   "textLength": 2910,
    "hasParam": false
   },
   {
@@ -1288,7 +1288,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/admin/tax-rates",
-   "textLength": 2293,
+   "textLength": 2297,
    "hasParam": false
   },
   {
@@ -1308,7 +1308,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/admin/processing-recipes",
-   "textLength": 3922,
+   "textLength": 3941,
    "hasParam": false
   },
   {
@@ -1328,7 +1328,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/shop",
-   "textLength": 3544,
+   "textLength": 3447,
    "hasParam": false
   },
   {
@@ -1338,7 +1338,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/shop/search",
-   "textLength": 3655,
+   "textLength": 3540,
    "hasParam": false
   },
   {
@@ -1394,7 +1394,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/shop/orders",
-   "textLength": 2732,
+   "textLength": 2741,
    "hasParam": false
   },
   {
@@ -1420,7 +1420,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/account/dashboard",
-   "textLength": 3646,
+   "textLength": 3662,
    "hasParam": false
   },
   {
@@ -1430,7 +1430,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/account/orders",
-   "textLength": 80698,
+   "textLength": 81586,
    "hasParam": false
   },
   {
@@ -1440,7 +1440,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/account/shipments",
-   "textLength": 82386,
+   "textLength": 82648,
    "hasParam": false
   },
   {
@@ -1450,7 +1450,7 @@
    "apiFailures": [],
    "status": "OK",
    "landedOn": "/account/documents",
-   "textLength": 68418,
+   "textLength": 69170,
    "hasParam": false
   },
   {

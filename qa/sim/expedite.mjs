@@ -82,7 +82,32 @@ try {
   const recs = (ck.body?.recommendations || []).filter((r) => /^Expedite /.test(r.title || ''));
   const statusOf = Object.fromEntries(hot.map((h) => [h.id, h.status]));
   check('the cockpit lists the overdue job in Waiting QC as at risk', ck.status === 200 && statusOf[inQc.jobNumber] === 'WAITING_QC', `${ck.status} ${JSON.stringify(hot.slice(0, 5))}`);
-  check('but never suggests expediting a job that is not in production', recs.length > 0 && recs.every((r) => ['ORDERED', 'SCHEDULED', 'IN_PROCESS'].includes(statusOf[r.title.split(' ')[1]])) && !recs.some((r) => r.title.includes(inQc.jobNumber)) && recs.some((r) => r.title.includes(notStarted.jobNumber)), JSON.stringify(recs.map((r) => r.title)));
+  const offered = recs.flatMap((r) => r.jobs || [r.title.split(' ')[1]]);
+  check('but never suggests expediting a job that is not in production', offered.length > 0 && !offered.includes(inQc.jobNumber) && offered.includes(notStarted.jobNumber), JSON.stringify(recs.map((r) => r.title)));
+  await prisma.job.update({ where: { id: inQc.id }, data: { scheduledEnd: null } }); await prisma.job.update({ where: { id: notStarted.id }, data: { scheduledEnd: null } });
+
+  // 7. Every at-risk job still in production is expedited, not just the first two (owner, 2026-12-10: "WE NEED TO MAKE
+  // SURE ALL AT RISK JOBS ARE EXPEDIDTED").
+  const hoursAhead = (h) => new Date(Date.now() + h * 3600000);
+  const late = [];
+  for (let i = 0; i < 4; i += 1) { const j = await mkJob(i === 0 ? 1 : 3); await prisma.job.update({ where: { id: j.id }, data: { scheduledEnd: new Date(`2001-02-0${i + 1}T00:00:00Z`) } }); late.push(j); }
+  await plan(late[1]); // planned: its Shop Floor plan must be raised too
+  const soon = await mkJob(2); await prisma.job.update({ where: { id: soon.id }, data: { status: 'IN_PROCESS', scheduledEnd: hoursAhead(6) } });
+  const qcLate = await mkJob(3); await prisma.job.update({ where: { id: qcLate.id }, data: { status: 'WAITING_QC', scheduledEnd: new Date('2001-02-01T00:00:00Z') } });
+  const later = await mkJob(3); await prisma.job.update({ where: { id: later.id }, data: { scheduledEnd: hoursAhead(30) } });
+  const ck7 = await call('GET', '/api/ops-cockpit');
+  const all = (ck7.body?.recommendations || []).find((r) => /^Expedite all /.test(r.title || ''));
+  const mine = [...late, soon].map((j) => j.jobNumber);
+  check('the cockpit offers one expedite for every at-risk job in production', ck7.status === 200 && all && mine.every((n) => all.jobs?.includes(n)) && !all.jobs.includes(qcLate.jobNumber) && !all.jobs.includes(later.jobNumber), JSON.stringify(all || (ck7.body?.recommendations || []).map((r) => r.title)));
+  const acc7 = await call('POST', '/api/ops-cockpit/recommendations/accept', { recommendation: { id: 1, title: all?.title || 'Expedite all at-risk jobs', action: all?.action || '' } });
+  const after7 = Object.fromEntries(await Promise.all([...late, soon, qcLate, later].map(async (j) => [j.jobNumber, await jobOf(j.id)])));
+  check('accepting it makes every overdue job HOT and the one due in 6 hours RUSH, stages unchanged',
+    acc7.status === 200 && late.every((j) => after7[j.jobNumber].priority === 5 && after7[j.jobNumber].status === (j === late[1] ? 'SCHEDULED' : 'ORDERED')) && after7[late[1].jobNumber].dispatchJob?.priority === 'HOT' && after7[soon.jobNumber].priority === 4 && after7[soon.jobNumber].status === 'IN_PROCESS',
+    `${acc7.status} ${acc7.body?.message?.slice(0, 200)} ${JSON.stringify(after7)}`);
+  check('a job in Waiting QC and a job due in 30 hours are left alone', after7[qcLate.jobNumber].priority === 3 && after7[later.jobNumber].priority === 3, JSON.stringify([after7[qcLate.jobNumber], after7[later.jobNumber]]));
+  await call('POST', '/api/ops-cockpit/recommendations/accept', { recommendation: { id: 1, title: all?.title || 'Expedite all at-risk jobs', action: '' } });
+  check('accepting it again raises nothing further', (await jobOf(soon.id)).priority === 4, JSON.stringify(await jobOf(soon.id)));
+  for (const j of [...late, soon, later]) await prisma.job.update({ where: { id: j.id }, data: { scheduledEnd: null } });
 
   // 5. A priority edit on the job reaches the Shop Floor too.
   const j5 = await mkJob(3); await plan(j5);

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import express from 'express';
 import { handMoveError, jobMoveError } from '../src/lib/workflowRules.js';
-import { expediteJobTx, expeditedPriority, dispatchPriorityFor, HOT } from '../src/lib/jobPriority.js';
+import { expediteJobTx, expeditedPriority, dispatchPriorityFor, HOT, RUSH, promiseRisk, atRiskPriority, expediteAtRiskJobs, EXPEDITE_SUGGESTED_FOR } from '../src/lib/jobPriority.js';
 import { PRIORITY_ORDER } from '../src/lib/dispatchPlan.js';
 import { CHANGES, readProposal } from '../src/services/ai/assistantActions.js';
 import { runTool } from '../src/services/ai/assistantTools.js';
@@ -74,7 +74,10 @@ test('a finished or cancelled job is not expedited, and hot stays hot', async ()
   }
   assert.equal(expeditedPriority(5), 5);
   assert.equal(expeditedPriority(undefined), 4);
-  assert.equal(expeditedPriority(1), 2);
+  // Priorities 1 to 3 all show on the Shop Floor as NORMAL, so an expedite goes at least to RUSH.
+  assert.equal(expeditedPriority(1), RUSH);
+  assert.equal(expeditedPriority(2), RUSH);
+  assert.equal(dispatchPriorityFor(expeditedPriority(1)), 'RUSH');
 });
 
 test('hot work is placed before rush work on the Shop Floor', () => {
@@ -129,7 +132,78 @@ test('the assistant does not propose expediting a hot or finished job', async ()
 });
 
 test('the Ops Cockpit suggests expediting only jobs still in production (owner, 2026-12-08)', () => {
+  assert.deepEqual(EXPEDITE_SUGGESTED_FOR, ['ORDERED', 'SCHEDULED', 'IN_PROCESS']);
   const cockpit = src('routes/opsCockpit.js');
-  assert.match(cockpit, /EXPEDITE_SUGGESTED_FOR = \['ORDERED', 'SCHEDULED', 'IN_PROCESS'\]/);
-  assert.match(cockpit, /hotJobs\.filter\(\(hj\) => EXPEDITE_SUGGESTED_FOR\.includes\(hj\.status\)\)\.slice\(0, 2\)\.forEach/);
+  assert.match(cockpit, /\[\.\.\.hotJobs, \.\.\.atRiskJobs\]\.filter\(\(j\) => EXPEDITE_SUGGESTED_FOR\.includes\(j\.status\)\)/);
+});
+
+// Owner, 2026-12-10: "WE NEED TO MAKE SURE ALL AT RISK JOBS ARE EXPEDIDTED". The cockpit offered two hot jobs, one at a time.
+test('the Ops Cockpit offers every at-risk job, not the first two', () => {
+  const cockpit = src('routes/opsCockpit.js');
+  assert.doesNotMatch(cockpit, /\.slice\(0, 2\)\.forEach/, 'no cut to two');
+  assert.match(cockpit, /title: `Expedite all \$\{toExpedite\.length\}/);
+  assert.match(cockpit, /\/\^Expedite all\\b\/\.test\(recommendation\.title[^)]*\)\) \{\s*\/\/[^\n]*\n\s*results\.push\(\.\.\.await expediteAtRiskJobs\(prisma\)\)/, 'accepting it expedites from the database, before the one-job branch');
+  assert.ok(cockpit.indexOf('/^Expedite all') < cockpit.indexOf("recommendation.title?.includes('Expedite')"));
+  assert.match(cockpit, /const risk = promiseRisk\(job, now\)/, 'the page and the accept use one at-risk rule');
+});
+
+test('at risk: overdue or due within 3 hours is hot, within 8 hours at risk', () => {
+  const now = new Date('2026-12-10T12:00:00Z');
+  const at = (h) => ({ scheduledEnd: new Date(now.getTime() + h * 3600000) });
+  assert.equal(promiseRisk(at(-48), now), 'hot');
+  assert.equal(promiseRisk(at(2.9), now), 'hot');
+  assert.equal(promiseRisk(at(3), now), 'hot');
+  assert.equal(promiseRisk(at(5), now), 'atRisk');
+  assert.equal(promiseRisk(at(8), now), 'atRisk');
+  assert.equal(promiseRisk(at(8.5), now), null);
+  assert.equal(promiseRisk({ scheduledEnd: null }, now), null, 'a job with no end is not rated');
+  assert.deepEqual([atRiskPriority('hot'), atRiskPriority('atRisk'), atRiskPriority(null)], [HOT, RUSH, null]);
+});
+
+test('bringing a job up to a priority never lowers it, and twice changes nothing more', async () => {
+  const job = { id: 'j', jobNumber: 'JOB-7', status: 'SCHEDULED', priority: 2 };
+  const plan = { priority: 'NORMAL' };
+  let r = await expediteJobTx(fakeTx(job, plan), 'j', { atLeast: RUSH });
+  assert.deepEqual([r.newPriority, job.priority, plan.priority, job.status], [RUSH, RUSH, 'RUSH', 'SCHEDULED']);
+  r = await expediteJobTx(fakeTx(job, plan), 'j', { atLeast: RUSH });
+  assert.deepEqual([r.newPriority, r.alreadyAt, job.priority], [RUSH, true, RUSH], 'a second time leaves it at rush');
+  const hot = { id: 'h', jobNumber: 'JOB-8', status: 'IN_PROCESS', priority: 5 };
+  await expediteJobTx(fakeTx(hot, { priority: 'HOT' }), 'h', { atLeast: RUSH });
+  assert.equal(hot.priority, HOT, 'hot is not lowered to rush');
+});
+
+test('expediting all at-risk jobs reads them from the database and raises each one', async () => {
+  const now = new Date('2026-12-10T12:00:00Z');
+  const h = (n) => new Date(now.getTime() + n * 3600000);
+  const jobs = {
+    late: { id: 'late', jobNumber: 'JOB-1', status: 'ORDERED', priority: 3, scheduledEnd: h(-5) },
+    soon: { id: 'soon', jobNumber: 'JOB-2', status: 'IN_PROCESS', priority: 1, scheduledEnd: h(6) },
+    due: { id: 'due', jobNumber: 'JOB-3', status: 'SCHEDULED', priority: 4, scheduledEnd: h(2) },
+  };
+  const plans = { late: { priority: 'NORMAL' }, soon: { priority: 'NORMAL' }, due: { priority: 'RUSH' } };
+  let asked;
+  const prisma = {
+    job: { findMany: async (q) => { asked = q; return Object.values(jobs).map(({ id, scheduledEnd }) => ({ id, scheduledEnd })); } },
+    $transaction: async (fn) => {
+      // One transaction per job; route each call to that job's stand-in.
+      let current;
+      const tx = {
+        $queryRaw: async (_s, id) => { current = id; return [{ id }]; },
+        job: {
+          findUnique: async () => ({ ...jobs[current] }),
+          update: async ({ where, data }) => Object.assign(jobs[where.id], data),
+        },
+        dispatchJob: { updateMany: async ({ where, data }) => { Object.assign(plans[where.jobId], data); return { count: 1 }; } },
+      };
+      return fn(tx);
+    },
+  };
+  const results = await expediteAtRiskJobs(prisma, now);
+  assert.deepEqual(asked.where.status, { in: ['ORDERED', 'SCHEDULED', 'IN_PROCESS'] }, 'only work still in production');
+  assert.equal(asked.where.scheduledEnd.lte.toISOString(), h(8).toISOString(), 'everything due within 8 hours');
+  assert.equal(results.length, 3);
+  assert.deepEqual([jobs.late.priority, plans.late.priority], [HOT, 'HOT'], 'overdue becomes hot');
+  assert.deepEqual([jobs.soon.priority, plans.soon.priority], [RUSH, 'RUSH'], 'due within 8 hours becomes at least rush');
+  assert.deepEqual([jobs.due.priority, plans.due.priority], [HOT, 'HOT'], 'due within 3 hours becomes hot');
+  assert.ok(Object.values(jobs).every((j) => ['ORDERED', 'IN_PROCESS', 'SCHEDULED'].includes(j.status)), 'no stage changes');
 });

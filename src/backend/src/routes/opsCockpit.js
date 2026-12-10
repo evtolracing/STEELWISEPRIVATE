@@ -9,7 +9,8 @@ import prisma from '../lib/db.js';
 import { AIProviderService } from '../services/ai/AIProviderService.js';
 import { JOB_NUMBER_PATTERN } from '../lib/jobNumbers.js';
 import { rebalance } from '../lib/queueMoves.js';
-import { expediteJobTx } from '../lib/jobPriority.js';
+import { expediteJobTx, expediteAtRiskJobs, dispatchPriorityFor, promiseRisk, atRiskPriority, EXPEDITE_SUGGESTED_FOR } from '../lib/jobPriority.js';
+import { autoExpediteAtRisk } from '../lib/masterScheduleRun.js';
 import { jobCustomerName } from '../lib/jobCustomer.js';
 
 const router = Router();
@@ -43,6 +44,9 @@ router.get('/', async (req, res) => {
     const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const endOfDay = new Date(startOfDay);
     endOfDay.setDate(endOfDay.getDate() + 1);
+
+    // With the autopilot's expedite switch on Auto, at-risk jobs are raised before the page is read, so it shows them raised.
+    await autoExpediteAtRisk({ now });
 
     // ── Parallel queries ──────────────────────────────────────────
     // Only the rows the page lists are loaded: open jobs and today's activity.
@@ -153,6 +157,7 @@ router.get('/', async (req, res) => {
     const hotJobs = [];
     const atRiskJobs = [];
     let safeCount = 0;
+    const belowTarget = new Set();
 
     activeJobs.forEach(job => {
       const hrsLeft = hoursFromNow(job.scheduledEnd || job.dueDate);
@@ -164,13 +169,15 @@ router.get('/', async (req, res) => {
         status: job.status,
         risk: getRiskReason(job, hrsLeft),
       };
+      // Whether expediting would still raise it (lib/jobPriority.js atRiskPriority).
+      if ((Number(job.priority) || 3) < (atRiskPriority(promiseRisk(job, now)) || 0)) belowTarget.add(job.jobNumber);
 
-      if (hrsLeft !== null && hrsLeft <= 3 && hrsLeft > 0) {
+      // The same rule decides what "Expedite all at-risk jobs" changes (lib/jobPriority.js promiseRisk).
+      const risk = promiseRisk(job, now);
+      if (risk === 'hot') {
+        if (hrsLeft <= 0) entry.due = 'OVERDUE 🔥';
         hotJobs.push(entry);
-      } else if (hrsLeft !== null && hrsLeft <= 0) {
-        entry.due = 'OVERDUE 🔥';
-        hotJobs.push(entry);
-      } else if (hrsLeft !== null && hrsLeft <= 8) {
+      } else if (risk === 'atRisk') {
         atRiskJobs.push(entry);
       } else {
         safeCount++;
@@ -341,17 +348,26 @@ router.get('/', async (req, res) => {
       }
     });
 
-    // Recommend expediting hot jobs
-    hotJobs.slice(0, 2).forEach(hj => {
+    // Recommend expediting every at-risk job still in production (owner, 2026-12-10: "WE NEED TO MAKE SURE ALL AT RISK
+    // JOBS ARE EXPEDIDTED"). Until then only the first two hot jobs were offered, one at a time.
+    // Only work still in production can be worked sooner: a job waiting for inspection, being packed or on hold is
+    // not on the Shop Floor, so expediting it changes nothing there (owner, 2026-12-08: JS-00221 was expedited from
+    // here while it sat in Waiting QC, and never showed on the Shop Floor).
+    // A job already raised far enough (by the autopilot, or by hand) is not offered again.
+    const toExpedite = [...hotJobs, ...atRiskJobs].filter((j) => EXPEDITE_SUGGESTED_FOR.includes(j.status) && belowTarget.has(j.id));
+    if (toExpedite.length > 0) {
+      const hotCount = toExpedite.filter((j) => hotJobs.includes(j)).length;
+      const shown = toExpedite.slice(0, 12).map((j) => j.id).join(', ');
       recommendations.push({
         id: recPriority,
         priority: recPriority++,
-        title: `Expedite ${hj.id} (${hj.customer})`,
-        action: `Prioritize in queue, assign dedicated operator`,
-        why: `Due in ${hj.due}. Status: ${hj.status}. Risk: ${hj.risk}`,
-        impact: `Raises the job's priority so it is worked sooner`,
+        title: `Expedite all ${toExpedite.length} at-risk job${toExpedite.length === 1 ? '' : 's'}`,
+        action: `Raise ${shown}${toExpedite.length > 12 ? ` and ${toExpedite.length - 12} more` : ''} on the Shop Floor`,
+        why: `${hotCount} overdue or due within 3 hours, ${toExpedite.length - hotCount} due within 8 hours, all still in production.`,
+        impact: 'Overdue and 3-hour jobs become HOT, the rest at least RUSH. No stage changes and no priority is lowered.',
+        jobs: toExpedite.map((j) => j.id),
       });
-    });
+    }
 
     // Material optimization
     const allocatedCoils = { length: coilCount('ALLOCATED') };
@@ -571,6 +587,9 @@ router.post('/recommendations/accept', async (req, res) => {
       if (wcCodeMatch && targetCodes.length > 0) {
         results.push(...await rebalance(prisma, { fromCode: wcCodeMatch[1], toCode: targetCodes[0] }));
       }
+    } else if (/^Expedite all\b/.test(recommendation.title || '')) {
+      // Every at-risk job still in production, as the database has them now (not the list the page was showing).
+      results.push(...await expediteAtRiskJobs(prisma, new Date(), { userId: req.user?.id || null }));
     } else if (recommendation.title?.includes('Expedite')) {
       // Expedite: bump priority of the specific job
       const jobMatch = recommendation.title.match(JOB_NUMBER_PATTERN);
@@ -625,7 +644,7 @@ router.post('/recommendations/accept', async (req, res) => {
       success: true,
       changedCount: changed.length,
       message: changed.length
-        ? `Recommendation "${recommendation.title}" accepted: ${changed.map((r) => r.action === 'reassigned' ? `${r.jobNumber} moved to ${r.to}` : r.action === 'expedited' ? `${r.jobNumber} expedited` : `${r.coilCount} allocated stock item(s) listed for review`).join('; ')}`
+        ? `Recommendation "${recommendation.title}" accepted: ${changed.map((r) => r.action === 'reassigned' ? `${r.jobNumber} moved to ${r.to}` : r.action === 'expedited' ? `${r.jobNumber} ${r.alreadyAt || r.alreadyHot ? 'already' : 'now'} ${dispatchPriorityFor(r.newPriority)}` : `${r.coilCount} allocated stock item(s) listed for review`).join('; ')}`
         : `Recommendation "${recommendation.title}" noted. Nothing was changed${refused.length ? `: ${[...new Set(refused)].join('; ')}` : ''}.`,
       results,
       executedAction: actionToExecute,

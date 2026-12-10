@@ -1,7 +1,7 @@
 {
   "suite": "expedite",
-  "at": "2026-12-10T09:25:05.013Z",
-  "passed": 12,
+  "at": "2026-12-10T18:15:39.581Z",
+  "passed": 24,
   "failed": 0,
   "checks": [
     {
@@ -46,6 +46,54 @@
     },
     {
       "name": "a completed job is not expedited",
+      "ok": true
+    },
+    {
+      "name": "the cockpit lists the overdue job in Waiting QC as at risk",
+      "ok": true
+    },
+    {
+      "name": "but never suggests expediting a job that is not in production",
+      "ok": true
+    },
+    {
+      "name": "the cockpit offers one expedite for every at-risk job in production",
+      "ok": true
+    },
+    {
+      "name": "accepting it makes every overdue job HOT and the one due in 6 hours RUSH, stages unchanged",
+      "ok": true
+    },
+    {
+      "name": "a job in Waiting QC and a job due in 30 hours are left alone",
+      "ok": true
+    },
+    {
+      "name": "accepting it again raises nothing further",
+      "ok": true
+    },
+    {
+      "name": "with the switch on Manual, reading the cockpit raises nothing",
+      "ok": true
+    },
+    {
+      "name": "switched to Auto, the overdue job becomes HOT on the job and the Shop Floor, and keeps its stage",
+      "ok": true
+    },
+    {
+      "name": "and the job due in 7 hours becomes RUSH",
+      "ok": true
+    },
+    {
+      "name": "a job in Waiting QC is left alone",
+      "ok": true
+    },
+    {
+      "name": "the autopilot's raise is in the activity list",
+      "ok": true
+    },
+    {
+      "name": "the cockpit no longer suggests expediting jobs the autopilot already raised",
       "ok": true
     },
     {

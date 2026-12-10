@@ -48,3 +48,24 @@ export async function rejectOnlineOrder(id, reason) {
   if (!res.ok) throw new Error('Failed to reject online order')
   return res.json()
 }
+
+// Many web orders at once: they are accepted a few at a time on the server; follow them with getQueueBatch.
+export async function acceptManyOnlineOrders({ ids, all = false, division = 'METALS', locationId } = {}) {
+  const res = await fetch(`${API_BASE}/orders/online/accept-many`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...(all ? { all: true } : { ids }), division, locationId }),
+  })
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(body.error || 'The web orders could not be accepted')
+  return body
+}
+
+export async function getQueueBatch(batchId, { status, limit } = {}) {
+  const params = new URLSearchParams()
+  if (status) params.set('status', status)
+  if (limit) params.set('limit', String(limit))
+  const res = await fetch(`${API_BASE}/orders/queue/${batchId}?${params}`)
+  if (!res.ok) throw new Error('Failed to read the progress of the accept')
+  return res.json()
+}

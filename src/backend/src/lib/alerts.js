@@ -31,6 +31,8 @@ export const ALERT_KINDS = {
   SCHEDULED_RUN_LATE: { severity: 'WARNING', what: 'The scheduled run has not run on time' },
   SCHEDULED_RUN_FAILED: { severity: 'CRITICAL', what: 'The scheduled run failed' },
   DATABASE_UNREACHABLE: { severity: 'CRITICAL', what: 'The database did not answer' },
+  ORDER_QUEUE_LATE: { severity: 'WARNING', what: 'Handed-in orders are waiting longer than they should' },
+  DATABASE_CONNECTION_SETUP: { severity: 'WARNING', what: 'The database connection will run out in a burst' },
   SHIPPED_NOT_INVOICED: { severity: 'WARNING', what: 'Goods have left the dock without an invoice' },
   SPC_OUT_OF_CONTROL: { severity: 'WARNING', what: 'A machine\'s SPC chart is out of control' },
 };

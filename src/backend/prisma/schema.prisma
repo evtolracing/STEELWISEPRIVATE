@@ -5296,6 +5296,35 @@ model ProcessingTemplate {
 }
 
 /// Orders placed on the web store, waiting for a CSR to accept, hold or reject.
+/// Orders handed in to be made a few at a time (POST /api/orders/queue, bulk accept of web orders), 2026-12-09.
+/// kind: ORDER (payload is a POST /api/orders body) | ONLINE_ACCEPT (payload is the accept body for onlineOrderId).
+/// status: WAITING -> ORDER_MADE (the order is saved; work orders still to make) -> DONE | FAILED.
+model OrderIntake {
+  id             String    @id @default(uuid())
+  batchId        String
+  position       Int       @default(0)
+  kind           String    @default("ORDER")
+  status         String    @default("WAITING")
+  payload        Json      @default("{}")
+  onlineOrderId  String?
+  makeWorkOrders Boolean   @default(true)
+  createdById    String
+  /// The locations the person who handed the orders in could reach; the queue works inside them (null: all).
+  scope          Json?
+  attempts       Int       @default(0)
+  claimedUntil   DateTime?
+  orderId        String?
+  orderNumber    String?
+  result         Json?
+  error          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
+  finishedAt     DateTime?
+
+  @@index([status, createdAt])
+  @@index([batchId, position])
+}
+
 model OnlineOrder {
   id              String    @id
   externalOrderId String    @unique

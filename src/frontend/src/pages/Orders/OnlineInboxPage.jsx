@@ -9,21 +9,22 @@ import {
   TableBody, TableRow, TableCell, TableContainer, TextField, FormControl,
   InputLabel, Select, MenuItem, InputAdornment, Dialog, DialogTitle,
   DialogContent, DialogActions, Alert, Snackbar, Badge, Breadcrumbs,
-  Link as MuiLink, CircularProgress, Divider,
+  Link as MuiLink, CircularProgress, Divider, Checkbox, LinearProgress,
 } from '@mui/material'
 import {
   Inbox as InboxIcon, Search as SearchIcon, CheckCircle as AcceptIcon,
   Pause as HoldIcon, Cancel as RejectIcon, Refresh as RefreshIcon,
   Visibility as ViewIcon, OpenInNew as OpenIcon, FilterList as FilterIcon,
-  ArrowBack as BackIcon, ViewKanban as BoardIcon, Construction as WorkOrderIcon,
+  ArrowBack as BackIcon, ViewKanban as BoardIcon, Construction as WorkOrderIcon, DoneAll as AcceptAllIcon,
 } from '@mui/icons-material'
 import { useNavigate } from 'react-router-dom'
 
 import OrderSourceChip from '../../components/orders/OrderSourceChip'
 import {
   listOnlineOrders, acceptOnlineOrder, holdOnlineOrder, rejectOnlineOrder, putOnlineOrderOnBoard,
+  acceptManyOnlineOrders, getQueueBatch,
 } from '../../services/intakeOnlineOrdersApi'
-import { acceptMessage, BOARD_STATE } from './onlineInbox'
+import { acceptMessage, BOARD_STATE, canBulkAccept, bulkProgress } from './onlineInbox'
 
 const STATUS_COLOR = {
   NEEDS_REVIEW: 'warning', HOLD: 'info', ACCEPTED: 'success', REJECTED: 'error',
@@ -40,6 +41,12 @@ export default function OnlineInboxPage() {
   const [snack, setSnack] = useState({ open: false, msg: '', severity: 'success' })
   const [details, setDetails] = useState(null)
   const [boardBusy, setBoardBusy] = useState(null)
+  // Bulk accept (2026-12-09): many web orders at once, made a few at a time on the server.
+  const [selected, setSelected] = useState(() => new Set())
+  const [waitingTotal, setWaitingTotal] = useState(0)
+  const [bulkAsk, setBulkAsk] = useState(null) // { all: true } or { ids: [...] }
+  const [bulkBusy, setBulkBusy] = useState(false)
+  const [bulk, setBulk] = useState(null) // { batchId, status, refused }
   const seeOnBoard = (o) => navigate(`/order-board?search=${encodeURIComponent(o.internalOrderNumber || o.orderNumber)}`)
 
   // An accepted order that has no work orders yet goes on the Order Board from here.
@@ -67,6 +74,9 @@ export default function OnlineInboxPage() {
     try {
       const filter = statusFilter === 'ALL' ? {} : { status: statusFilter }
       const res = await listOnlineOrders(filter)
+      // The list holds at most 500; the server counts every web order waiting for review.
+      setWaitingTotal(res.meta?.needsReview ?? 0)
+      setSelected(new Set())
       // The inbox row is the web order as stored: its number, lines, total and time have the store's names.
       setOrders((res.data || []).map((o) => ({
         ...o,
@@ -80,6 +90,35 @@ export default function OnlineInboxPage() {
   }, [statusFilter])
 
   useEffect(() => { loadOrders() }, [loadOrders])
+
+  // Follow a bulk accept until every web order in it is done, then show the inbox as it now is.
+  useEffect(() => {
+    if (!bulk?.batchId || bulk.status?.finished) return undefined
+    let stop = false
+    const t = setTimeout(async () => {
+      try {
+        const status = await getQueueBatch(bulk.batchId, { limit: 1 })
+        if (stop) return
+        setBulk((b) => (b && b.batchId === status.batchId ? { ...b, status } : b))
+        if (status.finished) loadOrders()
+      } catch { /* the next look tries again */ }
+    }, 2000)
+    return () => { stop = true; clearTimeout(t) }
+  }, [bulk, loadOrders])
+
+  const startBulk = async () => {
+    setBulkBusy(true)
+    try {
+      const out = await acceptManyOnlineOrders(bulkAsk)
+      setBulk({ batchId: out.batchId, refused: out.refused || [], status: { total: out.accepted, counts: { WAITING: out.accepted }, finished: false } })
+      setBulkAsk(null)
+      setSelected(new Set())
+    } catch (err) {
+      setSnack({ open: true, msg: err?.message || 'The web orders could not be accepted', severity: 'error' })
+    }
+    setBulkBusy(false)
+  }
+  const toggle = (id) => setSelected((s) => { const next = new Set(s); if (next.has(id)) next.delete(id); else next.add(id); return next })
 
   // ── Filtered list ──
   const filtered = orders.filter(o => {
@@ -117,8 +156,12 @@ export default function OnlineInboxPage() {
     setActionBusy(false)
   }
 
+  const selectable = filtered.filter(canBulkAccept)
+  const allShownSelected = selectable.length > 0 && selectable.every((o) => selected.has(o.id))
+  const progress = bulk ? bulkProgress(bulk.status) : null
+
   // ── Counts ──
-  const needsReviewCount = orders.filter(o => o.status === 'NEEDS_REVIEW').length
+  const needsReviewCount = Math.max(waitingTotal, orders.filter(o => o.status === 'NEEDS_REVIEW').length)
   const holdCount = orders.filter(o => o.status === 'HOLD').length
 
   return (
@@ -136,8 +179,25 @@ export default function OnlineInboxPage() {
         <Badge badgeContent={needsReviewCount} color="warning"><Chip label="Needs Review" size="small" variant="outlined" /></Badge>
         <Badge badgeContent={holdCount} color="info"><Chip label="On Hold" size="small" variant="outlined" /></Badge>
         <Box sx={{ flex: 1 }} />
+        <Button size="small" variant="outlined" color="success" startIcon={<AcceptIcon />} disabled={!selected.size || Boolean(bulk && !bulk.status?.finished)}
+          onClick={() => setBulkAsk({ ids: [...selected] })}>Accept selected ({selected.size.toLocaleString('en-US')})</Button>
+        <Button size="small" variant="contained" color="success" startIcon={<AcceptAllIcon />} disabled={!waitingTotal || Boolean(bulk && !bulk.status?.finished)}
+          onClick={() => setBulkAsk({ all: true })}>Accept all waiting ({waitingTotal.toLocaleString('en-US')})</Button>
         <Button size="small" startIcon={<RefreshIcon />} onClick={loadOrders}>Refresh</Button>
       </Box>
+
+      {progress && (
+        <Alert severity={progress.severity} sx={{ mb: 2 }} data-testid="bulk-accept-progress"
+          onClose={progress.finished ? () => setBulk(null) : undefined}>
+          <Typography variant="body2">{progress.text}</Typography>
+          {!progress.finished && <LinearProgress variant="determinate" value={progress.percent} sx={{ mt: 1 }} aria-label="Bulk accept progress" />}
+          {bulk.refused?.length > 0 && (
+            <Typography variant="caption" display="block" sx={{ mt: 0.5 }}>
+              {bulk.refused.length.toLocaleString('en-US')} were left in the inbox: {[...new Set(bulk.refused.map((r) => r.error))].slice(0, 2).join(' ')}
+            </Typography>
+          )}
+        </Alert>
+      )}
 
       {/* Filters */}
       <Paper sx={{ p: 2, mb: 3, display: 'flex', gap: 2, alignItems: 'center', borderRadius: 2 }}>
@@ -173,6 +233,12 @@ export default function OnlineInboxPage() {
             <Table size="small">
               <TableHead>
                 <TableRow sx={{ '& th': { fontWeight: 600 } }}>
+                  <TableCell padding="checkbox">
+                    <Checkbox size="small" disabled={!selectable.length} checked={allShownSelected}
+                      indeterminate={!allShownSelected && selectable.some((o) => selected.has(o.id))}
+                      onChange={() => setSelected(allShownSelected ? new Set() : new Set(selectable.map((o) => o.id)))}
+                      inputProps={{ 'aria-label': 'Select every web order shown that can be accepted' }} />
+                  </TableCell>
                   <TableCell>Order #</TableCell>
                   <TableCell>Customer</TableCell>
                   <TableCell>Email</TableCell>
@@ -185,7 +251,14 @@ export default function OnlineInboxPage() {
               </TableHead>
               <TableBody>
                 {filtered.map(order => (
-                  <TableRow key={order.id} hover>
+                  <TableRow key={order.id} hover selected={selected.has(order.id)}>
+                    <TableCell padding="checkbox">
+                      {canBulkAccept(order) ? (
+                        <Checkbox size="small" checked={selected.has(order.id)} onChange={() => toggle(order.id)} inputProps={{ 'aria-label': `Select ${order.orderNumber}` }} />
+                      ) : ['NEEDS_REVIEW', 'HOLD'].includes(order.status) ? (
+                        <Tooltip title="No customer account yet: accept it on its own and choose the customer"><span><Checkbox size="small" disabled inputProps={{ 'aria-label': `${order.orderNumber} has no customer account` }} /></span></Tooltip>
+                      ) : null}
+                    </TableCell>
                     <TableCell>
                       <Typography variant="body2" fontWeight={600} color="primary">{order.orderNumber}</Typography>
                     </TableCell>
@@ -277,6 +350,23 @@ export default function OnlineInboxPage() {
           >
             {actionBusy ? <CircularProgress size={20} /> : `Confirm ${actionDialog.type}`}
           </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* ── Bulk accept ── */}
+      <Dialog open={Boolean(bulkAsk)} onClose={() => setBulkAsk(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>{bulkAsk?.all ? 'Accept all waiting web orders' : 'Accept the selected web orders'}</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" sx={{ mb: 1.5 }}>
+            {bulkAsk?.all
+              ? `Every web order waiting for review (${waitingTotal.toLocaleString('en-US')}) is accepted. Orders on hold stay on hold.`
+              : `${(bulkAsk?.ids?.length || 0).toLocaleString('en-US')} web orders are accepted.`}
+          </Typography>
+          <Alert severity="info" variant="outlined">Each gets its sales order and work orders, a few at a time, so thousands take a few minutes. An order over the customer's credit limit waits on credit hold. One with no customer account stays in the inbox.</Alert>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setBulkAsk(null)}>Cancel</Button>
+          <Button variant="contained" color="success" onClick={startBulk} disabled={bulkBusy}>{bulkBusy ? <CircularProgress size={20} /> : 'Accept'}</Button>
         </DialogActions>
       </Dialog>
 

@@ -32,6 +32,12 @@ for f in $PARTS; do $P -f "$DIR/$f" >/dev/null 2>&1 || { echo "FAILED: $f"; exit
 $P -c "DELETE FROM _prisma_migrations WHERE migration_name = '20261206210000_stock_history_wording'" >/dev/null
 $P -f "$DIR/20261206210000_stock_history_wording.sql" >/dev/null 2>&1 || { echo "FAILED: 20261206210000_stock_history_wording"; exit 1; }
 # The clean-ups the live site has had since the demonstration seed: run again now that the seed rows exist.
+# On the live site the demonstration seed ran before 2026-11-22, and the order clean-up only takes orders made before
+# then; the seed's portal and demo orders made just now are dated back to match, or they stay open here and not there
+# (SO-P1004 was cancelled on the live site, checked 2026-12-08).
+if [ "$KIND" != plain ]; then
+  $P -c "UPDATE \"Order\" SET \"createdAt\" = TIMESTAMP '2026-11-20' WHERE (id LIKE 'portal-so-%' OR \"orderNumber\" LIKE 'SO-DEMO-%') AND \"createdAt\" > TIMESTAMP '2026-11-22'" >/dev/null
+fi
 for f in 20261121200000_cancel_demo_jobs 20261122213000_retire_test_orders_and_demo_locations 20261122230000_release_stock_of_cancelled_test_orders; do
   $P -c "DELETE FROM _prisma_migrations WHERE migration_name = '$f'" >/dev/null; $P -f "$DIR/$f.sql" >/dev/null 2>&1
 done

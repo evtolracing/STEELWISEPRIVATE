@@ -1,13 +1,13 @@
 {
  "base": "http://localhost:3011",
- "at": "2026-12-10T19:11:08.247Z",
- "endpointsInInventory": 869,
- "endpointsSwept": 869,
+ "at": "2026-12-11T08:17:14.992Z",
+ "endpointsInInventory": 874,
+ "endpointsSwept": 874,
  "sections": {
   "No access without signing in": {
    "pass": true,
-   "summary": "829 routes tried with no token, 0 did not refuse (40 documented public or partner routes skipped)",
-   "tested": 829,
+   "summary": "834 routes tried with no token, 0 did not refuse (40 documented public or partner routes skipped)",
+   "tested": 834,
    "findings": []
   },
   "Partner API needs a partner token": {
@@ -23,8 +23,8 @@
   },
   "Customer logins are held to the store": {
    "pass": true,
-   "summary": "804 staff routes tried as a customer, 0 not refused",
-   "tested": 804,
+   "summary": "809 staff routes tried as a customer, 0 not refused",
+   "tested": 809,
    "findings": []
   },
   "Customers and divisions cannot see each other": {
@@ -40,8 +40,8 @@
   },
   "Read routes do not crash on bad input": {
    "pass": true,
-   "summary": "1095 reads, 0 server errors",
-   "tested": 1095,
+   "summary": "1098 reads, 0 server errors",
+   "tested": 1098,
    "byFile": {},
    "findings": []
   },

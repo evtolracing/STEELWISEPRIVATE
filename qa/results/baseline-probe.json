@@ -1,6 +1,6 @@
 {
  "base": "http://localhost:3011",
- "at": "2026-12-10T20:23:30.484Z",
+ "at": "2026-12-11T09:36:46.248Z",
  "sections": {
   "Read-only roles cannot change anything": {
    "pass": true,

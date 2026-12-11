@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-10T19:24:25.813Z",
+  "when": "2026-12-11T09:41:43.462Z",
   "checks": [
     {
       "name": "a step shows its standard time, its set-up and run, and the recipe it comes from",
@@ -13,6 +13,11 @@
     },
     {
       "name": "the time follows the pieces typed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the time follows the size typed, and says what the size did",
       "ok": true,
       "detail": ""
     },

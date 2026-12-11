@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-10T20:24:13.377Z",
- "commit": "ref: refs/heads/claude/project-thread-75bkls",
+ "generated": "2026-12-11T09:37:45.006Z",
+ "commit": "ref: refs/heads/claude/project-thread-rcom1d",
  "schema": {
   "models": [
    {
@@ -8598,6 +8598,15 @@
     "alters": 12,
     "checks": 1,
     "indexes": 4
+   },
+   {
+    "name": "20261211090000_processing_units_inches",
+    "lines": 36,
+    "creates": 0,
+    "drops": 0,
+    "alters": 0,
+    "checks": 0,
+    "indexes": 0
    }
   ],
   "sqlEditor": [
@@ -8680,6 +8689,7 @@
    "src/backend/prisma/upgrades/sql-editor/20261209100000_master_schedule.sql",
    "src/backend/prisma/upgrades/sql-editor/20261210080000_order_intake_queue.sql",
    "src/backend/prisma/upgrades/sql-editor/20261210090000_order_flow_routing.sql",
+   "src/backend/prisma/upgrades/sql-editor/20261211090000_processing_units_inches.sql",
    "src/backend/prisma/upgrades/sql-editor/fix-rls-app-access.sql",
    "src/backend/prisma/upgrades/supabase-sql-editor-upgrade.sql",
    "src/backend/prisma/upgrades/working-inventory/check-before.sql",
@@ -17862,7 +17872,7 @@
     "mock": 0
    },
    "src/backend/src/routes/jobs.js": {
-    "lines": 1483,
+    "lines": 1492,
     "routers": [
      "router"
     ],
@@ -18106,7 +18116,7 @@
       "method": "POST",
       "path": "/:id/plan/estimate",
       "line": 651,
-      "lines": 28,
+      "lines": 33,
       "guards": [],
       "models": [
        "Job"
@@ -18130,7 +18140,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/plan/from-template",
-      "line": 678,
+      "line": 683,
       "lines": 19,
       "guards": [],
       "models": [
@@ -18157,7 +18167,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id/plan",
-      "line": 696,
+      "line": 701,
       "lines": 82,
       "guards": [],
       "models": [
@@ -18183,7 +18193,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id/plan/change",
-      "line": 777,
+      "line": 782,
       "lines": 31,
       "guards": [],
       "models": [
@@ -18211,7 +18221,7 @@
       "router": "router",
       "method": "PUT",
       "path": "/:id/plan/change",
-      "line": 807,
+      "line": 812,
       "lines": 71,
       "guards": [],
       "models": [
@@ -18241,8 +18251,8 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/plan",
-      "line": 877,
-      "lines": 236,
+      "line": 882,
+      "lines": 240,
       "guards": [],
       "models": [
        "WorkCenterType",
@@ -18271,7 +18281,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/status",
-      "line": 1112,
+      "line": 1121,
       "lines": 49,
       "guards": [],
       "models": [
@@ -18296,7 +18306,7 @@
       "router": "router",
       "method": "PATCH",
       "path": "/:id",
-      "line": 1160,
+      "line": 1169,
       "lines": 3,
       "guards": [],
       "models": [],
@@ -18319,7 +18329,7 @@
       "router": "router",
       "method": "PATCH",
       "path": "/:id/status",
-      "line": 1162,
+      "line": 1171,
       "lines": 40,
       "guards": [],
       "models": [
@@ -18344,7 +18354,7 @@
       "router": "router",
       "method": "PUT",
       "path": "/:id",
-      "line": 1201,
+      "line": 1210,
       "lines": 3,
       "guards": [],
       "models": [],
@@ -18367,7 +18377,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/assign",
-      "line": 1203,
+      "line": 1212,
       "lines": 37,
       "guards": [],
       "models": [
@@ -18393,7 +18403,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/start",
-      "line": 1239,
+      "line": 1248,
       "lines": 30,
       "guards": [],
       "models": [
@@ -18418,7 +18428,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/expedite",
-      "line": 1268,
+      "line": 1277,
       "lines": 18,
       "guards": [],
       "models": [
@@ -18443,7 +18453,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/complete",
-      "line": 1285,
+      "line": 1294,
       "lines": 38,
       "guards": [],
       "models": [
@@ -18468,7 +18478,7 @@
       "router": "router",
       "method": "POST",
       "path": "/:id/ship",
-      "line": 1322,
+      "line": 1331,
       "lines": 57,
       "guards": [],
       "models": [
@@ -18493,7 +18503,7 @@
       "router": "router",
       "method": "GET",
       "path": "/:id/history",
-      "line": 1378,
+      "line": 1387,
       "lines": 15,
       "guards": [],
       "models": [
@@ -18518,7 +18528,7 @@
       "router": "router",
       "method": "GET",
       "path": "/stats/summary",
-      "line": 1392,
+      "line": 1401,
       "lines": 36,
       "guards": [],
       "models": [
@@ -21322,7 +21332,7 @@
     "mock": 0
    },
    "src/backend/src/routes/opsCockpit.js": {
-    "lines": 825,
+    "lines": 844,
     "routers": [
      "router"
     ],
@@ -21331,8 +21341,8 @@
       "router": "router",
       "method": "GET",
       "path": "/",
-      "line": 32,
-      "lines": 483,
+      "line": 33,
+      "lines": 496,
       "guards": [],
       "models": [
        "Job",
@@ -21364,8 +21374,8 @@
       "router": "router",
       "method": "POST",
       "path": "/recommendations/accept",
-      "line": 514,
-      "lines": 82,
+      "line": 528,
+      "lines": 85,
       "guards": [],
       "models": [
        "Job",
@@ -21391,7 +21401,7 @@
       "router": "router",
       "method": "POST",
       "path": "/recommendations/dismiss",
-      "line": 595,
+      "line": 612,
       "lines": 35,
       "guards": [],
       "models": [
@@ -21416,7 +21426,7 @@
       "router": "router",
       "method": "POST",
       "path": "/recommendations/explain",
-      "line": 629,
+      "line": 646,
       "lines": 94,
       "guards": [],
       "models": [
@@ -21443,7 +21453,7 @@
       "router": "router",
       "method": "GET",
       "path": "/recommendations/history",
-      "line": 722,
+      "line": 739,
       "lines": 52,
       "guards": [],
       "models": [
@@ -21471,6 +21481,7 @@
      "src/backend/src/lib/jobNumbers.js",
      "src/backend/src/lib/queueMoves.js",
      "src/backend/src/lib/jobPriority.js",
+     "src/backend/src/lib/masterScheduleRun.js",
      "src/backend/src/lib/jobCustomer.js"
     ],
     "moduleLevelState": [],
@@ -32840,7 +32851,7 @@
     "file": "src/backend/src/routes/roles.js",
     "mount": "/api/users/roles",
     "exercised": {
-     "ok": 24,
+     "ok": 25,
      "refused": 3,
      "error": 0
     }
@@ -32876,7 +32887,7 @@
     "file": "src/backend/src/routes/roles.js",
     "mount": "/api/users/roles",
     "exercised": {
-     "ok": 37,
+     "ok": 38,
      "refused": 3,
      "error": 0
     }
@@ -33735,7 +33746,7 @@
     "file": "src/backend/src/routes/products.js",
     "mount": "/api/products",
     "exercised": {
-     "ok": 9,
+     "ok": 8,
      "refused": 3,
      "error": 0
     }
@@ -33905,7 +33916,7 @@
     "file": "src/backend/src/routes/heats.js",
     "mount": "/api/heats",
     "exercised": {
-     "ok": 40,
+     "ok": 39,
      "refused": 5,
      "error": 0
     }
@@ -34147,7 +34158,7 @@
     "file": "src/backend/src/routes/coils.js",
     "mount": "/api/coils",
     "exercised": {
-     "ok": 153,
+     "ok": 150,
      "refused": 13,
      "error": 0
     }
@@ -34836,8 +34847,8 @@
     "file": "src/backend/src/routes/inventory.js",
     "mount": "/api/inventory",
     "exercised": {
-     "ok": 149,
-     "refused": 72,
+     "ok": 148,
+     "refused": 73,
      "error": 0
     }
    },
@@ -34902,8 +34913,8 @@
     "file": "src/backend/src/routes/inventory.js",
     "mount": "/api/inventory",
     "exercised": {
-     "ok": 1056,
-     "refused": 72,
+     "ok": 1058,
+     "refused": 70,
      "error": 0
     }
    },
@@ -34934,7 +34945,7 @@
     "file": "src/backend/src/routes/inventory.js",
     "mount": "/api/inventory",
     "exercised": {
-     "ok": 44,
+     "ok": 45,
      "refused": 3,
      "error": 0
     }
@@ -36514,7 +36525,7 @@
     "file": "src/backend/src/routes/portal.js",
     "mount": "/api/enterprise",
     "exercised": {
-     "ok": 391,
+     "ok": 395,
      "refused": 2,
      "error": 0
     }
@@ -36973,8 +36984,8 @@
     "file": "src/backend/src/routes/processingRecipes.js",
     "mount": "/api/processing-recipes",
     "exercised": {
-     "ok": 3,
-     "refused": 0,
+     "ok": 5,
+     "refused": 3,
      "error": 0
     }
    },
@@ -37391,7 +37402,7 @@
     "file": "src/backend/src/routes/demandShaping.js",
     "mount": "/api/demand-shaping",
     "exercised": {
-     "ok": 73,
+     "ok": 72,
      "refused": 4,
      "error": 0
     }
@@ -38120,7 +38131,7 @@
     "file": "src/backend/src/routes/orders.js",
     "mount": "/api/orders",
     "exercised": {
-     "ok": 43,
+     "ok": 42,
      "refused": 15,
      "error": 0
     }
@@ -38845,8 +38856,8 @@
     "file": "src/backend/src/routes/workOrders.js",
     "mount": "/api/work-orders",
     "exercised": {
-     "ok": 79,
-     "refused": 48,
+     "ok": 78,
+     "refused": 49,
      "error": 0
     }
    },
@@ -38944,8 +38955,8 @@
     "file": "src/backend/src/routes/workOrders.js",
     "mount": "/api/work-orders",
     "exercised": {
-     "ok": 12,
-     "refused": 6,
+     "ok": 13,
+     "refused": 5,
      "error": 0
     }
    },
@@ -39521,7 +39532,7 @@
     "file": "src/backend/src/routes/shipments.js",
     "mount": "/api/shipments",
     "exercised": {
-     "ok": 272,
+     "ok": 271,
      "refused": 11,
      "error": 0
     }
@@ -39659,7 +39670,7 @@
     "file": "src/backend/src/routes/shipments.js",
     "mount": "/api/shipments",
     "exercised": {
-     "ok": 157,
+     "ok": 155,
      "refused": 27,
      "error": 0
     }
@@ -39873,8 +39884,8 @@
     "file": "src/backend/src/routes/shipments.js",
     "mount": "/api/shipments",
     "exercised": {
-     "ok": 696,
-     "refused": 71,
+     "ok": 695,
+     "refused": 72,
      "error": 0
     }
    },
@@ -39969,8 +39980,8 @@
     "file": "src/backend/src/routes/shipments.js",
     "mount": "/api/shipments",
     "exercised": {
-     "ok": 22,
-     "refused": 16,
+     "ok": 23,
+     "refused": 15,
      "error": 0
     }
    },
@@ -40001,7 +40012,7 @@
     "file": "src/backend/src/routes/shipments.js",
     "mount": "/api/shipments",
     "exercised": {
-     "ok": 111,
+     "ok": 109,
      "refused": 9,
      "error": 0
     }
@@ -40033,7 +40044,7 @@
     "file": "src/backend/src/routes/invoices.js",
     "mount": "/api/invoices",
     "exercised": {
-     "ok": 125,
+     "ok": 126,
      "refused": 20,
      "error": 0
     }
@@ -40129,7 +40140,7 @@
     "file": "src/backend/src/routes/invoices.js",
     "mount": "/api/invoices",
     "exercised": {
-     "ok": 22,
+     "ok": 24,
      "refused": 88,
      "error": 1
     }
@@ -40481,7 +40492,7 @@
     "file": "src/backend/src/routes/ledger.js",
     "mount": "/api/ledger",
     "exercised": {
-     "ok": 436,
+     "ok": 444,
      "refused": 60,
      "error": 0
     }
@@ -41446,7 +41457,7 @@
     "file": "src/backend/src/routes/creditRequests.js",
     "mount": "/api/returns/credit-requests",
     "exercised": {
-     "ok": 21,
+     "ok": 20,
      "refused": 4,
      "error": 0
     }
@@ -41480,7 +41491,7 @@
     "file": "src/backend/src/routes/creditRequests.js",
     "mount": "/api/returns/credit-requests",
     "exercised": {
-     "ok": 21,
+     "ok": 20,
      "refused": 3,
      "error": 0
     }
@@ -42485,7 +42496,7 @@
     "file": "src/backend/src/routes/customers.js",
     "mount": "/api/customers",
     "exercised": {
-     "ok": 133,
+     "ok": 132,
      "refused": 5,
      "error": 0
     }
@@ -43308,7 +43319,7 @@
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/jobs",
     "exercised": {
-     "ok": 253,
+     "ok": 254,
      "refused": 7,
      "error": 0
     }
@@ -43599,7 +43610,7 @@
     "method": "POST",
     "path": "/:id/plan/estimate",
     "line": 651,
-    "lines": 28,
+    "lines": 33,
     "guards": [],
     "models": [
      "Job"
@@ -43624,7 +43635,7 @@
     "mount": "/api/jobs",
     "exercised": {
      "ok": 12,
-     "refused": 3,
+     "refused": 5,
      "error": 0
     }
    },
@@ -43632,7 +43643,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/plan/from-template",
-    "line": 678,
+    "line": 683,
     "lines": 19,
     "guards": [],
     "models": [
@@ -43658,13 +43669,17 @@
     "key": "POST /api/jobs/:id/plan/from-template",
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/jobs",
-    "exercised": null
+    "exercised": {
+     "ok": 0,
+     "refused": 2,
+     "error": 0
+    }
    },
    {
     "router": "router",
     "method": "GET",
     "path": "/:id/plan",
-    "line": 696,
+    "line": 701,
     "lines": 82,
     "guards": [],
     "models": [
@@ -43699,7 +43714,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/plan/change",
-    "line": 777,
+    "line": 782,
     "lines": 31,
     "guards": [],
     "models": [
@@ -43736,7 +43751,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id/plan/change",
-    "line": 807,
+    "line": 812,
     "lines": 71,
     "guards": [],
     "models": [
@@ -43775,8 +43790,8 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/plan",
-    "line": 877,
-    "lines": 236,
+    "line": 882,
+    "lines": 240,
     "guards": [],
     "models": [
      "WorkCenterType",
@@ -43805,7 +43820,7 @@
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/jobs",
     "exercised": {
-     "ok": 214,
+     "ok": 216,
      "refused": 17,
      "error": 0
     }
@@ -43814,7 +43829,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/status",
-    "line": 1112,
+    "line": 1121,
     "lines": 49,
     "guards": [],
     "models": [
@@ -43848,7 +43863,7 @@
     "router": "router",
     "method": "PATCH",
     "path": "/:id",
-    "line": 1160,
+    "line": 1169,
     "lines": 3,
     "guards": [],
     "models": [],
@@ -43880,7 +43895,7 @@
     "router": "router",
     "method": "PATCH",
     "path": "/:id/status",
-    "line": 1162,
+    "line": 1171,
     "lines": 40,
     "guards": [],
     "models": [
@@ -43914,7 +43929,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id",
-    "line": 1201,
+    "line": 1210,
     "lines": 3,
     "guards": [],
     "models": [],
@@ -43946,7 +43961,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/assign",
-    "line": 1203,
+    "line": 1212,
     "lines": 37,
     "guards": [],
     "models": [
@@ -43981,7 +43996,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/start",
-    "line": 1239,
+    "line": 1248,
     "lines": 30,
     "guards": [],
     "models": [
@@ -44015,7 +44030,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/expedite",
-    "line": 1268,
+    "line": 1277,
     "lines": 18,
     "guards": [],
     "models": [
@@ -44049,7 +44064,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/complete",
-    "line": 1285,
+    "line": 1294,
     "lines": 38,
     "guards": [],
     "models": [
@@ -44083,7 +44098,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/ship",
-    "line": 1322,
+    "line": 1331,
     "lines": 57,
     "guards": [],
     "models": [
@@ -44117,7 +44132,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/history",
-    "line": 1378,
+    "line": 1387,
     "lines": 15,
     "guards": [],
     "models": [
@@ -44151,7 +44166,7 @@
     "router": "router",
     "method": "GET",
     "path": "/stats/summary",
-    "line": 1392,
+    "line": 1401,
     "lines": 36,
     "guards": [],
     "models": [
@@ -46436,7 +46451,7 @@
     "method": "POST",
     "path": "/:id/plan/estimate",
     "line": 651,
-    "lines": 28,
+    "lines": 33,
     "guards": [],
     "models": [
      "Job"
@@ -46459,13 +46474,17 @@
     "key": "POST /api/v1/jobs/:id/plan/estimate",
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/v1/jobs",
-    "exercised": null
+    "exercised": {
+     "ok": 0,
+     "refused": 2,
+     "error": 0
+    }
    },
    {
     "router": "router",
     "method": "POST",
     "path": "/:id/plan/from-template",
-    "line": 678,
+    "line": 683,
     "lines": 19,
     "guards": [],
     "models": [
@@ -46491,13 +46510,17 @@
     "key": "POST /api/v1/jobs/:id/plan/from-template",
     "file": "src/backend/src/routes/jobs.js",
     "mount": "/api/v1/jobs",
-    "exercised": null
+    "exercised": {
+     "ok": 0,
+     "refused": 2,
+     "error": 0
+    }
    },
    {
     "router": "router",
     "method": "GET",
     "path": "/:id/plan",
-    "line": 696,
+    "line": 701,
     "lines": 82,
     "guards": [],
     "models": [
@@ -46532,7 +46555,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/plan/change",
-    "line": 777,
+    "line": 782,
     "lines": 31,
     "guards": [],
     "models": [
@@ -46569,7 +46592,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id/plan/change",
-    "line": 807,
+    "line": 812,
     "lines": 71,
     "guards": [],
     "models": [
@@ -46608,8 +46631,8 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/plan",
-    "line": 877,
-    "lines": 236,
+    "line": 882,
+    "lines": 240,
     "guards": [],
     "models": [
      "WorkCenterType",
@@ -46647,7 +46670,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/status",
-    "line": 1112,
+    "line": 1121,
     "lines": 49,
     "guards": [],
     "models": [
@@ -46681,7 +46704,7 @@
     "router": "router",
     "method": "PATCH",
     "path": "/:id",
-    "line": 1160,
+    "line": 1169,
     "lines": 3,
     "guards": [],
     "models": [],
@@ -46713,7 +46736,7 @@
     "router": "router",
     "method": "PATCH",
     "path": "/:id/status",
-    "line": 1162,
+    "line": 1171,
     "lines": 40,
     "guards": [],
     "models": [
@@ -46747,7 +46770,7 @@
     "router": "router",
     "method": "PUT",
     "path": "/:id",
-    "line": 1201,
+    "line": 1210,
     "lines": 3,
     "guards": [],
     "models": [],
@@ -46779,7 +46802,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/assign",
-    "line": 1203,
+    "line": 1212,
     "lines": 37,
     "guards": [],
     "models": [
@@ -46814,7 +46837,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/start",
-    "line": 1239,
+    "line": 1248,
     "lines": 30,
     "guards": [],
     "models": [
@@ -46848,7 +46871,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/expedite",
-    "line": 1268,
+    "line": 1277,
     "lines": 18,
     "guards": [],
     "models": [
@@ -46882,7 +46905,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/complete",
-    "line": 1285,
+    "line": 1294,
     "lines": 38,
     "guards": [],
     "models": [
@@ -46916,7 +46939,7 @@
     "router": "router",
     "method": "POST",
     "path": "/:id/ship",
-    "line": 1322,
+    "line": 1331,
     "lines": 57,
     "guards": [],
     "models": [
@@ -46950,7 +46973,7 @@
     "router": "router",
     "method": "GET",
     "path": "/:id/history",
-    "line": 1378,
+    "line": 1387,
     "lines": 15,
     "guards": [],
     "models": [
@@ -46984,7 +47007,7 @@
     "router": "router",
     "method": "GET",
     "path": "/stats/summary",
-    "line": 1392,
+    "line": 1401,
     "lines": 36,
     "guards": [],
     "models": [
@@ -47380,7 +47403,7 @@
     "file": "src/backend/src/routes/masterScheduleRoutes.js",
     "mount": "/api/v1/dispatch",
     "exercised": {
-     "ok": 3,
+     "ok": 4,
      "refused": 3,
      "error": 0
     }
@@ -47414,7 +47437,7 @@
     "file": "src/backend/src/routes/masterScheduleRoutes.js",
     "mount": "/api/v1/dispatch",
     "exercised": {
-     "ok": 2,
+     "ok": 5,
      "refused": 4,
      "error": 0
     }
@@ -60929,7 +60952,7 @@
     "file": "src/backend/src/routes/maintenance.js",
     "mount": "/api/maintenance",
     "exercised": {
-     "ok": 16,
+     "ok": 15,
      "refused": 3,
      "error": 0
     }
@@ -61040,8 +61063,8 @@
     "router": "router",
     "method": "GET",
     "path": "/",
-    "line": 32,
-    "lines": 483,
+    "line": 33,
+    "lines": 496,
     "guards": [],
     "models": [
      "Job",
@@ -61073,7 +61096,7 @@
     "file": "src/backend/src/routes/opsCockpit.js",
     "mount": "/api/ops-cockpit",
     "exercised": {
-     "ok": 12,
+     "ok": 23,
      "refused": 3,
      "error": 0
     }
@@ -61082,8 +61105,8 @@
     "router": "router",
     "method": "POST",
     "path": "/recommendations/accept",
-    "line": 514,
-    "lines": 82,
+    "line": 528,
+    "lines": 85,
     "guards": [],
     "models": [
      "Job",
@@ -61109,7 +61132,7 @@
     "file": "src/backend/src/routes/opsCockpit.js",
     "mount": "/api/ops-cockpit",
     "exercised": {
-     "ok": 13,
+     "ok": 15,
      "refused": 4,
      "error": 0
     }
@@ -61118,7 +61141,7 @@
     "router": "router",
     "method": "POST",
     "path": "/recommendations/dismiss",
-    "line": 595,
+    "line": 612,
     "lines": 35,
     "guards": [],
     "models": [
@@ -61152,7 +61175,7 @@
     "router": "router",
     "method": "POST",
     "path": "/recommendations/explain",
-    "line": 629,
+    "line": 646,
     "lines": 94,
     "guards": [],
     "models": [
@@ -61188,7 +61211,7 @@
     "router": "router",
     "method": "GET",
     "path": "/recommendations/history",
-    "line": 722,
+    "line": 739,
     "lines": 52,
     "guards": [],
     "models": [
@@ -61245,7 +61268,7 @@
     "file": "src/backend/src/routes/printQueue.js",
     "mount": "/api/print-queue",
     "exercised": {
-     "ok": 2737,
+     "ok": 2743,
      "refused": 5,
      "error": 0
     }
@@ -63331,6 +63354,7 @@
      "src/backend/src/lib/alerts.js",
      "src/backend/src/lib/creditControl.js",
      "src/backend/src/lib/jobHistory.js",
+     "src/backend/src/lib/jobPriority.js",
      "src/backend/src/lib/jobRouting.js",
      "src/backend/src/lib/masterScheduleRun.js",
      "src/backend/src/lib/qualityRoute.js",
@@ -67058,7 +67082,7 @@
    },
    {
     "file": "components/jobs/JobPlanningDialog.jsx",
-    "lines": 924,
+    "lines": 926,
     "reachable": true,
     "useState": 22,
     "useEffect": 5,
@@ -67238,7 +67262,7 @@
    },
    {
     "file": "components/jobs/planTime.js",
-    "lines": 45,
+    "lines": 70,
     "reachable": true,
     "useState": 0,
     "useEffect": 0,
@@ -67886,7 +67910,7 @@
    },
    {
     "file": "components/processing/TimeEstimatePreview.jsx",
-    "lines": 240,
+    "lines": 244,
     "reachable": true,
     "useState": 1,
     "useEffect": 0,
@@ -67904,14 +67928,14 @@
    },
    {
     "file": "components/processing/TimeFactorsPanel.jsx",
-    "lines": 239,
+    "lines": 265,
     "reachable": true,
     "useState": 8,
     "useEffect": 1,
     "ts": false,
     "dialogs": 0,
-    "tables": 3,
-    "forms": 10,
+    "tables": 4,
+    "forms": 11,
     "ariaLabels": 2,
     "iconButtons": 2,
     "consoleLog": 0,
@@ -68660,7 +68684,7 @@
    },
    {
     "file": "pages/Admin/RecipeEditorPage.jsx",
-    "lines": 776,
+    "lines": 780,
     "reachable": true,
     "useState": 20,
     "useEffect": 3,
@@ -69236,7 +69260,7 @@
    },
    {
     "file": "pages/Ecommerce/ProductDetailPage.jsx",
-    "lines": 362,
+    "lines": 365,
     "reachable": true,
     "useState": 10,
     "useEffect": 3,
@@ -69812,7 +69836,7 @@
    },
    {
     "file": "pages/MasterSchedulePage.jsx",
-    "lines": 427,
+    "lines": 431,
     "reachable": true,
     "useState": 16,
     "useEffect": 4,
@@ -70082,7 +70106,7 @@
    },
    {
     "file": "pages/Orders/CSRIntakePage.jsx",
-    "lines": 660,
+    "lines": 662,
     "reachable": true,
     "useState": 30,
     "useEffect": 3,
@@ -71720,7 +71744,7 @@
    },
    {
     "file": "services/processingTimeMath.js",
-    "lines": 279,
+    "lines": 374,
     "reachable": true,
     "useState": 0,
     "useEffect": 0,
@@ -72267,7 +72291,7 @@
    },
    {
     "file": "src/backend/test/expedite.test.js",
-    "tests": 9,
+    "tests": 16,
     "importsDb": false,
     "mocks": 0
    },
@@ -72430,6 +72454,12 @@
    {
     "file": "src/backend/test/phase8Rules.test.js",
     "tests": 23,
+    "importsDb": false,
+    "mocks": 0
+   },
+   {
+    "file": "src/backend/test/pieceSize.test.js",
+    "tests": 12,
     "importsDb": false,
     "mocks": 0
    },
@@ -72774,8 +72804,8 @@
    },
    {
     "file": "qa/sim/expedite.mjs",
-    "lines": 91,
-    "checks": 12
+    "lines": 160,
+    "checks": 24
    },
    {
     "file": "qa/sim/fixtures.mjs",
@@ -73384,8 +73414,8 @@
    },
    {
     "file": "qa/sim/ui-plan-estimates.cjs",
-    "lines": 126,
-    "checks": 13
+    "lines": 136,
+    "checks": 14
    },
    {
     "file": "qa/sim/ui-plan-job-machines.cjs",
@@ -74381,11 +74411,11 @@
   ]
  },
  "exercised": {
-  "at": "2026-12-10T20:23:29.537Z",
+  "at": "2026-12-11T09:36:44.903Z",
   "sources": [
    {
     "file": "server-3011.log",
-    "requests": 24029
+    "requests": 24071
    },
    {
     "file": "server-3001.log",
@@ -74393,9 +74423,9 @@
    },
    {
     "file": "server-3001-modules.log",
-    "requests": 2273
+    "requests": 2272
    }
   ],
-  "distinct": 3985
+  "distinct": 3995
  }
 }

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T19:58:58.813Z",
+ "at": "2026-12-11T09:09:17.537Z",
  "base": "http://localhost:3011",
  "scenarios": 158,
  "passed": 158,
@@ -68,7 +68,7 @@
     }
    ],
    "pass": true,
-   "ms": 17
+   "ms": 18
   },
   {
    "group": "Periods, cutover and reporting",
@@ -92,7 +92,7 @@
     }
    ],
    "pass": true,
-   "ms": 53
+   "ms": 66
   },
   {
    "group": "Periods, cutover and reporting",
@@ -120,7 +120,7 @@
     }
    ],
    "pass": true,
-   "ms": 34
+   "ms": 46
   },
   {
    "group": "Periods, cutover and reporting",
@@ -144,7 +144,7 @@
     }
    ],
    "pass": true,
-   "ms": 63
+   "ms": 95
   },
   {
    "group": "Periods, cutover and reporting",
@@ -180,7 +180,7 @@
     }
    ],
    "pass": true,
-   "ms": 70
+   "ms": 80
   },
   {
    "group": "Periods, cutover and reporting",
@@ -232,7 +232,7 @@
     }
    ],
    "pass": true,
-   "ms": 85
+   "ms": 104
   },
   {
    "group": "Periods, cutover and reporting",
@@ -272,7 +272,7 @@
     }
    ],
    "pass": true,
-   "ms": 39
+   "ms": 51
   },
   {
    "group": "Periods, cutover and reporting",
@@ -320,7 +320,7 @@
     }
    ],
    "pass": true,
-   "ms": 133
+   "ms": 163
   },
   {
    "group": "Periods, cutover and reporting",
@@ -372,7 +372,7 @@
     }
    ],
    "pass": true,
-   "ms": 39
+   "ms": 55
   },
   {
    "group": "Sales, invoices and revenue",
@@ -416,7 +416,7 @@
     }
    ],
    "pass": true,
-   "ms": 252
+   "ms": 331
   },
   {
    "group": "Sales, invoices and revenue",
@@ -452,7 +452,7 @@
     }
    ],
    "pass": true,
-   "ms": 246
+   "ms": 324
   },
   {
    "group": "Sales, invoices and revenue",
@@ -488,7 +488,7 @@
     }
    ],
    "pass": true,
-   "ms": 249
+   "ms": 308
   },
   {
    "group": "Sales, invoices and revenue",
@@ -532,7 +532,7 @@
     }
    ],
    "pass": true,
-   "ms": 208
+   "ms": 300
   },
   {
    "group": "Sales, invoices and revenue",
@@ -551,16 +551,16 @@
      "ok": true
     },
     {
-     "what": "invoice INV-000387 has its own posted entry",
+     "what": "invoice INV-000386 has its own posted entry",
      "ok": true
     },
     {
-     "what": "invoice INV-000388 has its own posted entry",
+     "what": "invoice INV-000387 has its own posted entry",
      "ok": true
     }
    ],
    "pass": true,
-   "ms": 361
+   "ms": 508
   },
   {
    "group": "Sales, invoices and revenue",
@@ -580,7 +580,7 @@
     }
    ],
    "pass": true,
-   "ms": 331
+   "ms": 451
   },
   {
    "group": "Sales, invoices and revenue",
@@ -632,7 +632,7 @@
     }
    ],
    "pass": true,
-   "ms": 319
+   "ms": 439
   },
   {
    "group": "Sales, invoices and revenue",
@@ -652,7 +652,7 @@
     }
    ],
    "pass": true,
-   "ms": 261
+   "ms": 337
   },
   {
    "group": "Sales, invoices and revenue",
@@ -708,7 +708,7 @@
     }
    ],
    "pass": true,
-   "ms": 287
+   "ms": 362
   },
   {
    "group": "Sales, invoices and revenue",
@@ -728,7 +728,7 @@
     }
    ],
    "pass": true,
-   "ms": 285
+   "ms": 374
   },
   {
    "group": "Sales, invoices and revenue",
@@ -764,7 +764,7 @@
     }
    ],
    "pass": true,
-   "ms": 333
+   "ms": 402
   },
   {
    "group": "Sales, invoices and revenue",
@@ -800,7 +800,7 @@
     }
    ],
    "pass": true,
-   "ms": 172
+   "ms": 248
   },
   {
    "group": "Sales, invoices and revenue",
@@ -824,7 +824,7 @@
     }
    ],
    "pass": true,
-   "ms": 188
+   "ms": 221
   },
   {
    "group": "Sales, invoices and revenue",
@@ -856,7 +856,7 @@
     }
    ],
    "pass": true,
-   "ms": 299
+   "ms": 347
   },
   {
    "group": "Sales, invoices and revenue",
@@ -868,7 +868,7 @@
     }
    ],
    "pass": true,
-   "ms": 300
+   "ms": 338
   },
   {
    "group": "Sales, invoices and revenue",
@@ -888,7 +888,7 @@
     }
    ],
    "pass": true,
-   "ms": 288
+   "ms": 320
   },
   {
    "group": "Sales, invoices and revenue",
@@ -908,7 +908,7 @@
     }
    ],
    "pass": true,
-   "ms": 223
+   "ms": 351
   },
   {
    "group": "Sales, invoices and revenue",
@@ -920,7 +920,7 @@
     }
    ],
    "pass": true,
-   "ms": 248
+   "ms": 307
   },
   {
    "group": "Sales, invoices and revenue",
@@ -968,7 +968,7 @@
     }
    ],
    "pass": true,
-   "ms": 252
+   "ms": 303
   },
   {
    "group": "Sales, invoices and revenue",
@@ -1024,7 +1024,7 @@
     }
    ],
    "pass": true,
-   "ms": 347
+   "ms": 377
   },
   {
    "group": "Sales, invoices and revenue",
@@ -1044,7 +1044,7 @@
     }
    ],
    "pass": true,
-   "ms": 289
+   "ms": 397
   },
   {
    "group": "Sales, invoices and revenue",
@@ -1088,7 +1088,7 @@
     }
    ],
    "pass": true,
-   "ms": 443
+   "ms": 571
   },
   {
    "group": "Sales, invoices and revenue",
@@ -1104,7 +1104,7 @@
     }
    ],
    "pass": true,
-   "ms": 277
+   "ms": 338
   },
   {
    "group": "Sales, invoices and revenue",
@@ -1124,7 +1124,7 @@
     }
    ],
    "pass": true,
-   "ms": 237
+   "ms": 315
   },
   {
    "group": "Sales, invoices and revenue",
@@ -1144,7 +1144,7 @@
     }
    ],
    "pass": true,
-   "ms": 247
+   "ms": 365
   },
   {
    "group": "Payments, credits and refunds",
@@ -1188,7 +1188,7 @@
     }
    ],
    "pass": true,
-   "ms": 243
+   "ms": 309
   },
   {
    "group": "Payments, credits and refunds",
@@ -1208,7 +1208,7 @@
     }
    ],
    "pass": true,
-   "ms": 273
+   "ms": 379
   },
   {
    "group": "Payments, credits and refunds",
@@ -1228,7 +1228,7 @@
     }
    ],
    "pass": true,
-   "ms": 226
+   "ms": 362
   },
   {
    "group": "Payments, credits and refunds",
@@ -1248,7 +1248,7 @@
     }
    ],
    "pass": true,
-   "ms": 237
+   "ms": 358
   },
   {
    "group": "Payments, credits and refunds",
@@ -1272,7 +1272,7 @@
     }
    ],
    "pass": true,
-   "ms": 231
+   "ms": 349
   },
   {
    "group": "Payments, credits and refunds",
@@ -1296,7 +1296,7 @@
     }
    ],
    "pass": true,
-   "ms": 38
+   "ms": 54
   },
   {
    "group": "Payments, credits and refunds",
@@ -1320,7 +1320,7 @@
     }
    ],
    "pass": true,
-   "ms": 278
+   "ms": 414
   },
   {
    "group": "Payments, credits and refunds",
@@ -1368,7 +1368,7 @@
     }
    ],
    "pass": true,
-   "ms": 272
+   "ms": 347
   },
   {
    "group": "Payments, credits and refunds",
@@ -1392,7 +1392,7 @@
     }
    ],
    "pass": true,
-   "ms": 336
+   "ms": 434
   },
   {
    "group": "Payments, credits and refunds",
@@ -1432,7 +1432,7 @@
     }
    ],
    "pass": true,
-   "ms": 47
+   "ms": 60
   },
   {
    "group": "Payments, credits and refunds",
@@ -1448,7 +1448,7 @@
     }
    ],
    "pass": true,
-   "ms": 311
+   "ms": 395
   },
   {
    "group": "Payments, credits and refunds",
@@ -1468,7 +1468,7 @@
     }
    ],
    "pass": true,
-   "ms": 357
+   "ms": 449
   },
   {
    "group": "Payments, credits and refunds",
@@ -1484,7 +1484,7 @@
     }
    ],
    "pass": true,
-   "ms": 37
+   "ms": 52
   },
   {
    "group": "Payments, credits and refunds",
@@ -1504,7 +1504,7 @@
     }
    ],
    "pass": true,
-   "ms": 369
+   "ms": 466
   },
   {
    "group": "Payments, credits and refunds",
@@ -1520,7 +1520,7 @@
     }
    ],
    "pass": true,
-   "ms": 239
+   "ms": 352
   },
   {
    "group": "Payments, credits and refunds",
@@ -1536,7 +1536,7 @@
     }
    ],
    "pass": true,
-   "ms": 236
+   "ms": 320
   },
   {
    "group": "Payments, credits and refunds",
@@ -1560,7 +1560,7 @@
     }
    ],
    "pass": true,
-   "ms": 334
+   "ms": 467
   },
   {
    "group": "Payments, credits and refunds",
@@ -1584,7 +1584,7 @@
     }
    ],
    "pass": true,
-   "ms": 335
+   "ms": 455
   },
   {
    "group": "Payments, credits and refunds",
@@ -1600,7 +1600,7 @@
     }
    ],
    "pass": true,
-   "ms": 252
+   "ms": 300
   },
   {
    "group": "Payments, credits and refunds",
@@ -1620,7 +1620,7 @@
     }
    ],
    "pass": true,
-   "ms": 272
+   "ms": 381
   },
   {
    "group": "Payments, credits and refunds",
@@ -1640,7 +1640,7 @@
     }
    ],
    "pass": true,
-   "ms": 9
+   "ms": 15
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -1684,7 +1684,7 @@
     }
    ],
    "pass": true,
-   "ms": 80
+   "ms": 111
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -1699,16 +1699,16 @@
      "ok": true
     },
     {
-     "what": "item RC-MXHZC1E1-135 is booked at its own weight",
+     "what": "item RC-MXIRK572-135 is booked at its own weight",
      "ok": true
     },
     {
-     "what": "item RC-MXHZC1E1-136 is booked at its own weight",
+     "what": "item RC-MXIRK572-136 is booked at its own weight",
      "ok": true
     }
    ],
    "pass": true,
-   "ms": 134
+   "ms": 153
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -1732,7 +1732,7 @@
     }
    ],
    "pass": true,
-   "ms": 45
+   "ms": 68
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -1764,7 +1764,7 @@
     }
    ],
    "pass": true,
-   "ms": 92
+   "ms": 113
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -1784,7 +1784,7 @@
     }
    ],
    "pass": true,
-   "ms": 115
+   "ms": 139
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -1820,7 +1820,7 @@
     }
    ],
    "pass": true,
-   "ms": 106
+   "ms": 155
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -1852,7 +1852,7 @@
     }
    ],
    "pass": true,
-   "ms": 106
+   "ms": 128
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -1868,7 +1868,7 @@
     }
    ],
    "pass": true,
-   "ms": 93
+   "ms": 138
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -1900,7 +1900,7 @@
     }
    ],
    "pass": true,
-   "ms": 97
+   "ms": 130
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -1916,7 +1916,7 @@
     }
    ],
    "pass": true,
-   "ms": 135
+   "ms": 161
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -1936,7 +1936,7 @@
     }
    ],
    "pass": true,
-   "ms": 62
+   "ms": 79
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -1952,7 +1952,7 @@
     }
    ],
    "pass": true,
-   "ms": 76
+   "ms": 115
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -1976,7 +1976,7 @@
     }
    ],
    "pass": true,
-   "ms": 86
+   "ms": 148
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -1992,7 +1992,7 @@
     }
    ],
    "pass": true,
-   "ms": 121
+   "ms": 169
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -2016,7 +2016,7 @@
     }
    ],
    "pass": true,
-   "ms": 53
+   "ms": 75
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -2032,7 +2032,7 @@
     }
    ],
    "pass": true,
-   "ms": 78
+   "ms": 117
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -2056,7 +2056,7 @@
     }
    ],
    "pass": true,
-   "ms": 115
+   "ms": 220
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -2080,7 +2080,7 @@
     }
    ],
    "pass": true,
-   "ms": 137
+   "ms": 233
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -2112,7 +2112,7 @@
     }
    ],
    "pass": true,
-   "ms": 142
+   "ms": 220
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -2132,7 +2132,7 @@
     }
    ],
    "pass": true,
-   "ms": 71
+   "ms": 104
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -2148,7 +2148,7 @@
     }
    ],
    "pass": true,
-   "ms": 71
+   "ms": 108
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -2164,7 +2164,7 @@
     }
    ],
    "pass": true,
-   "ms": 83
+   "ms": 152
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -2176,7 +2176,7 @@
     }
    ],
    "pass": true,
-   "ms": 106
+   "ms": 142
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -2208,7 +2208,7 @@
     }
    ],
    "pass": true,
-   "ms": 276
+   "ms": 344
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -2228,7 +2228,7 @@
     }
    ],
    "pass": true,
-   "ms": 151
+   "ms": 194
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -2252,7 +2252,7 @@
     }
    ],
    "pass": true,
-   "ms": 150
+   "ms": 212
   },
   {
    "group": "Inventory valuation and adjustments",
@@ -2272,7 +2272,7 @@
     }
    ],
    "pass": true,
-   "ms": 17
+   "ms": 22
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2320,7 +2320,7 @@
     }
    ],
    "pass": true,
-   "ms": 172
+   "ms": 256
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2352,7 +2352,7 @@
     }
    ],
    "pass": true,
-   "ms": 180
+   "ms": 282
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2376,7 +2376,7 @@
     }
    ],
    "pass": true,
-   "ms": 155
+   "ms": 205
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2412,7 +2412,7 @@
     }
    ],
    "pass": true,
-   "ms": 182
+   "ms": 251
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2464,7 +2464,7 @@
     }
    ],
    "pass": true,
-   "ms": 253
+   "ms": 340
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2488,7 +2488,7 @@
     }
    ],
    "pass": true,
-   "ms": 167
+   "ms": 196
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2508,7 +2508,7 @@
     }
    ],
    "pass": true,
-   "ms": 137
+   "ms": 225
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2524,7 +2524,7 @@
     }
    ],
    "pass": true,
-   "ms": 150
+   "ms": 209
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2556,7 +2556,7 @@
     }
    ],
    "pass": true,
-   "ms": 343
+   "ms": 407
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2580,7 +2580,7 @@
     }
    ],
    "pass": true,
-   "ms": 282
+   "ms": 307
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2596,7 +2596,7 @@
     }
    ],
    "pass": true,
-   "ms": 241
+   "ms": 333
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2616,7 +2616,7 @@
     }
    ],
    "pass": true,
-   "ms": 148
+   "ms": 204
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2660,7 +2660,7 @@
     }
    ],
    "pass": true,
-   "ms": 214
+   "ms": 278
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2672,7 +2672,7 @@
     }
    ],
    "pass": true,
-   "ms": 174
+   "ms": 222
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2704,7 +2704,7 @@
     }
    ],
    "pass": true,
-   "ms": 174
+   "ms": 247
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2720,7 +2720,7 @@
     }
    ],
    "pass": true,
-   "ms": 240
+   "ms": 299
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2740,7 +2740,7 @@
     }
    ],
    "pass": true,
-   "ms": 175
+   "ms": 248
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2756,7 +2756,7 @@
     }
    ],
    "pass": true,
-   "ms": 141
+   "ms": 152
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2784,7 +2784,7 @@
     }
    ],
    "pass": true,
-   "ms": 237
+   "ms": 274
   },
   {
    "group": "Manufacturing, work in progress and costing",
@@ -2800,7 +2800,7 @@
     }
    ],
    "pass": true,
-   "ms": 139
+   "ms": 193
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -2844,7 +2844,7 @@
     }
    ],
    "pass": true,
-   "ms": 120
+   "ms": 154
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -2892,7 +2892,7 @@
     }
    ],
    "pass": true,
-   "ms": 65
+   "ms": 70
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -2908,7 +2908,7 @@
     }
    ],
    "pass": true,
-   "ms": 185
+   "ms": 229
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -2952,7 +2952,7 @@
     }
    ],
    "pass": true,
-   "ms": 150
+   "ms": 179
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -2984,7 +2984,7 @@
     }
    ],
    "pass": true,
-   "ms": 206
+   "ms": 264
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3004,7 +3004,7 @@
     }
    ],
    "pass": true,
-   "ms": 166
+   "ms": 212
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3028,7 +3028,7 @@
     }
    ],
    "pass": true,
-   "ms": 177
+   "ms": 233
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3052,7 +3052,7 @@
     }
    ],
    "pass": true,
-   "ms": 135
+   "ms": 200
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3068,7 +3068,7 @@
     }
    ],
    "pass": true,
-   "ms": 365
+   "ms": 482
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3084,7 +3084,7 @@
     }
    ],
    "pass": true,
-   "ms": 125
+   "ms": 177
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3104,7 +3104,7 @@
     }
    ],
    "pass": true,
-   "ms": 133
+   "ms": 202
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3120,7 +3120,7 @@
     }
    ],
    "pass": true,
-   "ms": 209
+   "ms": 308
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3140,7 +3140,7 @@
     }
    ],
    "pass": true,
-   "ms": 64
+   "ms": 76
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3156,7 +3156,7 @@
     }
    ],
    "pass": true,
-   "ms": 253
+   "ms": 322
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3208,7 +3208,7 @@
     }
    ],
    "pass": true,
-   "ms": 316
+   "ms": 290
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3240,7 +3240,7 @@
     }
    ],
    "pass": true,
-   "ms": 65
+   "ms": 129
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3260,7 +3260,7 @@
     }
    ],
    "pass": true,
-   "ms": 10
+   "ms": 15
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3276,7 +3276,7 @@
     }
    ],
    "pass": true,
-   "ms": 3
+   "ms": 4
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3316,7 +3316,7 @@
     }
    ],
    "pass": true,
-   "ms": 350
+   "ms": 368
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3332,7 +3332,7 @@
     }
    ],
    "pass": true,
-   "ms": 184
+   "ms": 215
   },
   {
    "group": "Freight, transfers and location accounting",
@@ -3352,7 +3352,7 @@
     }
    ],
    "pass": true,
-   "ms": 15
+   "ms": 19
   },
   {
    "group": "Periods, cutover and reporting",
@@ -3412,7 +3412,7 @@
     }
    ],
    "pass": true,
-   "ms": 199
+   "ms": 249
   },
   {
    "group": "Periods, cutover and reporting",
@@ -3464,7 +3464,7 @@
     }
    ],
    "pass": true,
-   "ms": 117
+   "ms": 139
   },
   {
    "group": "Periods, cutover and reporting",
@@ -3508,7 +3508,7 @@
     }
    ],
    "pass": true,
-   "ms": 458
+   "ms": 547
   },
   {
    "group": "Periods, cutover and reporting",
@@ -3548,7 +3548,7 @@
     }
    ],
    "pass": true,
-   "ms": 44
+   "ms": 56
   },
   {
    "group": "Periods, cutover and reporting",
@@ -3596,7 +3596,7 @@
     }
    ],
    "pass": true,
-   "ms": 69
+   "ms": 90
   },
   {
    "group": "Periods, cutover and reporting",
@@ -3644,7 +3644,7 @@
     }
    ],
    "pass": true,
-   "ms": 57
+   "ms": 93
   },
   {
    "group": "Periods, cutover and reporting",
@@ -3680,7 +3680,7 @@
     }
    ],
    "pass": true,
-   "ms": 30
+   "ms": 65
   },
   {
    "group": "Periods, cutover and reporting",
@@ -3724,7 +3724,7 @@
     }
    ],
    "pass": true,
-   "ms": 55
+   "ms": 66
   },
   {
    "group": "Periods, cutover and reporting",
@@ -3760,7 +3760,7 @@
     }
    ],
    "pass": true,
-   "ms": 35
+   "ms": 48
   },
   {
    "group": "Periods, cutover and reporting",
@@ -3796,7 +3796,7 @@
     }
    ],
    "pass": true,
-   "ms": 654
+   "ms": 860
   },
   {
    "group": "Periods, cutover and reporting",
@@ -3824,7 +3824,7 @@
     }
    ],
    "pass": true,
-   "ms": 422
+   "ms": 524
   },
   {
    "group": "Periods, cutover and reporting",
@@ -3884,7 +3884,7 @@
     }
    ],
    "pass": true,
-   "ms": 69
+   "ms": 116
   },
   {
    "group": "Periods, cutover and reporting",
@@ -3948,7 +3948,7 @@
     }
    ],
    "pass": true,
-   "ms": 1296
+   "ms": 1491
   },
   {
    "group": "Periods, cutover and reporting",
@@ -4004,7 +4004,7 @@
     }
    ],
    "pass": true,
-   "ms": 285
+   "ms": 338
   },
   {
    "group": "Periods, cutover and reporting",
@@ -4040,7 +4040,7 @@
     }
    ],
    "pass": true,
-   "ms": 50
+   "ms": 79
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4116,7 +4116,7 @@
     }
    ],
    "pass": true,
-   "ms": 1140
+   "ms": 1375
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4152,7 +4152,7 @@
     }
    ],
    "pass": true,
-   "ms": 365
+   "ms": 431
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4184,7 +4184,7 @@
     }
    ],
    "pass": true,
-   "ms": 184
+   "ms": 270
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4216,7 +4216,7 @@
     }
    ],
    "pass": true,
-   "ms": 61
+   "ms": 79
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4244,7 +4244,7 @@
     }
    ],
    "pass": true,
-   "ms": 61
+   "ms": 76
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4308,7 +4308,7 @@
     }
    ],
    "pass": true,
-   "ms": 42
+   "ms": 53
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4360,7 +4360,7 @@
     }
    ],
    "pass": true,
-   "ms": 40
+   "ms": 62
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4468,7 +4468,7 @@
     }
    ],
    "pass": true,
-   "ms": 126
+   "ms": 173
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4504,7 +4504,7 @@
     }
    ],
    "pass": true,
-   "ms": 347
+   "ms": 495
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4528,7 +4528,7 @@
     }
    ],
    "pass": true,
-   "ms": 396
+   "ms": 531
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4556,7 +4556,7 @@
     }
    ],
    "pass": true,
-   "ms": 86
+   "ms": 119
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4592,7 +4592,7 @@
     }
    ],
    "pass": true,
-   "ms": 2350
+   "ms": 2901
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4640,7 +4640,7 @@
     }
    ],
    "pass": true,
-   "ms": 380
+   "ms": 540
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4668,7 +4668,7 @@
     }
    ],
    "pass": true,
-   "ms": 272
+   "ms": 398
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4732,7 +4732,7 @@
     }
    ],
    "pass": true,
-   "ms": 482
+   "ms": 586
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4764,7 +4764,7 @@
     }
    ],
    "pass": true,
-   "ms": 337
+   "ms": 363
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4792,7 +4792,7 @@
     }
    ],
    "pass": true,
-   "ms": 158
+   "ms": 221
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4876,7 +4876,7 @@
     }
    ],
    "pass": true,
-   "ms": 26
+   "ms": 37
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4920,7 +4920,7 @@
     }
    ],
    "pass": true,
-   "ms": 75
+   "ms": 108
   },
   {
    "group": "Concurrency, authorization and failure recovery",
@@ -4968,7 +4968,7 @@
     }
    ],
    "pass": true,
-   "ms": 46
+   "ms": 66
   }
  ]
 }

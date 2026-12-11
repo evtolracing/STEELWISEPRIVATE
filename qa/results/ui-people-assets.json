@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-10T20:18:30.966Z",
+  "ranAt": "2026-12-11T09:31:14.319Z",
   "app": "http://localhost:5199",
   "api": "http://localhost:3001",
   "pass": 11,
@@ -42,7 +42,7 @@
         }
       ],
       "crashed": "",
-      "ms": 16468
+      "ms": 17009
     },
     {
       "id": 2,
@@ -86,7 +86,7 @@
         }
       ],
       "crashed": "",
-      "ms": 16886
+      "ms": 17413
     },
     {
       "id": 3,
@@ -115,7 +115,7 @@
         }
       ],
       "crashed": "",
-      "ms": 1792
+      "ms": 1838
     },
     {
       "id": 4,
@@ -149,7 +149,7 @@
         }
       ],
       "crashed": "",
-      "ms": 17419
+      "ms": 18699
     },
     {
       "id": 5,
@@ -203,7 +203,7 @@
         }
       ],
       "crashed": "",
-      "ms": 42209
+      "ms": 42230
     },
     {
       "id": 6,
@@ -211,12 +211,12 @@
       "status": "PASS",
       "checks": [
         {
-          "what": "the visit for Dana Whitfield ZXHO0 is announced",
+          "what": "the visit for Dana Whitfield S8SKY is announced",
           "ok": true,
           "detail": ""
         },
         {
-          "what": "the visit for Felix Brandt ZXHO0 is announced",
+          "what": "the visit for Felix Brandt S8SKY is announced",
           "ok": true,
           "detail": ""
         },
@@ -247,7 +247,7 @@
         }
       ],
       "crashed": "",
-      "ms": 32357
+      "ms": 33232
     },
     {
       "id": 7,
@@ -291,7 +291,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2680
+      "ms": 3576
     },
     {
       "id": 8,
@@ -330,7 +330,7 @@
         }
       ],
       "crashed": "",
-      "ms": 3067
+      "ms": 3518
     },
     {
       "id": 9,
@@ -364,7 +364,7 @@
         }
       ],
       "crashed": "",
-      "ms": 2186
+      "ms": 2842
     },
     {
       "id": 10,
@@ -403,7 +403,7 @@
         }
       ],
       "crashed": "",
-      "ms": 16236
+      "ms": 16964
     },
     {
       "id": 11,
@@ -462,7 +462,7 @@
         }
       ],
       "crashed": "",
-      "ms": 58179
+      "ms": 58875
     }
   ]
 }

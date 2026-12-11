@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-10T19:58:10.312Z",
+  "ranAt": "2026-12-11T09:08:16.568Z",
   "passed": 1,
   "total": 1,
   "checks": 9,
@@ -15,7 +15,7 @@
           "detail": ""
         },
         {
-          "what": "the start finished in 15 seconds at 20 ms a message (it took 3.9)",
+          "what": "the start finished in 15 seconds at 20 ms a message (it took 4.0)",
           "ok": true,
           "detail": ""
         },

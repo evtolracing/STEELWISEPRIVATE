@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T19:13:46.016Z",
+ "at": "2026-12-11T08:20:00.650Z",
  "base": "http://localhost:3011",
  "scenarios": 146,
  "passed": 146,
@@ -64,7 +64,7 @@
     }
    ],
    "pass": true,
-   "ms": 86
+   "ms": 91
   },
   {
    "group": "Work order creation and routing",
@@ -80,7 +80,7 @@
     }
    ],
    "pass": true,
-   "ms": 93
+   "ms": 111
   },
   {
    "group": "Work order creation and routing",
@@ -100,7 +100,7 @@
     }
    ],
    "pass": true,
-   "ms": 109
+   "ms": 134
   },
   {
    "group": "Work order creation and routing",
@@ -128,7 +128,7 @@
     }
    ],
    "pass": true,
-   "ms": 111
+   "ms": 154
   },
   {
    "group": "Work order creation and routing",
@@ -156,7 +156,7 @@
     }
    ],
    "pass": true,
-   "ms": 211
+   "ms": 241
   },
   {
    "group": "Work order creation and routing",
@@ -172,7 +172,7 @@
     }
    ],
    "pass": true,
-   "ms": 80
+   "ms": 87
   },
   {
    "group": "Work order creation and routing",
@@ -192,7 +192,7 @@
     }
    ],
    "pass": true,
-   "ms": 336
+   "ms": 367
   },
   {
    "group": "Work order creation and routing",
@@ -216,7 +216,7 @@
     }
    ],
    "pass": true,
-   "ms": 129
+   "ms": 131
   },
   {
    "group": "Work order creation and routing",
@@ -232,7 +232,7 @@
     }
    ],
    "pass": true,
-   "ms": 216
+   "ms": 250
   },
   {
    "group": "Work order creation and routing",
@@ -244,7 +244,7 @@
     }
    ],
    "pass": true,
-   "ms": 599
+   "ms": 630
   },
   {
    "group": "Work order creation and routing",
@@ -276,7 +276,7 @@
     }
    ],
    "pass": true,
-   "ms": 137
+   "ms": 116
   },
   {
    "group": "Work order creation and routing",
@@ -296,7 +296,7 @@
     }
    ],
    "pass": true,
-   "ms": 48
+   "ms": 42
   },
   {
    "group": "Work order creation and routing",
@@ -316,7 +316,7 @@
     }
    ],
    "pass": true,
-   "ms": 84
+   "ms": 74
   },
   {
    "group": "Work order creation and routing",
@@ -344,7 +344,7 @@
     }
    ],
    "pass": true,
-   "ms": 120
+   "ms": 107
   },
   {
    "group": "Work order creation and routing",
@@ -368,7 +368,7 @@
     }
    ],
    "pass": true,
-   "ms": 150
+   "ms": 143
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -420,7 +420,7 @@
     }
    ],
    "pass": true,
-   "ms": 211
+   "ms": 165
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -492,7 +492,7 @@
     }
    ],
    "pass": true,
-   "ms": 199
+   "ms": 162
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -504,7 +504,7 @@
     }
    ],
    "pass": true,
-   "ms": 112
+   "ms": 92
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -524,7 +524,7 @@
     }
    ],
    "pass": true,
-   "ms": 104
+   "ms": 99
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -544,7 +544,7 @@
     }
    ],
    "pass": true,
-   "ms": 146
+   "ms": 120
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -564,7 +564,7 @@
     }
    ],
    "pass": true,
-   "ms": 172
+   "ms": 151
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -600,7 +600,7 @@
     }
    ],
    "pass": true,
-   "ms": 189
+   "ms": 159
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -628,7 +628,7 @@
     }
    ],
    "pass": true,
-   "ms": 204
+   "ms": 145
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -660,7 +660,7 @@
     }
    ],
    "pass": true,
-   "ms": 220
+   "ms": 158
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -672,7 +672,7 @@
     }
    ],
    "pass": true,
-   "ms": 603
+   "ms": 444
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -688,7 +688,7 @@
     }
    ],
    "pass": true,
-   "ms": 78
+   "ms": 63
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -744,7 +744,7 @@
     }
    ],
    "pass": true,
-   "ms": 122
+   "ms": 111
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -776,7 +776,7 @@
     }
    ],
    "pass": true,
-   "ms": 128
+   "ms": 107
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -792,7 +792,7 @@
     }
    ],
    "pass": true,
-   "ms": 129
+   "ms": 120
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -840,7 +840,7 @@
     }
    ],
    "pass": true,
-   "ms": 178
+   "ms": 172
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -860,7 +860,7 @@
     }
    ],
    "pass": true,
-   "ms": 77
+   "ms": 66
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -880,7 +880,7 @@
     }
    ],
    "pass": true,
-   "ms": 78
+   "ms": 72
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -920,7 +920,7 @@
     }
    ],
    "pass": true,
-   "ms": 51
+   "ms": 52
   },
   {
    "group": "BOMs, material requirements and allocation",
@@ -936,7 +936,7 @@
     }
    ],
    "pass": true,
-   "ms": 13,
+   "ms": 11,
    "status": "NOT APPLICABLE"
   },
   {
@@ -982,7 +982,7 @@
     }
    ],
    "pass": true,
-   "ms": 324
+   "ms": 332
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1002,7 +1002,7 @@
     }
    ],
    "pass": true,
-   "ms": 183
+   "ms": 187
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1022,7 +1022,7 @@
     }
    ],
    "pass": true,
-   "ms": 508
+   "ms": 555
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1038,7 +1038,7 @@
     }
    ],
    "pass": true,
-   "ms": 423
+   "ms": 405
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1066,7 +1066,7 @@
     }
    ],
    "pass": true,
-   "ms": 314
+   "ms": 326
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1082,7 +1082,7 @@
     }
    ],
    "pass": true,
-   "ms": 447
+   "ms": 396
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1102,7 +1102,7 @@
     }
    ],
    "pass": true,
-   "ms": 183
+   "ms": 184
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1118,7 +1118,7 @@
     }
    ],
    "pass": true,
-   "ms": 211
+   "ms": 213
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1138,7 +1138,7 @@
     }
    ],
    "pass": true,
-   "ms": 522
+   "ms": 478
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1158,7 +1158,7 @@
     }
    ],
    "pass": true,
-   "ms": 860
+   "ms": 907
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1178,7 +1178,7 @@
     }
    ],
    "pass": true,
-   "ms": 509
+   "ms": 520
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1198,7 +1198,7 @@
     }
    ],
    "pass": true,
-   "ms": 143
+   "ms": 141
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1226,7 +1226,7 @@
     }
    ],
    "pass": true,
-   "ms": 257
+   "ms": 234
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1246,7 +1246,7 @@
     }
    ],
    "pass": true,
-   "ms": 181
+   "ms": 183
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1270,7 +1270,7 @@
     }
    ],
    "pass": true,
-   "ms": 244
+   "ms": 275
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1290,7 +1290,7 @@
     }
    ],
    "pass": true,
-   "ms": 124
+   "ms": 142
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1310,7 +1310,7 @@
     }
    ],
    "pass": true,
-   "ms": 301
+   "ms": 306
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1330,7 +1330,7 @@
     }
    ],
    "pass": true,
-   "ms": 293
+   "ms": 245
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1354,7 +1354,7 @@
     }
    ],
    "pass": true,
-   "ms": 262
+   "ms": 250
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1382,7 +1382,7 @@
     }
    ],
    "pass": true,
-   "ms": 467
+   "ms": 439
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1406,7 +1406,7 @@
     }
    ],
    "pass": true,
-   "ms": 284
+   "ms": 305
   },
   {
    "group": "Capacity planning and scheduling",
@@ -1426,7 +1426,7 @@
     }
    ],
    "pass": true,
-   "ms": 32,
+   "ms": 29,
    "status": "NOT APPLICABLE"
   },
   {
@@ -1459,7 +1459,7 @@
     }
    ],
    "pass": true,
-   "ms": 227
+   "ms": 234
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1503,7 +1503,7 @@
     }
    ],
    "pass": true,
-   "ms": 350
+   "ms": 321
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1523,7 +1523,7 @@
     }
    ],
    "pass": true,
-   "ms": 352
+   "ms": 363
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1543,7 +1543,7 @@
     }
    ],
    "pass": true,
-   "ms": 234
+   "ms": 219
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1567,7 +1567,7 @@
     }
    ],
    "pass": true,
-   "ms": 240
+   "ms": 231
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1607,7 +1607,7 @@
     }
    ],
    "pass": true,
-   "ms": 354
+   "ms": 311
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1627,7 +1627,7 @@
     }
    ],
    "pass": true,
-   "ms": 101
+   "ms": 102
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1659,7 +1659,7 @@
     }
    ],
    "pass": true,
-   "ms": 425
+   "ms": 368
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1671,7 +1671,7 @@
     }
    ],
    "pass": true,
-   "ms": 1257
+   "ms": 1176
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1683,7 +1683,7 @@
     }
    ],
    "pass": true,
-   "ms": 1271
+   "ms": 1214
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1707,7 +1707,7 @@
     }
    ],
    "pass": true,
-   "ms": 766
+   "ms": 760
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1731,7 +1731,7 @@
     }
    ],
    "pass": true,
-   "ms": 232
+   "ms": 237
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1755,7 +1755,7 @@
     }
    ],
    "pass": true,
-   "ms": 263
+   "ms": 292
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1787,7 +1787,7 @@
     }
    ],
    "pass": true,
-   "ms": 413
+   "ms": 418
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1815,7 +1815,7 @@
     }
    ],
    "pass": true,
-   "ms": 172
+   "ms": 158
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1835,7 +1835,7 @@
     }
    ],
    "pass": true,
-   "ms": 320
+   "ms": 271
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1863,7 +1863,7 @@
     }
    ],
    "pass": true,
-   "ms": 56
+   "ms": 61
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1883,7 +1883,7 @@
     }
    ],
    "pass": true,
-   "ms": 39
+   "ms": 36
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1915,7 +1915,7 @@
     }
    ],
    "pass": true,
-   "ms": 505
+   "ms": 518
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1943,7 +1943,7 @@
     }
    ],
    "pass": true,
-   "ms": 429
+   "ms": 440
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1975,7 +1975,7 @@
     }
    ],
    "pass": true,
-   "ms": 306
+   "ms": 319
   },
   {
    "group": "Shop-floor execution and labor and machine tracking",
@@ -1999,7 +1999,7 @@
     }
    ],
    "pass": true,
-   "ms": 11,
+   "ms": 18,
    "status": "NOT APPLICABLE"
   },
   {
@@ -2028,7 +2028,7 @@
     }
    ],
    "pass": true,
-   "ms": 551
+   "ms": 557
   },
   {
    "group": "Quality control and nonconformance",
@@ -2044,7 +2044,7 @@
     }
    ],
    "pass": true,
-   "ms": 423
+   "ms": 392
   },
   {
    "group": "Quality control and nonconformance",
@@ -2064,7 +2064,7 @@
     }
    ],
    "pass": true,
-   "ms": 1249
+   "ms": 1348
   },
   {
    "group": "Quality control and nonconformance",
@@ -2092,7 +2092,7 @@
     }
    ],
    "pass": true,
-   "ms": 398
+   "ms": 369
   },
   {
    "group": "Quality control and nonconformance",
@@ -2116,7 +2116,7 @@
     }
    ],
    "pass": true,
-   "ms": 339
+   "ms": 315
   },
   {
    "group": "Quality control and nonconformance",
@@ -2144,7 +2144,7 @@
     }
    ],
    "pass": true,
-   "ms": 447
+   "ms": 409
   },
   {
    "group": "Quality control and nonconformance",
@@ -2172,7 +2172,7 @@
     }
    ],
    "pass": true,
-   "ms": 401
+   "ms": 404
   },
   {
    "group": "Quality control and nonconformance",
@@ -2204,7 +2204,7 @@
     }
    ],
    "pass": true,
-   "ms": 455
+   "ms": 447
   },
   {
    "group": "Quality control and nonconformance",
@@ -2232,7 +2232,7 @@
     }
    ],
    "pass": true,
-   "ms": 369
+   "ms": 376
   },
   {
    "group": "Quality control and nonconformance",
@@ -2244,7 +2244,7 @@
     }
    ],
    "pass": true,
-   "ms": 2038
+   "ms": 1773
   },
   {
    "group": "Quality control and nonconformance",
@@ -2264,7 +2264,7 @@
     }
    ],
    "pass": true,
-   "ms": 341
+   "ms": 348
   },
   {
    "group": "Quality control and nonconformance",
@@ -2280,7 +2280,7 @@
     }
    ],
    "pass": true,
-   "ms": 312
+   "ms": 267
   },
   {
    "group": "Quality control and nonconformance",
@@ -2308,7 +2308,7 @@
     }
    ],
    "pass": true,
-   "ms": 381
+   "ms": 352
   },
   {
    "group": "Quality control and nonconformance",
@@ -2332,7 +2332,7 @@
     }
    ],
    "pass": true,
-   "ms": 578
+   "ms": 511
   },
   {
    "group": "Quality control and nonconformance",
@@ -2352,7 +2352,7 @@
     }
    ],
    "pass": true,
-   "ms": 375
+   "ms": 337
   },
   {
    "group": "Quality control and nonconformance",
@@ -2376,7 +2376,7 @@
     }
    ],
    "pass": true,
-   "ms": 856
+   "ms": 918
   },
   {
    "group": "Quality control and nonconformance",
@@ -2412,7 +2412,7 @@
     }
    ],
    "pass": true,
-   "ms": 130
+   "ms": 171
   },
   {
    "group": "Quality control and nonconformance",
@@ -2432,7 +2432,7 @@
     }
    ],
    "pass": true,
-   "ms": 95
+   "ms": 123
   },
   {
    "group": "Quality control and nonconformance",
@@ -2464,7 +2464,7 @@
     }
    ],
    "pass": true,
-   "ms": 1008
+   "ms": 1144
   },
   {
    "group": "Quality control and nonconformance",
@@ -2480,7 +2480,7 @@
     }
    ],
    "pass": true,
-   "ms": 9,
+   "ms": 16,
    "status": "NOT APPLICABLE"
   },
   {
@@ -2509,7 +2509,7 @@
     }
    ],
    "pass": true,
-   "ms": 150
+   "ms": 176
   },
   {
    "group": "Quality control and nonconformance",
@@ -2561,7 +2561,7 @@
     }
    ],
    "pass": true,
-   "ms": 531
+   "ms": 729
   },
   {
    "group": "Quality control and nonconformance",
@@ -2605,7 +2605,7 @@
     }
    ],
    "pass": true,
-   "ms": 750
+   "ms": 875
   },
   {
    "group": "Quality control and nonconformance",
@@ -2625,7 +2625,7 @@
     }
    ],
    "pass": true,
-   "ms": 7,
+   "ms": 9,
    "status": "NOT APPLICABLE"
   },
   {
@@ -2646,7 +2646,7 @@
     }
    ],
    "pass": true,
-   "ms": 330,
+   "ms": 290,
    "status": "NOT APPLICABLE"
   },
   {
@@ -2687,7 +2687,7 @@
     }
    ],
    "pass": true,
-   "ms": 171
+   "ms": 156
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -2719,7 +2719,7 @@
     }
    ],
    "pass": true,
-   "ms": 100
+   "ms": 106
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -2747,7 +2747,7 @@
     }
    ],
    "pass": true,
-   "ms": 108
+   "ms": 98
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -2791,7 +2791,7 @@
     }
    ],
    "pass": true,
-   "ms": 122
+   "ms": 136
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -2823,7 +2823,7 @@
     }
    ],
    "pass": true,
-   "ms": 122
+   "ms": 135
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -2863,7 +2863,7 @@
     }
    ],
    "pass": true,
-   "ms": 190
+   "ms": 195
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -2899,7 +2899,7 @@
     }
    ],
    "pass": true,
-   "ms": 138
+   "ms": 125
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -2923,7 +2923,7 @@
     }
    ],
    "pass": true,
-   "ms": 108
+   "ms": 137
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -2935,7 +2935,7 @@
     }
    ],
    "pass": true,
-   "ms": 353
+   "ms": 357
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -2991,7 +2991,7 @@
     }
    ],
    "pass": true,
-   "ms": 525
+   "ms": 574
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -3027,7 +3027,7 @@
     }
    ],
    "pass": true,
-   "ms": 639
+   "ms": 611
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -3059,7 +3059,7 @@
     }
    ],
    "pass": true,
-   "ms": 278
+   "ms": 266
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -3123,7 +3123,7 @@
     }
    ],
    "pass": true,
-   "ms": 742
+   "ms": 741
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -3183,7 +3183,7 @@
     }
    ],
    "pass": true,
-   "ms": 620
+   "ms": 570
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -3207,7 +3207,7 @@
     }
    ],
    "pass": true,
-   "ms": 673
+   "ms": 607
   },
   {
    "group": "Scrap, remnants, rework and costing",
@@ -3223,7 +3223,7 @@
     }
    ],
    "pass": true,
-   "ms": 11,
+   "ms": 10,
    "status": "NOT APPLICABLE"
   },
   {
@@ -3240,7 +3240,7 @@
     }
    ],
    "pass": true,
-   "ms": 13,
+   "ms": 15,
    "status": "NOT APPLICABLE"
   },
   {
@@ -3265,7 +3265,7 @@
     }
    ],
    "pass": true,
-   "ms": 247
+   "ms": 237
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3289,7 +3289,7 @@
     }
    ],
    "pass": true,
-   "ms": 216
+   "ms": 229
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3325,7 +3325,7 @@
     }
    ],
    "pass": true,
-   "ms": 379
+   "ms": 389
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3349,7 +3349,7 @@
     }
    ],
    "pass": true,
-   "ms": 334
+   "ms": 358
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3401,7 +3401,7 @@
     }
    ],
    "pass": true,
-   "ms": 274
+   "ms": 275
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3433,7 +3433,7 @@
     }
    ],
    "pass": true,
-   "ms": 154
+   "ms": 151
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3453,7 +3453,7 @@
     }
    ],
    "pass": true,
-   "ms": 114,
+   "ms": 137,
    "status": "NOT APPLICABLE"
   },
   {
@@ -3466,7 +3466,7 @@
     }
    ],
    "pass": true,
-   "ms": 1709
+   "ms": 1737
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3478,7 +3478,7 @@
     }
    ],
    "pass": true,
-   "ms": 1781
+   "ms": 2039
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3490,7 +3490,7 @@
     }
    ],
    "pass": true,
-   "ms": 1709
+   "ms": 1657
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3538,7 +3538,7 @@
     }
    ],
    "pass": true,
-   "ms": 1513
+   "ms": 1408
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3570,7 +3570,7 @@
     }
    ],
    "pass": true,
-   "ms": 185
+   "ms": 155
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3594,7 +3594,7 @@
     }
    ],
    "pass": true,
-   "ms": 246
+   "ms": 208
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3614,7 +3614,7 @@
     }
    ],
    "pass": true,
-   "ms": 359
+   "ms": 346
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3634,7 +3634,7 @@
     }
    ],
    "pass": true,
-   "ms": 285
+   "ms": 300
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3670,14 +3670,14 @@
     }
    ],
    "pass": true,
-   "ms": 1118
+   "ms": 1242
   },
   {
    "group": "Cross-location production, concurrency and recovery",
    "name": "expediting a job raises its priority; moving work between work centers only happens between like machines at one branch",
    "asserts": [
     {
-     "what": "priority went up by one (it used to go down)",
+     "what": "priority went up by one, to at least rush (it used to go down)",
      "ok": true
     },
     {
@@ -3694,7 +3694,7 @@
     }
    ],
    "pass": true,
-   "ms": 166
+   "ms": 176
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3734,7 +3734,7 @@
     }
    ],
    "pass": true,
-   "ms": 666
+   "ms": 689
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3770,7 +3770,7 @@
     }
    ],
    "pass": true,
-   "ms": 226
+   "ms": 212
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3790,7 +3790,7 @@
     }
    ],
    "pass": true,
-   "ms": 94
+   "ms": 88
   },
   {
    "group": "Cross-location production, concurrency and recovery",
@@ -3810,7 +3810,7 @@
     }
    ],
    "pass": true,
-   "ms": 8,
+   "ms": 14,
    "status": "NOT APPLICABLE"
   }
  ]

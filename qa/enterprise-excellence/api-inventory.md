@@ -1,6 +1,6 @@
 # API inventory
 
-Generated 2026-12-10 by `qa/tools/excellence-docs.mjs` at commit aa08bd0. Do not edit by hand: change the source and rerun.
+Generated 2026-12-11 by `qa/tools/excellence-docs.mjs` at commit 747e3e7. Do not edit by hand: change the source and rerun.
 
 898 routes in 88 route files, served at 90 mount points. 498 change data.
 
@@ -146,7 +146,7 @@ Three shapes are in use: a bare record or list (most older routes), `{ data, met
 | `GET /api/maintenance/parts` | maintenance.js:179 |
 | `GET /api/maintenance/parts/reorder` | maintenance.js:192 |
 | `GET /api/maintenance/parts/:id/transactions` | maintenance.js:228 |
-| `GET /api/ops-cockpit` | opsCockpit.js:32 |
+| `GET /api/ops-cockpit` | opsCockpit.js:33 |
 | `GET /api/v1/partner/customer/orders/:id/milestones` | partner/customerRoutes.js:161 |
 | `GET /api/v1/partner/carrier/performance` | partner/carrierRoutes.js:145 |
 | `GET /api/v1/partner/webhooks` | partner/webhookRoutes.js:36 |
@@ -736,7 +736,7 @@ Mounted at /api/work-centers, /api/v1/work-centers. Tables: WorkCenter, Location
 | `PATCH /api/v1/work-centers/:id` | yes | 1 |  |  |  |  |
 | `GET /api/v1/work-centers/:id/schedule` | yes |  |  | yes |  |  |
 
-### jobs.js (52 routes, 1483 lines)
+### jobs.js (52 routes, 1492 lines)
 
 Mounted at /api/jobs, /api/v1/jobs. Tables: Job, JobBoardPosition, WorkCenter, DispatchOperation, OrderLine, Order, WorkOrder, DispatchJob, WorkCenterType, DispatchTimeLog, AuditLog, Location, User.
 
@@ -1517,7 +1517,7 @@ Mounted at /api/specs. Tables: OrderLine, Job, CustomerPreference.
 | `GET /api/specs/resolve/job/:id` |  |  |  |  |  |  |
 | `GET /api/specs/customer/:customerId` | yes |  |  |  |  |  |
 
-### opsCockpit.js (5 routes, 825 lines)
+### opsCockpit.js (5 routes, 844 lines)
 
 Mounted at /api/ops-cockpit. Tables: Job, WorkCenter, Order, Coil, Shipment, DispatchOperation, QCHold, MaterialMovement, Grade, AuditLog.
 

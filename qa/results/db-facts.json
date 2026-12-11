@@ -1,8 +1,8 @@
 {
- "at": "2026-12-10T20:04:03.991Z",
+ "at": "2026-12-11T09:15:24.360Z",
  "database": "postgresql://localhost:5432/steelwise_qa",
  "tables": 200,
- "totalRows": 79691,
+ "totalRows": 79750,
  "emptyTables": [
   "ApprovalDecision",
   "ApprovalRequest",
@@ -113,7 +113,7 @@
   },
   {
    "table": "AppSetting",
-   "rows": 34
+   "rows": 36
   },
   {
    "table": "ApprovalDecision",
@@ -137,7 +137,7 @@
   },
   {
    "table": "AuditLog",
-   "rows": 19692
+   "rows": 19750
   },
   {
    "table": "BomOperation",
@@ -157,7 +157,7 @@
   },
   {
    "table": "Coil",
-   "rows": 2039
+   "rows": 2042
   },
   {
    "table": "CommodityPrice",
@@ -313,7 +313,7 @@
   },
   {
    "table": "Inventory",
-   "rows": 2039
+   "rows": 2042
   },
   {
    "table": "InventoryAdjustment",
@@ -357,11 +357,11 @@
   },
   {
    "table": "JournalEntry",
-   "rows": 5893
+   "rows": 5895
   },
   {
    "table": "JournalLine",
-   "rows": 12184
+   "rows": 12188
   },
   {
    "table": "LabelTemplate",
@@ -373,7 +373,7 @@
   },
   {
    "table": "LedgerEvent",
-   "rows": 3609
+   "rows": 3611
   },
   {
    "table": "LedgerExportBatch",
@@ -429,7 +429,7 @@
   },
   {
    "table": "MaterialMovement",
-   "rows": 3754
+   "rows": 3757
   },
   {
    "table": "MeterReading",
@@ -453,7 +453,7 @@
   },
   {
    "table": "Order",
-   "rows": 2909
+   "rows": 2911
   },
   {
    "table": "OrderIntake",
@@ -461,7 +461,7 @@
   },
   {
    "table": "OrderLine",
-   "rows": 2938
+   "rows": 2940
   },
   {
    "table": "OrderLineAllocation",
@@ -505,7 +505,7 @@
   },
   {
    "table": "Payment",
-   "rows": 1240
+   "rows": 1238
   },
   {
    "table": "PosSession",
@@ -577,7 +577,7 @@
   },
   {
    "table": "RateWindow",
-   "rows": 1142
+   "rows": 1123
   },
   {
    "table": "RecipeRoutingTemplate",
@@ -589,7 +589,7 @@
   },
   {
    "table": "RequestKey",
-   "rows": 120
+   "rows": 119
   },
   {
    "table": "RfidScanEvent",
@@ -901,11 +901,11 @@
   },
   {
    "table": "WorkOrderOutput",
-   "rows": 177
+   "rows": 176
   },
   {
    "table": "_prisma_migrations",
-   "rows": 74
+   "rows": 75
   }
  ],
  "indexes": 756,
@@ -1711,7 +1711,7 @@
   "invoice paid amount differs from its payments": 1,
   "orders with no lines (not draft or cancelled), outside seed and fixture orders": 4,
   "jobs with no order and no order line": 199,
-  "stock items (coils) with no heat": 16,
+  "stock items (coils) with no heat": 11,
   "stock items with no location": 0,
   "shipments delivered with no proof of delivery name": 52,
   "users with no home branch": 20,

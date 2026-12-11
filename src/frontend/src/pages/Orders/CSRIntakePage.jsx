@@ -533,6 +533,8 @@ export default function CSRIntakePage() {
                       qty={line.qty || 1}
                       uom={line.uom}
                       form={line.form}
+                      lengthIn={line.lengthIn}
+                      widthIn={line.widthIn}
                       compact={false}
                       showBreakdown
                       showRisk

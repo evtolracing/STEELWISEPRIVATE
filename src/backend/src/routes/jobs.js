@@ -672,7 +672,7 @@ router.get('/:id/plan/defaults', async (req, res) => {
 // minutes when typed. The same arithmetic the master schedule plans with (lib/stepEstimate.js).
 router.post('/:id/plan/estimate', async (req, res) => {
   try {
-    const { operations, grade, thickness, division } = req.body || {};
+    const { operations, grade, thickness, division, widthIn, lengthIn } = req.body || {};
     if (!Array.isArray(operations) || operations.length > 50) return res.status(400).json({ error: 'Send the plan\'s steps, at most 50' });
     const job = await prisma.job.findUnique({ where: { id: req.params.id }, select: { id: true, orderLineId: true, thicknessIn: true, widthIn: true, lengthIn: true, gradeOverride: true, instructions: true } });
     if (!job) return res.status(404).json({ error: 'Job not found' });
@@ -684,7 +684,12 @@ router.post('/:id/plan/estimate', async (req, res) => {
     }
     const { line, item } = await materialOnFile(prisma, job);
     const onFile = planDefaults({ job, line, item });
-    const material = { grade: grade || onFile.grade || null, thickness: Number(thickness) > 0 ? Number(thickness) : Number(onFile.thicknessIn) || 0, division: division || 'METALS' };
+    // The size typed in the box, else the job's own: a step with no length or width of its own is timed on it.
+    const size = (typed, known) => (Number(typed) > 0 ? Number(typed) : Number(known) > 0 ? Number(known) : null);
+    const material = {
+      grade: grade || onFile.grade || null, thickness: Number(thickness) > 0 ? Number(thickness) : Number(onFile.thicknessIn) || 0, division: division || 'METALS',
+      lengthIn: size(lengthIn, onFile.lengthIn), widthIn: size(widthIn, onFile.widthIn),
+    };
     const timed = estimatePlan(operations.map((op, i) => ({ workCenterType: op?.workCenterType, details: details[i], estimatedMinutes: op?.estimatedMinutes })), material, await loadEstimateInputs(prisma));
     if (timed.error) return res.status(400).json({ error: timed.error });
     res.json({ data: { ...timed, material } });
@@ -1013,7 +1018,11 @@ router.post('/:id/plan', async (req, res) => {
     // Each step is saved with its time estimate: the planner's own minutes when typed (kept as they are), else the
     // standard from its recipe or the shop's typical minutes, the same figures the Plan Job box showed.
     const timed = estimatePlan(operations.map((op, i) => ({ workCenterType: op.workCenterType, details: stepDetails[i] || {}, estimatedMinutes: op.estimatedMinutes })),
-      { grade: known.grade, thickness: known.thickness, division: division || 'METALS' }, await loadEstimateInputs(prisma));
+      {
+        grade: known.grade, thickness: known.thickness, division: division || 'METALS',
+        lengthIn: Number(lengthIn) > 0 ? Number(lengthIn) : Number(onFile.lengthIn) > 0 ? Number(onFile.lengthIn) : null,
+        widthIn: Number(widthIn) > 0 ? Number(widthIn) : Number(onFile.widthIn) > 0 ? Number(onFile.widthIn) : null,
+      }, await loadEstimateInputs(prisma));
     if (timed.error) return res.status(400).json({ error: timed.error });
     const homeId = locationId || planned?.workCenter?.locationId || planned?.order?.locationId || req.user?.homeLocationId;
     if (!homeId) return res.status(400).json({ error: 'Choose the location this job will be worked at' });

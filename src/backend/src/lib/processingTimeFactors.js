@@ -40,7 +40,20 @@ export const TIME_FACTOR_DEFAULTS = {
   tolerance: { STANDARD: 1.0, CLOSE: 1.1, TIGHT: 1.25 },
   maxCombinedFactor: 2.0,
   noRecipeMinutesPerUnit: 2,
-  defaultCutFeetPerPiece: 4,
+  // A plasma or laser step with no size stated: inches of cut a piece.
+  defaultCutInchesPerPiece: 48,
+  // Piece size bands by the piece's area in square inches (length x width), for work timed per piece, cut, bend or
+  // hole: a bigger piece takes longer to load, square, cut and unload. Not part of the cap above. Work timed per foot
+  // of cut, square foot or square inch counts its size in its units instead. A piece with no length and width stated
+  // is 1.0. Owner, 2026-12-11: "I increase size of the pieces the run time doesn't change"; "it should be square
+  // inches on smaller pieces".
+  sizeBands: [
+    { min: 0, max: 144, label: 'Small (under 144 sq in)', factor: 0.9 },
+    { min: 144, max: 1152, label: 'Medium (144 to 1,152 sq in)', factor: 1.0 },
+    { min: 1152, max: 4608, label: 'Large (1,152 to 4,608 sq in)', factor: 1.15 },
+    { min: 4608, max: 18432, label: 'Very large (4,608 to 18,432 sq in; a 4 x 8 sheet is 4,608)', factor: 1.3 },
+    { min: 18432, max: 10000000, label: 'Oversize (18,432 sq in and over)', factor: 1.5 },
+  ],
 };
 
 const FACTOR_MIN = 0.1;
@@ -81,24 +94,9 @@ export function readTimeFactors(body = {}) {
   if (material.DEFAULT == null) material.DEFAULT = 1.0;
   out.material = material;
 
-  const bands = body.thicknessBands ?? d.thicknessBands;
-  if (!Array.isArray(bands) || bands.length === 0 || bands.length > 20) return { error: 'thicknessBands must list 1 to 20 bands' };
-  const checked = [];
-  for (const [i, b] of bands.entries()) {
-    const lo = minutes(b?.min, `Band ${i + 1} from`, 99);
-    if (lo.error) return lo;
-    const hi = minutes(b?.max, `Band ${i + 1} to`, 999);
-    if (hi.error) return hi;
-    if (hi.value <= lo.value) return { error: `Band ${i + 1} must end above where it starts` };
-    const f = factor(b?.factor, `The factor for band ${i + 1}`);
-    if (f.error) return f;
-    checked.push({ min: lo.value, max: hi.value, label: String(b?.label || '').slice(0, 60), factor: f.value });
-  }
-  checked.sort((a, b) => a.min - b.min);
-  for (let i = 1; i < checked.length; i += 1) {
-    if (checked[i].min < checked[i - 1].max) return { error: 'Thickness bands must not overlap' };
-  }
-  out.thicknessBands = checked;
+  const thick = readBands(body.thicknessBands ?? d.thicknessBands, 'thicknessBands', 'Thickness', 99, 999);
+  if (thick.error) return thick;
+  out.thicknessBands = thick.bands;
 
   const tol = body.tolerance ?? d.tolerance;
   out.tolerance = {};
@@ -117,9 +115,36 @@ export function readTimeFactors(body = {}) {
   if (per.error) return per;
   out.noRecipeMinutesPerUnit = per.value;
 
-  const feet = minutes(body.defaultCutFeetPerPiece ?? d.defaultCutFeetPerPiece, 'Feet of cut per piece', 1000);
-  if (feet.error) return feet;
-  out.defaultCutFeetPerPiece = feet.value;
+  // Inches, like every size. A document from before 2026-12-11 sent feet of cut; it is read as inches.
+  const savedInches = body.defaultCutInchesPerPiece ?? (body.defaultCutFeetPerPiece != null && body.defaultCutFeetPerPiece !== '' ? Number(body.defaultCutFeetPerPiece) * 12 : undefined);
+  const inches = minutes(savedInches ?? d.defaultCutInchesPerPiece, 'Inches of cut per piece', 12000);
+  if (inches.error) return inches;
+  out.defaultCutInchesPerPiece = inches.value;
+
+  const size = readBands(body.sizeBands ?? d.sizeBands, 'sizeBands', 'Size', 10000000, 10000000);
+  if (size.error) return size;
+  out.sizeBands = size.bands;
 
   return { data: out };
+}
+
+/** One list of bands ({ min, max, label, factor }, inches): { bands } sorted, or { error }. */
+function readBands(bands, field, what, maxFrom, maxTo) {
+  if (!Array.isArray(bands) || bands.length === 0 || bands.length > 20) return { error: `${field} must list 1 to 20 bands` };
+  const checked = [];
+  for (const [i, b] of bands.entries()) {
+    const lo = minutes(b?.min, `${what} band ${i + 1} from`, maxFrom);
+    if (lo.error) return lo;
+    const hi = minutes(b?.max, `${what} band ${i + 1} to`, maxTo);
+    if (hi.error) return hi;
+    if (hi.value <= lo.value) return { error: `${what} band ${i + 1} must end above where it starts` };
+    const f = factor(b?.factor, `The factor for ${what.toLowerCase()} band ${i + 1}`);
+    if (f.error) return f;
+    checked.push({ min: lo.value, max: hi.value, label: String(b?.label || '').slice(0, 60), factor: f.value });
+  }
+  checked.sort((a, b) => a.min - b.min);
+  for (let i = 1; i < checked.length; i += 1) {
+    if (checked[i].min < checked[i - 1].max) return { error: `${what} bands must not overlap` };
+  }
+  return { bands: checked };
 }

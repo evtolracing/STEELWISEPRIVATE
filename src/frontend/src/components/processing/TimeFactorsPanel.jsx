@@ -6,7 +6,8 @@
  *   - thickness band factors
  *   - tolerance factors (standard, close, tight)
  *   - the most the three may add up to together
- *   - minutes per unit when a process has no recipe, and feet of cut per piece for plasma
+ *   - size factors by a piece's area in square inches (every size is in inches)
+ *   - minutes per unit when a process has no recipe, and inches of cut per piece for plasma
  *   - each order-entry process's own minutes each (used when no recipe fits it)
  * Saved to the server (PUT /api/processing-recipes/time-factors and /operations/:id).
  */
@@ -57,6 +58,7 @@ export default function TimeFactorsPanel({ onSaved }) {
     return { ...f, material }
   })
   const setBand = (i, value) => setForm(f => ({ ...f, thicknessBands: f.thicknessBands.map((b, j) => (j === i ? { ...b, factor: value } : b)) }))
+  const setSizeBand = (i, value) => setForm(f => ({ ...f, sizeBands: (f.sizeBands || defaults?.sizeBands || []).map((b, j) => (j === i ? { ...b, factor: value } : b)) }))
   const setTolerance = (k, value) => setForm(f => ({ ...f, tolerance: { ...f.tolerance, [k]: value } }))
 
   const addGrade = () => {
@@ -97,8 +99,10 @@ export default function TimeFactorsPanel({ onSaved }) {
   return (
     <Stack spacing={2}>
       <Alert severity="info">
-        Each run time is minutes per unit (cut, bend, hole, foot of cut, square foot or piece) times the units,
-        times the material, thickness and tolerance factors below. Set-up time is not multiplied.
+        Each run time is minutes per unit (cut, bend, hole, inch of cut, square inch or piece) times the units,
+        times the material, thickness and tolerance factors below. Every size is in inches: plasma and laser are
+        timed on the inches of cut around the piece, grinding on its square inches, and other work by the size factor
+        of its square inches. Set-up time is not multiplied.
         The three factors together never go above the cap, so a thick, tight, stainless job is at most
         ×{form.maxCombinedFactor} the mild steel time. The shipped figures are typical service center values, not your own time studies.
       </Alert>
@@ -170,6 +174,28 @@ export default function TimeFactorsPanel({ onSaved }) {
               </Table>
             </Paper>
 
+            <Paper sx={{ p: 2, borderRadius: 2 }} data-testid="size-factors">
+              <Typography variant="subtitle1" fontWeight={700} gutterBottom>Size factors</Typography>
+              <Typography variant="body2" color="text.secondary" gutterBottom>
+                For work timed per piece, cut, bend or hole: the piece's length x width in square inches. A piece with no size stated is x1.
+              </Typography>
+              <Table size="small">
+                <TableHead><TableRow><TableCell>Band</TableCell><TableCell>Square inches</TableCell><TableCell align="right">Factor</TableCell></TableRow></TableHead>
+                <TableBody>
+                  {(form.sizeBands || defaults?.sizeBands || []).map((b, i, all) => (
+                    <TableRow key={`${b.min}-${b.max}`}>
+                      <TableCell>{b.label}</TableCell>
+                      <TableCell>{Number(b.min).toLocaleString('en-US')} {i === all.length - 1 ? 'and over' : `to under ${Number(b.max).toLocaleString('en-US')}`}</TableCell>
+                      <TableCell align="right">
+                        <TextField size="small" type="number" sx={{ width: 90 }} value={b.factor}
+                          inputProps={{ 'aria-label': `Size factor for ${b.label}`, min: 0, step: 0.05 }} onChange={e => setSizeBand(i, e.target.value)} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Paper>
+
             <Paper sx={{ p: 2, borderRadius: 2 }}>
               <Typography variant="subtitle1" fontWeight={700} gutterBottom>Tolerance and limits</Typography>
               <Grid container spacing={2}>
@@ -188,8 +214,8 @@ export default function TimeFactorsPanel({ onSaved }) {
                     inputProps={{ min: 0, step: 0.5 }} onChange={e => setForm(f => ({ ...f, noRecipeMinutesPerUnit: e.target.value }))} />
                 </Grid>
                 <Grid item xs={4}>
-                  <TextField fullWidth size="small" type="number" label="Plasma feet of cut a piece" value={form.defaultCutFeetPerPiece}
-                    inputProps={{ min: 0, step: 0.5 }} onChange={e => setForm(f => ({ ...f, defaultCutFeetPerPiece: e.target.value }))} />
+                  <TextField fullWidth size="small" type="number" label="Inches of cut a piece, no size" value={form.defaultCutInchesPerPiece ?? ''}
+                    inputProps={{ min: 0, step: 1 }} onChange={e => setForm(f => ({ ...f, defaultCutInchesPerPiece: e.target.value }))} />
                 </Grid>
               </Grid>
             </Paper>

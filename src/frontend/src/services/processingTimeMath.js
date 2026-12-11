@@ -61,8 +61,17 @@ export const DEFAULT_TIME_FACTORS = {
   maxCombinedFactor: 2.0,
   // Minutes per unit for a process with no recipe and no minutes of its own on file.
   noRecipeMinutesPerUnit: 2,
-  // A plasma or laser step timed per foot of cut, when no cut length was entered: feet of cut per piece.
-  defaultCutFeetPerPiece: 4,
+  // A plasma or laser step with no size stated: inches of cut a piece.
+  defaultCutInchesPerPiece: 48,
+  // Piece size bands by the piece's area in square inches (length x width), for work timed per piece, cut, bend or
+  // hole. Not part of the cap. Work timed per inch of cut or per square inch counts its size in its units instead.
+  sizeBands: [
+    { min: 0, max: 144, label: 'Small (under 144 sq in)', factor: 0.9 },
+    { min: 144, max: 1152, label: 'Medium (144 to 1,152 sq in)', factor: 1.0 },
+    { min: 1152, max: 4608, label: 'Large (1,152 to 4,608 sq in)', factor: 1.15 },
+    { min: 4608, max: 18432, label: 'Very large (4,608 to 18,432 sq in; a 4 x 8 sheet is 4,608)', factor: 1.3 },
+    { min: 18432, max: 10000000, label: 'Oversize (18,432 sq in and over)', factor: 1.5 },
+  ],
 }
 
 const num = (v, fallback) => {
@@ -94,13 +103,22 @@ export function normalizeFactors(saved) {
       if (n != null && n > 0) tolerance[k] = n
     }
   }
+  const sizes = Array.isArray(s.sizeBands) && s.sizeBands.length
+    ? s.sizeBands
+      .map((b) => ({ min: num(b.min, 0), max: num(b.max, 10000000), label: String(b.label || ''), factor: num(b.factor, 1) || 1 }))
+      .filter((b) => b.max > b.min)
+      .sort((a, b) => a.min - b.min)
+    : d.sizeBands
+  // Inches, like every size; a document saved before 2026-12-11 held feet of cut.
+  const savedInches = num(s.defaultCutInchesPerPiece, null) ?? (num(s.defaultCutFeetPerPiece, null) != null ? num(s.defaultCutFeetPerPiece, 0) * 12 : null)
   return {
     material,
     thicknessBands: bands.length ? bands : d.thicknessBands,
+    sizeBands: sizes.length ? sizes : d.sizeBands,
     tolerance,
     maxCombinedFactor: num(s.maxCombinedFactor, d.maxCombinedFactor) || d.maxCombinedFactor,
     noRecipeMinutesPerUnit: num(s.noRecipeMinutesPerUnit, d.noRecipeMinutesPerUnit),
-    defaultCutFeetPerPiece: num(s.defaultCutFeetPerPiece, d.defaultCutFeetPerPiece),
+    defaultCutInchesPerPiece: savedInches ?? d.defaultCutInchesPerPiece,
   }
 }
 
@@ -152,24 +170,98 @@ const posNum = (v) => {
 }
 
 /**
- * Units a step is timed per, from what was entered on the step.
- * Bends, holes, pierces, cut length and area are per piece; "number of cuts" is the total.
- * Returns { units, countKnown, machineMinutes } where machineMinutes is set when the person
+ * How a recipe counts its units, from its unit. Every size is in inches (owner, 2026-12-11: "shouldn't we make it all
+ * the same unit of measurement such as sq inches"): CUT_IN = inches of cut (IN), AREA_SQIN = square inches (SQIN),
+ * PIECE = each, cut, bend or hole. FT and SQFT (recipes saved before the change) are read as inches / 12 and
+ * square inches / 144. The same rule as the server's lib/stepEstimate.js (a test checks they agree).
+ */
+export function recipeMeasure(recipe) {
+  const unit = String(recipe?.priceUnit || '').toUpperCase()
+  if (unit === 'IN' || unit === 'FT') return 'CUT_IN'
+  if (unit === 'SQIN' || unit === 'SQFT') return 'AREA_SQIN'
+  return 'PIECE'
+}
+
+/** Inches (or square inches) to the recipe's own unit: 1 for IN and SQIN, 1/12 for FT, 1/144 for SQFT. */
+export function perRecipeUnit(recipe) {
+  const unit = String(recipe?.priceUnit || '').toUpperCase()
+  if (unit === 'FT') return 1 / 12
+  if (unit === 'SQFT') return 1 / 144
+  return 1
+}
+
+/** A length as typed (in, ft or mm) in inches, the one unit every estimate uses; null when not a positive number. */
+export function toInches(value, unit = 'in') {
+  const n = posNum(value)
+  if (n == null) return null
+  const u = String(unit || 'in').toLowerCase()
+  if (u === 'ft') return n * 12
+  if (u === 'mm') return n / 25.4
+  return n
+}
+
+/** A piece's size: { lengthIn, widthIn, areaSqIn }, each null when not stated (the area needs both sides). */
+export function pieceSize(...sources) {
+  const pick = (field) => sources.map((x) => posNum(x?.[field])).find((v) => v != null) ?? null
+  const lengthIn = pick('lengthIn')
+  const widthIn = pick('widthIn')
+  return { lengthIn, widthIn, areaSqIn: lengthIn != null && widthIn != null ? lengthIn * widthIn : null }
+}
+
+/** The size factor of a piece's area in square inches; 1 when the size is not stated. */
+export function sizeFactor(areaSqIn, factors = DEFAULT_TIME_FACTORS) {
+  const t = posNum(areaSqIn)
+  if (t == null) return 1
+  const bands = Array.isArray(factors?.sizeBands) && factors.sizeBands.length ? factors.sizeBands : DEFAULT_TIME_FACTORS.sizeBands
+  const band = bands.find((b) => t >= b.min && t < b.max) || (t >= bands[bands.length - 1].max ? bands[bands.length - 1] : null)
+  return band ? Number(band.factor) || 1 : 1
+}
+
+/**
+ * What one piece is timed in, in inches: CUT_IN = the outline 2 x (length + width), else the shop's inches of cut a
+ * piece; AREA_SQIN = length x width, else 144; PIECE = 1 times the size factor. { perPiece, sizeUsed, sizeFactor }.
+ */
+export function unitsPerPiece(measure, size, factors = DEFAULT_TIME_FACTORS) {
+  const { lengthIn, widthIn, areaSqIn } = size || {}
+  if (measure === 'CUT_IN') {
+    if (lengthIn && widthIn) return { perPiece: 2 * (lengthIn + widthIn), sizeUsed: true, sizeFactor: 1 }
+    return { perPiece: posNum(factors?.defaultCutInchesPerPiece) ?? DEFAULT_TIME_FACTORS.defaultCutInchesPerPiece, sizeUsed: false, sizeFactor: 1 }
+  }
+  if (measure === 'AREA_SQIN') {
+    if (areaSqIn) return { perPiece: areaSqIn, sizeUsed: true, sizeFactor: 1 }
+    return { perPiece: 144, sizeUsed: false, sizeFactor: 1 }
+  }
+  const sf = sizeFactor(areaSqIn, factors)
+  return { perPiece: sf, sizeUsed: areaSqIn != null, sizeFactor: sf }
+}
+
+/**
+ * Units a step is timed per, from what was entered on the step and the piece's size (inches).
+ * Bends, holes, inches of cut and area entered on the step are per piece; "number of cuts" is the total.
+ * size: { lengthIn, widthIn, areaSqIn } from pieceSize(). A step with no count of its own is timed by the recipe's
+ * measure: inches of cut on the outline, square inches, or pieces times the size factor.
+ * Returns { units, countKnown, machineMinutes, sizeUsed, sizeFactor } where machineMinutes is set when the person
  * entered the machine minutes themselves (that is the run time, used as is).
  */
-export function unitsFor(step = {}, pieces, { recipe = null, factors = DEFAULT_TIME_FACTORS } = {}) {
+export function unitsFor(step = {}, pieces, { recipe = null, factors = DEFAULT_TIME_FACTORS, size = null } = {}) {
   const p = step.params || {}
   const known = pieces != null
   const each = known ? pieces : 1
-  if (posNum(p.minutes)) return { units: posNum(p.minutes), countKnown: true, machineMinutes: posNum(p.minutes) }
-  if (posNum(p.qty)) return { units: posNum(p.qty), countKnown: true }
-  if (posNum(p.holeQty)) return { units: posNum(p.holeQty) * each, countKnown: known }
-  if (posNum(p.bends)) return { units: posNum(p.bends) * each, countKnown: known }
-  if (posNum(p.cutInches)) return { units: (posNum(p.cutInches) / 12) * each, countKnown: known }
-  if (posNum(p.sqft)) return { units: posNum(p.sqft) * each, countKnown: known }
-  const unit = String(recipe?.priceUnit || '').toUpperCase()
-  if (unit === 'IN' || unit === 'FT') return { units: factors.defaultCutFeetPerPiece * each, countKnown: false }
-  return { units: each, countKnown: known }
+  const plain = { sizeUsed: false, sizeFactor: 1 }
+  const toUnit = perRecipeUnit(recipe)
+  // With no recipe, a process's own "minutes each" stays per foot of cut or per square foot, as it always was.
+  const cutTo = recipe ? toUnit : 1 / 12
+  const areaTo = recipe ? toUnit : 1 / 144
+  if (posNum(p.minutes)) return { units: posNum(p.minutes), countKnown: true, machineMinutes: posNum(p.minutes), ...plain }
+  if (posNum(p.qty)) return { units: posNum(p.qty), countKnown: true, ...plain }
+  if (posNum(p.holeQty)) return { units: posNum(p.holeQty) * each, countKnown: known, ...plain }
+  if (posNum(p.bends)) return { units: posNum(p.bends) * each, countKnown: known, ...plain }
+  if (posNum(p.cutInches)) return { units: posNum(p.cutInches) * cutTo * each, countKnown: known, ...plain }
+  if (posNum(p.sqin)) return { units: posNum(p.sqin) * areaTo * each, countKnown: known, ...plain }
+  if (posNum(p.sqft)) return { units: posNum(p.sqft) * 144 * areaTo * each, countKnown: known, ...plain }
+  const measure = recipe ? recipeMeasure(recipe) : 'PIECE'
+  const per = unitsPerPiece(measure, size, factors)
+  return { units: per.perPiece * toUnit * each, countKnown: known && (measure === 'PIECE' || per.sizeUsed), sizeUsed: per.sizeUsed, sizeFactor: per.sizeFactor }
 }
 
 /** Run minutes, set-up minutes and the factors used, for one recipe and a number of units. */
@@ -243,24 +335,26 @@ export function riskOf(totalHours) {
 
 /**
  * Estimate every processing step on one order line.
- * context: { materialGrade, thickness, toleranceClass, division, qty, uom, form }
+ * context: { materialGrade, thickness, toleranceClass, division, qty, uom, form, lengthIn, widthIn } (sizes in inches)
  */
 export function estimateLine(steps = [], context = {}, { recipes = [], factors = DEFAULT_TIME_FACTORS } = {}) {
   const { materialGrade = null, thickness = null, toleranceClass = 'STANDARD', division = 'METALS', qty = 1, uom = null, form = null } = context
   const pieces = piecesOf(qty, uom)
+  const size = pieceSize(context)
   const stepEstimates = steps.map((step, i) => {
     const opType = INTAKE_TYPES.includes(step.type) ? step.type : 'CUT'
     const recipe = findMatchingRecipe(recipes, { operationType: opType, division, materialGrade, form, thickness, process: step })
-    const { units, countKnown, machineMinutes } = unitsFor(step, pieces, { recipe, factors })
+    const { units, countKnown, machineMinutes, sizeUsed, sizeFactor: sf } = unitsFor(step, pieces, { recipe, factors, size })
+    const sizeInfo = { sizeUsed, sizeFactor: sf }
     if (recipe) {
       const est = estimateRecipeTime({ recipe, unitCount: units, materialGrade, thickness, toleranceClass, machineMinutes, factors })
-      return { seq: i + 1, code: step.code, name: step.name || recipe.name, recipeName: recipe.name, recipeCode: recipe.code, usingRecipe: true, units: +units.toFixed(2), countKnown, ...est }
+      return { seq: i + 1, code: step.code, name: step.name || recipe.name, recipeName: recipe.name, recipeCode: recipe.code, usingRecipe: true, units: +units.toFixed(2), countKnown, ...sizeInfo, ...est }
     }
     const perUnit = posNum(step.estimatedMinutes) ?? factors.noRecipeMinutesPerUnit
     const runMinutes = Math.round(machineMinutes != null ? machineMinutes : perUnit * units)
     return {
       seq: i + 1, code: step.code, name: step.name || step.code, recipeName: null, recipeCode: null, usingRecipe: false,
-      units: +units.toFixed(2), countKnown, setupMinutes: 0, runMinutes, totalMinutes: runMinutes,
+      units: +units.toFixed(2), countKnown, ...sizeInfo, setupMinutes: 0, runMinutes, totalMinutes: runMinutes,
       factors: { material: 1, thickness: 1, tolerance: 1, combined: 1 },
     }
   })
@@ -274,5 +368,6 @@ export function estimateLine(steps = [], context = {}, { recipes = [], factors =
     usingRecipeStandards: stepEstimates.some((s) => s.usingRecipe),
     pieceCountKnown: pieces != null,
     pieces,
+    size,
   }
 }

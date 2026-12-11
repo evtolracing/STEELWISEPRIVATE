@@ -34,7 +34,7 @@ test('a recipe reaches the shop\'s own kind of machine: by its id, else by its w
 
 test('a step\'s estimate says its set-up, its run and the recipe it came from', () => {
   const e = estimateStep({ requiredWorkCenterType: 'SAW', requiredDivision: 'METALS', details: { qty: 12 } }, { grade: 'A36', thickness: 0.75 }, inputs);
-  assert.deepEqual(e, { minutes: 35, source: 'RECIPE', piecesKnown: true, pieces: 12, setupMinutes: 5, runMinutes: 30, factor: 1, recipe: { id: 'r-saw', code: 'SAW-STD', name: 'Standard Saw Cut' } });
+  assert.deepEqual(e, { minutes: 35, source: 'RECIPE', piecesKnown: true, pieces: 12, setupMinutes: 5, runMinutes: 30, factor: 1, measure: 'PIECE', units: 12, sizeKnown: false, sizeFactor: 1, lengthIn: null, widthIn: null, areaSqIn: null, recipe: { id: 'r-saw', code: 'SAW-STD', name: 'Standard Saw Cut' } });
   const none = estimateStep({ requiredWorkCenterType: 'SHEAR', details: { qty: 4 } }, { grade: 'A36' }, inputs);
   assert.deepEqual({ minutes: none.minutes, source: none.source, recipe: none.recipe, setupMinutes: none.setupMinutes }, { minutes: 8, source: 'TYPICAL', recipe: null, setupMinutes: 0 });
 });

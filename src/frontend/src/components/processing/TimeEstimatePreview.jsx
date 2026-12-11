@@ -64,6 +64,8 @@ export default function TimeEstimatePreview({
   qty = 1,
   uom,
   form,
+  lengthIn,
+  widthIn,
   compact = true,
   showBreakdown = false,
   showRisk = true,
@@ -80,12 +82,14 @@ export default function TimeEstimatePreview({
       qty,
       uom,
       form,
+      lengthIn,
+      widthIn,
     })
-  }, [steps, materialGrade, thickness, toleranceClass, division, qty, uom, form])
+  }, [steps, materialGrade, thickness, toleranceClass, division, qty, uom, form, lengthIn, widthIn])
 
   const countNote = estimate && estimate.steps.some(s => !s.countKnown)
     ? (estimate.pieceCountKnown
-      ? 'No cut length was entered, so a typical length per piece is used.'
+      ? 'No length and width were entered, so a typical inches of cut or square inches per piece is used.'
       : `This line is in ${uom || 'a unit that is not pieces'}, so the piece count is not known: times are for one piece. Enter cuts, bends or holes on the step for a full estimate.`)
     : null
 

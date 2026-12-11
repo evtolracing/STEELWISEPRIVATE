@@ -85,7 +85,10 @@ const STATUS_CONFIG = {
 }
 
 const DIVISIONS = ['METALS', 'PLASTICS']
-const PRICE_UNITS = ['CUT', 'BEND', 'HOLE', 'EA', 'SQFT', 'IN', 'MIN', 'LB']
+// The unit a recipe is timed and priced per. Every size is in inches (owner, 2026-12-11): IN = an inch of cut (plasma,
+// laser), SQIN = a square inch (grinding). FT and SQFT are only listed for a recipe still saved in them.
+const PRICE_UNITS = ['CUT', 'BEND', 'HOLE', 'EA', 'SQIN', 'IN', 'MIN', 'LB']
+const UNIT_WORDS = { CUT: 'a cut', BEND: 'a bend', HOLE: 'a hole', EA: 'a piece', SQIN: 'a square inch', IN: 'an inch of cut', MIN: 'a machine minute', LB: 'a pound', SQFT: 'a square foot (old unit)', FT: 'a foot of cut (old unit)' }
 const FORMS = ['PLATE', 'SHEET', 'BAR', 'BEAM', 'TUBE', 'ANGLE', 'ROD', 'FABRICATION']
 const WORK_CENTERS = ['SAW', 'SHEAR', 'PLASMA', 'BRAKE', 'ROLL', 'DRILL', 'GRINDER', 'DEBURR', 'CNC-ROUTER', 'PLAS-SAW', 'FURNACE', 'QA-BENCH', 'MILL', 'LASER']
 
@@ -600,7 +603,8 @@ export default function RecipeEditorPage() {
                     <TextField fullWidth size="small" type="number" label="Setup (min)" value={formData.setupMinutes} onChange={e => updateField('setupMinutes', +e.target.value)} InputProps={{ inputProps: { min: 0 } }} />
                   </Grid>
                   <Grid item xs={4}>
-                    <TextField fullWidth size="small" type="number" label="Run/Unit (min)" value={formData.runMinutesPerUnit} onChange={e => updateField('runMinutesPerUnit', +e.target.value)} InputProps={{ inputProps: { min: 0, step: 0.05 } }} />
+                    <TextField fullWidth size="small" type="number" label="Run/Unit (min)" value={formData.runMinutesPerUnit} onChange={e => updateField('runMinutesPerUnit', +e.target.value)}
+                      helperText={`Minutes for ${UNIT_WORDS[formData.priceUnit] || 'a unit'}`} InputProps={{ inputProps: { min: 0, step: 0.0001 } }} />
                   </Grid>
                   <Grid item xs={4}>
                     <TextField fullWidth size="small" type="number" label="Min Run (min)" value={formData.minRunMinutes} onChange={e => updateField('minRunMinutes', +e.target.value)} InputProps={{ inputProps: { min: 0 } }} />
@@ -618,7 +622,7 @@ export default function RecipeEditorPage() {
                     <FormControl fullWidth size="small">
                       <InputLabel>Price Unit</InputLabel>
                       <Select value={formData.priceUnit} label="Price Unit" onChange={e => updateField('priceUnit', e.target.value)}>
-                        {PRICE_UNITS.map(u => <MenuItem key={u} value={u}>{u}</MenuItem>)}
+                        {[...PRICE_UNITS, ...(PRICE_UNITS.includes(formData.priceUnit) ? [] : [formData.priceUnit])].filter(Boolean).map(u => <MenuItem key={u} value={u}>{u}{UNIT_WORDS[u] ? ` (${UNIT_WORDS[u]})` : ''}</MenuItem>)}
                       </Select>
                     </FormControl>
                   </Grid>

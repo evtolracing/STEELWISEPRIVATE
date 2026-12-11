@@ -108,8 +108,10 @@ test('the shipped recipe times are within typical service center ranges', () => 
 
 test('the database update changes only rows still on the old demo figures, to the seeded figures', () => {
   const sql = readFileSync(new URL('../prisma/migrations/20261207160000_realistic_processing_times/migration.sql', import.meta.url), 'utf8');
+  // Recipes timed per inch or square inch were seeded per foot or square foot then (update 20261211090000 converted them).
+  const then = (r) => (r.priceUnit === 'SQIN' ? Math.round(r.runMinutesPerUnit * 144 * 100) / 100 : r.priceUnit === 'IN' ? Math.round(r.runMinutesPerUnit * 12 * 100) / 100 : r.runMinutesPerUnit);
   for (const r of recipes.filter((x) => x.code !== 'STRESS-REL')) {
-    const re = new RegExp(`SET "setupMinutes" = ${r.setupMinutes}, "runMinutesPerUnit" = ${r.runMinutesPerUnit}, "minRunMinutes" = ${r.minRunMinutes},[\\s\\S]*?WHERE "code" = '${r.code}' AND "setupMinutes" = `);
+    const re = new RegExp(`SET "setupMinutes" = ${r.setupMinutes}, "runMinutesPerUnit" = ${then(r)}, "minRunMinutes" = ${r.minRunMinutes},[\\s\\S]*?WHERE "code" = '${r.code}' AND "setupMinutes" = `);
     assert.match(sql, re, r.code);
   }
   for (const o of demoProcesses) {

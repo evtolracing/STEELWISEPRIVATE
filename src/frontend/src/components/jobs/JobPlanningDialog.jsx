@@ -254,9 +254,10 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
     setOperations((prev) => prev.map((op) => (op.id === id ? { ...op, details: { ...(op.details || {}), [field]: value } } : op)))
   }
 
-  // The steps are timed again a moment after anything that changes a time: the kind of work, the pieces, the
-  // tolerance, the material or a planner's own minutes.
-  const timedKey = JSON.stringify([operations.map((op) => [op.workCenterType, op.details?.qty, op.details?.tolerance, op.ownMinutes]), grade, thickness, division])
+  // The steps are timed again a moment after anything that changes a time: the kind of work, the pieces, the size
+  // (the step's own length and width, and the job's), the tolerance, the material or a planner's own minutes.
+  // Until 2026-12-11 a size change did not re-time anything (owner: "I increase size of the pieces the run time doesn't change").
+  const timedKey = JSON.stringify([operations.map((op) => [op.workCenterType, op.details?.qty, op.details?.lengthIn, op.details?.widthIn, op.details?.tolerance, op.ownMinutes]), grade, thickness, widthIn, lengthIn, division])
   useEffect(() => {
     if (!open || !job?.id || operations.length === 0) { setEstimate(null); return undefined }
     const stop = new AbortController()
@@ -264,6 +265,7 @@ const JobPlanningDialog = ({ open, job, onClose, onSave, startAfter = false }) =
       estimateJobPlan(job.id, {
         operations: estimateRequest(operations, (op) => detailsToSend(op.details, labelsFor(op.workCenterType, op.name))),
         grade: grade || undefined, thickness: thickness ? parseFloat(thickness) : undefined, division,
+        widthIn: widthIn ? parseFloat(widthIn) : undefined, lengthIn: lengthIn ? parseFloat(lengthIn) : undefined,
       }, { signal: stop.signal })
         .then((d) => setEstimate({ ...d, key: timedKey }))
         .catch((err) => { if (err?.name !== 'AbortError') setEstimate(null) })

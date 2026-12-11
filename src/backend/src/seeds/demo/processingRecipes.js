@@ -73,7 +73,7 @@ export const demoRecipes = [
     "division": "METALS",
     "workCenter": "PLASMA",
     "setupMinutes": 10,
-    "runMinutesPerUnit": 0.25,
+    "runMinutesPerUnit": 0.0208,
     "minRunMinutes": 2,
     "applicableMaterials": [
       "A36",
@@ -94,7 +94,7 @@ export const demoRecipes = [
     "status": "ACTIVE",
     "version": 2,
     "createdBy": "admin",
-    "notes": "Per-inch pricing. Pierce count adds ~30s each."
+    "notes": "Per inch of cut (minutes and price). Pierce count adds ~30s each."
   },
   {
     "id": "recipe-004",
@@ -201,7 +201,7 @@ export const demoRecipes = [
     "division": "METALS",
     "workCenter": "GRINDER",
     "setupMinutes": 15,
-    "runMinutesPerUnit": 6,
+    "runMinutesPerUnit": 0.0417,
     "minRunMinutes": 10,
     "applicableMaterials": [
       "A36",
@@ -218,8 +218,8 @@ export const demoRecipes = [
     "thicknessMin": 0.25,
     "thicknessMax": 8,
     "toleranceClass": "CLOSE",
-    "pricePerUnit": 55,
-    "priceUnit": "SQFT",
+    "pricePerUnit": 0.38,
+    "priceUnit": "SQIN",
     "status": "ACTIVE",
     "version": 1,
     "createdBy": "admin",

@@ -68,7 +68,7 @@ export function measuredTimes(steps = [], { recipes = [], labels = {}, kinds = [
         // Set-up is taken as the recipe says, and the run part of each step is compared with the run part of its estimate.
         const setup = row.recipe.setupMinutes;
         const runScale = median(compared.filter((s) => Number(s.estimatedMinutes) > setup).map((s) => Math.max(0.1, s.workedMinutes - setup) / (Number(s.estimatedMinutes) - setup)));
-        row.suggestedRunMinutesPerUnit = round(Math.max(0.01, row.recipe.runMinutesPerUnit * (runScale ?? row.ratio)));
+        row.suggestedRunMinutesPerUnit = round(Math.max(0.0001, row.recipe.runMinutesPerUnit * (runScale ?? row.ratio)), 4);
       }
     }
     rows.push(row);

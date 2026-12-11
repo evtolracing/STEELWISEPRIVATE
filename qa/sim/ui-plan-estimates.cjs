@@ -67,11 +67,21 @@ const SHOT = arg('shot', 'qa/results/ui-plan-estimates.png');
     const total = dlg.getByTestId('plan-total-time');
     await page.waitForFunction((want) => document.querySelector('[data-testid="step-estimate"]')?.textContent.includes(want), `Standard ${words(ten.steps[0].minutes)}`, { timeout: 10000 }).catch(() => {});
     let text = await line.innerText();
-    check('a step shows its standard time, its set-up and run, and the recipe it comes from', ten.steps[0].source === 'RECIPE' && text.includes(`Standard ${words(ten.steps[0].minutes)}: ${ten.steps[0].standard.setupMinutes} set-up + ${ten.steps[0].standard.runMinutes} run for 10 pieces, recipe ${ten.steps[0].standard.recipe.code}.`), text);
+    check('a step shows its standard time, its set-up and run, and the recipe it comes from', ten.steps[0].source === 'RECIPE' && text.includes(`Standard ${words(ten.steps[0].minutes)}: ${ten.steps[0].standard.setupMinutes} set-up + ${ten.steps[0].standard.runMinutes} run for 10 pieces, `) && text.includes(`recipe ${ten.steps[0].standard.recipe.code}.`), text);
     check('the job\'s total is shown', (await total.innerText().catch(() => '')) === `About ${words(ten.totalMinutes)}`, await total.innerText().catch(() => 'no total'));
     await dlg.getByTestId('step-qty').first().fill('20');
     await page.waitForFunction((want) => document.querySelector('[data-testid="plan-total-time"]')?.textContent.includes(want), `About ${words(twenty.totalMinutes)}`, { timeout: 10000 }).catch(() => {});
     check('the time follows the pieces typed', twenty.totalMinutes > ten.totalMinutes && (await total.innerText()) === `About ${words(twenty.totalMinutes)}`, await total.innerText());
+
+    // ── 1b. The time follows the piece's size (owner, 2026-12-11: "I increase size of the pieces the run time doesn't change") ──
+    const sized = (await call('POST', `/api/jobs/${job.id}/plan/estimate`, { operations: [{ workCenterType: 'SAW', details: { qty: 20, lengthIn: 240 } }], grade: 'A36', thickness: 0.75, division: 'METALS', widthIn: 96 })).body?.data;
+    await dlg.getByTestId('plan-width').fill('96');
+    await dlg.getByTestId('step-lengthIn').first().fill('240');
+    await page.waitForFunction((want) => document.querySelector('[data-testid="plan-total-time"]')?.textContent.includes(want), `About ${words(sized.totalMinutes)}`, { timeout: 10000 }).catch(() => {});
+    check('the time follows the size typed, and says what the size did', sized.totalMinutes > twenty.totalMinutes && (await total.innerText()) === `About ${words(sized.totalMinutes)}` && (await line.innerText()).includes('240 x 96 in, 23,040 sq in a piece, size factor x1.5'), `${await total.innerText()} | ${await line.innerText()}`);
+    await dlg.getByTestId('step-lengthIn').first().fill('');
+    await dlg.getByTestId('plan-width').fill('');
+    await page.waitForFunction((want) => document.querySelector('[data-testid="plan-total-time"]')?.textContent.includes(want), `About ${words(twenty.totalMinutes)}`, { timeout: 10000 }).catch(() => {});
 
     // ── 2. The planner's own minutes ──
     await dlg.getByTestId('step-minutes').first().fill('0');

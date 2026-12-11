@@ -7,6 +7,11 @@
  *     such as SAW or SHEAR) gives set-up minutes and run minutes per piece;
  *   - pieces are the step's own count (details.qty, entered on the plan); with none, one piece, and the estimate
  *     says the count is not known;
+ *   - the size of a piece counts (owner, 2026-12-11: "I increase size of the pieces the run time doesn't change"):
+ *     the step's own length and width, else the job's. A recipe timed per foot of cut (unit IN or FT: plasma, laser)
+ *     is timed on the piece's outline, 2 x (length + width); one timed per square foot (SQFT: grinding) or per square
+ *     inch (SQIN) on length x width; every size is in inches and square inches; any
+ *     other (per piece, cut, bend, hole) is multiplied by the size factor of the piece's area in square inches;
  *   - run minutes are scaled by the material, thickness and tolerance factors, the three together capped;
  *   - with no recipe for that kind of machine, the shop's "minutes per unit with no recipe" is used per piece.
  * Pure: tested in test/masterSchedule.test.js. Every figure is marked with where it came from (source):
@@ -47,6 +52,77 @@ export function combinedFactor({ grade, thickness, tolerance }, factors = TIME_F
   const raw = mat * (band ? band.factor : 1) * tol;
   const cap = num(f.maxCombinedFactor, TIME_FACTOR_DEFAULTS.maxCombinedFactor);
   return Math.min(raw, cap > 0 ? cap : raw);
+}
+
+/**
+ * How a recipe counts its units, from its unit. Every size is in inches (owner, 2026-12-11: "shouldn't we make it all
+ * the same unit of measurement such as sq inches"): CUT_IN = inches of cut (IN: plasma, laser, waterjet), AREA_SQIN =
+ * square inches (SQIN: grinding, blasting), PIECE = each, cut, bend or hole. FT and SQFT are read as inches / 12 and
+ * square inches / 144, for a recipe saved before the change (migration 20261211090000 turns them into IN and SQIN).
+ */
+export function recipeMeasure(recipe) {
+  const unit = String(recipe?.priceUnit || '').toUpperCase();
+  if (unit === 'IN' || unit === 'FT') return 'CUT_IN';
+  if (unit === 'SQIN' || unit === 'SQFT') return 'AREA_SQIN';
+  return 'PIECE';
+}
+
+/** Inches (or square inches) to the recipe's own unit: 1 for IN and SQIN, 1/12 for FT, 1/144 for SQFT. */
+export function perRecipeUnit(recipe) {
+  const unit = String(recipe?.priceUnit || '').toUpperCase();
+  if (unit === 'FT') return 1 / 12;
+  if (unit === 'SQFT') return 1 / 144;
+  return 1;
+}
+
+const positive = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null);
+
+/** A piece's size: { lengthIn, widthIn, areaSqIn }, each null when not stated (the area needs both sides). */
+export function pieceSize(...sources) {
+  const pick = (field) => sources.map((s) => positive(s?.[field])).find((v) => v != null) ?? null;
+  const lengthIn = pick('lengthIn');
+  const widthIn = pick('widthIn');
+  const areaSqIn = lengthIn != null && widthIn != null ? lengthIn * widthIn : null;
+  return { lengthIn, widthIn, areaSqIn };
+}
+
+/** The shop's inches of cut a piece when no size is stated; a factors document saved in feet is read in inches. */
+export function defaultCutInches(factors = TIME_FACTOR_DEFAULTS) {
+  const inches = positive(factors?.defaultCutInchesPerPiece);
+  if (inches != null) return inches;
+  const feet = positive(factors?.defaultCutFeetPerPiece);
+  return feet != null ? feet * 12 : TIME_FACTOR_DEFAULTS.defaultCutInchesPerPiece;
+}
+
+/** The size factor of a piece's area in square inches, from the shop's size bands; 1 when the size is not stated. */
+export function sizeFactor(areaSqIn, factors = TIME_FACTOR_DEFAULTS) {
+  const t = positive(areaSqIn);
+  if (t == null) return 1;
+  const bands = Array.isArray(factors?.sizeBands) && factors.sizeBands.length ? factors.sizeBands : TIME_FACTOR_DEFAULTS.sizeBands;
+  const band = bands.find((b) => t >= b.min && t < b.max) || (t >= bands[bands.length - 1].max ? bands[bands.length - 1] : null);
+  return band ? Number(band.factor) || 1 : 1;
+}
+
+/**
+ * What one piece is timed in, in inches, for a recipe's measure and the piece's size:
+ *   CUT_IN: inches of cut = the outline 2 x (length + width), or the shop's inches of cut a piece when the size is not
+ *           stated; AREA_SQIN: square inches = length x width, or 144 when not stated; PIECE: 1, times the size factor
+ *           of the piece's area.
+ * Returns { perPiece, sizeUsed, sizeFactor }.
+ */
+export function unitsPerPiece(measure, size, factors = TIME_FACTOR_DEFAULTS) {
+  const f = factors && typeof factors === 'object' ? factors : TIME_FACTOR_DEFAULTS;
+  const { lengthIn, widthIn, areaSqIn } = size || {};
+  if (measure === 'CUT_IN') {
+    if (lengthIn && widthIn) return { perPiece: 2 * (lengthIn + widthIn), sizeUsed: true, sizeFactor: 1 };
+    return { perPiece: defaultCutInches(f), sizeUsed: false, sizeFactor: 1 };
+  }
+  if (measure === 'AREA_SQIN') {
+    if (areaSqIn) return { perPiece: areaSqIn, sizeUsed: true, sizeFactor: 1 };
+    return { perPiece: 144, sizeUsed: false, sizeFactor: 1 };
+  }
+  const sf = sizeFactor(areaSqIn, f);
+  return { perPiece: sf, sizeUsed: areaSqIn != null, sizeFactor: sf };
 }
 
 /** Other words a shop may use for the same kind of machine (the Plan Job templates use the same list). */
@@ -107,9 +183,11 @@ export function readPlannerMinutes(v, what = 'The estimated minutes') {
 }
 
 /**
- * The estimate for one step. op: { requiredWorkCenterType, requiredDivision, details: { qty, tolerance } };
- * job: { grade, thickness }; labels: { [typeId]: name } for matching recipes by words.
- * Returns { minutes, source, piecesKnown, pieces, setupMinutes, runMinutes, factor, recipe: { id, code, name } | null }.
+ * The estimate for one step. op: { requiredWorkCenterType, requiredDivision, details: { qty, lengthIn, widthIn, tolerance } };
+ * job: { grade, thickness, lengthIn, widthIn } (the job's size, used where the step states none); labels: { [typeId]: name }
+ * for matching recipes by words.
+ * Returns { minutes, source, piecesKnown, pieces, setupMinutes, runMinutes, factor, measure, units, sizeKnown,
+ * sizeFactor, lengthIn, widthIn, areaSqIn, recipe: { id, code, name } | null }.
  */
 export function estimateStep(op, job, { recipes = [], factors = TIME_FACTOR_DEFAULTS, labels = {} } = {}) {
   const qty = Number(op?.details?.qty);
@@ -118,18 +196,26 @@ export function estimateStep(op, job, { recipes = [], factors = TIME_FACTOR_DEFA
   const factor = combinedFactor({ grade: job?.grade, thickness: job?.thickness, tolerance: op?.details?.tolerance }, factors);
   const recipe = recipeFor(recipes, op?.requiredWorkCenterType, op?.requiredDivision, labels?.[op?.requiredWorkCenterType] || '');
   const rounded = Math.round(factor * 1000) / 1000;
+  const size = pieceSize(op?.details, job);
+  const measure = recipe ? recipeMeasure(recipe) : 'PIECE';
+  const each = unitsPerPiece(measure, size, factors);
+  const units = each.perPiece * pieces * (recipe ? perRecipeUnit(recipe) : 1);
+  const sizeInfo = {
+    measure, units: Math.round(units * 100) / 100, sizeKnown: each.sizeUsed, sizeFactor: Math.round(each.sizeFactor * 1000) / 1000,
+    lengthIn: size.lengthIn, widthIn: size.widthIn, areaSqIn: size.areaSqIn == null ? null : Math.round(size.areaSqIn * 100) / 100,
+  };
   if (recipe) {
     const setup = num(recipe.setupMinutes, 0);
-    const run = Math.max(num(recipe.runMinutesPerUnit, 0) * pieces * factor, num(recipe.minRunMinutes, 0));
+    const run = Math.max(num(recipe.runMinutesPerUnit, 0) * units * factor, num(recipe.minRunMinutes, 0));
     const minutes = Math.max(1, Math.round(setup + run));
     return {
       minutes, source: 'RECIPE', piecesKnown, pieces, setupMinutes: Math.round(setup), runMinutes: minutes - Math.round(setup), factor: rounded,
-      recipe: { id: recipe.id || null, code: recipe.code || null, name: recipe.name || null },
+      ...sizeInfo, recipe: { id: recipe.id || null, code: recipe.code || null, name: recipe.name || null },
     };
   }
   const per = num(factors?.noRecipeMinutesPerUnit, TIME_FACTOR_DEFAULTS.noRecipeMinutesPerUnit);
-  const minutes = Math.max(1, Math.round(per * pieces * factor));
-  return { minutes, source: 'TYPICAL', piecesKnown, pieces, setupMinutes: 0, runMinutes: minutes, factor: rounded, recipe: null };
+  const minutes = Math.max(1, Math.round(per * units * factor));
+  return { minutes, source: 'TYPICAL', piecesKnown, pieces, setupMinutes: 0, runMinutes: minutes, factor: rounded, ...sizeInfo, recipe: null };
 }
 
 /**
@@ -154,7 +240,7 @@ export function refreshedEstimate(op, computed) {
  */
 export async function estimateInputs(db, getFactors) {
   const [recipes, factors, types] = await Promise.all([
-    db.processingRecipe.findMany({ where: { status: 'ACTIVE' }, select: { id: true, code: true, name: true, workCenter: true, division: true, setupMinutes: true, runMinutesPerUnit: true, minRunMinutes: true, version: true, status: true } }),
+    db.processingRecipe.findMany({ where: { status: 'ACTIVE' }, select: { id: true, code: true, name: true, workCenter: true, division: true, setupMinutes: true, runMinutesPerUnit: true, minRunMinutes: true, priceUnit: true, version: true, status: true } }),
     Promise.resolve().then(getFactors).catch(() => null),
     db.workCenterType.findMany({ select: { id: true, label: true } }).catch(() => []),
   ]);

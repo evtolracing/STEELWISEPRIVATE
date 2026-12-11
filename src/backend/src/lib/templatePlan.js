@@ -122,7 +122,7 @@ export async function planFromTemplate(tx, { job, order, line, template, userId 
       const d = { ...(known.qty ? { qty: known.qty } : {}), ...(s.review ? { notes: `To review: ${s.review}` } : {}) };
       return Object.keys(d).length ? d : null;
     });
-    const timed = estimatePlan(made.steps.map((s, i) => ({ workCenterType: s.workCenterType, details: details[i] || {} })), { grade: known.grade, thickness: known.thicknessIn, division }, await loadEstimateInputs(tx));
+    const timed = estimatePlan(made.steps.map((s, i) => ({ workCenterType: s.workCenterType, details: details[i] || {} })), { grade: known.grade, thickness: known.thicknessIn, division, lengthIn: Number(known.lengthIn) > 0 ? Number(known.lengthIn) : null, widthIn: Number(known.widthIn) > 0 ? Number(known.widthIn) : null }, await loadEstimateInputs(tx));
     await tx.dispatchJob.deleteMany({ where: { jobId: job.id } });
     await tx.dispatchJob.create({ data: {
       jobId: job.id, jobNumber: job.jobNumber, orderId: order.id, templateId: template.id,

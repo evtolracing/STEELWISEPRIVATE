@@ -226,7 +226,7 @@ export async function getJobPlanDefaults(id) {
 /**
  * The time each step of a plan being made would take, and the job's total. Changes nothing.
  * @param {string} id - Job ID
- * @param {Object} plan - { operations: [{ workCenterType, details, estimatedMinutes }], grade, thickness, division }
+ * @param {Object} plan - { operations: [{ workCenterType, details, estimatedMinutes }], grade, thickness, division, widthIn, lengthIn }
  */
 export async function estimateJobPlan(id, plan, { signal } = {}) {
   const response = await fetch(`${API_BASE}/jobs/${id}/plan/estimate`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(plan), signal });

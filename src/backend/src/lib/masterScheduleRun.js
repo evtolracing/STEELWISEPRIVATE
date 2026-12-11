@@ -112,7 +112,7 @@ export async function replanLocation(locationId, { by = 'change', userId = null,
         select: {
           id: true, jobId: true, jobNumber: true, dueDate: true, grade: true, thickness: true,
           pinnedAt: true, pinUntil: true, plannedFinish: true, scheduleStatus: true,
-          job: { select: { status: true, priority: true } },
+          job: { select: { status: true, priority: true, lengthIn: true, widthIn: true } },
           operations: {
             select: {
               id: true, sequence: true, name: true, status: true, assignedWorkCenterId: true, requiredWorkCenterType: true, requiredDivision: true,
@@ -130,7 +130,7 @@ export async function replanLocation(locationId, { by = 'change', userId = null,
     const estimates = [];
     for (const dj of dispatchJobs) {
       for (const op of dj.operations) {
-        const e = refreshedEstimate(op, estimateStep(op, { grade: dj.grade, thickness: Number(dj.thickness || 0) }, inputs));
+        const e = refreshedEstimate(op, estimateStep(op, { grade: dj.grade, thickness: Number(dj.thickness || 0), lengthIn: dj.job?.lengthIn == null ? null : Number(dj.job.lengthIn), widthIn: dj.job?.widthIn == null ? null : Number(dj.job.widthIn) }, inputs));
         if (!e) continue;
         op.estimatedMinutes = e.minutes;
         op.estimateSource = e.source;

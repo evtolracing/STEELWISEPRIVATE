@@ -22,6 +22,7 @@ import PriceBreakdownPanel from '../../components/ecommerce/PriceBreakdownPanel'
 import CutoffCallout from '../../components/ecommerce/CutoffCallout'
 import PromiseBadge from '../../components/ecommerce/PromiseBadge'
 import TimeEstimatePreview from '../../components/processing/TimeEstimatePreview'
+import { toInches } from '../../services/processingTimeMath'
 import { getProduct, getAvailability } from '../../services/ecomCatalogApi'
 import { priceConfig } from '../../services/ecomPricingApi'
 import { evaluatePromise } from '../../services/promiseApi'
@@ -311,6 +312,8 @@ export default function ProductDetailPage() {
                 division={product.division}
                 qty={dimensions.quantity || 1}
                 form={product.form}
+                lengthIn={toInches(dimensions.length, dimensions.unit)}
+                widthIn={toInches(dimensions.width, dimensions.unit)}
                 compact={false}
                 showRisk
               />

@@ -16,7 +16,8 @@ export function loadEstimateInputs(db) {
 }
 
 /**
- * Pure. steps: [{ workCenterType, details, estimatedMinutes }]; material: { grade, thickness, division }.
+ * Pure. steps: [{ workCenterType, details, estimatedMinutes }]; material: { grade, thickness, division, lengthIn, widthIn }
+ * (the job's size in inches, used for a step that states no length or width of its own).
  * Returns { steps: [{ minutes, source, standard }], totalMinutes } or { error } for a planner's minutes out of range.
  */
 export function estimatePlan(steps, material, inputs) {
@@ -28,7 +29,7 @@ export function estimatePlan(steps, material, inputs) {
     if (!op?.workCenterType) { out.push({ minutes: 0, source: null, standard: null }); continue; }
     const standard = estimateStep(
       { requiredWorkCenterType: op?.workCenterType, requiredDivision: material?.division || 'METALS', details: op?.details || {} },
-      { grade: material?.grade || null, thickness: Number(material?.thickness) || 0 },
+      { grade: material?.grade || null, thickness: Number(material?.thickness) || 0, lengthIn: material?.lengthIn ?? null, widthIn: material?.widthIn ?? null },
       inputs,
     );
     out.push(own.value ? { minutes: own.value, source: 'PLANNER', standard } : { minutes: standard.minutes, source: standard.source, standard });

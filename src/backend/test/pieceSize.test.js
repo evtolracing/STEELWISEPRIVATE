@@ -124,7 +124,7 @@ test('Plan Job says what the size did, in inches', () => {
 test('every place that times a step passes the size, and Plan Job re-times on a size change', () => {
   const dialog = src('../../frontend/src/components/jobs/JobPlanningDialog.jsx');
   assert.match(dialog, /const timedKey = JSON\.stringify\(\[operations\.map\(\(op\) => \[op\.workCenterType, op\.details\?\.qty, op\.details\?\.lengthIn, op\.details\?\.widthIn,[^\n]*widthIn, lengthIn, division\]\)/);
-  assert.match(dialog, /widthIn: widthIn \? parseFloat\(widthIn\) : undefined, lengthIn: lengthIn \? parseFloat\(lengthIn\) : undefined,\n      \}, \{ signal: stop\.signal \}\)/);
+  assert.match(dialog, /widthIn: widthIn \? parseFloat\(widthIn\) : undefined, lengthIn: lengthIn \? parseFloat\(lengthIn\) : undefined,\n {6}\}, \{ signal: stop\.signal \}\)/);
   assert.match(src('../src/lib/masterScheduleRun.js'), /estimateStep\(op, \{ grade: dj\.grade, thickness: Number\(dj\.thickness \|\| 0\), lengthIn: dj\.job\?\.lengthIn/);
   assert.match(src('../src/routes/jobs.js'), /lengthIn: size\(lengthIn, onFile\.lengthIn\), widthIn: size\(widthIn, onFile\.widthIn\)/);
   assert.match(src('../src/lib/templatePlan.js'), /lengthIn: Number\(known\.lengthIn\) > 0/);

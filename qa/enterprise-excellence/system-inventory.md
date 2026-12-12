@@ -1,6 +1,6 @@
 # System inventory
 
-Generated 2026-12-10 by `qa/tools/excellence-docs.mjs` at commit aa08bd0. Do not edit by hand: change the source and rerun.
+Generated 2026-12-11 by `qa/tools/excellence-docs.mjs` at commit 747e3e7. Do not edit by hand: change the source and rerun.
 
 Every figure here is counted from the code or measured in a test run. The module map itself (which files make a module, and its classification) is written by hand in `qa/tools/excellence-modules.mjs`.
 
@@ -14,10 +14,10 @@ Every figure here is counted from the code or measured in a test run. The module
 | API routes that change data | 498 |
 | Database tables in the schema | 199 |
 | Enumerations | 96 |
-| Migrations | 74 |
+| Migrations | 75 |
 | Screens (routes in the browser) | 140 |
-| Frontend source files | 370 (84,043 lines) |
-| Server route code | 31,167 lines |
+| Frontend source files | 370 (84,208 lines) |
+| Server route code | 31,195 lines |
 | Background jobs, queues, schedules, event bus | 0 |
 | Email or text providers | 0 |
 | Outside services called | 4 (three AI providers, one voice provider) plus partner webhooks |
@@ -864,25 +864,25 @@ Finding B-014.
 | src/frontend/src/apps/bom/BomRecipeEditorPage.jsx | 969 | 23 |
 | src/frontend/src/components/layout/HeaderAIAssistant.jsx | 953 | 12 |
 | src/frontend/src/pages/Maintenance/WorkOrderCenter.jsx | 929 | 12 |
-| src/frontend/src/components/jobs/JobPlanningDialog.jsx | 924 | 22 |
+| src/frontend/src/components/jobs/JobPlanningDialog.jsx | 926 | 22 |
 | src/frontend/src/dashboard/widgets/index.jsx | 920 | 3 |
 | src/frontend/src/components/inventory/InventoryUpload.jsx | 865 | 7 |
 | src/frontend/src/pages/QC/QCInspectionPage.jsx | 833 | 16 |
 | src/frontend/src/pages/Customers/CustomerPreferencesPage.jsx | 802 | 11 |
-| src/frontend/src/pages/Admin/RecipeEditorPage.jsx | 776 | 20 |
+| src/frontend/src/pages/Admin/RecipeEditorPage.jsx | 780 | 20 |
 | src/frontend/src/apps/shopfloor/WorkCenterSelectPage.jsx | 762 | 15 |
 | src/frontend/src/apps/shopfloor/WorkCenterQueuePage.jsx | 724 | 10 |
 | src/frontend/src/pages/Executive/CompressionMetricsDashboard.jsx | 699 | 13 |
 | src/frontend/src/components/layout/PrintQueueDrawer.jsx | 690 | 12 |
 | src/frontend/src/components/MapComponent.jsx | 679 | 4 |
-| src/frontend/src/pages/Orders/CSRIntakePage.jsx | 660 | 30 |
-| src/backend/src/routes/jobs.js | 1483 | |
+| src/frontend/src/pages/Orders/CSRIntakePage.jsx | 662 | 30 |
+| src/backend/src/routes/jobs.js | 1492 | |
 | src/backend/src/routes/safety.js | 1222 | |
 | src/backend/src/routes/productionQuality.js | 1190 | |
 | src/backend/src/routes/stopWork.js | 991 | |
 | src/backend/src/routes/supplierQuality.js | 960 | |
 | src/backend/src/routes/dispatchRoutes.js | 890 | |
-| src/backend/src/routes/opsCockpit.js | 825 | |
+| src/backend/src/routes/opsCockpit.js | 844 | |
 | src/backend/src/routes/intakeOrders.js | 788 | |
 | src/backend/src/routes/staff.js | 787 | |
 | src/backend/src/routes/bomV1.js | 734 | |

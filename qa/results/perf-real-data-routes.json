@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-10T19:27:32.079Z",
+  "at": "2026-12-11T08:34:40.747Z",
   "limit": {
     "p95": 800,
     "p99": 1500,
@@ -10,10 +10,10 @@
     {
       "read": "locations list",
       "requests": 40,
-      "p50": 8.4,
-      "p95": 10.9,
-      "p99": 37.5,
-      "tenAtOnceMax": 37.5,
+      "p50": 9.4,
+      "p95": 11.8,
+      "p99": 39.4,
+      "tenAtOnceMax": 39.4,
       "kilobytes": 58.6,
       "refused": 0,
       "pass": true
@@ -21,10 +21,10 @@
     {
       "read": "users list with the no-branch count",
       "requests": 40,
-      "p50": 15.2,
-      "p95": 20.6,
-      "p99": 71.5,
-      "tenAtOnceMax": 71.5,
+      "p50": 16.7,
+      "p95": 20.2,
+      "p99": 71,
+      "tenAtOnceMax": 71,
       "kilobytes": 88.8,
       "refused": 0,
       "pass": true
@@ -32,10 +32,10 @@
     {
       "read": "users with no branch",
       "requests": 40,
-      "p50": 7.8,
-      "p95": 14.6,
-      "p99": 27.5,
-      "tenAtOnceMax": 27.5,
+      "p50": 8.1,
+      "p95": 9.8,
+      "p99": 31.1,
+      "tenAtOnceMax": 31.1,
       "kilobytes": 0.1,
       "refused": 0,
       "pass": true
@@ -43,10 +43,10 @@
     {
       "read": "users list, held to a branch",
       "requests": 40,
-      "p50": 17,
-      "p95": 22.2,
-      "p99": 75.2,
-      "tenAtOnceMax": 75.2,
+      "p50": 18.5,
+      "p95": 22,
+      "p99": 75.8,
+      "tenAtOnceMax": 75.8,
       "kilobytes": 98.7,
       "refused": 0,
       "pass": true
@@ -54,10 +54,10 @@
     {
       "read": "store branches",
       "requests": 40,
-      "p50": 5.9,
-      "p95": 7.7,
-      "p99": 26.8,
-      "tenAtOnceMax": 26.8,
+      "p50": 5.8,
+      "p95": 6.7,
+      "p99": 28.4,
+      "tenAtOnceMax": 28.4,
       "kilobytes": 12.6,
       "refused": 0,
       "pass": true
@@ -66,9 +66,9 @@
       "read": "cut-off rules, every branch",
       "requests": 40,
       "p50": 5.9,
-      "p95": 7.8,
-      "p99": 22.3,
-      "tenAtOnceMax": 22.3,
+      "p95": 6.7,
+      "p99": 21.1,
+      "tenAtOnceMax": 21.1,
       "kilobytes": 53.6,
       "refused": 0,
       "pass": true
@@ -76,10 +76,10 @@
     {
       "read": "branch comparison",
       "requests": 40,
-      "p50": 13.5,
-      "p95": 20.5,
-      "p99": 56.4,
-      "tenAtOnceMax": 56.4,
+      "p50": 12.8,
+      "p95": 15,
+      "p99": 51.2,
+      "tenAtOnceMax": 51.2,
       "kilobytes": 57.5,
       "refused": 0,
       "pass": true
@@ -87,10 +87,10 @@
     {
       "read": "demand shaping suggestions",
       "requests": 40,
-      "p50": 12.1,
-      "p95": 13.7,
-      "p99": 39.4,
-      "tenAtOnceMax": 39.4,
+      "p50": 11.5,
+      "p95": 13,
+      "p99": 39.5,
+      "tenAtOnceMax": 39.5,
       "kilobytes": 0,
       "refused": 0,
       "pass": true
@@ -98,10 +98,10 @@
     {
       "read": "demand shaping settings with branch load",
       "requests": 40,
-      "p50": 11.6,
-      "p95": 17,
-      "p99": 38.8,
-      "tenAtOnceMax": 38.8,
+      "p50": 11.2,
+      "p95": 13.8,
+      "p99": 41.1,
+      "tenAtOnceMax": 41.1,
       "kilobytes": 23.3,
       "refused": 0,
       "pass": true
@@ -109,10 +109,10 @@
     {
       "read": "freight boards: every open shipment",
       "requests": 40,
-      "p50": 38.6,
-      "p95": 52.5,
-      "p99": 193,
-      "tenAtOnceMax": 193,
+      "p50": 43.5,
+      "p95": 54.2,
+      "p99": 194.4,
+      "tenAtOnceMax": 194.4,
       "kilobytes": 502.2,
       "refused": 0,
       "pass": true
@@ -120,10 +120,10 @@
     {
       "read": "freight boards, held to a branch",
       "requests": 40,
-      "p50": 41.6,
-      "p95": 47.8,
-      "p99": 179.9,
-      "tenAtOnceMax": 179.9,
+      "p50": 40.6,
+      "p95": 46.8,
+      "p99": 197.5,
+      "tenAtOnceMax": 197.5,
       "kilobytes": 435.9,
       "refused": 0,
       "pass": true
@@ -131,10 +131,10 @@
     {
       "read": "orders ready to ship",
       "requests": 40,
-      "p50": 12,
-      "p95": 13.3,
-      "p99": 37.6,
-      "tenAtOnceMax": 37.6,
+      "p50": 10,
+      "p95": 12,
+      "p99": 34.9,
+      "tenAtOnceMax": 34.9,
       "kilobytes": 9.3,
       "refused": 0,
       "pass": true
@@ -142,11 +142,11 @@
     {
       "read": "jobs, held to a branch",
       "requests": 40,
-      "p50": 42.6,
-      "p95": 59.2,
-      "p99": 191.3,
-      "tenAtOnceMax": 191.3,
-      "kilobytes": 189.8,
+      "p50": 45.2,
+      "p95": 57,
+      "p99": 189.9,
+      "tenAtOnceMax": 189.9,
+      "kilobytes": 190.7,
       "refused": 0,
       "pass": true
     }

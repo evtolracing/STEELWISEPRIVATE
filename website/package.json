@@ -1,0 +1,19 @@
+{
+  "name": "steelwise-website",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test test/site.test.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "2.8.2",
+    "jose": "6.2.19",
+    "next": "15.5.29",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "server-only": "0.0.1"
+  }
+}

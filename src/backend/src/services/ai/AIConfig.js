@@ -64,23 +64,23 @@ export class AIConfig {
       },
       anthropic: {
         chat: {
-          fast: 'claude-3-haiku-20240307',
-          balanced: 'claude-3-5-sonnet-20241022',
-          advanced: 'claude-3-5-sonnet-20241022',
+          fast: 'claude-haiku-5-5',
+          balanced: 'claude-sonnet-5-5',
+          advanced: 'claude-sonnet-5-5',
         },
         code: {
-          fast: 'claude-3-haiku-20240307',
-          balanced: 'claude-3-5-sonnet-20241022',
-          advanced: 'claude-3-5-sonnet-20241022',
+          fast: 'claude-haiku-5-5',
+          balanced: 'claude-sonnet-5-5',
+          advanced: 'claude-sonnet-5-5',
         },
         analysis: {
-          fast: 'claude-3-haiku-20240307',
-          balanced: 'claude-3-5-sonnet-20241022',
-          advanced: 'claude-3-opus-20240229',
+          fast: 'claude-haiku-5-5',
+          balanced: 'claude-sonnet-5-5',
+          advanced: 'claude-opus-5-5',
         },
         reasoning: {
-          balanced: 'claude-3-5-sonnet-20241022',
-          advanced: 'claude-3-opus-20240229',
+          balanced: 'claude-sonnet-5-5',
+          advanced: 'claude-opus-5-5',
         },
       },
     };
@@ -105,9 +105,10 @@ export class AIConfig {
         'deepseek-reasoner': { input: 0.55, output: 2.19 },
       },
       anthropic: {
-        'claude-3-haiku-20240307': { input: 0.25, output: 1.25 },
-        'claude-3-5-sonnet-20241022': { input: 3.00, output: 15.00 },
-        'claude-3-opus-20240229': { input: 15.00, output: 75.00 },
+        // Claude API list prices per 1M tokens, December 2026.
+        'claude-haiku-5-5': { input: 0.10, output: 0.50 },
+        'claude-sonnet-5-5': { input: 2.00, output: 10.00 },
+        'claude-opus-5-5': { input: 4.00, output: 20.00 },
       },
     };
   }
@@ -120,49 +121,49 @@ export class AIConfig {
     return {
       // General chat and customer service
       chat: {
-        primary: { provider: 'deepseek', model: 'deepseek-chat', reason: 'Cost-effective, fast' },
+        primary: { provider: 'anthropic', model: 'claude-sonnet-5-5', reason: 'Default provider (owner, 2026-12-12)' },
         fallback: [
           { provider: 'openai', model: 'gpt-4o-mini' },
-          { provider: 'anthropic', model: 'claude-3-haiku-20240307' },
+          { provider: 'anthropic', model: 'claude-haiku-5-5' },
           { provider: 'deepseek', model: 'deepseek-chat' },
         ],
       },
 
       // Code generation and review
       code: {
-        primary: { provider: 'deepseek', model: 'deepseek-chat', reason: 'Optimized for code' },
+        primary: { provider: 'anthropic', model: 'claude-sonnet-5-5', reason: 'Default provider' },
         fallback: [
           { provider: 'openai', model: 'gpt-4o' },
-          { provider: 'anthropic', model: 'claude-3-5-sonnet-20241022' },
+          { provider: 'anthropic', model: 'claude-sonnet-5-5' },
           { provider: 'deepseek', model: 'deepseek-chat' },
         ],
       },
 
       // Deep reasoning and analysis
       reasoning: {
-        primary: { provider: 'deepseek', model: 'deepseek-reasoner', reason: 'Advanced reasoning' },
+        primary: { provider: 'anthropic', model: 'claude-opus-5-5', reason: 'Default provider, deep reasoning' },
         fallback: [
           { provider: 'openai', model: 'o1-preview' },
-          { provider: 'anthropic', model: 'claude-3-opus-20240229' },
+          { provider: 'anthropic', model: 'claude-opus-5-5' },
           { provider: 'deepseek', model: 'deepseek-chat' },
         ],
       },
 
       // Business analysis and insights
       analysis: {
-        primary: { provider: 'deepseek', model: 'deepseek-reasoner', reason: 'Advanced reasoning, cost-effective' },
+        primary: { provider: 'anthropic', model: 'claude-opus-5-5', reason: 'Default provider, deep reasoning' },
         fallback: [
           { provider: 'openai', model: 'gpt-4o' },
-          { provider: 'anthropic', model: 'claude-3-5-sonnet-20241022' },
+          { provider: 'anthropic', model: 'claude-sonnet-5-5' },
           { provider: 'deepseek', model: 'deepseek-chat' },
         ],
       },
 
       // Document processing and extraction
       documents: {
-        primary: { provider: 'deepseek', model: 'deepseek-chat', reason: 'Primary provider available' },
+        primary: { provider: 'anthropic', model: 'claude-sonnet-5-5', reason: 'Default provider' },
         fallback: [
-          { provider: 'anthropic', model: 'claude-3-5-sonnet-20241022' },
+          { provider: 'anthropic', model: 'claude-sonnet-5-5' },
           { provider: 'openai', model: 'gpt-4o' },
         ],
       },
@@ -178,10 +179,10 @@ export class AIConfig {
 
       // Quick responses (low latency)
       quick: {
-        primary: { provider: 'deepseek', model: 'deepseek-chat', reason: 'Fast and cheap' },
+        primary: { provider: 'anthropic', model: 'claude-haiku-5-5', reason: 'Default provider, fast' },
         fallback: [
           { provider: 'openai', model: 'gpt-4o-mini' },
-          { provider: 'anthropic', model: 'claude-3-haiku-20240307' },
+          { provider: 'anthropic', model: 'claude-haiku-5-5' },
           { provider: 'deepseek', model: 'deepseek-chat' },
         ],
       },

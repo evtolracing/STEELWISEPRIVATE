@@ -1,0 +1,19 @@
+/* Demo request form on the contact page */
+.demo-card { scroll-margin-top: 96px; }
+.demo-form { display: grid; gap: 14px; margin-top: 8px; }
+.demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 640px) { .demo-grid { grid-template-columns: 1fr; } }
+.demo-form label { display: grid; gap: 6px; font-size: .9rem; font-weight: 700; color: var(--ink); }
+.demo-form input, .demo-form textarea {
+  font: inherit; font-weight: 400; font-size: 1rem; color: var(--ink); width: 100%;
+  padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff;
+}
+.demo-form textarea { resize: vertical; }
+.demo-form input:focus, .demo-form textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.demo-form .btn { justify-self: start; }
+.demo-form .btn:disabled { opacity: .6; cursor: wait; }
+.demo-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.demo-note { color: var(--muted); font-size: .9rem; margin: 0; }
+.demo-error { color: #b42318; font-weight: 600; margin: 0; }
+.demo-done { background: var(--accent-soft); border-radius: 12px; padding: 22px; margin-top: 8px; }
+.demo-done p { margin-bottom: 0; }

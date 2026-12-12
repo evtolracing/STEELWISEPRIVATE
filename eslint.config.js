@@ -14,6 +14,7 @@ export default [
       'archive-design-files/**',
       'DESIGN FILES/**',
       'supabase/**',
+      'website/.next/**',
     ],
   },
   js.configs.recommended,
@@ -55,6 +56,27 @@ export default [
       'react/prop-types': 'off',
       'react/no-unescaped-entities': 'off',
       'react/jsx-key': 'warn',
+    },
+  },
+  {
+    // The public marketing website (Next.js). Pages run on the server and in the browser.
+    files: ['website/**/*.{js,jsx,mjs}'],
+    plugins: { react, 'react-hooks': reactHooks },
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: { ...globals.browser, ...globals.node },
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    settings: { react: { version: '19' } },
+    rules: {
+      ...react.configs.recommended.rules,
+      ...react.configs['jsx-runtime'].rules,
+      ...reactHooks.configs.recommended.rules,
+      'react/prop-types': 'off',
+      'react/no-unescaped-entities': 'off',
+      // The form handlers strip control characters on purpose.
+      'no-control-regex': 'off',
     },
   },
   {

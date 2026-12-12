@@ -3,10 +3,18 @@
  * including tool calls, so the OpenAI client is used with Qwen's address (services/ai/qwenSettings.js).
  */
 import OpenAI from 'openai';
+import { qwenModels } from '../aiRouting.js';
+
+/** Messages as Qwen takes them: Claude's own reply blocks (providerContent) are Claude's alone and are left out. */
+export const forQwen = (messages = []) => messages.map((m) => {
+  if (!m || !('providerContent' in m)) return m;
+  const { providerContent, ...rest } = m; // eslint-disable-line no-unused-vars
+  return rest;
+});
 
 export class QwenProvider {
-  constructor({ apiKey, baseURL, model }) {
-    this.client = new OpenAI({
+  constructor({ apiKey, baseURL, model, service, client }) {
+    this.client = client || new OpenAI({
       apiKey,
       baseURL,
       // A time limit on every call, and no hidden repeats: repeats are decided in one place (AIProviderService.withRetry).
@@ -15,6 +23,8 @@ export class QwenProvider {
     });
     this.name = 'qwen';
     this.model = model;
+    /** A model of each size (services/ai/aiRouting.js); `model` is the configured QWEN_MODEL. */
+    this.models = qwenModels(model, service);
   }
 
   /** One answer. With `tools`, the answer may be a list of tool calls instead of text. */
@@ -22,7 +32,7 @@ export class QwenProvider {
     const { model = this.model, messages, temperature = 0.3, maxTokens, topP, stop, responseFormat, tools, toolChoice } = options;
     const completion = await this.client.chat.completions.create({
       model,
-      messages,
+      messages: forQwen(messages),
       temperature,
       max_tokens: maxTokens,
       top_p: topP,
@@ -49,7 +59,7 @@ export class QwenProvider {
 
   async *streamChatCompletion(options) {
     const { model = this.model, messages, temperature = 0.3, maxTokens, topP, stop } = options;
-    const stream = await this.client.chat.completions.create({ model, messages, temperature, max_tokens: maxTokens, top_p: topP, stop, stream: true });
+    const stream = await this.client.chat.completions.create({ model, messages: forQwen(messages), temperature, max_tokens: maxTokens, top_p: topP, stop, stream: true });
     let fullContent = '';
     for await (const chunk of stream) {
       const delta = chunk.choices?.[0]?.delta;
@@ -71,7 +81,8 @@ export class QwenProvider {
     return {
       provider: 'qwen',
       supports: { chat: true, streaming: true, functionCalling: true, tools: true, embeddings: false, vision: false, json: true },
-      models: { chat: [this.model] },
+      models: { chat: [...new Set(Object.values(this.models))] },
+      tiers: { ...this.models },
     };
   }
 }

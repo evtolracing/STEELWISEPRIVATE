@@ -931,7 +931,7 @@ export default function HeaderAIAssistant() {
                   {/* Footer */}
                   <Box sx={{ px: 2, py: 0.5, bgcolor: '#F5F7FA', borderTop: '1px solid', borderColor: 'divider' }}>
                     <Typography variant="caption" color="text.disabled" sx={{ fontSize: '0.6rem' }}>
-                      Qwen AI • Live records, read-only • ElevenLabs Voice • Ctrl+J
+                      Claude AI (Qwen backup) • Live records, read-only • ElevenLabs Voice • Ctrl+J
                     </Typography>
                   </Box>
 

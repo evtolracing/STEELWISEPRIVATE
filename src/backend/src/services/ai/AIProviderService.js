@@ -1,15 +1,17 @@
 /**
  * Unified AI Provider Service
- * Abstract interface for multiple LLM providers (Qwen, DeepSeek, OpenAI, Anthropic)
- * Handles provider selection, fallback, rate limiting, and cost tracking
+ * One way into every LLM provider (Claude, Qwen, DeepSeek, OpenAI): which one answers, with which model,
+ * what happens when it fails, time limits and cost tracking.
  *
- * PRIMARY PROVIDER: Qwen whenever QWEN_API_KEY is set (owner, 2026-12-01). It is the only one
- * wired for tool calls, which the assistant uses to look records up (services/ai/assistantAgent.js).
- * FALLBACK CHAIN: Qwen → DeepSeek → OpenAI → Anthropic, each only when its key is set.
+ * DEFAULT: Claude whenever ANTHROPIC_API_KEY is set (owner, 2026-12-12). When Claude fails for any reason
+ * (billing or credit, outage, rate limit, time-out, 5xx, refusal) the same request goes to Qwen, then to
+ * any other provider with a key. Order and models: services/ai/aiRouting.js (AI_PROVIDER_ORDER, *_MODEL*).
+ * Each task gets a model of its size: Haiku/qwen-flash for quick work, Sonnet/qwen-plus for the
+ * assistant and chat, Opus/qwen3-max for planning, scheduling and analysis.
  *
  * Setup: put the keys in the host's environment variables (Vercel: Settings → Environment Variables):
- *   QWEN_API_KEY (and optionally QWEN_REGION, QWEN_BASE_URL, QWEN_MODEL: see qwenSettings.js),
- *   DEEPSEEK_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY.
+ *   ANTHROPIC_API_KEY, QWEN_API_KEY (and optionally QWEN_REGION, QWEN_BASE_URL, QWEN_MODEL: see qwenSettings.js),
+ *   DEEPSEEK_API_KEY, OPENAI_API_KEY.
  */
 
 import { guarded } from '../../lib/outbound.js';
@@ -19,6 +21,7 @@ import { AnthropicProvider } from './providers/AnthropicProvider.js';
 import { QwenProvider } from './providers/QwenProvider.js';
 import { qwenSettings } from './qwenSettings.js';
 import { AIConfig } from './AIConfig.js';
+import { providerOrder, tierOf, TOOL_READY, modelRefused } from './aiRouting.js';
 import { getSupabaseSecret } from '../../config/supabaseClient.js';
 
 export const AI_TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS) || 25_000;
@@ -26,126 +29,119 @@ export const AI_TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS) || 25_000;
 export
 
 class AIProviderService {
-  constructor() {
+  /** `providers` (a Map of name → provider) is for tests; normally keys are read from the environment. */
+  constructor({ providers, env } = {}) {
     this.providers = new Map();
     this.config = new AIConfig();
     this.usageStats = new Map();
+    this.env = env || process.env;
     this.initialized = false;
-    this.initPromise = this.initializeProviders();
+    if (providers) {
+      for (const [name, p] of providers) this.providers.set(name, p);
+      this.initialized = true;
+      this.initPromise = Promise.resolve();
+    } else {
+      this.initPromise = this.initializeProviders();
+    }
   }
 
-  /**
-   * Initialize all configured AI providers
-   * Priority order: DeepSeek (primary/default) → OpenAI → Anthropic
-   * Fetches API keys from environment or Supabase secrets
-   */
+  /** Sets up every provider whose key is set. The order they are tried in comes from aiRouting.providerOrder. */
   async initializeProviders() {
-    // Fetch API keys from Supabase secrets or environment
+    const anthropicKey = await getSupabaseSecret('ANTHROPIC_API_KEY');
     const deepseekKey = await getSupabaseSecret('DEEPSEEK_API_KEY');
     const openaiKey = await getSupabaseSecret('OPENAI_API_KEY');
-    const anthropicKey = await getSupabaseSecret('ANTHROPIC_API_KEY');
 
-    // Qwen first: it is the primary provider whenever its key is set.
+    if (anthropicKey) this.providers.set('anthropic', new AnthropicProvider(anthropicKey));
     const qwen = qwenSettings();
-    if (qwen) {
-      this.providers.set('qwen', new QwenProvider(qwen));
-      console.log(JSON.stringify({ level: 'info', msg: 'ai_provider_ready', provider: 'qwen', service: qwen.service, model: qwen.model }));
-    }
-
-    if (deepseekKey) {
-      this.providers.set('deepseek', new DeepSeekProvider(deepseekKey));
-      console.log(`✅ DeepSeek provider initialized (${qwen ? 'fallback' : 'PRIMARY'})`);
-    }
-
-    if (openaiKey) {
-      this.providers.set('openai', new OpenAIProvider(openaiKey));
-      console.log('✅ OpenAI provider initialized (fallback)');
-    }
-
-    if (anthropicKey) {
-      this.providers.set('anthropic', new AnthropicProvider(anthropicKey));
-      console.log('✅ Anthropic provider initialized (fallback)');
-    }
+    if (qwen) this.providers.set('qwen', new QwenProvider(qwen));
+    if (deepseekKey) this.providers.set('deepseek', new DeepSeekProvider(deepseekKey));
+    if (openaiKey) this.providers.set('openai', new OpenAIProvider(openaiKey));
 
     if (this.providers.size === 0) {
-      console.warn('⚠️  No AI providers configured. Add QWEN_API_KEY to the environment variables');
+      console.warn('⚠️  No AI providers configured. Add ANTHROPIC_API_KEY or QWEN_API_KEY to the environment variables');
+    } else {
+      console.log(JSON.stringify({ level: 'info', msg: 'ai_providers_ready', order: this.order() }));
     }
-
     this.initialized = true;
   }
 
-  /**
-   * Ensure providers are initialized before use
-   */
   async ensureInitialized() {
-    if (!this.initialized) {
-      await this.initPromise;
-    }
+    if (!this.initialized) await this.initPromise;
+  }
+
+  /** Configured providers, in the order they are tried. */
+  order() {
+    return providerOrder([...this.providers.keys()], this.env);
+  }
+
+  /** The providers to try for a request: the one asked for alone, or every one in order for 'auto'. */
+  chainFor(provider = 'auto') {
+    if (provider && provider !== 'auto') return this.providers.has(provider) ? [provider] : [];
+    return this.order();
+  }
+
+  /** The model a provider uses for a task, by the task's size. */
+  modelOf(provider, task = 'chat') {
+    const instance = this.providers.get(provider);
+    const tier = tierOf(task);
+    if (instance?.models?.[tier]) return instance.models[tier];
+    if (instance?.model) return instance.model;
+    return this.config.getModelForTask(provider, task);
+  }
+
+  /** Models to try on one provider: the sized one, then its configured base model if the sized one is refused. */
+  modelsFor(provider, task, override) {
+    if (override) return [override];
+    const instance = this.providers.get(provider);
+    return [...new Set([this.modelOf(provider, task), instance?.model].filter(Boolean))];
   }
 
   /**
-   * Get chat completion from specified provider or auto-select best provider
-   * @param {Object} options - Chat completion options
-   * @param {string} options.provider - Provider name (openai, deepseek, anthropic) or 'auto'
-   * @param {string} options.task - Task type (chat, code, analysis, reasoning, etc.)
-   * @param {Array} options.messages - Chat messages
-   * @param {string} options.model - Specific model override
-   * @param {Object} options.config - Additional config (temperature, maxTokens, etc.)
-   * @returns {Promise<Object>} Chat completion response
+   * Runs `call(instance, model, provider)` on each provider in `chain` until one answers.
+   * Any failure moves on to the next provider. Only the last provider gets a repeat, so a failing
+   * Claude costs one quick try before Qwen answers. Returns { provider, model, response }.
+   */
+  async runChain(chain, task, call, { override } = {}) {
+    let lastError = null;
+    for (let i = 0; i < chain.length; i += 1) {
+      const name = chain[i];
+      const instance = this.providers.get(name);
+      if (!instance) continue;
+      const alone = i === chain.length - 1;
+      const models = this.modelsFor(name, task, i === 0 ? override : undefined);
+      for (let m = 0; m < models.length; m += 1) {
+        try {
+          const response = await this.withRetry(() => call(instance, models[m], name), name, { tries: alone ? 2 : 1 });
+          if (i > 0 || m > 0) console.warn(JSON.stringify({ level: 'warn', msg: 'ai_fallback_used', provider: name, model: models[m], task, after: chain.slice(0, i) }));
+          return { provider: name, model: models[m], response };
+        } catch (error) {
+          lastError = error;
+          console.error(JSON.stringify({ level: 'error', msg: 'ai_provider_failed', provider: name, model: models[m], task, kind: error?.kind || error?.name || 'Error', status: error?.status || null }));
+          // A sized model the provider does not have: try its base model. Anything else: next provider.
+          if (!modelRefused(error)) break;
+        }
+      }
+    }
+    throw lastError || new Error('No AI provider available. Configure API keys in .env');
+  }
+
+  /**
+   * Chat completion from the provider asked for, or 'auto': Claude first, then Qwen, then the rest.
+   * @param {Object} options - { provider = 'auto', task = 'chat', messages, model, config }
    */
   async getChatCompletion(options) {
-    // Ensure providers are initialized
     await this.ensureInitialized();
-
-    const {
-      provider = 'auto',
-      task = 'chat',
-      messages,
-      model,
-      config = {},
-    } = options;
-
-    // Select provider and model
-    const { selectedProvider, selectedModel } = this.selectProvider(provider, task, model);
-
-    if (!selectedProvider) {
-      throw new Error('No AI provider available. Configure API keys in .env');
-    }
-
-    try {
-      // Get provider instance
-      const providerInstance = this.providers.get(selectedProvider);
-
-      // Call provider with retry logic
-      const response = await this.withRetry(
-        () => providerInstance.chatCompletion({
-          model: selectedModel,
-          messages,
-          ...config,
-        }),
-        selectedProvider
-      );
-
-      // Track usage
-      this.trackUsage(selectedProvider, selectedModel, response.usage);
-
-      return {
-        provider: selectedProvider,
-        model: selectedModel,
-        content: response.content,
-        usage: response.usage,
-        finishReason: response.finishReason,
-      };
-    } catch (error) {
-      console.error(`Error with ${selectedProvider}:`, error.message);
-
-      // Try fallback provider if available
-      if (provider === 'auto') {
-        return this.tryFallback(options, selectedProvider, error);
-      }
-
-      throw error;
-    }
+    const { provider = 'auto', task = 'chat', messages, model, config = {} } = options;
+    const chain = this.chainFor(provider);
+    if (!chain.length) throw new Error('No AI provider available. Configure API keys in .env');
+    const tier = tierOf(task);
+    const { provider: used, model: usedModel, response } = await this.runChain(
+      chain, task,
+      (instance, m) => instance.chatCompletion({ model: m, messages, tier, ...config }),
+      { override: model },
+    );
+    this.trackUsage(used, usedModel, response.usage || {});
+    return { provider: used, model: usedModel, content: response.content, usage: response.usage, finishReason: response.finishReason };
   }
 
   /**
@@ -197,112 +193,66 @@ class AIProviderService {
   }
 
   /**
-   * Stream chat completion
-   * @param {Object} options - Chat options
-   * @returns {AsyncGenerator} Stream of response chunks
+   * Stream chat completion. Falls back like getChatCompletion as long as nothing has been sent yet;
+   * once text has started, a failure ends the stream.
    */
   async *streamChatCompletion(options) {
-    const {
-      provider = 'auto',
-      task = 'chat',
-      messages,
-      model,
-      config = {},
-    } = options;
-
-    const { selectedProvider, selectedModel } = this.selectProvider(provider, task, model);
-
-    if (!selectedProvider) {
-      throw new Error('No AI provider available');
-    }
-
-    const providerInstance = this.providers.get(selectedProvider);
-
-    try {
-      const stream = providerInstance.streamChatCompletion({
-        model: selectedModel,
-        messages,
-        ...config,
-      });
-
+    await this.ensureInitialized();
+    const { provider = 'auto', task = 'chat', messages, model, config = {} } = options;
+    const chain = this.chainFor(provider);
+    if (!chain.length) throw new Error('No AI provider available');
+    const tier = tierOf(task);
+    let lastError = null;
+    for (let i = 0; i < chain.length; i += 1) {
+      const name = chain[i];
+      const selectedModel = (i === 0 && model) || this.modelOf(name, task);
+      let started = false;
       let totalTokens = 0;
-
-      for await (const chunk of stream) {
-        totalTokens += chunk.usage?.totalTokens || 0;
-        yield {
-          provider: selectedProvider,
-          model: selectedModel,
-          ...chunk,
-        };
+      try {
+        const stream = this.providers.get(name).streamChatCompletion({ model: selectedModel, messages, tier, ...config });
+        for await (const chunk of stream) {
+          started = true;
+          totalTokens += chunk.usage?.totalTokens || 0;
+          yield { provider: name, model: selectedModel, ...chunk };
+        }
+        this.trackUsage(name, selectedModel, { totalTokens });
+        return;
+      } catch (error) {
+        lastError = error;
+        console.error(JSON.stringify({ level: 'error', msg: 'ai_stream_failed', provider: name, model: selectedModel, kind: error?.kind || error?.name || 'Error', status: error?.status || null }));
+        if (started) throw error;
       }
-
-      // Track final usage
-      this.trackUsage(selectedProvider, selectedModel, { totalTokens });
-    } catch (error) {
-      console.error(`Stream error with ${selectedProvider}:`, error.message);
-      throw error;
     }
+    throw lastError || new Error('No AI provider available');
   }
 
-  /**
-   * Select best provider and model for task
-   * @private
-   */
-  selectProvider(provider, task, modelOverride) {
-    // If specific provider requested
-    if (provider !== 'auto' && this.providers.has(provider)) {
-      return {
-        selectedProvider: provider,
-        selectedModel: modelOverride || this.modelOf(provider, task),
-      };
-    }
-
-    // Qwen answers everything while it is configured.
-    if (this.providers.has('qwen')) {
-      return { selectedProvider: 'qwen', selectedModel: modelOverride || this.modelOf('qwen', task) };
-    }
-
-    // Auto-select based on task and availability
-    const recommendation = this.config.recommendProvider(task, Array.from(this.providers.keys()));
-
-    if (!recommendation) {
-      return { selectedProvider: null, selectedModel: null };
-    }
-
-    return {
-      selectedProvider: recommendation.provider,
-      selectedModel: modelOverride || recommendation.model,
-    };
+  /** Configured providers that can call tools (look records up), in the order they are tried. */
+  async toolProviders() {
+    await this.ensureInitialized();
+    return this.order().filter((name) => TOOL_READY.has(name) && this.providers.get(name)?.getCapabilities?.().supports?.tools);
   }
 
-  /** The model a provider uses for a task. Qwen's model comes from its settings (QWEN_MODEL). */
-  modelOf(provider, task) {
-    const instance = this.providers.get(provider);
-    if (instance?.model) return instance.model;
-    return this.config.getModelForTask(provider, task);
-  }
-
-  /** The configured provider that can call tools (look records up), or null. */
+  /** The first provider that can call tools, or null. */
   async toolProvider() {
-    await this.ensureInitialized();
-    for (const [name, instance] of this.providers) {
-      if (instance.getCapabilities?.().supports?.tools) return name;
-    }
-    return null;
+    return (await this.toolProviders())[0] || null;
   }
 
   /**
-   * One step of a conversation in which the model may ask for tools.
-   * Returns { provider, model, content, toolCalls, usage }. Same repeat and time-limit rules as every call.
+   * One step of a conversation in which the model may ask for tools. `provider` answers first; if it
+   * fails, each of `fallbacks` in turn. Returns { provider, model, content, toolCalls, raw, usage }:
+   * `provider` is the one that actually answered.
    */
-  async chatWithTools({ provider, messages, tools, config = {} }) {
+  async chatWithTools({ provider, fallbacks = [], messages, tools, task = 'assistant', config = {} }) {
     await this.ensureInitialized();
-    const instance = this.providers.get(provider);
-    if (!instance) throw new Error('No AI provider available');
-    const model = this.modelOf(provider, 'chat');
-    const response = await this.withRetry(() => instance.chatCompletion({ model, messages, tools, ...config }), provider);
-    this.trackUsage(provider, model, response.usage || {});
-    return { provider, model, content: response.content, toolCalls: response.toolCalls || [], usage: response.usage };
+    const chain = [...new Set([provider, ...fallbacks])].filter((p) => this.providers.has(p));
+    if (!chain.length) throw new Error('No AI provider available');
+    const tier = tierOf(task);
+    const { provider: used, model, response } = await this.runChain(
+      chain, task,
+      (instance, m) => instance.chatCompletion({ model: m, messages, tools, tier, ...config }),
+    );
+    this.trackUsage(used, model, response.usage || {});
+    return { provider: used, model, content: response.content, toolCalls: response.toolCalls || [], raw: response.raw, usage: response.usage };
   }
 
   /**
@@ -322,37 +272,12 @@ class AIProviderService {
   }
 
   /**
-   * Try fallback provider on failure
+   * One call under the time limit, breaker and repeat rules (lib/outbound.js). A 4xx from the provider
+   * is never repeated. `tries` is 1 while another provider is waiting behind this one.
    * @private
    */
-  async tryFallback(options, failedProvider, cause) {
-    const availableProviders = Array.from(this.providers.keys())
-      .filter(p => p !== failedProvider);
-
-    if (availableProviders.length === 0) {
-      // Nothing else to try: report the failure itself, not the absence of a second provider.
-      throw cause || new Error('No fallback provider available');
-    }
-
-    // Prefer DeepSeek as fallback if available and not the failed provider
-    const fallbackProvider = availableProviders.includes('deepseek') ? 'deepseek' : availableProviders[0];
-
-    console.log(`🔄 Falling back from ${failedProvider} to ${fallbackProvider}...`);
-
-    return this.getChatCompletion({
-      ...options,
-      provider: fallbackProvider,
-    });
-  }
-
-  /**
-   * Retry logic with exponential backoff
-   * @private
-   */
-  async withRetry(fn, providerName) {
-    // One repeat at most, only on a failure that can pass, with a time limit on each try and a
-    // breaker per provider (lib/outbound.js). A 4xx from the provider is never repeated.
-    return guarded(`ai:${providerName}`, () => fn(), { repeatable: true, tries: 2, timeoutMs: AI_TIMEOUT_MS + 2000, baseDelayMs: 500 });
+  async withRetry(fn, providerName, { tries = 2 } = {}) {
+    return guarded(`ai:${providerName}`, () => fn(), { repeatable: true, tries, timeoutMs: AI_TIMEOUT_MS + 2000, baseDelayMs: 500 });
   }
 
   /**

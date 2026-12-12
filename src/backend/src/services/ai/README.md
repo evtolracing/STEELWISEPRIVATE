@@ -1,6 +1,26 @@
 # AI Services
 
-Unified AI provider system supporting OpenAI, DeepSeek, and Anthropic.
+Unified AI provider system: Claude (Anthropic), Qwen, DeepSeek and OpenAI.
+
+## Which AI answers (owner, 2026-12-12)
+
+- **Claude is the default** whenever `ANTHROPIC_API_KEY` is set. **Qwen is the backup**: when Claude fails for
+  any reason (billing or credit, outage, rate limit, time-out, 5xx, refusal), the same request goes to Qwen,
+  then to DeepSeek/OpenAI if their keys are set. A failing Claude gets one quick try, no repeat, before Qwen.
+  In the assistant's lookup loop, once Claude fails the rest of that question stays on Qwen.
+- **The model fits the task** (`aiRouting.js`, `TASK_TIER`):
+
+  | Size | Tasks | Claude | Qwen backup |
+  |---|---|---|---|
+  | fast | quick, classification, extraction | `claude-haiku-5-5` | `qwen-flash` |
+  | balanced | assistant, chat, code, documents | `claude-sonnet-5-5` | `QWEN_MODEL` (qwen-plus) |
+  | advanced | analysis, reasoning, planning, scheduling | `claude-opus-5-5` | `qwen3-max`, else `QWEN_MODEL` |
+
+- Optional environment variables: `AI_PROVIDER_ORDER` (e.g. `qwen,anthropic` to put Qwen first again),
+  `ANTHROPIC_MODEL_FAST`, `ANTHROPIC_MODEL`, `ANTHROPIC_MODEL_ADVANCED`, `QWEN_MODEL_FAST`, `QWEN_MODEL_ADVANCED`.
+- Current Claude models refuse `temperature`; thinking depth is set with `effort` per size instead
+  (`CLAUDE_EFFORT`). Sonnet and Opus requests carry the server-side refusal fallback (`fallbacks: "default"`).
+- Tests: `test/aiRouting.test.js`.
 
 ## Files
 
@@ -9,7 +29,9 @@ Unified AI provider system supporting OpenAI, DeepSeek, and Anthropic.
 - **providers/**
   - **OpenAIProvider.js** - OpenAI integration (GPT-4, embeddings, function calling)
   - **DeepSeekProvider.js** - DeepSeek integration (cost-effective, reasoning mode)
-  - **AnthropicProvider.js** - Anthropic integration (Claude 3 family)
+  - **AnthropicProvider.js** - Claude (Haiku/Sonnet/Opus 5.5), tool calls, converts the OpenAI chat format
+  - **QwenProvider.js** - Qwen (OpenAI-compatible), tool calls
+- **aiRouting.js** - provider order, task → model size, fallback rules
 
 ## Usage
 

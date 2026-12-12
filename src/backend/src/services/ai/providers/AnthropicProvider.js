@@ -1,249 +1,174 @@
 /**
- * Anthropic Provider Implementation
- * Supports Claude 3 family (Opus, Sonnet, Haiku)
+ * Claude (Anthropic) provider: the default provider when ANTHROPIC_API_KEY is set (owner, 2026-12-12).
+ *
+ * The rest of the server speaks the OpenAI chat format (system/user/assistant/tool messages, tool_calls,
+ * function tools), because Qwen does. This provider turns that into the Messages API and back, so the
+ * assistant's lookup loop (services/ai/assistantAgent.js) runs on Claude unchanged and can move to Qwen
+ * half-way through a conversation if Claude fails.
+ *
+ * Current models (claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5) think adaptively and refuse
+ * temperature/top_p/top_k, so those are never sent: depth is set with `effort` (services/ai/aiRouting.js).
+ * Claude's own reply blocks (thinking included) are handed back as `raw` and replayed unchanged on the
+ * next round, as the API requires within one tool loop.
  */
 
 import Anthropic from '@anthropic-ai/sdk';
+import { CLAUDE_EFFORT, claudeModels } from '../aiRouting.js';
+
+/** Models that accept the server-side refusal fallback ("fallbacks": "default"). */
+const SERVER_FALLBACK = /^claude-(opus|sonnet)-5-5$/;
+export const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
+
+/** Claude thinks before it answers, and that counts against max_tokens: never ask for less than this. */
+export const MIN_MAX_TOKENS = 8000;
+
+const parseArgs = (text) => {
+  if (text && typeof text === 'object') return text;
+  try { const v = JSON.parse(text || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; }
+};
+
+const asText = (content) => (typeof content === 'string' ? content : Array.isArray(content) ? content.map((c) => c?.text || '').join('\n') : String(content ?? ''));
+
+/** OpenAI-format messages → { system, messages } for the Messages API. Pure (exported for tests). */
+export function toAnthropicMessages(messages = [], systemOverride = '') {
+  const system = [];
+  if (systemOverride) system.push(systemOverride);
+  const out = [];
+  for (const msg of messages) {
+    if (!msg) continue;
+    if (msg.role === 'system') { system.push(asText(msg.content)); continue; }
+    if (msg.role === 'user') { out.push({ role: 'user', content: msg.content }); continue; }
+    if (msg.role === 'assistant') {
+      // Claude's own blocks from an earlier round (thinking included) go back exactly as they came.
+      if (msg.providerContent?.provider === 'anthropic' && Array.isArray(msg.providerContent.content)) {
+        out.push({ role: 'assistant', content: msg.providerContent.content });
+        continue;
+      }
+      const blocks = [];
+      const text = asText(msg.content).trim();
+      if (text) blocks.push({ type: 'text', text });
+      for (const call of msg.tool_calls || []) {
+        const fn = call.function || call;
+        if (!fn?.name) continue;
+        blocks.push({ type: 'tool_use', id: call.id, name: fn.name, input: parseArgs(fn.arguments) });
+      }
+      if (blocks.length) out.push({ role: 'assistant', content: blocks });
+      continue;
+    }
+    if (msg.role === 'tool' || msg.role === 'function') {
+      const result = { type: 'tool_result', tool_use_id: msg.tool_call_id, content: asText(msg.content) };
+      const prev = out[out.length - 1];
+      // All results of one round go back in one user message.
+      if (prev?.role === 'user' && Array.isArray(prev.content) && prev.content.every((b) => b.type === 'tool_result')) prev.content.push(result);
+      else out.push({ role: 'user', content: [result] });
+    }
+  }
+  return { system: system.filter(Boolean).join('\n\n'), messages: out };
+}
+
+/** OpenAI function tools → Claude tools. */
+export function toAnthropicTools(tools) {
+  if (!tools?.length) return undefined;
+  return tools
+    .map((t) => (t?.type === 'function' ? t.function : t))
+    .filter((f) => f?.name)
+    .map((f) => ({ name: f.name, description: f.description || '', input_schema: f.parameters || { type: 'object', properties: {} } }));
+}
+
+/** A Messages API reply → the shape the rest of the server reads. Throws on a refusal, so the next provider answers. */
+export function fromAnthropicReply(reply) {
+  const content = reply?.content || [];
+  if (reply?.stop_reason === 'refusal') {
+    throw Object.assign(new Error('Claude declined this request'), { name: 'ClaudeRefusal', kind: 'REFUSAL' });
+  }
+  const text = content.filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
+  const toolCalls = content.filter((b) => b.type === 'tool_use').map((b) => ({ id: b.id, name: b.name, arguments: JSON.stringify(b.input ?? {}) }));
+  if (!text && !toolCalls.length) {
+    throw Object.assign(new Error(`Claude returned no answer (${reply?.stop_reason || 'unknown'})`), { name: 'ClaudeEmpty', kind: 'EMPTY' });
+  }
+  const input = reply?.usage?.input_tokens || 0;
+  const output = reply?.usage?.output_tokens || 0;
+  return {
+    content: text,
+    toolCalls,
+    raw: content,
+    finishReason: reply?.stop_reason,
+    usage: { inputTokens: input, outputTokens: output, totalTokens: input + output },
+  };
+}
+
+/** The request body for one call. Pure (exported for tests). */
+export function buildRequest({ model, messages, system, tools, maxTokens, tier = 'balanced' }) {
+  const converted = toAnthropicMessages(messages, system);
+  const claudeTools = toAnthropicTools(tools);
+  const body = {
+    model,
+    max_tokens: Math.max(Number(maxTokens) || 0, MIN_MAX_TOKENS),
+    messages: converted.messages,
+    ...(converted.system ? { system: converted.system } : {}),
+    ...(claudeTools ? { tools: claudeTools, tool_choice: { type: 'auto' } } : {}),
+    output_config: { effort: CLAUDE_EFFORT[tier] || CLAUDE_EFFORT.balanced },
+  };
+  if (SERVER_FALLBACK.test(model)) return { ...body, betas: [FALLBACK_BETA], fallbacks: 'default' };
+  return body;
+}
 
 export class AnthropicProvider {
-  constructor(apiKey) {
-    this.client = new Anthropic({
-      apiKey: apiKey,
-      // A time limit on every call, and no hidden repeats: repeats are decided in one place (AIProviderService.withRetry).
+  constructor(apiKey, { client } = {}) {
+    this.client = client || new Anthropic({
+      apiKey,
+      // A time limit on every call, and no hidden repeats: repeats and the move to Qwen are decided in one place (AIProviderService).
       timeout: Number(process.env.AI_TIMEOUT_MS) || 25_000,
       maxRetries: 0,
     });
     this.name = 'anthropic';
+    this.models = claudeModels();
+    this.model = this.models.balanced;
   }
 
-  /**
-   * Chat completion
-   * @param {Object} options - Completion options
-   * @returns {Promise<Object>} Completion response
-   */
+  /** One answer. With `tools`, the answer may be tool calls instead of text. */
   async chatCompletion(options) {
-    const {
-      model = 'claude-3-5-sonnet-20241022',
-      messages,
-      temperature = 0.7,
-      maxTokens = 4096,
-      topP,
-      topK,
-      stop,
-      system,
-    } = options;
-
-    // Convert OpenAI-style messages to Anthropic format
-    const { systemMessage, conversationMessages } = this.convertMessages(messages, system);
-
-    const completion = await this.client.messages.create({
-      model,
-      messages: conversationMessages,
-      system: systemMessage,
-      temperature,
-      max_tokens: maxTokens,
-      top_p: topP,
-      top_k: topK,
-      stop_sequences: stop,
-    });
-
-    // Extract text content
-    const textContent = completion.content
-      .filter(block => block.type === 'text')
-      .map(block => block.text)
-      .join('\n');
-
-    return {
-      content: textContent,
-      finishReason: completion.stop_reason,
-      stopSequence: completion.stop_sequence,
-      usage: {
-        inputTokens: completion.usage.input_tokens,
-        outputTokens: completion.usage.output_tokens,
-        totalTokens: completion.usage.input_tokens + completion.usage.output_tokens,
-      },
-    };
+    const { model = this.model, messages, maxTokens, system, tools, tier } = options;
+    const body = buildRequest({ model, messages, system, tools, maxTokens, tier });
+    const reply = body.betas ? await this.client.beta.messages.create(body) : await this.client.messages.create(body);
+    return fromAnthropicReply(reply);
   }
 
-  /**
-   * Stream chat completion
-   * @param {Object} options - Completion options
-   * @returns {AsyncGenerator} Stream of chunks
-   */
+  /** Streams text. Same request as chatCompletion. */
   async *streamChatCompletion(options) {
-    const {
-      model = 'claude-3-5-sonnet-20241022',
-      messages,
-      temperature = 0.7,
-      maxTokens = 4096,
-      topP,
-      topK,
-      stop,
-      system,
-    } = options;
-
-    const { systemMessage, conversationMessages } = this.convertMessages(messages, system);
-
-    const stream = await this.client.messages.create({
-      model,
-      messages: conversationMessages,
-      system: systemMessage,
-      temperature,
-      max_tokens: maxTokens,
-      top_p: topP,
-      top_k: topK,
-      stop_sequences: stop,
-      stream: true,
-    });
-
+    const { model = this.model, messages, maxTokens, system, tier } = options;
+    const body = { ...buildRequest({ model, messages, system, maxTokens, tier }), stream: true };
+    const stream = body.betas ? await this.client.beta.messages.create(body) : await this.client.messages.create(body);
     let fullContent = '';
-    let usage = null;
-
     for await (const event of stream) {
-      if (event.type === 'content_block_start') {
-        // New content block started
-        continue;
+      if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta') {
+        fullContent += event.delta.text;
+        yield { type: 'content', content: event.delta.text, fullContent };
       }
-
-      if (event.type === 'content_block_delta') {
-        if (event.delta.type === 'text_delta') {
-          const text = event.delta.text;
-          fullContent += text;
-
-          yield {
-            type: 'content',
-            content: text,
-            fullContent,
-          };
-        }
-      }
-
-      if (event.type === 'message_delta') {
-        if (event.delta.stop_reason) {
-          yield {
-            type: 'complete',
-            content: fullContent,
-            finishReason: event.delta.stop_reason,
-            stopSequence: event.delta.stop_sequence,
-            usage: event.usage,
-          };
-        }
-      }
-
-      if (event.type === 'message_stop') {
-        // Stream complete
-        continue;
+      if (event.type === 'message_delta' && event.delta?.stop_reason) {
+        if (event.delta.stop_reason === 'refusal' && !fullContent) throw Object.assign(new Error('Claude declined this request'), { name: 'ClaudeRefusal', kind: 'REFUSAL' });
+        yield { type: 'complete', content: fullContent, finishReason: event.delta.stop_reason, usage: event.usage };
       }
     }
   }
 
-  /**
-   * Create embeddings (Not supported by Anthropic)
-   * @param {Object} options - Embedding options
-   * @returns {Promise<Object>} Embeddings response
-   */
-  async createEmbeddings(options) {
-    throw new Error('Anthropic does not support embedding models. Use OpenAI provider for embeddings.');
+  async createEmbeddings() {
+    throw new Error('Anthropic does not offer embedding models. Use the OpenAI provider for embeddings.');
   }
 
-  /**
-   * Convert OpenAI-style messages to Anthropic format
-   * @private
-   */
-  convertMessages(messages, systemOverride) {
-    let systemMessage = systemOverride || '';
-    const conversationMessages = [];
-
-    for (const msg of messages) {
-      if (msg.role === 'system') {
-        // Extract system message
-        systemMessage += (systemMessage ? '\n\n' : '') + msg.content;
-      } else if (msg.role === 'user' || msg.role === 'assistant') {
-        conversationMessages.push({
-          role: msg.role,
-          content: msg.content,
-        });
-      } else if (msg.role === 'function' || msg.role === 'tool') {
-        // Convert function/tool responses to user messages
-        conversationMessages.push({
-          role: 'user',
-          content: `Function result: ${msg.content}`,
-        });
-      }
-    }
-
-    return { systemMessage, conversationMessages };
-  }
-
-  /**
-   * Get provider capabilities
-   * @returns {Object} Capabilities
-   */
   getCapabilities() {
     return {
       provider: 'anthropic',
-      supports: {
-        chat: true,
-        streaming: true,
-        functionCalling: false,
-        tools: true, // Claude 3+ supports tool use
-        embeddings: false,
-        vision: true, // Claude 3+ supports vision
-        json: false, // No native JSON mode
-      },
-      models: {
-        chat: [
-          'claude-3-5-sonnet-20241022',
-          'claude-3-opus-20240229',
-          'claude-3-sonnet-20240229',
-          'claude-3-haiku-20240307',
-        ],
-      },
-      limits: {
-        maxTokens: {
-          'claude-3-opus-20240229': 200000,
-          'claude-3-5-sonnet-20241022': 200000,
-          'claude-3-sonnet-20240229': 200000,
-          'claude-3-haiku-20240307': 200000,
-        },
-        maxOutputTokens: {
-          default: 4096,
-          max: 8192,
-        },
-      },
-      pricing: {
-        'claude-3-opus-20240229': {
-          input: 15.00,
-          output: 75.00,
-        },
-        'claude-3-5-sonnet-20241022': {
-          input: 3.00,
-          output: 15.00,
-        },
-        'claude-3-sonnet-20240229': {
-          input: 3.00,
-          output: 15.00,
-        },
-        'claude-3-haiku-20240307': {
-          input: 0.25,
-          output: 1.25,
-        },
-      },
+      supports: { chat: true, streaming: true, functionCalling: true, tools: true, embeddings: false, vision: true, json: false },
+      models: { chat: Object.values(this.models) },
+      tiers: { ...this.models },
     };
   }
 
-  /**
-   * Test connection
-   * @returns {Promise<boolean>} Connection successful
-   */
   async testConnection() {
     try {
-      const completion = await this.client.messages.create({
-        model: 'claude-3-haiku-20240307',
-        messages: [{ role: 'user', content: 'test' }],
-        max_tokens: 5,
-      });
-      return !!completion.content[0];
+      const reply = await this.client.messages.create({ model: this.models.fast, max_tokens: 1024, messages: [{ role: 'user', content: 'Say OK.' }] });
+      return Array.isArray(reply.content);
     } catch (error) {
       console.error('Anthropic connection test failed:', error.message);
       return false;

@@ -118,6 +118,10 @@ export function statusLine(call) {
 export async function runAgent({ messages, user, app, req, config = {}, onStatus = () => {}, ai = aiProvider, now = Date.now, timeZone }) {
   const provider = await ai.toolProvider();
   if (!provider) throw Object.assign(new Error('No provider that can look records up'), { kind: 'NoToolProvider' });
+  // Claude first, then Qwen (services/ai/aiRouting.js). Once one fails in this conversation, the rest of it
+  // stays with the provider that answered, so a broken Claude is tried only once per question.
+  let chain = (ai.toolProviders ? await ai.toolProviders() : null) || [provider];
+  if (!chain.length) chain = [provider];
   const started = now();
   const convo = [{ role: 'system', content: agentSystemPrompt(describeUser(user), new Date(), Boolean(req?.view?.branchId), zoneOrDefault(timeZone)) }, ...messages];
   const areas = new Set();
@@ -132,12 +136,15 @@ export async function runAgent({ messages, user, app, req, config = {}, onStatus
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
     // The last round, or out of time: no tools are offered, so the model answers with what it has.
     const last = round === MAX_ROUNDS - 1 || now() - started > BUDGET_MS;
-    const step = await ai.chatWithTools({ provider, messages: convo, tools: last ? undefined : TOOLS, config: settings });
+    const step = await ai.chatWithTools({ provider: chain[0], fallbacks: chain.slice(1), task: 'assistant', messages: convo, tools: last ? undefined : TOOLS, config: settings });
+    if (step.provider && step.provider !== chain[0] && chain.includes(step.provider)) chain = chain.slice(chain.indexOf(step.provider));
+    // Claude's own reply blocks (its thinking included) must go back to it unchanged on the next round.
+    const own = step.raw && step.provider ? { providerContent: { provider: step.provider, content: step.raw } } : {};
     // It says it opened a screen but never called open_screen: have it open the screen (once), so the
     // person is not told a page opened when nothing moved.
     if (!step.toolCalls?.length && !last && !action && !nudged && CLAIMS_OPENED.test(step.content || '')) {
       nudged = true;
-      convo.push({ role: 'assistant', content: step.content || '' });
+      convo.push({ role: 'assistant', content: step.content || '', ...own });
       convo.push({ role: 'user', content: '(System check: nothing was opened, because open_screen was not called. Call open_screen now for what you said you opened, then answer again. If it cannot be opened, say so instead.)' });
       continue;
     }
@@ -145,7 +152,7 @@ export async function runAgent({ messages, user, app, req, config = {}, onStatus
     // itself): have it propose the change (once), so the person is never told something changed when it did not.
     if (!step.toolCalls?.length && !last && action?.type !== 'confirm' && !nudgedChange && CLAIMS_CHANGED.test(step.content || '')) {
       nudgedChange = true;
-      convo.push({ role: 'assistant', content: step.content || '' });
+      convo.push({ role: 'assistant', content: step.content || '', ...own });
       convo.push({ role: 'user', content: '(System check: nothing was changed. You cannot change records yourself. Call propose_change now so the person can press Confirm, then say what will change once they do. If it is not a change you can propose, say so instead.)' });
       continue;
     }
@@ -164,6 +171,8 @@ export async function runAgent({ messages, user, app, req, config = {}, onStatus
       role: 'assistant',
       content: step.content || '',
       tool_calls: calls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.arguments } })),
+      // Replayed whole only when every call it asked for is answered below (at most MAX_CALLS_PER_ROUND).
+      ...(calls.length === step.toolCalls.length ? own : {}),
     });
     const results = await Promise.all(calls.map(async (c) => {
       onStatus(statusLine(c));
